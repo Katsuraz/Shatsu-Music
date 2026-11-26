@@ -34,3 +34,6 @@ tasks.register('coreSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.core.CoreSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('coreSelfTest') }
+
+// CoreSelfTest runs via JavaExec, not a framework-discovered test runner.
+tasks.named('test') { failOnNoDiscoveredTests = false }

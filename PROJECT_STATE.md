@@ -1,23 +1,18 @@
 # Shatsu project state
 
 ## Current checkpoint
-- Phase 1: foundation and initial reference review.
-- Target Fabric 26.3, Java 25, mod ID shatsu_music.
-- Initial GitHub Actions build succeeded: https://github.com/Katsuraz/Shatsu-Music/actions/runs/45901373391 (commit 810a59b).
-- Provider-neutral core, immutable snapshots, command confirmation, session isolation and monotonic clock implemented; new CI verification pending at commit creation.
-- No provider adapter, real playback, lyrics, browser or UI functionality yet. Not a usable music mod.
+- Initial starter CI passed (run 45901373391).
+- Core CI run 45901724067 compiled and reported 28 self-test assertions passed; Gradle's conventional test task failed because no framework tests were discovered. Configure failOnNoDiscoveredTests=false; keep explicit coreSelfTest required by check.
+- Added experimental MCEF transport, YouTube Music provider, and provider session lifecycle. Independent source; no reference classes copied.
+- New CI and native Minecraft browser testing pending. No usable music-player release yet; the adapter is not wired to a game screen or commands.
+- Target: Fabric 26.3, Java 25; mod ID shatsu_music.
 
-## References
-- See docs/REFERENCE_REVIEW.md. Kangetsu declares ARR; independently implement functionality.
-- uBlock Lite MV3 archive inspected; runtime unverified, optional only.
-- MCEF Modern 0.3.3 and Sound Physics Remastered 1.5.4+26.3 are reference versions. Third-party binaries and logs remain out of Git.
+## Next work
+1. Verify new CI and add mock transport/integration tests.
+2. Build a client screen with browser texture rendering and input via verified MCEF API; expose open/close and playback actions.
+3. Test actual DevTools response, media detection and playback controls in isolated Fabric instance; handle timeouts and navigation.
+4. Add queue extraction and exact entry selection; local history.
+5. Add lyrics cache and synchronization; then filtering, UI, optional extensions and Spotify companion.
 
-## Next
-1. Verify new core self-test build.
-2. Define and implement MCEF provider adapter with trusted frame/origin checks, handshake and bounded callbacks.
-3. Add provider lifecycle integration, real playback observations and command evidence.
-4. Test live playback and actual queue/history before UI.
-5. Confirm extension execution and legal Spotify integration feasibility separately.
-
-## Guardrails
-Never claim submission as success; no copied ARR code, fake controls, DRM bypass, credentials in logs or unbounded retries. Keep I/O off the render thread.
+## Constraints
+Kangetsu ARR metadata: independently implement. uBlock Lite runtime unverified. MCEF shared security flags need review before account authentication. Do not commit third-party binaries, private logs or credentials. No DRM bypass, no fake controls, no live claims without tests.
