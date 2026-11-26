@@ -1,0 +1,76 @@
+package io.github.katsuraz.shatsu.core;
+
+import java.time.Duration;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
+import static io.github.katsuraz.shatsu.core.PlaybackModel.*;
+import static io.github.katsuraz.shatsu.core.PlaybackCoordinator.Outcome.*;
+
+public final class CoreSelfTest {
+    private static int checks;
+    private static final Track A = new Track("yt", "a", "A", "", 200_000);
+    private static final Track B = new Track("yt", "b", "B", "", 100_000);
+    private static final List<QueueEntry> Q = List.of(new QueueEntry("b1", B), new QueueEntry("b2", B));
+    private static Snapshot s(long g, long seq, Track track, String occurrence, Status status,
+                              long position, long revision, String entry, long evidence) {
+        return new Snapshot(g,seq,track,occurrence,status,position,50,revision,Q,entry,
+                Set.of(Capability.PLAY,Capability.PAUSE,Capability.NEXT,Capability.SEEK,
+                        Capability.SELECT_QUEUE),evidence);
+    }
+    private static void check(boolean v, String message) {
+        if (!v) throw new AssertionError(message);
+        checks++;
+    }
+    public static void main(String[] args) {
+        AtomicLong clock = new AtomicLong();
+        PlaybackCoordinator c = new PlaybackCoordinator(clock::get, Duration.ofSeconds(8));
+        long g = c.beginSession("yt");
+        check(c.submit(Command.simple(Capability.PLAY)).isEmpty(),"not ready");
+        check(c.observe(s(g,1,A,"a1",Status.PLAYING,1000,1,"",0)),"first state");
+        clock.set(1_000_000_000L);
+        check(c.view().estimatedPositionMs()==2000,"monotonic clock");
+        clock.set(5_000_000_000L);
+        check(c.view().estimatedPositionMs()==4000,"bounded extrapolation");
+        check(!c.observe(s(g,1,B,"b1",Status.PLAYING,0,1,"b1",0)),"duplicate state");
+        check(c.submit(Command.simple(Capability.VOLUME)).isEmpty(),"unsupported control");
+        Ticket next = c.submit(Command.simple(Capability.NEXT)).orElseThrow();
+        check(c.view().result().outcome()==PENDING,"submission is not success");
+        check(c.submit(Command.simple(Capability.NEXT)).isEmpty(),"prevent command flood");
+        check(c.observe(s(g,2,A,"a1",Status.PLAYING,5000,1,"",next.id())),"same track");
+        check(c.view().result().outcome()==PENDING,"no false next confirmation");
+        check(c.observe(s(g,3,B,"b1",Status.PLAYING,0,1,"b1",0)),"untagged change");
+        check(c.view().result().outcome()==PENDING,"no false causal acknowledgement");
+        check(c.observe(s(g,4,B,"b1",Status.PLAYING,100,1,"b1",next.id())),"verified change");
+        check(c.view().result().outcome()==CONFIRMED,"next confirmed");
+        c.dispatchFailed(next);
+        check(c.view().result().outcome()==CONFIRMED,"late failure ignored");
+        check(c.submit(Command.select("b2",0)).isEmpty(),"stale queue revision");
+        Ticket q = c.submit(Command.select("b2",1)).orElseThrow();
+        c.observe(s(g,5,B,"b1",Status.PLAYING,1000,1,"b1",q.id()));
+        check(c.view().result().outcome()==PENDING,"wrong duplicate queue occurrence");
+        c.observe(s(g,6,B,"b2",Status.PLAYING,0,1,"b2",q.id()));
+        check(c.view().result().outcome()==CONFIRMED,"exact queue occurrence");
+        check(c.submit(Command.seek(100001)).isEmpty(),"invalid seek");
+        Ticket seek = c.submit(Command.seek(30000)).orElseThrow();
+        c.observe(s(g,7,B,"b2",Status.PAUSED,30000,1,"b2",seek.id()));
+        check(c.view().result().outcome()==CONFIRMED,"seek confirmed");
+        clock.set(6_000_000_000L);
+        check(c.view().estimatedPositionMs()==30000,"paused clock");
+        Ticket play = c.submit(Command.simple(Capability.PLAY)).orElseThrow();
+        clock.set(14_000_000_000L);
+        check(c.view().result().outcome()==TIMED_OUT,"bounded command timeout");
+        c.observe(s(g,8,B,"b2",Status.PLAYING,30000,1,"b2",play.id()));
+        check(c.view().result().outcome()==TIMED_OUT,"late observation not success");
+        Ticket pause = c.submit(Command.simple(Capability.PAUSE)).orElseThrow();
+        c.dispatchFailed(pause);
+        check(c.view().result().outcome()==FAILED,"dispatch failure");
+        c.submit(Command.simple(Capability.PAUSE)).orElseThrow();
+        long g2 = c.beginSession("yt");
+        check(c.view().result().outcome()==CANCELLED,"session cancellation");
+        check(!c.observe(s(g,9,B,"b2",Status.PAUSED,0,1,"b2",pause.id())),"old session rejected");
+        check(c.observe(s(g2,0,A,"a2",Status.PAUSED,0,2,"",0)),"new session accepted");
+        check(!c.observe(s(g2,1,A,"a2",Status.PAUSED,0,1,"",0)),"stale queue rejected");
+        System.out.println("Shatsu core self-test: " + checks + " assertions passed");
+    }
+}
