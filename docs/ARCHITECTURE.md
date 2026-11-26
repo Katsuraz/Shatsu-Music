@@ -1,0 +1,22 @@
+# Architecture proposal
+
+The provider layer exposes immutable playback snapshots, track identity, capabilities, queue revisions and asynchronous commands. Every command has a request ID, bounded timeout and confirmation from authoritative state. The UI consumes snapshots, never owns playback.
+
+| Module | Responsibility |
+|---|---|
+| core/provider | Capability negotiation and provider lifecycle |
+| core/playback | State, clock, command confirmation and recovery |
+| browser | MCEF lifecycle, trusted-origin routing, navigation and filtering |
+| providers/youtube | YouTube Music and YouTube adapter |
+| providers/spotify | Authorized companion integration; embedded DRM feasibility separately |
+| lyrics | Retrieval, normalization, matching, cache and synchronization |
+| render | HUD, world, sky, karaoke and GUI |
+| audio | Optional Sound Physics integration and fallback |
+| library | History, playlists, favorites and persistence |
+| diagnostics | Bounded logs, privacy-redacted export and performance metrics |
+
+Threading: Minecraft client thread owns UI and texture lifecycle. Bounded workers own network, cache and provider operations. Browser callbacks enqueue validated messages. Use cancellation on navigation and shutdown.
+
+Security: exact trusted origin/frame checks, session generation and command IDs; no credentials in logs, no arbitrary native bridge actions. Spotify authorization uses supported APIs; respect scopes and DRM.
+
+Reference: [Fabric 26.3 example](https://github.com/FabricMC/fabric-example-mod/tree/26.3). Original third-party assets and binary references stay outside Git pending license review.

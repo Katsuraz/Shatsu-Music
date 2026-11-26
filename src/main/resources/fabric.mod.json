@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "shatsu_music",
+  "version": "${version}",
+  "name": "Shatsu — Immersive Music & Lyrics",
+  "description": "Client-side music and synchronized lyrics project. Early foundation build.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "io.github.katsuraz.shatsu.ShatsuClient"
+    ]
+  },
+  "contact": {
+    "sources": "https://github.com/Katsuraz/Shatsu-Music",
+    "issues": "https://github.com/Katsuraz/Shatsu-Music/issues"
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
