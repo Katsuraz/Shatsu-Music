@@ -93,7 +93,8 @@ public final class PlaybackCoordinator {
         return switch (c.type()) {
             case PLAY -> s.status() == Status.PLAYING;
             case PAUSE -> s.status() == Status.PAUSED;
-            case NEXT, PREVIOUS -> s.track() != null && !sameTrack && s.status() == Status.PLAYING;
+            case NEXT -> s.track() != null && !sameTrack && s.status() == Status.PLAYING;
+            case PREVIOUS -> s.track()!=null && s.status()==Status.PLAYING && (!sameTrack || old.positionMs()>=4000 && s.positionMs()<=2500 && old.positionMs()-s.positionMs()>=3000);
             case SEEK -> s.track() != null && sameTrack &&
                     s.positionMs() >= Math.max(0, c.value() - 1500) &&
                     s.positionMs() - Math.min(s.positionMs(), c.value()) <=

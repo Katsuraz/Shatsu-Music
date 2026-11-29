@@ -25,18 +25,19 @@ public final class ShatsuClient implements ClientModInitializer {
         KeyMapping open=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.open_player",
             InputConstants.Type.KEYBOARD,65,category));
         ProviderSession playback=new ProviderSession();
+        var lyrics=new io.github.katsuraz.shatsu.lyrics.LyricsService();
         var library=new io.github.katsuraz.shatsu.library.MusicLibrary(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/library.json"));
         var protection=new io.github.katsuraz.shatsu.browser.AdProtection();
         Minecraft mc=Minecraft.getInstance();
         YoutubeMusicSearch search=new YoutubeMusicSearch(()->new McefTransport(mc::execute));
         ClientTickEvents.END_CLIENT_TICK.register(game->{
-            library.observe(playback.view().snapshot());
+            var snapshot=playback.view().snapshot();library.observe(snapshot);lyrics.observe(snapshot);
             while(open.consumeClick()){
                 if(game.gui.screen() instanceof SearchScreen s)s.onClose();
-                else game.gui.setScreen(new SearchScreen(game.gui.screen(),search,playback,protection,library));
+                else game.gui.setScreen(new SearchScreen(game.gui.screen(),search,playback,protection,library,lyrics));
             }
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(game->{search.close();playback.close();library.close();});
+        ClientLifecycleEvents.CLIENT_STOPPING.register(game->{search.close();playback.close();library.close();lyrics.close();});
         LOGGER.info("Shatsu native search preview initialized; press F8 or change Open Shatsu Music in Controls. MCEF present: {}",McefTransport.available());
     }
 }

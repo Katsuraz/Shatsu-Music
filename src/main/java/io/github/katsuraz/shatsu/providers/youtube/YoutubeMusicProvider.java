@@ -16,21 +16,21 @@ import java.util.function.Consumer;
 public final class YoutubeMusicProvider implements TrackSelectingProvider {
     static final String OBSERVE = """
         (()=>{
-          const p=document.querySelector('#movie_player'), v=document.querySelector('video');
+          """+YoutubeControls.JS+"""
+          const p=player,v=media;
           if(!v||document.querySelector('.ad-showing,.ad-interrupting'))return null;
           const data=p?.getVideoData?.()||{}, m=navigator.mediaSession?.metadata;
           const id=data.video_id||new URL(location.href).searchParams.get('v');
           if(!id||!(/^[A-Za-z0-9_-]{11}$/).test(id))return null;
-          const next=document.querySelector('ytmusic-player-bar .next-button,ytmusic-player-bar [aria-label="Next song"]');
-          const previous=document.querySelector('ytmusic-player-bar .previous-button,ytmusic-player-bar [aria-label="Previous song"]');
+
           """+YoutubeQueue.READ+"""
           let q=null;try{q=readQueue(id)}catch(e){}
           return {queue:q?{entries:q.entries,active:q.active,signature:q.signature}:null,id,playerId:data.video_id||'',urlId:new URL(location.href).searchParams.get('v')||'',title:m?.title||data.title||'',artist:m?.artist||data.author||'',
             artwork:m?.artwork?.slice(-1)?.[0]?.src||'',
             duration:Number.isFinite(v.duration)?Math.round(v.duration*1000):-1,
-            position:Math.max(0,Math.round(v.currentTime*1000)),volume:Math.round(v.volume*100),
+            position:Math.max(0,Math.round(v.currentTime*1000)),volume:getVolume(),
             status:v.ended?'ENDED':v.paused?'PAUSED':v.readyState<3?'BUFFERING':'PLAYING',
-            next:!!(next&&!next.disabled),previous:!!(previous&&!previous.disabled)};
+            next:canMove('next'),previous:canMove('previous')};
         })()
         """;
     private final BrowserTransport browser;
@@ -111,7 +111,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
     }
     private void poll(){
         if(closed)return;
-        if(awaiting!=null && System.nanoTime()-deadline>=0){awaiting=null;before=null;}
+        if(awaiting!=null && System.nanoTime()-deadline>=0){LOG.warn("Shatsu command {} not confirmed",awaiting.command().type());awaiting=null;before=null;}
         try{
             JsonElement value=eval(OBSERVE);
             failures=0;
@@ -162,7 +162,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
             if(!queue.selectable().isEmpty())caps.add(Capability.SELECT_QUEUE);
             long evidence=0;
             if(awaiting!=null&&confirmed(awaiting.command(),track,status,position,volume)){
-                evidence=awaiting.id();awaiting=null;before=null;
+                evidence=awaiting.id();LOG.info("Shatsu command {} confirmed",awaiting.command().type());awaiting=null;before=null;
             }
             latest=new Snapshot(generation,++sequence,track,Long.toString(occurrence),status,position,volume,queueRevision,queue.entries(),queue.current(),caps,evidence);
             if(!closed){observer.accept(latest);if(status==Status.PLAYING){observedPlayingId=id;reusable=true;}}
@@ -184,7 +184,8 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
             case PAUSE -> s==Status.PAUSED;
             case VOLUME -> vol==c.value();
             case SEEK -> same && Math.abs(pos-c.value())<=2500;
-            case NEXT,PREVIOUS -> !same&&s==Status.PLAYING;
+            case NEXT -> !same&&s==Status.PLAYING;
+            case PREVIOUS -> s==Status.PLAYING&&(!same||before.positionMs()>=4000&&pos<=2500&&before.positionMs()-pos>=3000);
             case SELECT_QUEUE -> s==Status.PLAYING&&c.queueEntryId().equals(queue.current())&&before!=null&&before.queue().stream().anyMatch(e->e.queueEntryId().equals(c.queueEntryId())&&e.track().id().equals(t.id()));
         };
     }
@@ -200,9 +201,9 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
                     case PLAY -> "await v.play();return true";
                     case PAUSE -> "v.pause();return true";
                     case SEEK -> "v.currentTime="+(c.value()/1000.0)+";return true";
-                    case VOLUME -> "v.volume="+(c.value()/100.0)+";return true";
-                    case NEXT -> "const b=document.querySelector('ytmusic-player-bar .next-button,ytmusic-player-bar [aria-label=\"Next song\"]');if(!b||b.disabled)return false;b.click();return true";
-                    case PREVIOUS -> "const b=document.querySelector('ytmusic-player-bar .previous-button,ytmusic-player-bar [aria-label=\"Previous song\"]');if(!b||b.disabled)return false;b.click();return true";
+                    case VOLUME -> "return setVolume("+c.value()+")";
+                    case NEXT -> "return move('next')";
+                    case PREVIOUS -> "return move('previous')";
                     case SELECT_QUEUE -> "";
                 };
                 Snapshot baseline=latest;
@@ -211,12 +212,13 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
                 if(c.type()==Capability.SELECT_QUEUE){
                     if(c.queueRevision()!=queueRevision)throw new IllegalStateException("stale queue");
                     expression=YoutubeQueue.selection(queue,c.queueEntryId(),baseline.track().id());
-                }else expression="(async()=>{const v=document.querySelector('video');if(!v||document.querySelector('.ad-showing,.ad-interrupting'))return false;"+action+"})()";
+                }else expression="(async()=>{"+YoutubeControls.JS+"const v=media;if(!v||document.querySelector('.ad-showing,.ad-interrupting'))return false;"+action+"})()";
                 JsonElement accepted=browser.evaluate(expression,true).toCompletableFuture().get(3,TimeUnit.SECONDS);
                 if(accepted==null||!accepted.isJsonPrimitive()||!accepted.getAsBoolean())throw new IllegalStateException("page rejected command");
                 awaiting=ticket;before=baseline;deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(6);
+                LOG.info("Shatsu command {} submitted",c.type());
                 result.complete(null);
-            }catch(Exception e){result.completeExceptionally(new IllegalStateException("command failed",e));}
+            }catch(Exception e){LOG.warn("Shatsu command {} failed: {}",ticket.command().type(),e.getClass().getSimpleName());result.completeExceptionally(new IllegalStateException("command failed",e));}
         });}catch(RejectedExecutionException e){result.completeExceptionally(e);}
         return result;
     }
