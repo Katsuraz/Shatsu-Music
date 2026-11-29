@@ -30,13 +30,16 @@ public final class SearchSelfTest {
         class Fake implements BrowserTransport{
             volatile boolean closed;String destination;int evaluations;
             public CompletionStage<Void> open(String u){destination=u;return CompletableFuture.completedFuture(null);}
-            public CompletionStage<JsonElement> evaluate(String s){evaluations++;return CompletableFuture.completedFuture(data);}
+            public CompletionStage<JsonElement> evaluate(String s){evaluations++;return CompletableFuture.completedFuture(s.equals(io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT)?JsonParser.parseString("{\"state\":\"GUEST\",\"name\":\"\",\"avatar\":\"\"}"):data);}
             public void close(){closed=true;}
         }
         Fake fake=new Fake();
         try(YoutubeMusicSearch search=new YoutubeMusicSearch(()->fake)){
             var result=search.search("Song").toCompletableFuture().get(3,TimeUnit.SECONDS);
             check(result.size()==2);check(fake.destination.endsWith("q=Song"));check(fake.evaluations==1);check(fake.closed);
+        }
+        Fake home=new Fake();try(YoutubeMusicSearch search=new YoutubeMusicSearch(()->home)){
+            check(search.home().toCompletableFuture().get(3,TimeUnit.SECONDS).size()==2);check(home.evaluations==2);check(home.closed);check(io.github.katsuraz.shatsu.browser.AccountProfile.view().state()==io.github.katsuraz.shatsu.browser.AccountProfile.State.GUEST);
         }
         check(io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId("https://music.youtube.com/watch?v=abcdefghijk").equals("abcdefghijk"));
         check(io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId("https://youtu.be/abcdefghijk").equals("abcdefghijk"));

@@ -114,7 +114,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
                     JsonElement value=b.evaluate(url.equals("https://music.youtube.com/explore")?TRENDING_SCRIPT:SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);
                     if(value!=null&&value.isJsonArray()){
                         List<Hit> parsed=parse(value);
-                        if(!parsed.isEmpty()||value.getAsJsonArray().isEmpty()){hits=parsed;try{io.github.katsuraz.shatsu.browser.AccountProfile.observe(b.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT).toCompletableFuture().get(2,TimeUnit.SECONDS));}catch(Exception ignored){}break;}
+                        if(!parsed.isEmpty()||value.getAsJsonArray().isEmpty()){hits=parsed;if(url.equals("https://music.youtube.com/")&&!result.isCancelled()){try{var account=b.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT).toCompletableFuture().get(2,TimeUnit.SECONDS);if(!result.isCancelled())io.github.katsuraz.shatsu.browser.AccountProfile.observe(account);}catch(Exception ignored){}}break;}
                     }
                 } catch(ExecutionException | TimeoutException transientFailure) {
                     // DevTools may be temporarily unavailable until the first page is ready.
