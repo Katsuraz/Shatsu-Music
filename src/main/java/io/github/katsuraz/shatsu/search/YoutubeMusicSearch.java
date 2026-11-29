@@ -28,11 +28,11 @@ public final class YoutubeMusicSearch implements MusicSearch {
             const flex=r.querySelectorAll('.flex-column');
             const detail=(sub?.textContent||flex[1]?.textContent||'').trim();
             const parts=detail.split(/[•·]/).map(s=>s.trim()).filter(Boolean);
-            const time=parts.find(s=>/^\d{1,3}:\d{2}(:\d{2})?$/.test(s));
+            const time=parts.find(s=>/^[0-9]{1,3}:[0-9]{2}(:[0-9]{2})?$/.test(s));
             const duration=time?time.split(':').reduce((n,s)=>n*60+Number(s),0)*1000:-1;
-            const artist=parts.find(s=>! /^(song|video|music video|\d{1,3}:\d{2}(:\d{2})?)$/i.test(s))||'';
+            const artist=parts.find(s=>! /^(song|video|music video|[0-9]{1,3}:[0-9]{2}(:[0-9]{2})?)$/i.test(s))||'';
             const artwork=r.querySelector('img')?.currentSrc||r.querySelector('img')?.src||'';
-            results.push({id,title,artist,duration,artwork,kind:parts.some(s=>/^video|music video$/i.test(s))?'VIDEO':'TRACK'});
+            results.push({id,title,artist,duration,artwork,kind:parts.some(s=>/^(video|music video)$/i.test(s))?'VIDEO':'TRACK'});
           }
           // An empty array is accepted only after a visible explicit empty-results state.
           const empty=[...document.querySelectorAll('ytmusic-message-renderer')].some(n=>/no results|couldn.t find/i.test(n.textContent||''));
@@ -74,9 +74,14 @@ public final class YoutubeMusicSearch implements MusicSearch {
             b.open(url).toCompletableFuture().get(25,TimeUnit.SECONDS);
             long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(15);
             while(System.nanoTime()<deadline && !result.isCancelled()){
-                JsonElement value=b.evaluate(SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);
-                if(value!=null&&value.isJsonArray()){
-                    hits=parse(value);break;
+                try {
+                    JsonElement value=b.evaluate(SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);
+                    if(value!=null&&value.isJsonArray()){
+                        List<Hit> parsed=parse(value);
+                        if(!parsed.isEmpty()||value.getAsJsonArray().isEmpty()){hits=parsed;break;}
+                    }
+                } catch(ExecutionException | TimeoutException transientFailure) {
+                    // DevTools may be temporarily unavailable until the first page is ready.
                 }
                 Thread.sleep(650);
             }

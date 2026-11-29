@@ -24,6 +24,7 @@ public final class SearchScreen extends Screen {
     private String notice="Search for a song, artist name, or music video.";
     private String selected="";
     private boolean searching,removed;
+    private final boolean mcefPresent=McefTransport.available();
     private int page, left, right, top, bottom, rowsY, pageSize;
     public SearchScreen(Screen parent,MusicSearch search,ProviderSession playback){
         super(Component.literal("Shatsu • Music search"));this.parent=parent;this.search=search;this.playback=playback;
@@ -35,10 +36,10 @@ public final class SearchScreen extends Screen {
         rowsY=top+94;pageSize=Math.max(1,(bottom-70-rowsY)/32);
         page=Math.min(page,Math.max(0,(results.size()-1)/pageSize));
         query=new EditBox(font,left+16,top+39,Math.max(35,panelWidth-103),21,Component.literal("Music search"));
-        query.setMaxLength(120);query.setValue(old);query.setBordered(false);addRenderableWidget(query);
+        query.setMaxLength(120);query.setValue(old);query.setBordered(false);query.setHint(Component.literal("Search songs or artists…"));addRenderableWidget(query);
         setInitialFocus(query);
     }
-    private boolean usable(){return McefTransport.available();}
+    private boolean usable(){return mcefPresent;}
     private void submit(){
         if(searching)return;
         if(!usable()){notice="Install MCEF Modern for Fabric 26.3 to search.";return;}
