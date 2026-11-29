@@ -1221,7 +1221,7 @@ public final class SearchScreen extends Screen {
         if(view.result().outcome()==PlaybackCoordinator.Outcome.PENDING)return true;
         int sx=left+17,sr=right-17,sy=seekY();
         if(sr>sx&&snap.track().durationMs()>0&&snap.capabilities().contains(Capability.SEEK)&&inside(x,y,sx,sy-4,sr,sy+6)){
-            seeking=true;seekGeneration=snap.generation();seekId=snap.track().id();seekDuration=snap.track().durationMs();seekAt(x);return true;
+            beginSeek(snap,x,left+17,right-17);return true;
         }
         return false;
     }
