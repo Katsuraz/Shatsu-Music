@@ -44,7 +44,7 @@ public final class ShatsuClient implements ClientModInitializer {
         var mini=new io.github.katsuraz.shatsu.ui.MiniPlayerHud(mc,playback,lyricDisplay);
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"mini_player"),mini::extract);
         var lyricsBox=new io.github.katsuraz.shatsu.ui.LyricsBoxHud(mc,playback,lyrics,lyricDisplay);
-        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"lyrics_box"),lyricsBox::extract);
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID,"lyrics_box"),lyricsBox::extract);
         YoutubeMusicSearch search=new YoutubeMusicSearch(()->new McefTransport(mc::execute));
         var discovery=new io.github.katsuraz.shatsu.search.DiscoveryService(new YoutubeMusicSearch(()->new McefTransport(mc::execute)),net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/artist-covers.json"));
         var sequence=new io.github.katsuraz.shatsu.core.PlaylistSequence(playback,t->playback.selectTrack("youtube_music",t.id(),()->new io.github.katsuraz.shatsu.providers.youtube.YoutubeMusicProvider(new McefTransport(mc::execute,protection),t.id(),acoustics)));
