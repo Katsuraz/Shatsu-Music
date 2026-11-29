@@ -14,7 +14,8 @@ public final class AccountProbe implements AutoCloseable {
     public synchronized boolean running(){return running;}
     public synchronized void refresh(boolean force){
         if(closed)return;long now=System.nanoTime();
-        if(!force&&(running||last!=0&&now-last<45_000_000_000L))return;
+        var p=AccountProfile.source(AccountProfile.Source.CATALOG);boolean complete=p.state()==AccountProfile.State.GUEST||p.state()==AccountProfile.State.SIGNED_IN&&!p.name().isBlank()&&!p.avatar().isBlank();
+        if(!force&&(running||last!=0&&now-last<(complete?180_000_000_000L:45_000_000_000L)))return;
         if(force&&running&&browser!=null){browser.close();browser=null;}
         long token=++serial,epoch=AccountProfile.epoch();last=now;running=true;
         try{worker.execute(()->run(token,epoch));}catch(RejectedExecutionException e){running=false;}

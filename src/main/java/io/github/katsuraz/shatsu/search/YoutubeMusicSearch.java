@@ -135,13 +135,15 @@ public final class YoutubeMusicSearch implements MusicSearch {
         if(!browseId(id))return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid browse id"));
         return start(id.startsWith("VL")?"https://music.youtube.com/playlist?list="+id.substring(2):"https://music.youtube.com/browse/"+id);
     }
+    private String activeDestination="";
     private CompletionStage<List<Hit>> start(String destination){
         if(closed)return CompletableFuture.failedFuture(new IllegalStateException("search unavailable"));
-        long revision=io.github.katsuraz.shatsu.browser.AccountProfile.revision();if(revision!=accountRevision){cache.clear();accountRevision=revision;}
+        long revision=io.github.katsuraz.shatsu.browser.AccountProfile.librarySession();if(revision!=accountRevision){cache.clear();accountRevision=revision;}
+        if(active!=null&&destination.equals(activeDestination)&&!active.isDone())return active;
         if(active!=null){active.cancel(false);if(browser!=null)browser.close();}
         var cached=cache.get(destination);if(cached!=null&&System.nanoTime()-cached.at()<120_000_000_000L){active=null;return CompletableFuture.completedFuture(cached.hits());}
         CompletableFuture<List<Hit>> result=new CompletableFuture<>();
-        active=result;
+        active=result;activeDestination=destination;
         try{worker.execute(()->run(destination,result));}
         catch(RejectedExecutionException e){active=null;result.completeExceptionally(e);}
         return result;
@@ -170,7 +172,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
                 } catch(ExecutionException | TimeoutException transientFailure) {
                     // DevTools may be temporarily unavailable until the first page is ready.
                 }
-                Thread.sleep(650);
+                Thread.sleep(category.equals("artist-image")?300:500);
             }
             if(hits==null)throw new TimeoutException("search results unavailable; retry");
         }catch(Exception e){error=e;}

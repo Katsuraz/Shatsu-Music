@@ -14,6 +14,10 @@ import net.minecraft.resources.Identifier;
 /** Per-screen bounded texture cache. Upload/release on the client thread only. */
 final class ArtworkTextures implements AutoCloseable {
     private static final AtomicLong IDS=new AtomicLong();
+    private static final io.github.katsuraz.shatsu.artwork.CoverCache DISK=new io.github.katsuraz.shatsu.artwork.CoverCache(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/covers"));
+    private static final LinkedHashMap<String,Artwork.Image> HOT=new LinkedHashMap<>(96,.75f,true);
+    private static synchronized Artwork.Image hot(String url){return HOT.get(url);}
+    private static synchronized void remember(String url,Artwork.Image image){HOT.put(url,image);while(HOT.size()>96)HOT.remove(HOT.keySet().iterator().next());}
     private final Minecraft mc;
     private final ThreadPoolExecutor workers=new ThreadPoolExecutor(3,3,0,TimeUnit.MILLISECONDS,
         new ArrayBlockingQueue<>(24),r->{Thread t=new Thread(r,"Shatsu artwork");t.setDaemon(true);return t;});
@@ -23,14 +27,17 @@ final class ArtworkTextures implements AutoCloseable {
     private boolean closed;
     private long generation;
     ArtworkTextures(Minecraft mc){this.mc=mc;}
-    void request(String raw){
+    void request(String raw){request(raw,false);}
+    void requestCover(String raw){request(raw,true);}
+    private void request(String raw,boolean catalogCover){
         String url=Artwork.allowed(raw);
         if(closed||url.isEmpty()||entries.containsKey(url)||pending.contains(url)||System.nanoTime()<failed.getOrDefault(url,0L)
             ||pending.size()>=24)return;
         long epoch=generation;pending.add(url);
+        if(catalogCover){Artwork.Image cached=hot(url);if(cached!=null){finish(url,epoch,cached);return;}}
         try{workers.execute(()->{
             Artwork.Image image=null;
-            try{image=Artwork.download(url);}catch(Exception ignored){}
+            try{if(catalogCover)image=DISK.get(url);if(image==null){image=Artwork.download(url);if(catalogCover)DISK.put(url,image);}if(catalogCover)remember(url,image);}catch(Exception ignored){}
             Artwork.Image completed=image;
             mc.execute(()->finish(url,epoch,completed));
         });}catch(RejectedExecutionException e){pending.remove(url);}

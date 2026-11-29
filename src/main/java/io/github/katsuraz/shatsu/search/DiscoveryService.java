@@ -17,14 +17,21 @@ public final class DiscoveryService implements AutoCloseable {
     private final YoutubeMusicSearch homeCatalog,personalCatalog,categoryCatalog,artistCatalog,artistCatalog2;
     private Shelf publicLoading;private long publicRequest;
     private final LinkedHashMap<String,String> artistImages=new LinkedHashMap<>(64,.75f,true);
+    public record ArtistImage(String url,long at){}
+    public record ArtistIndex(Map<String,ArtistImage> entries){public static boolean valid(ArtistIndex x){return x!=null&&x.entries()!=null&&x.entries().size()<=256&&x.entries().entrySet().stream().allMatch(e->e.getKey().matches("UC[A-Za-z0-9_-]{22}")&&e.getValue()!=null&&e.getValue().at()>0&&!io.github.katsuraz.shatsu.artwork.Artwork.allowed(e.getValue().url()).isBlank());}}
+    private final io.github.katsuraz.shatsu.settings.LocalState<ArtistIndex> artistState;
+    private final LinkedHashMap<String,ArtistImage> artistDisk=new LinkedHashMap<>();private boolean artistIndexLoaded;
+    private void loadArtistIndex(){if(artistState==null||artistIndexLoaded||!artistState.loaded())return;artistIndexLoaded=true;var index=artistState.value();if(index!=null){long now=System.currentTimeMillis();for(var e:index.entries().entrySet())if(now-e.getValue().at()<7L*86400000&&e.getValue().at()<=now){artistDisk.put(e.getKey(),e.getValue());artistImages.putIfAbsent(e.getKey(),e.getValue().url());}}}
+    private void persistArtist(String id,String url){if(artistState==null||!id.matches("UC[A-Za-z0-9_-]{22}")||io.github.katsuraz.shatsu.artwork.Artwork.allowed(url).isBlank())return;loadArtistIndex();if(!artistIndexLoaded||!artistState.ready())return;var old=artistDisk.get(id);if(old!=null&&old.url().equals(url)&&System.currentTimeMillis()-old.at()<86400000)return;artistDisk.remove(id);artistDisk.put(id,new ArtistImage(url,System.currentTimeMillis()));while(artistDisk.size()>256)artistDisk.remove(artistDisk.keySet().iterator().next());artistState.put(new ArtistIndex(Map.copyOf(artistDisk)));}
     private final Map<String,Long> artistFailures=new HashMap<>();private final Set<String> artistPending=new HashSet<>();private final Set<YoutubeMusicSearch> artistBusy=new HashSet<>();
     public synchronized boolean publicLoading(Shelf s){return s==Shelf.FOR_YOU?home.loading():publicLoading==s;}
-    private void rememberArtists(List<Hit> hits){for(Hit h:hits)if(h.kind()==Kind.ARTIST&&!h.artworkUrl().isBlank()){artistImages.put(h.id(),h.artworkUrl());artistFailures.remove(h.id());}while(artistImages.size()>256)artistImages.remove(artistImages.keySet().iterator().next());}
-    public synchronized String artistCover(String id){String known=artistImages.get(id);if(known!=null)return known;if(closed||artistPending.contains(id)||System.nanoTime()<artistFailures.getOrDefault(id,0L)||!id.matches("UC[A-Za-z0-9_-]{22}"))return "";
-        YoutubeMusicSearch worker=!artistBusy.contains(artistCatalog)?artistCatalog:!artistBusy.contains(artistCatalog2)?artistCatalog2:null;if(worker==null)return "";artistBusy.add(worker);artistPending.add(id);long epoch=accountEpoch;
-        worker.artistImage(id).whenComplete((image,e)->{synchronized(this){if(closed||epoch!=accountEpoch)return;artistBusy.remove(worker);artistPending.remove(id);if(e==null&&image!=null&&!image.isBlank()){artistImages.put(id,image);while(artistImages.size()>256)artistImages.remove(artistImages.keySet().iterator().next());}else{if(artistFailures.size()>256)artistFailures.clear();artistFailures.put(id,System.nanoTime()+45_000_000_000L);}}});return "";}
-    public synchronized void selectPublic(Shelf s){if(personal(s)||s==Shelf.FOR_YOU)return;if(publicLoading!=null&&publicLoading!=s){Shelf old=publicLoading;publicRequest++;publicLoading=null;requested.remove(old);sections.put(old,new Home(section(old).tracks(),false,false));if(old==Shelf.HITS)charts=new Home(charts.tracks(),false,false);if(old==Shelf.TRENDING)explore=new Home(explore.tracks(),false,false);categoryCatalog.invalidate();}refreshShelf(s);}
-    public synchronized void prefetchPublic(Shelf selected){if(closed||personal(selected))return;refreshHome();refreshShelf(selected);if(publicLoading!=null)return;for(Shelf s:new Shelf[]{Shelf.ARTISTS,Shelf.PLAYLISTS,Shelf.ALBUMS,Shelf.HITS,Shelf.TRENDING})if(!requested.containsKey(s)){refreshShelf(s);break;}}
+    private void rememberArtists(List<Hit> hits){rememberArtists(hits,false);}
+    private void rememberArtists(List<Hit> hits,boolean persist){loadArtistIndex();for(Hit h:hits)if(h.kind()==Kind.ARTIST&&!h.artworkUrl().isBlank()){artistImages.put(h.id(),h.artworkUrl());artistFailures.remove(h.id());if(persist)persistArtist(h.id(),h.artworkUrl());}while(artistImages.size()>256)artistImages.remove(artistImages.keySet().iterator().next());}
+    public synchronized String artistCover(String id){loadArtistIndex();String known=artistImages.get(id);if(known!=null)return known;if(closed||artistPending.contains(id)||System.nanoTime()<artistFailures.getOrDefault(id,0L)||!id.matches("UC[A-Za-z0-9_-]{22}"))return "";
+        boolean busy=home.loading()||publicLoading!=null||privateLoading!=null||accountProbe.running();YoutubeMusicSearch worker=!artistBusy.contains(artistCatalog)?artistCatalog:!busy&&!artistBusy.contains(artistCatalog2)?artistCatalog2:null;if(worker==null)return "";artistBusy.add(worker);artistPending.add(id);long epoch=accountEpoch;
+        worker.artistImage(id).whenComplete((image,e)->{synchronized(this){if(closed||epoch!=accountEpoch)return;artistBusy.remove(worker);artistPending.remove(id);if(e==null&&image!=null&&!image.isBlank()){artistImages.put(id,image);persistArtist(id,image);while(artistImages.size()>256)artistImages.remove(artistImages.keySet().iterator().next());}else{if(artistFailures.size()>256)artistFailures.clear();artistFailures.put(id,System.nanoTime()+45_000_000_000L);}}});return "";}
+    public synchronized void selectPublic(Shelf s){if(personal(s)||s==Shelf.FOR_YOU)return;if(!items(s,List.of()).isEmpty()){refreshShelf(s);return;}if(publicLoading!=null&&publicLoading!=s){Shelf old=publicLoading;publicRequest++;publicLoading=null;requested.remove(old);sections.put(old,new Home(section(old).tracks(),false,false));if(old==Shelf.HITS)charts=new Home(charts.tracks(),false,false);if(old==Shelf.TRENDING)explore=new Home(explore.tracks(),false,false);categoryCatalog.invalidate();}refreshShelf(s);}
+    public synchronized void prefetchPublic(Shelf selected){if(closed||personal(selected))return;refreshHome();refreshShelf(selected);if(publicLoading!=null||home.loading()||privateLoading!=null||accountProbe.running())return;for(Shelf s:new Shelf[]{Shelf.ARTISTS,Shelf.ALBUMS,Shelf.PLAYLISTS,Shelf.HITS,Shelf.TRENDING})if(!requested.containsKey(s)){refreshShelf(s);break;}}
     private final EnumMap<Shelf,Home> personalSections=new EnumMap<>(Shelf.class);
     private final EnumMap<Shelf,Long> personalRequested=new EnumMap<>(Shelf.class);
     private long privateSession=-1,privateRequest;
@@ -80,9 +87,10 @@ public final class DiscoveryService implements AutoCloseable {
             if(shelf==Shelf.HITS)chartFallback=false;if(shelf==Shelf.TRENDING)trendFallback=false;publicLoading=null;setPublic(shelf,empty?new Home(old.tracks(),false,true):new Home(List.copyOf(hits),false,false));
         }});
     }
-    private void setPublic(Shelf s,Home value){rememberArtists(value.tracks());if(s==Shelf.HITS)charts=value;else if(s==Shelf.TRENDING)explore=value;else sections.put(s,value);}
+    private void setPublic(Shelf s,Home value){rememberArtists(value.tracks(),true);if(s==Shelf.HITS)charts=value;else if(s==Shelf.TRENDING)explore=value;else sections.put(s,value);}
     private ScheduledFuture<?> pending;
-    public DiscoveryService(YoutubeMusicSearch catalog){homeCatalog=Objects.requireNonNull(catalog);personalCatalog=catalog.fork();categoryCatalog=catalog.fork();artistCatalog=catalog.fork();artistCatalog2=catalog.fork();accountProbe=catalog.newAccountProbe();worker.setRemoveOnCancelPolicy(true);}
+    public DiscoveryService(YoutubeMusicSearch catalog){this(catalog,null);}
+    public DiscoveryService(YoutubeMusicSearch catalog,java.nio.file.Path index){artistState=index==null?null:new io.github.katsuraz.shatsu.settings.LocalState<>(index,ArtistIndex.class,ArtistIndex::valid,1024*1024);homeCatalog=Objects.requireNonNull(catalog);personalCatalog=catalog.fork();categoryCatalog=catalog.fork();artistCatalog=catalog.fork();artistCatalog2=catalog.fork();accountProbe=catalog.newAccountProbe();worker.setRemoveOnCancelPolicy(true);}
     public Home home(){return home;}
     public Predictions predictions(){return predictions;}
     public boolean online(){return online;}
@@ -184,6 +192,17 @@ public final class DiscoveryService implements AutoCloseable {
         }
         return List.copyOf(out.values());
     }
+    public record HomeSection(String label,List<Hit> items){}
+    public synchronized List<HomeSection> homeSections(List<Hit> ranked,MusicLibrary.View library){return sectionsFor(ranked,library,items(Shelf.ARTISTS,List.of()),items(Shelf.ALBUMS,List.of()),items(Shelf.PLAYLISTS,List.of()),items(Shelf.HITS,List.of()),chartFallback);}
+    public static List<HomeSection> sectionsFor(List<Hit> ranked,MusicLibrary.View library,List<Hit> artists,List<Hit> albums,List<Hit> playlists,List<Hit> charts,boolean fallback){
+        var out=new ArrayList<HomeSection>();var recent=library.history().stream().map(e->hit(e.track())).filter(Objects::nonNull).toList();var favorite=library.favorites().reversed().stream().map(DiscoveryService::hit).filter(Objects::nonNull).toList();
+        var played=new HashSet<String>();for(Hit h:recent)played.add(h.id());var fresh=ranked.stream().filter(h->!played.contains(h.id())&&(h.kind()==Kind.TRACK||h.kind()==Kind.VIDEO||h.kind()==Kind.PLAYLIST)).toList();
+        addSection(out,"Recommended for you",fresh.isEmpty()?ranked:fresh,12);addSection(out,"Recently played",recent,12);addSection(out,"Saved songs",favorite,8);
+        var taste=new HashMap<String,Integer>();for(Hit h:recent)taste.merge(artistKey(h.artist()),1,Integer::sum);for(Hit h:favorite)taste.merge(artistKey(h.artist()),3,Integer::sum);
+        addSection(out,"Explore artists",artists.stream().sorted(Comparator.comparingInt((Hit h)->taste.getOrDefault(artistKey(h.title()),0)).reversed()).toList(),8);
+        addSection(out,"Explore albums",albums,8);addSection(out,"Playlists and mixes",playlists,8);addSection(out,fallback?"Popular music search":"Hits and charts",charts,8);return List.copyOf(out);
+    }
+    private static void addSection(List<HomeSection> out,String label,List<Hit> hits,int limit){var unique=new LinkedHashMap<String,Hit>();for(Hit h:hits){if(h!=null)unique.putIfAbsent(h.id(),h);if(unique.size()>=limit)break;}if(!unique.isEmpty())out.add(new HomeSection(label,List.copyOf(unique.values())));}
     public static List<Track> mixTracks(List<Hit> hits,String firstId,int limit){
         var tracks=new LinkedHashMap<String,Track>();for(Hit h:hits){if(h==null||!h.provider().equals("youtube_music")||!h.id().matches("[A-Za-z0-9_-]{11}")||h.title().isBlank()||h.kind()==Kind.ARTIST||h.kind()==Kind.ALBUM||h.kind()==Kind.PLAYLIST||h.id().equals(firstId))continue;tracks.putIfAbsent(h.id(),new Track(h.provider(),h.id(),h.title(),h.artist(),h.durationMs(),h.artworkUrl()));if(tracks.size()>=Math.max(1,Math.min(40,limit)))break;}return List.copyOf(tracks.values());}
     private static String artistKey(String artist){return java.text.Normalizer.normalize(artist,java.text.Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT);}
@@ -194,5 +213,5 @@ public final class DiscoveryService implements AutoCloseable {
     private static void add(Map<String,Hit> out,Hit h,String current){
         if(out.size()<50&&h!=null&&"youtube_music".equals(h.provider())&&(h.id().matches("[A-Za-z0-9_-]{11}")||YoutubeMusicSearch.browseId(h.id()))&&!h.id().equals(current))out.putIfAbsent(h.id(),h);
     }
-    @Override public synchronized void close(){closed=true;serial++;if(pending!=null)pending.cancel(true);worker.shutdownNow();accountProbe.close();personalCatalog.close();categoryCatalog.close();artistCatalog.close();artistCatalog2.close();homeCatalog.close();}
+    @Override public synchronized void close(){closed=true;serial++;if(pending!=null)pending.cancel(true);worker.shutdownNow();accountProbe.close();personalCatalog.close();categoryCatalog.close();artistCatalog.close();artistCatalog2.close();homeCatalog.close();if(artistState!=null)artistState.close();}
 }

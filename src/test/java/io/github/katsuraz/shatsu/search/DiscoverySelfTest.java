@@ -26,6 +26,7 @@ public final class DiscoverySelfTest {
         if(io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.PLAYBACK,JsonParser.parseString("{\"state\":\"SIGNED_IN\",\"name\":\"Example\",\"avatar\":\"\"}"),epoch))throw new AssertionError("stale account evidence");
         if(io.github.katsuraz.shatsu.browser.AccountProfile.source(io.github.katsuraz.shatsu.browser.AccountProfile.Source.PLAYBACK).state()!=io.github.katsuraz.shatsu.browser.AccountProfile.State.UNKNOWN)throw new AssertionError("unverified player");
         long session=io.github.katsuraz.shatsu.browser.AccountProfile.librarySession();io.github.katsuraz.shatsu.browser.AccountProfile.refreshRequested();if(io.github.katsuraz.shatsu.browser.AccountProfile.librarySession()<=session)throw new AssertionError("private collection generation");if(!DiscoveryService.personal(DiscoveryService.Shelf.MY_SONGS)||!DiscoveryService.personal(DiscoveryService.Shelf.SUBSCRIPTIONS))throw new AssertionError("personal categories");
+        var home=DiscoveryService.sectionsFor(List.of(h,h),v,List.of(),List.of(),List.of(),List.of(h),true);if(home.size()!=4||!home.getFirst().label().equals("Recommended for you")||home.getFirst().items().size()!=1||!home.get(1).label().equals("Recently played")||!home.getLast().label().equals("Popular music search"))throw new AssertionError("home sections and honest fallback");
         System.out.println("Shatsu discovery self-test passed");
     }
 }
