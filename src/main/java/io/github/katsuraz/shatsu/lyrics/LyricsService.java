@@ -60,17 +60,21 @@ public final class LyricsService implements AutoCloseable {
             try{
                 JsonObject o=candidate.getAsJsonObject();View result=match(t,o);if(result==null)continue;
                 double delta=Math.abs(o.get("duration").getAsDouble()*1000-t.durationMs());
-                if(best==null||result.state()==State.SYNCED&&best.state()!=State.SYNCED||result.state()==best.state()&&delta<distance){best=result;distance=delta;}
+                if(best==null||rank(result)>rank(best)||rank(result)==rank(best)&&delta<distance){best=result;distance=delta;}
             }catch(RuntimeException ignored){}
         }
         return best==null?empty(t,State.NOT_FOUND):best;
     }
+    private static int rank(View v){return v.state()==State.SYNCED?(LrcLyrics.hasWordSync(v.lines())?3:2):v.state()==State.PLAIN?1:0;}
     private static View match(Track t,JsonObject o){
         if(!norm(cleanTitle(str(o,"trackName"))).equals(norm(cleanTitle(t.title())))||
            !norm(cleanArtist(str(o,"artistName"))).equals(norm(cleanArtist(t.artist())))||
            Math.abs(o.get("duration").getAsDouble()*1000-t.durationMs())>2500)return null;
         if(o.has("instrumental")&&o.get("instrumental").getAsBoolean())return empty(t,State.INSTRUMENTAL);
-        var lines=LrcLyrics.parse(str(o,"syncedLyrics"));
+        var lines=List.<LrcLyrics.Line>of();
+        if(o.has("hasWordSync")&&o.get("hasWordSync").getAsBoolean())
+            lines=Lyricsfile.parse(str(o,"lyricsfile"),str(o,"trackName"),str(o,"artistName"),t.durationMs());
+        if(lines.isEmpty())lines=LrcLyrics.parse(str(o,"syncedLyrics"));
         if(!lines.isEmpty())return new View(key(t),State.SYNCED,lines,List.of());
         String plain=str(o,"plainLyrics");
         if(!plain.isBlank())return new View(key(t),State.PLAIN,List.of(),plain.lines().limit(1000).map(x->x.substring(0,Math.min(600,x.length()))).toList());

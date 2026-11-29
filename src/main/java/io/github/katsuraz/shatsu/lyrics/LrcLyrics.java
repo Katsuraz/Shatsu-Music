@@ -4,7 +4,11 @@ import java.util.*;
 import java.util.regex.*;
 
 public final class LrcLyrics {
-    public record Line(long atMs,String text){}
+    public record Word(long atMs,long endMs,String text){}
+    public record Line(long atMs,String text,List<Word> words){
+        public Line(long atMs,String text){this(atMs,text,List.of());}
+        public Line{words=List.copyOf(words);}
+    }
     private static final Pattern TIME=Pattern.compile("\\[(\\d{1,3}):(\\d{2})(?:[.:](\\d{1,3}))?\\]");
     private static final Pattern OFFSET=Pattern.compile("(?im)^\\[offset:([+-]?\\d{1,6})\\]\\s*$");
     private LrcLyrics(){}
@@ -26,6 +30,17 @@ public final class LrcLyrics {
         }
         lines.sort(Comparator.comparingLong(Line::atMs));
         return List.copyOf(lines);
+    }
+    public static boolean hasWordSync(List<Line> lines){return lines.stream().anyMatch(line->!line.words().isEmpty());}
+    public static String prefix(String visible,List<Line> lines,int index,long position){
+        if(index<0||index>=lines.size())return "";
+        Line line=lines.get(index);
+        if(line.words().isEmpty())return estimatedPrefix(visible,lines,index,position);
+        StringBuilder prefix=new StringBuilder();
+        for(Word w:line.words()){if(position<w.atMs())break;prefix.append(w.text());}
+        int length=0,max=Math.min(prefix.length(),visible.length());while(length<max&&prefix.charAt(length)==visible.charAt(length))length++;
+        if(length>0&&Character.isHighSurrogate(visible.charAt(length-1)))length--;
+        return visible.substring(0,length);
     }
     /** Estimated word progress only; never claim provider-supplied word timestamps. */
     public static String estimatedPrefix(String text,List<Line> lines,int index,long position){
