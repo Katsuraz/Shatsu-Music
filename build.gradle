@@ -110,3 +110,10 @@ tasks.register('volumeSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.core.VolumeSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('volumeSelfTest') }
+
+tasks.register('displaySelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.lyrics.DisplaySelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('displaySelfTest') }

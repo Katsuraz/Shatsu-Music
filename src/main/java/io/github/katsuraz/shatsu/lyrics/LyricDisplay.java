@@ -1,12 +1,35 @@
 package io.github.katsuraz.shatsu.lyrics;
 
-/** Shared session display settings; UI and HUD use the same manual offset. */
+/** Shared session appearance; shader-safe HUD remains available in every mode. */
 public final class LyricDisplay {
-    private boolean enabled=true;
-    private int offset;
+    public enum Mode { HUD, SKY }
+    private static final int[] COLORS={0xc39aff,0x89e3ff,0xffffff,0xffc18b,0x9be4ac};
+    private static final String[] NAMES={"Lavender","Ice","White","Amber","Mint"};
+    private volatile boolean enabled=true,shaderActive,shaderFallback=true;
+    private volatile Mode mode=Mode.HUD;
+    private volatile int offset,color,size=1,height=1;
     public boolean enabled(){return enabled;}
     public void toggle(){enabled=!enabled;}
+    public Mode mode(){return mode;}
+    public void cycleMode(){mode=mode==Mode.HUD?Mode.SKY:Mode.HUD;}
+    public boolean sky(){return enabled&&mode==Mode.SKY&&!(shaderActive&&shaderFallback);}
+    public boolean hud(){return enabled&&!sky();}
+    public boolean fallback(){return mode==Mode.SKY&&shaderActive&&shaderFallback;}
+    public boolean shaderFallback(){return shaderFallback;}
+    public void toggleShaderFallback(){shaderFallback=!shaderFallback;}
+    public void shaderActive(boolean value){shaderActive=value;}
     public int offset(){return offset;}
     public void adjust(int delta){offset=Math.max(-10000,Math.min(10000,offset+delta));}
     public void reset(){offset=0;}
+    public int color(){return COLORS[color];}
+    public String colorName(){return NAMES[color];}
+    public void cycleColor(){color=(color+1)%COLORS.length;}
+    public int size(){return size;}
+    public String sizeName(){return switch(size){case 0->"Small";case 2->"Large";default->"Medium";};}
+    public float scale(){return switch(size){case 0->.78f;case 2->1.28f;default->1f;};}
+    public void cycleSize(){size=(size+1)%3;}
+    public int height(){return height;}
+    public String heightName(){return switch(height){case 0->"Low";case 2->"High";default->"Mid";};}
+    public double elevation(){return switch(height){case 0->.12;case 2->.36;default->.24;};}
+    public void cycleHeight(){height=(height+1)%3;}
 }

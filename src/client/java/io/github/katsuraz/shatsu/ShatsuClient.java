@@ -32,12 +32,16 @@ public final class ShatsuClient implements ClientModInitializer {
         var protection=new io.github.katsuraz.shatsu.browser.AdProtection();
         Minecraft mc=Minecraft.getInstance();
         var hud=new io.github.katsuraz.shatsu.ui.LyricsHud(mc,playback,lyrics,lyricDisplay);
+        var sky=new io.github.katsuraz.shatsu.ui.SkyLyrics(mc,playback,lyrics,lyricDisplay);
+        var shader=new io.github.katsuraz.shatsu.ui.ShaderStatus();
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(sky::submit);
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"lyrics"),hud::extract);
         YoutubeMusicSearch search=new YoutubeMusicSearch(()->new McefTransport(mc::execute));
         var discovery=new io.github.katsuraz.shatsu.search.DiscoveryService(new YoutubeMusicSearch(()->new McefTransport(mc::execute)));
         ClientTickEvents.END_CLIENT_TICK.register(game->{
             var snapshot=playback.view().snapshot();library.observe(snapshot);lyrics.observe(snapshot);
             while(hudToggle.consumeClick())lyricDisplay.toggle();
+            lyricDisplay.shaderActive(shader.active());sky.update();
             while(open.consumeClick()){
                 if(game.gui.screen() instanceof SearchScreen s)s.onClose();
                 else game.gui.setScreen(new SearchScreen(game.gui.screen(),search,playback,protection,library,lyrics,discovery,lyricDisplay));
