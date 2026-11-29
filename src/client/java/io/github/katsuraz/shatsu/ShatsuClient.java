@@ -32,6 +32,7 @@ public final class ShatsuClient implements ClientModInitializer {
         io.github.katsuraz.shatsu.api.NowPlaying.bind(playback);
         var lyricDisplay=new io.github.katsuraz.shatsu.lyrics.LyricDisplay();
         var acoustics=new io.github.katsuraz.shatsu.audio.AcousticProfile();
+        acoustics.mediaCompatibility(net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("kangetsulyrics"));
         var physics=new io.github.katsuraz.shatsu.audio.PhysicsSampler();
         var lyrics=new io.github.katsuraz.shatsu.lyrics.LyricsService(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/lyrics"));
         var library=new io.github.katsuraz.shatsu.library.MusicLibrary(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/library.json"));

@@ -18,10 +18,22 @@ public final class DiscoveryService implements AutoCloseable {
     private final ScheduledThreadPoolExecutor worker=new ScheduledThreadPoolExecutor(1,r->{Thread t=new Thread(r,"Shatsu suggestions");t.setDaemon(true);return t;});
     private final LinkedHashMap<String,List<String>> cache=new LinkedHashMap<>(32,.75f,true);
     private final ArrayDeque<String> recent=new ArrayDeque<>();
-    private volatile Home home=new Home(List.of(),false,false);
+    private volatile Home home=new Home(List.of(),false,false),charts=new Home(List.of(),false,false),explore=new Home(List.of(),false,false);
+    public Home charts(){return charts;}public Home explore(){return explore;}
+    public enum Shelf { FOR_YOU, ARTISTS, PLAYLISTS, HITS, TRENDING, ALBUMS }
+    public static List<Hit> shelf(Shelf shelf,List<Hit> ranked,List<Hit> provider,List<Hit> charts,List<Hit> explore){
+        var out=new LinkedHashMap<String,Hit>();if(shelf==Shelf.FOR_YOU)return ranked;
+        List<Hit> source=shelf==Shelf.HITS?charts:shelf==Shelf.TRENDING?explore:java.util.stream.Stream.of(provider,charts,explore).flatMap(List::stream).toList();
+        for(Hit h:source){boolean include=switch(shelf){case ARTISTS->h.kind()==Kind.ARTIST;case PLAYLISTS->h.kind()==Kind.PLAYLIST;case ALBUMS->h.kind()==Kind.ALBUM;case HITS,TRENDING->h.kind()==Kind.TRACK||h.kind()==Kind.VIDEO||h.kind()==Kind.PLAYLIST;default->false;};if(include)out.putIfAbsent(h.id(),h);if(out.size()>=50)break;}return List.copyOf(out.values());
+    }
     private volatile Predictions predictions=new Predictions("",List.of());
     private volatile boolean online=true;
-    private boolean closed;private long lastHome,serial;
+    private boolean closed;private long lastHome,serial,lastCharts,lastExplore;
+    public synchronized void refreshShelf(Shelf shelf){
+        if(closed)return;long now=System.nanoTime();if(home.loading()||charts.loading()||explore.loading())return;
+        if(shelf==Shelf.HITS&&(lastCharts==0||now-lastCharts>(charts.unavailable()?30_000_000_000L:300_000_000_000L))){lastCharts=now;charts=new Home(charts.tracks(),true,false);homeCatalog.charts().whenComplete((hits,e)->{synchronized(this){if(!closed)charts=e==null?new Home(List.copyOf(hits),false,false):new Home(charts.tracks(),false,true);}});}
+        else if(shelf==Shelf.TRENDING&&(lastExplore==0||now-lastExplore>(explore.unavailable()?30_000_000_000L:300_000_000_000L))){lastExplore=now;explore=new Home(explore.tracks(),true,false);homeCatalog.explore().whenComplete((hits,e)->{synchronized(this){if(!closed)explore=e==null?new Home(List.copyOf(hits),false,false):new Home(explore.tracks(),false,true);}});}
+    }
     private ScheduledFuture<?> pending;
     public DiscoveryService(YoutubeMusicSearch catalog){homeCatalog=Objects.requireNonNull(catalog);worker.setRemoveOnCancelPolicy(true);}
     public Home home(){return home;}
@@ -30,7 +42,7 @@ public final class DiscoveryService implements AutoCloseable {
     public synchronized void setOnline(boolean value){online=value;serial++;if(pending!=null)pending.cancel(true);predictions=new Predictions("",List.of());}
     public synchronized void refreshHome(){
         long now=System.nanoTime();
-        if(closed||home.loading()||lastHome!=0&&now-lastHome<(home.unavailable()?30_000_000_000L:300_000_000_000L))return;
+        if(closed||home.loading()||charts.loading()||explore.loading()||lastHome!=0&&now-lastHome<(home.unavailable()?30_000_000_000L:300_000_000_000L))return;
         lastHome=now;home=new Home(home.tracks(),true,false);
         homeCatalog.home().whenComplete((hits,e)->{
             synchronized(this){if(!closed)home=e==null?new Home(List.copyOf(hits),false,false):new Home(home.tracks(),false,true);}

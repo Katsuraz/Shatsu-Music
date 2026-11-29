@@ -18,6 +18,9 @@ public final class DiscoverySelfTest {
         if(!list.equals(List.of(h)))throw new AssertionError("exclude current and duplicates");
         if(!DiscoveryService.rank("bey song",List.of("Beyoncé new song","Other"),8).equals(List.of("Beyoncé new song")))throw new AssertionError("multi token predictions");
         var mix=DiscoveryService.mixTracks(List.of(h,h),t.id(),20);if(mix.size()!=1||!mix.getFirst().id().equals(h.id()))throw new AssertionError("recommended queue");
+        if(!DiscoveryService.shelf(DiscoveryService.Shelf.HITS,List.of(),List.of(),List.of(h,h),List.of()).equals(List.of(h)))throw new AssertionError("chart category");
+        if(!DiscoveryService.shelf(DiscoveryService.Shelf.ARTISTS,List.of(),List.of(h),List.of(),List.of()).isEmpty())throw new AssertionError("artist category excludes songs");
+        io.github.katsuraz.shatsu.browser.AccountProfile.observe(JsonParser.parseString("{\"state\":\"SIGNED_IN\",\"name\":\"Example\",\"avatar\":\"\"}"));if(io.github.katsuraz.shatsu.browser.AccountProfile.view().state()!=io.github.katsuraz.shatsu.browser.AccountProfile.State.SIGNED_IN)throw new AssertionError("account evidence");
         System.out.println("Shatsu discovery self-test passed");
     }
 }

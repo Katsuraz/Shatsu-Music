@@ -54,7 +54,7 @@ public final class BrowserWindow extends Screen {
     }
     private void fail(){opening=false;failed=true;status="Browser unavailable • return to Shatsu";pageFocus(false);dispose();}
     private void dispose(){if(audioUpdates!=null){audioUpdates.close();audioUpdates=null;}browser=null;cef=null;var t=transport;transport=null;if(t!=null)t.close();}
-    @Override public void tick(){super.tick();long now=System.nanoTime();if(browser!=null&&transport!=null&&now-lastProbe>=2_000_000_000L){lastProbe=now;transport.evaluate("true").exceptionally(e->null);}}
+    @Override public void tick(){super.tick();long now=System.nanoTime();if(browser!=null&&transport!=null&&now-lastProbe>=2_000_000_000L){lastProbe=now;transport.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT).thenAccept(io.github.katsuraz.shatsu.browser.AccountProfile::observe).exceptionally(e->null);}}
     private static boolean match(Class<?>[] types,Object[] args){
         if(types.length!=args.length)return false;
         for(int i=0;i<args.length;i++){

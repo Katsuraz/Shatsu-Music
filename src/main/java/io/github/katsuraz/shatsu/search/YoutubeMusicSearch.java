@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 public final class YoutubeMusicSearch implements MusicSearch {
     static final String SCRIPT = """
         (()=>{
-          if(document.readyState==='loading'||!(location.pathname==='/search'||location.pathname==='/'||location.pathname.startsWith('/browse/')||location.pathname==='/playlist'))return null;
+          if(document.readyState==='loading'||!(location.pathname==='/search'||location.pathname==='/'||location.pathname.startsWith('/browse/')||location.pathname==='/playlist'||location.pathname==='/explore'))return null;
           const rows=[...document.querySelectorAll('ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer,ytmusic-card-shelf-renderer')];
           const results=[];
           for(const r of rows.slice(0,100)){
@@ -74,6 +74,8 @@ public final class YoutubeMusicSearch implements MusicSearch {
         return start(destination);
     }
     public synchronized CompletionStage<List<Hit>> home(){return start("https://music.youtube.com/");}
+    public synchronized CompletionStage<List<Hit>> charts(){return start("https://music.youtube.com/browse/FEmusic_charts");}
+    public synchronized CompletionStage<List<Hit>> explore(){return start("https://music.youtube.com/explore");}
     static boolean browseId(String id){return id!=null&&(id.matches("UC[A-Za-z0-9_-]{22}")||id.matches("MPREb_[A-Za-z0-9_-]{3,100}")||id.matches("VL[A-Za-z0-9_-]{10,120}"));}
     @Override public synchronized CompletionStage<List<Hit>> browse(String id){
         if(!browseId(id))return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid browse id"));
@@ -105,7 +107,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
                     JsonElement value=b.evaluate(SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);
                     if(value!=null&&value.isJsonArray()){
                         List<Hit> parsed=parse(value);
-                        if(!parsed.isEmpty()||value.getAsJsonArray().isEmpty()){hits=parsed;break;}
+                        if(!parsed.isEmpty()||value.getAsJsonArray().isEmpty()){hits=parsed;try{io.github.katsuraz.shatsu.browser.AccountProfile.observe(b.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT).toCompletableFuture().get(2,TimeUnit.SECONDS));}catch(Exception ignored){}break;}
                     }
                 } catch(ExecutionException | TimeoutException transientFailure) {
                     // DevTools may be temporarily unavailable until the first page is ready.
