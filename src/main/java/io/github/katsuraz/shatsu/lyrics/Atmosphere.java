@@ -4,11 +4,13 @@ public final class Atmosphere {
     public static final String[] PARTICLES={"Off","Auto","Sakura","Autumn","Snow","Fireflies","Celestial","Ocean"};
     public static final String[] QUALITY={"Low","Balanced","Cinematic"};
     public static final String[] TARGETS={"Accent","Background","Text","Gradient end"};
-    public record Preferences(boolean startup,boolean worldOnly,boolean restartSong,int particles,int quality,Integer density,Integer speed,Integer transparency,Integer gloss,boolean adaptiveFont,boolean adaptiveColor,int textColor,int shadow,int gradientEnd,boolean gradient,int angle,boolean animateGradient){}
-    private boolean startup,worldOnly,restartSong,adaptiveFont,adaptiveColor,gradient,animateGradient;
+    public record Preferences(boolean startup,boolean worldOnly,boolean restartSong,int particles,int quality,Integer density,Integer speed,Integer transparency,Integer gloss,boolean adaptiveFont,boolean adaptiveColor,int textColor,int shadow,int gradientEnd,boolean gradient,int angle,boolean animateGradient,boolean albumTheme){
+        public Preferences(boolean startup,boolean worldOnly,boolean restartSong,int particles,int quality,Integer density,Integer speed,Integer transparency,Integer gloss,boolean adaptiveFont,boolean adaptiveColor,int textColor,int shadow,int gradientEnd,boolean gradient,int angle,boolean animateGradient){this(startup,worldOnly,restartSong,particles,quality,density,speed,transparency,gloss,adaptiveFont,adaptiveColor,textColor,shadow,gradientEnd,gradient,angle,animateGradient,false);}
+    }
+    private boolean startup,worldOnly,restartSong,adaptiveFont,adaptiveColor,gradient,animateGradient,albumTheme;
     private int particles,quality=1,density=55,speed=50,transparency=25,gloss=65,textColor,shadow,gradientEnd=0xffaebaf8,angle=135;
-    public Preferences preferences(){return new Preferences(startup,worldOnly,restartSong,particles,quality,density,speed,transparency,gloss,adaptiveFont,adaptiveColor,textColor,shadow,gradientEnd,gradient,angle,animateGradient);}
-    public void restore(Preferences p){if(p==null)return;startup=p.startup();worldOnly=p.worldOnly();restartSong=p.restartSong();particles=clamp(p.particles(),0,7);quality=clamp(p.quality(),0,2);density=percent(p.density(),55);speed=percent(p.speed(),50);transparency=percent(p.transparency(),25);gloss=percent(p.gloss(),65);adaptiveFont=p.adaptiveFont();adaptiveColor=p.adaptiveColor();textColor=p.textColor()==0?0:0xff000000|p.textColor();shadow=clamp(p.shadow(),0,3);gradientEnd=p.gradientEnd()==0?0xffaebaf8:0xff000000|p.gradientEnd();gradient=p.gradient();angle=clamp(p.angle(),0,360);animateGradient=p.animateGradient();}
+    public Preferences preferences(){return new Preferences(startup,worldOnly,restartSong,particles,quality,density,speed,transparency,gloss,adaptiveFont,adaptiveColor,textColor,shadow,gradientEnd,gradient,angle,animateGradient,albumTheme);}
+    public void restore(Preferences p){if(p==null)return;startup=p.startup();worldOnly=p.worldOnly();restartSong=p.restartSong();particles=clamp(p.particles(),0,7);quality=clamp(p.quality(),0,2);density=percent(p.density(),55);speed=percent(p.speed(),50);transparency=percent(p.transparency(),25);gloss=percent(p.gloss(),65);adaptiveFont=p.adaptiveFont();adaptiveColor=p.adaptiveColor();textColor=p.textColor()==0?0:0xff000000|p.textColor();shadow=clamp(p.shadow(),0,3);gradientEnd=p.gradientEnd()==0?0xffaebaf8:0xff000000|p.gradientEnd();gradient=p.gradient();angle=clamp(p.angle(),0,360);animateGradient=p.animateGradient();albumTheme=p.albumTheme();}
     private static int percent(Integer n,int d){return n==null?d:clamp(n,0,100);}
     public static int clamp(int n,int l,int r){return Math.max(l,Math.min(r,n));}
     public boolean startup(){return startup;}public void toggleStartup(){startup=!startup;}
@@ -19,6 +21,7 @@ public final class Atmosphere {
     public int density(){return density;}public int speed(){return speed;}public int transparency(){return transparency;}public int gloss(){return gloss;}
     public void density(int n){density=clamp(n,0,100);}public void speed(int n){speed=clamp(n,0,100);}public void transparency(int n){transparency=clamp(n,0,100);}public void gloss(int n){gloss=clamp(n,0,100);}
     public boolean adaptiveFont(){return adaptiveFont;}public void toggleAdaptiveFont(){adaptiveFont=!adaptiveFont;}
+    public boolean albumTheme(){return albumTheme;}public void toggleAlbumTheme(){albumTheme=!albumTheme;}
     public boolean adaptiveColor(){return adaptiveColor;}public void toggleAdaptiveColor(){adaptiveColor=!adaptiveColor;}
     public int textColor(){return textColor;}public void textColor(int c){textColor=0xff000000|c;adaptiveColor=false;}public void resetText(){textColor=0;adaptiveColor=false;}
     public int shadow(){return shadow;}public void cycleShadow(){shadow=(shadow+1)%4;}

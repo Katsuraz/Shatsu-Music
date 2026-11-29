@@ -8,7 +8,12 @@ public final class SettingsSelfTest {
         var defaults=new SettingsStore.Settings(1,d.preferences(),true,true,a.preset());
         Path dir=Files.createTempDirectory("shatsu-settings"),file=dir.resolve("settings.json");
         try{
-            d.cycleMode();d.cycleColor();d.adjust(300);
+            d.cycleMode();d.cycleColor();d.adjust(300);d.atmosphere().toggleAlbumTheme();
+            var red=io.github.katsuraz.shatsu.artwork.AlbumPalette.extract(new int[]{0xffff0000,0xffff0000,0xff0000ff});
+            var gray=io.github.katsuraz.shatsu.artwork.AlbumPalette.extract(new int[]{0xffffffff,0xff000000});
+            if(red==null||gray==null||red.background()==red.end()||red.accent()==gray.accent()||io.github.katsuraz.shatsu.artwork.AlbumPalette.extract(new int[]{0})!=null)throw new AssertionError("album palette");
+            int ink=io.github.katsuraz.shatsu.artwork.AlbumPalette.ink(0xff202020,red.accent(),red.background(),red.end());
+            if(io.github.katsuraz.shatsu.artwork.AlbumPalette.contrast(ink,red.background())<4.5||io.github.katsuraz.shatsu.artwork.AlbumPalette.contrast(ink,red.end())<4.5)throw new AssertionError("album contrast");
             var saved=new SettingsStore.Settings(1,d.preferences(),false,false,AcousticProfile.Preset.BALANCED,true);
             try(var s=new SettingsStore(file)){if(!s.load(defaults).equals(defaults))throw new AssertionError("defaults");s.observe(saved);}
             try(var s=new SettingsStore(file)){if(!s.load(defaults).equals(saved))throw new AssertionError("roundtrip");}

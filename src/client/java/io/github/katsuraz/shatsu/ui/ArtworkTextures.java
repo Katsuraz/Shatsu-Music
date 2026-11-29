@@ -21,7 +21,7 @@ final class ArtworkTextures implements AutoCloseable {
     private final Minecraft mc;
     private final ThreadPoolExecutor workers=new ThreadPoolExecutor(3,3,0,TimeUnit.MILLISECONDS,
         new ArrayBlockingQueue<>(24),r->{Thread t=new Thread(r,"Shatsu artwork");t.setDaemon(true);return t;});
-    private record Entry(Identifier id,int accent){}
+    private record Entry(Identifier id,int accent,io.github.katsuraz.shatsu.artwork.AlbumPalette palette){}
     private final LinkedHashMap<String,Entry> entries=new LinkedHashMap<>(64,.75f,true);
     private final Set<String> pending=new HashSet<>();private final Map<String,Long> failed=new HashMap<>();
     private boolean closed;
@@ -56,7 +56,7 @@ final class ArtworkTextures implements AutoCloseable {
             texture=new DynamicTexture(()->"Shatsu artwork",nativeImage);
             nativeImage=null; // ownership transferred to texture
             mc.getTextureManager().register(id,texture);
-            entries.put(url,new Entry(id,image.accent()));while(entries.size()>128){var first=entries.entrySet().iterator().next();mc.getTextureManager().release(first.getValue().id());entries.remove(first.getKey());}
+            entries.put(url,new Entry(id,image.accent(),io.github.katsuraz.shatsu.artwork.AlbumPalette.extract(pixels)));while(entries.size()>128){var first=entries.entrySet().iterator().next();mc.getTextureManager().release(first.getValue().id());entries.remove(first.getKey());}
         }catch(RuntimeException|LinkageError e){
             if(texture!=null)texture.close();else if(nativeImage!=null)nativeImage.close();
             if(failed.size()>=128)failed.clear();failed.put(url,System.nanoTime()+30_000_000_000L);
@@ -70,6 +70,7 @@ final class ArtworkTextures implements AutoCloseable {
         g.blit(RenderPipelines.GUI_TEXTURED,e.id(),x,y,0f,0f,size,size,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,(Math.max(0,Math.min(255,alpha))<<24)|0xffffff);
         return true;
     }
+    io.github.katsuraz.shatsu.artwork.AlbumPalette palette(String url){Entry e=entries.get(url);return e==null?null:e.palette();}
     int accent(String url){Entry e=entries.get(url);return e==null?0xffb89be6:e.accent();}
     void clear(){
         generation++;workers.getQueue().clear();pending.clear();failed.clear();
