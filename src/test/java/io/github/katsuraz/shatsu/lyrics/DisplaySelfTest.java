@@ -12,6 +12,9 @@ public final class DisplaySelfTest {
         if(!restored.hud()||!restored.spatial().enabled()||restored.spatial().distance()!=42||restored.hudHeader()!=1||restored.lyricArt()!=1||restored.artPixels()!=20)throw new AssertionError("appearance persistence");
         var old=new LyricDisplay();old.restore(new LyricDisplay.Preferences(true,LyricDisplay.Mode.SKY,0,0,1,1,true));
         if(!old.hud()||!old.spatial().enabled())throw new AssertionError("legacy sky migration");
+        var sp=restored.spatial();for(int i=0;i<SpatialDesign.PRESETS.length;i++){sp.selectPreset(i);var copy=new SpatialSettings();copy.restore(sp.preferences());if(!copy.preferences().equals(sp.preferences()))throw new AssertionError("preset persistence");}
+        for(int i=0;i<SpatialDesign.PLACEMENTS.length;i++){var point=SpatialDesign.point(i,2,5,1,42);if(!Double.isFinite(point.angle())||point.distance()<=0)throw new AssertionError("placement");}
+        if(SpatialDesign.words("one two three four",3).size()!=3||SpatialDesign.ease(0,0)!=0||SpatialDesign.ease(1,3)!=1)throw new AssertionError("design math");
         System.out.println("Shatsu display self-test passed");
     }
 }

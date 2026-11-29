@@ -56,31 +56,73 @@ public final class SkyLyrics {
         if(f==null||failed||!display.sky()){anchored=false;return;}
         float length=(float)Math.hypot(forward.x,forward.z);
         var sp=display.spatial();
-        if(length>.08f&&(!sp.fixed()||!anchored)){headingX=forward.x/length;headingZ=forward.z/length;anchored=true;}
-        float distance=sp.distance();double angle=sp.heading();double hx=headingX*Math.cos(angle)-headingZ*Math.sin(angle),hz=headingX*Math.sin(angle)+headingZ*Math.cos(angle);
-        PoseStack pose=context.poseStack();
-        pose.pushPose();
+        if(length>.08f&&(!sp.headingLocked()||!anchored)){headingX=forward.x/length;headingZ=forward.z/length;anchored=true;}
+        double phase=(System.nanoTime()-lineChanged)/1e9;
+        boolean animate=display.animate()&&sp.motion()!=1&&sp.visualMotion()!=1;
+        double progress=animate?SpatialDesign.ease(phase*2.7,sp.curve()):1;
+        int p=sp.placement(),layout=sp.layout();
+        boolean distributed=p==2||p==3||p==4||p==9;
+        var parts=distributed||layout!=0?SpatialDesign.words(f.line(),display.lightweight()?6:12):java.util.List.of(f.line());
+        int prefixLen=f.prefix().length(),consumed=0;
         try{
-            pose.translate((hx-hz*sp.lateral())*distance,distance*f.elevation(),(hz+hx*sp.lateral())*distance);
-            // Billboard follows the viewing orientation without touching the sky render pass.
-            pose.mulPose(new Matrix4f(inverse).m30(0).m31(0).m32(0));
-            float size=.075f*f.scale();
-            pose.scale(size,-size,size);
-            double t=display.animate()&&sp.motion()!=1?Math.max(0,Math.min(1,(System.nanoTime()-lineChanged)/(double)display.transitionNanos())):1;
-            float shift=(float)((1-t)*(sp.motion()==2?9:5));
-            float x=aligned(f.line(),sp.alignment());int aBase=sp.alpha()<<24;
-            var queue=context.submitNodeCollector();
-            text(queue,pose,f.line(),x,shift,aBase|0xeee6fb,sp.shadow(),sp.through());
-            if(t<.85&&!previousLine.isBlank()){int a=Math.max(8,(int)(sp.alpha()*.59*(1-t)));text(queue,pose,previousLine,aligned(previousLine,sp.alignment()),-sp.spacing()-(float)t*5,(a<<24)|0xb4a3c8,sp.shadow(),sp.through());}
-            if(!f.prefix().isEmpty()){
-                pose.pushPose();
-                try{pose.translate(0f,0f,.02f);text(queue,pose,f.prefix(),x,shift,aBase|f.color(),false,sp.through());}
-                finally{pose.popPose();}
+            for(int i=0;i<parts.size();i++){
+                String word=parts.get(i);int n=word.length();
+                String lit=word.substring(0,Math.min(n,Math.max(0,prefixLen-consumed)));consumed+=n+1;
+                var point=SpatialDesign.point(p,i,parts.size(),animate?phase:0,lastLine.hashCode());
+                double u=parts.size()<=1?0:i/(double)(parts.size()-1)-.5;
+                double a=sp.heading()+point.angle()*sp.spread();
+                double hx=headingX*Math.cos(a)-headingZ*Math.sin(a),hz=headingX*Math.sin(a)+headingZ*Math.cos(a);
+                double distance=sp.distance()*point.distance();
+                double lateral=sp.lateral()+(distributed?0:layout==1||layout==2?u*.55*sp.spread():layout==3?Math.sin(i*2.4)*.23:layout==5?(i%3-1)*.2:0);
+                double elevation=f.elevation()+point.elevation()+(layout==4?(i-(parts.size()-1)/2.0)*-.055:layout==5?-(i/3)*.09:layout==3?Math.cos(i*2.7)*.14:0);
+                if(p==5)elevation=-.12;
+                if(p==11&&mc.player!=null&&mc.player.isUnderWater())elevation=-.04;
+                PoseStack pose=context.poseStack();pose.pushPose();
+                try{
+                    pose.translate((hx-hz*lateral)*distance,distance*elevation,(hz+hx*lateral)*distance);
+                    if(p==5){pose.mulPose(new Matrix4f().rotateY((float)Math.atan2(-hx,-hz)).rotateX((float)(-Math.PI/2)));}
+                    else if(p==6){pose.mulPose(new Matrix4f().rotateY((float)Math.atan2(-hx,-hz)));}
+                    else pose.mulPose(new Matrix4f(inverse).m30(0).m31(0).m32(0));
+                    if(layout==2)pose.mulPose(new Matrix4f().rotateZ((float)(Math.sin(i*2.2)*.16)));
+                    float size=.075f*f.scale();if(p==8)size*=1.7f;if(p==9)size*=.8f+i*.07f;
+                    int motion=sp.visualMotion();double intensity=sp.intensity(),age=animate?phase:0;
+                    float dx=0,dy=0,scale=1;double opacity=1;
+                    if(animate)switch(motion){
+                        case 0->dy=(float)((1-progress)*5*intensity);case 2->dy=(float)(Math.sin(age*2)*3*intensity);
+                        case 4->dy=(float)(-(1-progress)*18*intensity);case 5->dy=(float)((1-progress)*18*intensity);
+                        case 7->opacity=progress;case 8->scale=(float)(.55+.45*progress);case 9,15->dy=(float)(Math.sin(age*4+i*.8)*4*intensity);
+                        case 10->dy=(float)(-Math.abs(Math.sin(age*5+i*.45))*6*intensity);case 11->dx=(float)(Math.sin(age*29+i)*2*intensity);
+                        case 12->scale=(float)(1+Math.sin(age*4)*.07*intensity);case 13->dx=(float)(Math.sin(age*2+i*.3)*5*intensity);
+                        case 14->dx=(float)(Math.sin(age*39+i)*1.7*intensity);case 16->scale=(float)(.4+.6*progress);
+                    }
+                    if(animate&&motion==6&&progress*parts.size()<i)continue;
+                    if(animate&&motion==3){int end=Math.min(n,(int)Math.ceil(n*progress));if(end==0)continue;if(end<n&&Character.isHighSurrogate(word.charAt(end-1)))end--;word=word.substring(0,end);if(lit.length()>end)lit=lit.substring(0,end);}
+                    pose.scale(size*scale,-size*scale,size*scale);
+                    var queue=context.submitNodeCollector();int alpha=Math.max(8,(int)(sp.alpha()*opacity));
+                    int color=switch(sp.colorMode()){case 1->SpatialDesign.blend(f.color(),0xffedf5,u+.5);case 2->SpatialDesign.rainbow((animate?phase*.12:0)+i*.13);case 3->SpatialDesign.palette(lastLine);case 4->SpatialDesign.palette(lastTrack);default->f.color();};
+                    float x=aligned(word,sp.alignment())+dx;
+                    drawStyled(queue,pose,word,x,dy,(alpha<<24)|(sp.karaoke()?0xeee6fb:color),sp,color);
+                    if(!lit.isEmpty()&&sp.karaoke()){pose.pushPose();try{pose.translate(0,0,.025f);styledText(queue,pose,lit,x,dy,(alpha<<24)|color,false,sp.through(),sp.type());}finally{pose.popPose();}}
+                    if(i==0&&!distributed&&parts.size()==1){
+                        if(!f.next().isBlank())styledText(queue,pose,f.next(),aligned(f.next(),sp.alignment()),sp.spacing()+dy,(alpha<<24)|0xb4a3c8,sp.shadow(),sp.through(),sp.type());
+                        if(animate&&progress<.9&&!previousLine.isBlank()&&sp.exit()!=0){float ey=-sp.spacing()+(float)(progress*(sp.exit()==3?14:-14));float ex=sp.exit()==1?(float)(progress*18):0;styledText(queue,pose,previousLine,aligned(previousLine,sp.alignment())+ex,ey,((int)(150*(1-progress))<<24)|0xb4a3c8,sp.shadow(),sp.through(),sp.type());}
+                    }
+                }finally{pose.popPose();}
             }
-            if(!f.next().isBlank())text(queue,pose,f.next(),aligned(f.next(),sp.alignment()),sp.spacing()+shift,aBase|0xb4a3c8,sp.shadow(),sp.through());
-        }catch(RuntimeException|LinkageError e){
-            failed=true;frame=null;display.skyFailed();LOG.warn("Shatsu sky renderer disabled; switch to HUD in Lyrics settings",e);
-        }finally{pose.popPose();}
+        }catch(RuntimeException|LinkageError e){failed=true;frame=null;display.skyFailed();LOG.warn("Shatsu spatial renderer disabled; projected fallback active",e);}
+    }
+    private void drawStyled(SubmitNodeCollector q,PoseStack pose,String word,float x,float y,int color,SpatialSettings sp,int accent){
+        int effect=display.lightweight()?0:sp.effect();
+        if(effect==1||effect==2||effect==3){int a=(Math.min(90,color>>>24)<<24);int edge=effect==2?0x18121f:accent;
+            styledText(q,pose,word,x-1,y,a|edge,false,sp.through(),sp.type());styledText(q,pose,word,x+1,y,a|(effect==3?0x66dfff:edge),false,sp.through(),sp.type());}
+        if(effect==4){styledText(q,pose,"·",x-5,y-2,0xff000000|accent,false,sp.through(),0);styledText(q,pose,"·",x+mc.font.width(word)+2,y+3,0xff000000|accent,false,sp.through(),0);}
+        styledText(q,pose,word,x,y,color,sp.shadow(),sp.through(),sp.type());
+    }
+    private static void styledText(SubmitNodeCollector queue,PoseStack pose,String text,float x,float y,int color,boolean shadow,boolean through,int type){
+        if(type==4)text=text.toUpperCase(java.util.Locale.ROOT);
+        var c=Component.literal(text);
+        if(type>=1&&type<=3)c.withStyle(style->style.withBold(type==1||type==3).withItalic(type==2||type==3));
+        queue.submitText(pose,x,y,c.getVisualOrderText(),shadow,through?Font.DisplayMode.SEE_THROUGH:Font.DisplayMode.NORMAL,0x00f000f0,color,0,0);
     }
     private static void text(SubmitNodeCollector queue,PoseStack pose,String text,float x,float y,int color,boolean shadow,boolean through){
         queue.submitText(pose,x,y,Component.literal(text).getVisualOrderText(),shadow,through?Font.DisplayMode.SEE_THROUGH:Font.DisplayMode.NORMAL,0x00f000f0,color,0,0);

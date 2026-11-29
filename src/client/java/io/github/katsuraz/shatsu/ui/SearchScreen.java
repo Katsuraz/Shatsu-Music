@@ -43,6 +43,9 @@ public final class SearchScreen extends Screen {
     private List<Hit> renderedHits=List.of();
     private final io.github.katsuraz.shatsu.lyrics.LyricsService lyrics;
     private boolean lyricsTab,spatialTab;
+    private int spatialGroup;
+    private static final int[][] SPATIAL_GROUPS={{0,19,20,21,22,23,24},{20,1,3,4,5,7,18,29,6},{21,2,13,16,12,26,14,15},{22,11,25,27,28,17},{23,8,9,10,24}};
+    private static final String[] SPATIAL_TABS={"Presets","Placement","Layout","Motion","Effects"};
     private final io.github.katsuraz.shatsu.core.ScrollList spatialScroll=new io.github.katsuraz.shatsu.core.ScrollList();
     private final io.github.katsuraz.shatsu.lyrics.LyricDisplay lyricDisplay;
     private boolean lyricAppearance,audioTab,versionPicker,diagnostics,libraryTools;
@@ -212,7 +215,7 @@ public final class SearchScreen extends Screen {
         int tab=navStart(),step=navStep();
         int page=spatialTab?6:audioTab?5:lyricsTab?4:libraryTab?3:queueTab?2:nowPlaying?1:0;
         motion.frame(page,scrollDt,lyricDisplay.animate());
-        motion.section(switch(page){case 0->browseId.isEmpty()?"home":"browse:"+browseId;case 3->libraryTools?(statsPage?"stats":"tools"):playlistsTab?"playlist:"+playlistId:favoritesTab?"favorites":"history";case 4->lyricAppearance?"style":versionPicker?"versions":"lyrics";case 5->diagnostics?"diagnostics":"audio";default->"page:"+page;});
+        motion.section(switch(page){case 0->browseId.isEmpty()?"home":"browse:"+browseId;case 3->libraryTools?(statsPage?"stats":"tools"):playlistsTab?"playlist:"+playlistId:favoritesTab?"favorites":"history";case 4->lyricAppearance?"style":versionPicker?"versions":"lyrics";case 5->diagnostics?"diagnostics":"audio";case 6->"spatial:"+spatialGroup;default->"page:"+page;});
         navButton(g,tab,step,"Home",mx,my,!nowPlaying&&!queueTab&&!libraryTab&&!lyricsTab&&!spatialTab&&!audioTab);
         navButton(g,tab+step,step,"Playing",mx,my,nowPlaying);
         navButton(g,tab+step*2,step,"Queue",mx,my,queueTab);
@@ -733,17 +736,20 @@ public final class SearchScreen extends Screen {
     }
     private void drawSpatial(GuiGraphicsExtractor g,int mx,int my){
         var sp=lyricDisplay.spatial();String[] labels=io.github.katsuraz.shatsu.lyrics.SpatialSettings.LABELS;
-        g.text(font,"SPATIAL LYRICS",left+14,top+36,0xffefe0ff,true);
-        g.text(font,trim(lyricDisplay.fallback()?"Projected shader fallback • HUD stays independent":"World-space lyrics • HUD stays independent",right-left-28),left+14,top+48,0xffc1a9d8,false);
-        int slots=scrollVisible(),first=spatialScroll.clamp(labels.length,slots);
-        for(int slot=0;slot<slots&&first+slot<labels.length;slot++){int i=first+slot,y=top+60+slot*21;g.text(font,labels[i],left+15,y+5,0xffd5c3e9,false);button(g,right-112,y,right-12,y+18,sp.value(i),mx,my,true);}
-        spatialScroll.animate(labels.length,slots,scrollDt);scrollBar(g,spatialScroll,labels.length,slots,top+60,bottom-31);
-        button(g,left+12,bottom-25,left+86,bottom-9,"Reset style",mx,my,true);g.text(font,trim("Changes saved automatically",right-left-112),left+94,bottom-20,0xffc4abd9,false);
+        g.text(font,"SPATIAL STUDIO",left+14,top+34,0xffefe0ff,true);
+        int step=Math.max(10,(right-left-24)/5);
+        for(int i=0;i<5;i++){int x=left+12+i*step;button(g,x,top+47,x+step-2,top+65,SPATIAL_TABS[i],mx,my,true);if(i==spatialGroup)g.fill(x+2,top+63,x+step-4,top+65,accent);}
+        int[] rows=SPATIAL_GROUPS[spatialGroup];int slots=scrollVisible(),first=spatialScroll.clamp(rows.length,slots);
+        for(int slot=0;slot<slots&&first+slot<rows.length;slot++){int i=rows[first+slot],y=top+71+slot*21;g.text(font,trim(labels[i],Math.max(10,right-left-133)),left+15,y+5,0xffd5c3e9,false);button(g,right-112,y,right-12,y+18,sp.value(i),mx,my,true);}
+        spatialScroll.animate(rows.length,slots,scrollDt);scrollBar(g,spatialScroll,rows.length,slots,top+71,bottom-31);
+        button(g,left+12,bottom-25,left+86,bottom-9,"Reset style",mx,my,true);g.text(font,trim(lyricDisplay.fallback()?"Projected fallback: simplified style":"Saved automatically",right-left-112),left+94,bottom-20,0xffc4abd9,false);
     }
     private boolean clickSpatial(double x,double y){
+        int step=Math.max(10,(right-left-24)/5);
+        for(int i=0;i<5;i++){int xx=left+12+i*step;if(inside(x,y,xx,top+47,xx+step-2,top+65)){spatialGroup=i;spatialScroll.reset();return true;}}
         if(inside(x,y,left+12,bottom-25,left+86,bottom-9)){lyricDisplay.spatial().reset();return true;}
         int slots=scrollVisible(),total=scrollTotal(),first=spatialScroll.clamp(total,slots);
-        for(int slot=0;slot<slots&&first+slot<total;slot++){int row=top+60+slot*21;if(inside(x,y,right-112,row,right-12,row+18)){lyricDisplay.spatial().cycle(first+slot);return true;}}return false;
+        for(int slot=0;slot<slots&&first+slot<total;slot++){int row=top+71+slot*21;if(inside(x,y,right-112,row,right-12,row+18)){lyricDisplay.spatial().cycle(SPATIAL_GROUPS[spatialGroup][first+slot]);return true;}}return false;
     }
     private void drawLyricAppearance(GuiGraphicsExtractor g,int mx,int my){
         g.text(font,"LYRIC APPEARANCE",left+14,top+50,0xffc6b0e2,true);
@@ -781,14 +787,14 @@ public final class SearchScreen extends Screen {
         if(libraryTab)return libraryTools?null:playlistsTab?playlistScroll:libraryScroll;if(queueTab)return queueScroll;if(nowPlaying)return null;return searchScroll;
     }
     private int scrollTotal(){
-        if(spatialTab)return io.github.katsuraz.shatsu.lyrics.SpatialSettings.LABELS.length;
+        if(spatialTab)return SPATIAL_GROUPS[spatialGroup].length;
         if(lyricsTab)return lyricAppearance?17:versionPicker?lyrics.versions().entries().size():lyrics.view().plain().size();
         if(libraryTab)return playlistsTab?playlistTotal():libraryTracks(library.view()).size();
         if(queueTab)return upcoming(playback.view().snapshot()).size();
         return searchTotal();
     }
-    private int scrollVisible(){return spatialTab?Math.max(0,(bottom-top-91)/21):lyricsTab?(lyricAppearance?Math.max(0,(bottom-top-96)/21):versionPicker?Math.max(0,(bottom-top-96)/30):Math.max(0,(bottom-top-100)/17)):libraryTab&&playlistsTab?playlistSlots():libraryTab||queueTab?queueSlots():pageSize;}
-    private int scrollTop(){return spatialTab?top+60:lyricsTab?(lyricAppearance||versionPicker?top+65:top+64):libraryTab&&playlistsTab?top+83:libraryTab||queueTab?top+63:rowsY;}
+    private int scrollVisible(){return spatialTab?Math.max(0,(bottom-top-102)/21):lyricsTab?(lyricAppearance?Math.max(0,(bottom-top-96)/21):versionPicker?Math.max(0,(bottom-top-96)/30):Math.max(0,(bottom-top-100)/17)):libraryTab&&playlistsTab?playlistSlots():libraryTab||queueTab?queueSlots():pageSize;}
+    private int scrollTop(){return spatialTab?top+71:lyricsTab?(lyricAppearance||versionPicker?top+65:top+64):libraryTab&&playlistsTab?top+83:libraryTab||queueTab?top+63:rowsY;}
     private int scrollBottom(){return spatialTab?bottom-31:lyricsTab?(lyricAppearance||versionPicker?bottom-31:bottom-32):libraryTab||queueTab?bottom-26:bottom-67;}
     private void scrollBar(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.ScrollList s,int total,int visible,int y,int end){
         if(visible<=0||total<=visible||end-y<10)return;
