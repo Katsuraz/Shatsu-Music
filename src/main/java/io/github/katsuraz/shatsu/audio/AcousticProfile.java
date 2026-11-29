@@ -10,7 +10,7 @@ public final class AcousticProfile {
     public void worldActive(boolean value){worldActive=value;}
     public boolean worldActive(){return worldActive;}
     /** Environment estimate, explicitly distinct from measured SPR coefficients. */
-    public Physics effectivePhysics(){if(!worldActive||preset==Preset.OFF)return null;Physics p=physics;if(p!=null)return p;
+    public Physics effectivePhysics(){if(!worldActive||preset==Preset.OFF||physicsStatus.equals("Sound Physics disabled"))return null;Physics p=physics;if(p!=null)return p;
         // Four-band estimate, never reported as real Sound Physics. Dry in open air.
         float[] values=switch(environment){case OPEN->new float[]{0,0,0,0,1,1,1,1,1,1};case SHELTERED->new float[]{.12f,.21f,.24f,.16f,.85f,.72f,.61f,.5f,.72f,.94f};case UNDERWATER->new float[]{.06f,.12f,.16f,.12f,.35f,.25f,.18f,.1f,.16f,.85f};};
         return new Physics(values,new float[]{.4f,.5f,.55f,.5f});

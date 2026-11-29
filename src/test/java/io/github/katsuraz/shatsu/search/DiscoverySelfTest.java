@@ -16,6 +16,8 @@ public final class DiscoverySelfTest {
         var v=new MusicLibrary.View(true,false,List.of(new MusicLibrary.Entry(t,0)),List.of(t));
         var list=DiscoveryService.recommendations(List.of(new QueueEntry("a",t)),List.of(h,h),v,"aaaaaaaaaaa");
         if(!list.equals(List.of(h)))throw new AssertionError("exclude current and duplicates");
+        if(!DiscoveryService.rank("bey song",List.of("Beyoncé new song","Other"),8).equals(List.of("Beyoncé new song")))throw new AssertionError("multi token predictions");
+        var mix=DiscoveryService.mixTracks(List.of(h,h),t.id(),20);if(mix.size()!=1||!mix.getFirst().id().equals(h.id()))throw new AssertionError("recommended queue");
         System.out.println("Shatsu discovery self-test passed");
     }
 }

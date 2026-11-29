@@ -169,7 +169,7 @@ public final class McefTransport implements BrowserTransport {
         if(closed){result.completeExceptionally(new IllegalStateException("closed"));return;}
         protection.scriptRegistered(filterToken,false);
         protection.update(filterToken,AdProtection.State.UNAVAILABLE);
-        LOG.warn("Shatsu network filter unavailable; restarting playback browser without filtering");
+        LOG.warn("Shatsu network filter unavailable; restarting playback browser without filtering (Filter unavailable in menu)");
         removeListener();dispose(browser);browser=null;
         try{
             browser=invoke(a,instance,"createBrowser",new Class<?>[]{String.class,boolean.class},url,false);
@@ -254,7 +254,7 @@ public final class McefTransport implements BrowserTransport {
                 });
             } catch (Exception | LinkageError e) { result.completeExceptionally(new IllegalStateException("browser evaluation unavailable",e)); }
         });
-        return result;
+        return result.orTimeout(4,TimeUnit.SECONDS);
     }
     private static void dispose(Object b) {
         if (b != null) try { invoke(api("net.dimaskama.mcef.api.MCEFBrowser"),b,"close",new Class<?>[0]); }

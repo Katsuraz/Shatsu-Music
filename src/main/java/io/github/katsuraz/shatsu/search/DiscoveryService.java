@@ -50,14 +50,15 @@ public final class DiscoveryService implements AutoCloseable {
         return rank(query,candidates,8);
     }
     static List<String> rank(String query,List<String> candidates,int limit){
-        String q=query.strip().toLowerCase(Locale.ROOT);if(q.isEmpty())return List.of();
+        String q=normalized(query);if(q.isEmpty())return List.of();String[] tokens=q.split(" +");
         Map<String,String> unique=new LinkedHashMap<>();
         for(String value:candidates){
-            if(value==null)continue;String s=value.strip();String lower=s.toLowerCase(Locale.ROOT);
-            if(!s.isBlank()&&s.length()<=120&&!lower.equals(q)&&lower.contains(q))unique.putIfAbsent(lower,s);
+            if(value==null)continue;String s=value.strip();String lower=normalized(s);
+            if(!s.isBlank()&&s.length()<=120&&!lower.equals(q)&&Arrays.stream(tokens).allMatch(lower::contains))unique.putIfAbsent(lower,s);
         }
-        return unique.values().stream().sorted(Comparator.comparingInt(s->s.toLowerCase(Locale.ROOT).startsWith(q)?0:1)).limit(limit).toList();
+        return unique.values().stream().sorted(Comparator.comparingInt(s->normalized(s).startsWith(q)?0:normalized(s).contains(q)?1:2)).limit(limit).toList();
     }
+    private static String normalized(String s){return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFKD).replaceAll("\\p{M}+","").strip().toLowerCase(Locale.ROOT).replaceAll("\\s+"," ");}
     public synchronized void predict(String query){
         long token=++serial;if(pending!=null)pending.cancel(true);
         String q=query.strip();predictions=new Predictions(q,List.of());
@@ -71,7 +72,7 @@ public final class DiscoveryService implements AutoCloseable {
                 cache.put(q,values);while(cache.size()>64)cache.remove(cache.keySet().iterator().next());
                 predictions=new Predictions(q,values);
             }
-        },450,TimeUnit.MILLISECONDS);
+        },300,TimeUnit.MILLISECONDS);
     }
     public synchronized void cancelPredictions(){serial++;if(pending!=null)pending.cancel(true);predictions=new Predictions("",List.of());}
     private static List<String> fetch(String query)throws Exception{
@@ -124,6 +125,8 @@ public final class DiscoveryService implements AutoCloseable {
         }
         return List.copyOf(out.values());
     }
+    public static List<Track> mixTracks(List<Hit> hits,String firstId,int limit){
+        var tracks=new LinkedHashMap<String,Track>();for(Hit h:hits){if(h==null||!h.provider().equals("youtube_music")||!h.id().matches("[A-Za-z0-9_-]{11}")||h.title().isBlank()||h.kind()==Kind.ARTIST||h.kind()==Kind.ALBUM||h.id().equals(firstId))continue;tracks.putIfAbsent(h.id(),new Track(h.provider(),h.id(),h.title(),h.artist(),h.durationMs(),h.artworkUrl()));if(tracks.size()>=Math.max(1,Math.min(40,limit)))break;}return List.copyOf(tracks.values());}
     private static String artistKey(String artist){return java.text.Normalizer.normalize(artist,java.text.Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT);}
     private static Hit hit(Track t){
         if(t==null||t.title().isBlank())return null;

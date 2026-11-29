@@ -131,7 +131,7 @@ public final class PlaylistSequence {
         if(s==null||s.track()==null)return;
         String expected=order.get(index).id();
         if(!confirmed){
-            if(expected.equals(s.track().id())&&s.status()==Status.PLAYING&&(opening==null||opening.isDone()&&!opening.isCompletedExceptionally())){
+            if(expected.equals(s.track().id())&&(s.status()==Status.PLAYING||s.status()==Status.PAUSED)&&(opening==null||opening.isDone()&&!opening.isCompletedExceptionally())){
                 confirmed=true;generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();status="Playlist playing";
             }return;
         }

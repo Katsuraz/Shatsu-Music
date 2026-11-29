@@ -47,6 +47,8 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
     private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("Shatsu");
     private long openedAt,lastStartAttempt;
     private int startAttempts;
+    private long retryPollAt;
+    private boolean recoveryTried;
     private boolean startConfirmed,reportedTimeout;
     private volatile boolean closed;
     private boolean started;
@@ -101,7 +103,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
                 requestedId=trackId;awaitingSelectedDocument=true;latest=null;awaiting=null;before=null;
                 previousId="";observedPlayingId="";sequence=0;occurrence=0;startAttempts=0;
                 queue=YoutubeQueue.State.empty();queueRevision=0;
-                startConfirmed=false;reportedTimeout=false;failures=0;lastStartAttempt=0;
+                startConfirmed=false;reportedTimeout=false;failures=0;lastStartAttempt=0;recoveryTried=false;retryPollAt=0;
                 openedAt=System.nanoTime();
                 browser.navigate("https://music.youtube.com/watch?v="+trackId).toCompletableFuture().get(5,TimeUnit.SECONDS);
                 LOG.info("Requested new track in retained playback browser {}",trackId);
@@ -114,11 +116,11 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
         return browser.evaluate(script).toCompletableFuture().get(3,TimeUnit.SECONDS);
     }
     private void poll(){
-        if(closed)return;
+        if(closed||System.nanoTime()<retryPollAt)return;
         if(awaiting!=null && System.nanoTime()-deadline>=0){LOG.warn("Shatsu command {} not confirmed",awaiting.command().type());awaiting=null;before=null;}
         try{
             JsonElement value=eval(OBSERVE);
-            failures=0;
+            failures=0;retryPollAt=0;
             if(closed)return;
             if(value==null||value.isJsonNull()){
                 if(!reportedTimeout && System.nanoTime()-openedAt>35_000_000_000L){
@@ -174,10 +176,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
             // Stop producing DevTools traffic after repeated failures; caller must reconnect explicitly.
             failures++;
             if(failures==1||failures==5)LOG.warn("Playback observation failed ({}): {}",failures,e.getClass().getSimpleName());
-            if(failures>=10&&System.nanoTime()-openedAt>45_000_000_000L){
-                LOG.warn("Playback observation stopped after repeated failures; select a track to reconnect");
-                reusable=false;ScheduledFuture<?> p=polling;if(p!=null)p.cancel(false);
-            }
+            if(failures>=5){reusable=false;retryPollAt=System.nanoTime()+Math.min(15,failures)*1_000_000_000L;if(failures==10)LOG.warn("Playback observation backing off; will retry without restarting music");}
         }
     }
     private static String limit(String s){return s.length()<=300?s:s.substring(0,300);}

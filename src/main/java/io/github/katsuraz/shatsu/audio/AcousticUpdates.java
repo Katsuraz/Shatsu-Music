@@ -23,7 +23,7 @@ public final class AcousticUpdates implements AutoCloseable {
         if(!inFlight.compareAndSet(false,true))return;
         long token=epoch;
         try{
-            browser.evaluateAudio(BrowserAcoustics.expression(profile)).whenComplete((value,error)->{
+            browser.evaluateAudio(BrowserAcoustics.expression(profile)).toCompletableFuture().orTimeout(3,TimeUnit.SECONDS).whenComplete((value,error)->{
                 try{
                     if(closed||suspended||token!=epoch)return;
                     if(error==null&&value!=null&&value.isJsonPrimitive()){

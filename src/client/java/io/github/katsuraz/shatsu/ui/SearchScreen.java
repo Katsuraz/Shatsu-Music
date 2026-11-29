@@ -99,6 +99,8 @@ public final class SearchScreen extends Screen {
     private long selectedAt;
     private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("Shatsu");
     private boolean searching,removed;
+    private long searchRequest;
+    private Object homeIdentity,libraryIdentity;
     private final boolean mcefPresent=McefTransport.available();
     private int left, right, top, bottom, panelBottom, rowsY, pageSize;
     private boolean secondaryPage(){return queueTab||libraryTab||lyricsTab||audioTab;}
@@ -148,20 +150,20 @@ public final class SearchScreen extends Screen {
     private List<Hit> displayedHits(){
         if(!homeMode())return predictionMode()?List.of():results;
         var s=playback.view().snapshot();String current=s==null||s.track()==null?"":s.track().id();
-        long now=System.nanoTime();if(!current.equals(homeRankedId)||homeRankedAt==0||now-homeRankedAt>lyricDisplay.rankingIntervalMs()*1_000_000L){homeRanked=io.github.katsuraz.shatsu.search.DiscoveryService.recommendations(upcoming(s),discovery.home().tracks(),library.view(),current);homeRankedAt=now;homeRankedId=current;}return homeRanked;
+        long now=System.nanoTime();var home=discovery.home();var lib=library.view();if(homeIdentity!=home||libraryIdentity!=lib||!current.equals(homeRankedId)||homeRankedAt==0||now-homeRankedAt>lyricDisplay.rankingIntervalMs()*1_000_000L){homeIdentity=home;libraryIdentity=lib;homeRanked=io.github.katsuraz.shatsu.search.DiscoveryService.recommendations(upcoming(s),home.tracks(),lib,current);homeRankedAt=now;homeRankedId=current;}return homeRanked;
     }
     private int searchTotal(){return predictionMode()?suggestions().size():displayedHits().size();}
     private void submit(){
         browseId="";browseTitle="";
-        if(searching)return;
+        if(searching&&query.getValue().strip().equals(submittedQuery))return;
         if(!usable()){notice="Install MCEF Modern for Fabric 26.3 to search.";return;}
         String q=query.getValue().strip();
         String direct=io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId(q);if(!direct.isEmpty()){playTrack(direct,"YouTube link");return;}
         if(q.isEmpty()){notice="Type a song or artist first.";return;}
         submittedQuery=q;discovery.recordQuery(q);discovery.cancelPredictions();
-        searching=true;notice="Searching YouTube Music…";searchScroll.reset();renderedSearchStart=-1;renderedHits=List.of();renderedPredictions=List.of();results=List.of();artwork.clear();
+        long request=++searchRequest;searching=true;notice="Searching YouTube Music…";searchScroll.reset();renderedSearchStart=-1;renderedHits=List.of();renderedPredictions=List.of();results=List.of();artwork.clear();
         search.search(q).whenComplete((hits,error)->minecraft.execute(()->{
-            if(removed)return;
+            if(removed||request!=searchRequest)return;
             searching=false;
             if(!q.equals(query.getValue().strip())||!q.equals(submittedQuery))return;
             if(error!=null){notice="Search unavailable. Retry when the provider is ready.";return;}
@@ -170,12 +172,13 @@ public final class SearchScreen extends Screen {
     }
     private static boolean catalog(Hit h){return h.kind()==MusicSearch.Kind.ARTIST||h.kind()==MusicSearch.Kind.ALBUM;}
     private void play(Hit hit){if(catalog(hit)){openBrowse(hit);return;}playTrack(hit.id(),hit.title());}
+    private void queueMix(){var s=playback.view().snapshot();if(s==null||s.track()==null){notice="Play a song first";return;}var ranked=io.github.katsuraz.shatsu.search.DiscoveryService.recommendations(upcoming(s),discovery.home().tracks(),library.view(),s.track().id());var tracks=io.github.katsuraz.shatsu.search.DiscoveryService.mixTracks(ranked,s.track().id(),20);if(!sequence.adopt(s)){notice="Queue unavailable";return;}int added=0;for(var t:tracks)if(sequence.enqueue(t,false))added++;notice=added==0?"No new recommended tracks":added+" recommended tracks queued";}
     private void openBrowse(Hit hit){
-        if(searching||!usable())return;
-        browseId=hit.id();browseTitle=hit.title();String id=browseId;
+        if(!usable())return;
+        long request=++searchRequest;browseId=hit.id();browseTitle=hit.title();String id=browseId;
         searching=true;results=List.of();searchScroll.reset();renderedSearchStart=-1;renderedHits=List.of();
         search.browse(id).whenComplete((hits,error)->minecraft.execute(()->{
-            if(removed)return;searching=false;if(!id.equals(browseId))return;
+            if(removed||request!=searchRequest)return;searching=false;if(!id.equals(browseId))return;
             results=error==null?hits:List.of();notice=error==null?"Browse results":"Page unavailable";
         }));
     }
@@ -561,9 +564,10 @@ public final class SearchScreen extends Screen {
         int end=Math.min(upcoming.size(),start+slots+(queuePixel>0?1:0));
         renderedQueue=List.copyOf(upcoming.subList(start,end));
         if(queueDrag<0){var visibleIds=renderedQueue.stream().map(e->e.track().id()).collect(java.util.stream.Collectors.toSet());queueOffsets.keySet().retainAll(visibleIds);}
-        g.text(font,local.active()?trim("PLAYLIST • "+local.name(),right-left-110):"UP NEXT",left+14,top+36,0xffe5cbff,true);
-        String count=upcoming.size()+" tracks";g.text(font,count,right-13-font.width(count),top+36,0xffb9a4ce,false);
-        if(s!=null&&s.track()!=null)g.text(font,trim("Now: "+s.track().title(),right-left-28),left+14,top+49,0xffc5b2d8,false);
+        g.text(font,local.active()?trim("PLAYLIST • "+local.name(),right-left-155):"UP NEXT",left+14,top+36,0xffe5cbff,true);
+        String count=upcoming.size()+" tracks";g.text(font,count,right-78-font.width(count),top+36,0xffb9a4ce,false);
+        button(g,right-73,top+31,right-12,top+46,"Add mix",mx,my,s!=null&&s.track()!=null);
+        if(s!=null&&s.track()!=null)g.text(font,trim(notice.endsWith("tracks queued")||notice.equals("No new recommended tracks")?notice:"Now: "+s.track().title(),right-left-28),left+14,top+49,0xffc5b2d8,false);
         if(upcoming.isEmpty())g.text(font,trim(local.active()||s!=null&&!s.currentQueueEntryId().isEmpty()?"No upcoming songs":"Waiting for YouTube Music queue…",right-left-28),left+14,top+65,0xffe2d3ef,false);
         boolean ready=view.result().outcome()!=PlaybackCoordinator.Outcome.PENDING;
         g.enableScissor(left+10,top+63,right-10,bottom-26);
@@ -613,6 +617,7 @@ public final class SearchScreen extends Screen {
     }
     private boolean clickQueue(double x,double y){
         var view=playback.view();var s=view.snapshot();int slots=queueSlots();
+        if(inside(x,y,right-73,top+31,right-12,top+46)){queueMix();return true;}
         if(inside(x,y,left+12,bottom-24,left+100,bottom-7)){sleep.cycle();return true;}
         if(inside(x,y,right-80,bottom-24,right-12,bottom-7)){
             if(sequence.view().active()){

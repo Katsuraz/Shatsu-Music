@@ -56,6 +56,8 @@ public final class YoutubeMusicSearch implements MusicSearch {
     });
     private boolean closed;
     private CompletableFuture<List<Hit>> active;
+    private record Cached(List<Hit> hits,long at){}
+    private final LinkedHashMap<String,Cached> cache=new LinkedHashMap<>(24,.75f,true);
     private BrowserTransport browser;
     public YoutubeMusicSearch(Supplier<BrowserTransport> factory){this.factory=Objects.requireNonNull(factory);}
     static String url(String query){
@@ -75,7 +77,9 @@ public final class YoutubeMusicSearch implements MusicSearch {
         return start("https://music.youtube.com/browse/"+id);
     }
     private CompletionStage<List<Hit>> start(String destination){
-        if(closed||active!=null)return CompletableFuture.failedFuture(new IllegalStateException("search unavailable or already running"));
+        if(closed)return CompletableFuture.failedFuture(new IllegalStateException("search unavailable"));
+        if(active!=null){active.cancel(false);if(browser!=null)browser.close();}
+        var cached=cache.get(destination);if(cached!=null&&System.nanoTime()-cached.at()<120_000_000_000L){active=null;return CompletableFuture.completedFuture(cached.hits());}
         CompletableFuture<List<Hit>> result=new CompletableFuture<>();
         active=result;
         try{worker.execute(()->run(destination,result));}
@@ -88,7 +92,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
         Exception error=null;
         try{
             synchronized(this){
-                if(closed)throw new IllegalStateException("closed");
+                if(closed||result.isCancelled()||active!=result)throw new IllegalStateException("search superseded");
                 b=factory.get();browser=b;
             }
             b.open(url).toCompletableFuture().get(25,TimeUnit.SECONDS);
@@ -110,7 +114,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
         finally{
             synchronized(this){
                 if(browser==b)browser=null;
-                active=null;
+                if(active==result){active=null;if(hits!=null&&!result.isCancelled()){cache.put(url,new Cached(hits,System.nanoTime()));while(cache.size()>24)cache.remove(cache.keySet().iterator().next());}}
             }
             if(b!=null)try{b.close();}catch(RuntimeException ignored){}
         }
@@ -145,7 +149,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
     @Override public synchronized void close(){
         closed=true;
         if(active!=null)active.cancel(false);
-        worker.shutdownNow();
+        cache.clear();worker.shutdownNow();
         if(browser!=null)browser.close();
     }
 }

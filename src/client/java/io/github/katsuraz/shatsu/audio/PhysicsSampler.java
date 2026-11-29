@@ -32,8 +32,8 @@ public final class PhysicsSampler {
         try{
             if(evaluator==null){
                 Class<?> type=Class.forName("com.sonicether.soundphysics.SoundPhysics");
-                Method ready=type.getDeclaredMethod("shatsu$probeReady");ready.setAccessible(true);
-                if(!Boolean.TRUE.equals(ready.invoke(null)))throw new IllegalStateException("probe missing");
+                Method probeReady=type.getDeclaredMethod("shatsu$probeReady");probeReady.setAccessible(true);
+                if(!Boolean.TRUE.equals(probeReady.invoke(null)))throw new IllegalStateException("probe missing");
                 evaluator=type.getDeclaredMethod("evaluateEnvironment",int.class,double.class,double.class,double.class,SoundSource.class,Identifier.class,float.class);
                 evaluator.setAccessible(true);
                 Object config=Class.forName("com.sonicether.soundphysics.SoundPhysicsMod").getField("CONFIG").get(null);
