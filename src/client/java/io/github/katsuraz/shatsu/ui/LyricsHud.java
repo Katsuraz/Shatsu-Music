@@ -32,7 +32,8 @@ public final class LyricsHud {
         long now=System.nanoTime();
         if(!track.equals(l.trackKey())||active!=lastLine){track=l.trackKey();lastLine=active;changed=now;}
         double ease=1-Math.pow(1-Math.max(0,Math.min(1,(now-changed)/200_000_000.0)),3);
-        int center=g.guiWidth()/2,y=Math.max(16,(int)(g.guiHeight()*display.elevation()))+(int)Math.round((1-ease)*4);
+        int projected=display.projectedY(g.guiHeight());if(projected<0)return;
+        int center=g.guiWidth()/2,y=projected+(int)Math.round((1-ease)*4);
         int alpha=Math.max(30,(int)(255*ease));
         int x=center-mc.font.width(line)/2;
         int fade=Math.min(110,alpha/2);

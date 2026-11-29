@@ -11,6 +11,49 @@ import java.io.*;
 public final class LyricsService implements AutoCloseable {
     public enum State { IDLE, LOADING, SYNCED, PLAIN, INSTRUMENTAL, NOT_FOUND, ERROR }
     public record View(String trackKey,State state,List<LrcLyrics.Line> lines,List<String> plain){}
+    public record Version(long id,String title,String artist,String album,long duration,View lyrics){}
+    public record Versions(String trackKey,boolean loading,List<Version> entries,String message){}
+    private volatile Versions versions=new Versions("",false,List.of(),"");
+    private final ExecutorService versionWorker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"Shatsu lyric versions");t.setDaemon(true);return t;});
+    private Future<?> versionTask;private long versionToken;
+    public Versions versions(){return versions;}
+    public synchronized void findVersions(Track t){
+        if(closed||t==null||t.title().isBlank())return;
+        long token=++versionToken;if(versionTask!=null)versionTask.cancel(true);
+        String id=key(t);versions=new Versions(id,true,List.of(),"Searching versions…");
+        versionTask=versionWorker.submit(()->{
+            List<Version> result=List.of();String message="";
+            try{result=parseVersions(t,request("/api/search?q="+enc(cleanTitle(t.title())+" "+cleanArtist(t.artist()))));message=result.isEmpty()?"No alternatives found":"Select the correct recording";}
+            catch(Exception e){message="Version search unavailable";}
+            synchronized(this){if(!closed&&token==versionToken)versions=new Versions(id,false,result,message);}
+        });
+    }
+    public synchronized boolean chooseVersion(String trackKey,long id){
+        if(closed||!requested.equals(trackKey)||!versions.trackKey().equals(trackKey))return false;
+        for(var v:versions.entries())if(v.id()==id){
+            generation++;if(pending!=null)pending.cancel(true);view=v.lyrics();cache.put(trackKey,view);while(cache.size()>64)cache.remove(cache.keySet().iterator().next());errors=0;return true;
+        }
+        return false;
+    }
+    static List<Version> parseVersions(Track t,JsonElement value){
+        if(value==null||!value.isJsonArray())return List.of();
+        var list=new ArrayList<Version>();var seen=new HashSet<Long>();
+        for(var element:value.getAsJsonArray()){
+            if(list.size()>=20)break;
+            try{
+                var o=element.getAsJsonObject();long id=o.get("id").getAsLong();double raw=o.get("duration").getAsDouble()*1000;
+                String title=str(o,"trackName"),artist=str(o,"artistName");
+                if(id<=0||!Double.isFinite(raw)||raw<=0||raw>86400000||title.isBlank()||artist.isBlank()||!norm(cleanTitle(title)).equals(norm(cleanTitle(t.title())))||!seen.add(id))continue;
+                long duration=Math.round(raw);
+                var candidate=new Track(t.providerId(),t.id(),title,artist,duration);
+                View result=match(candidate,o);
+                if(result!=null&&result.state()!=State.INSTRUMENTAL)list.add(new Version(id,shortText(title),shortText(artist),shortText(str(o,"albumName")),duration,result));
+            }catch(RuntimeException ignored){}
+        }
+        list.sort(Comparator.comparingInt((Version v)->artistMatches(v.artist(),t.artist())?0:1).thenComparingLong(v->Math.abs(v.duration()-t.durationMs())));
+        return List.copyOf(list);
+    }
+    private static String shortText(String s){return s.substring(0,Math.min(240,s.length()));}
     private final ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"Shatsu lyrics");t.setDaemon(true);return t;});
     private final LinkedHashMap<String,View> cache=new LinkedHashMap<>(32,.75f,true);
     private volatile View view=new View("",State.IDLE,List.of(),List.of());
@@ -110,5 +153,5 @@ public final class LyricsService implements AutoCloseable {
         }finally{connection.disconnect();}
     }
     private static String str(JsonObject o,String key){return o.has(key)&&!o.get(key).isJsonNull()?o.get(key).getAsString():"";}
-    @Override public synchronized void close(){closed=true;generation++;if(pending!=null)pending.cancel(true);worker.shutdownNow();}
+    @Override public synchronized void close(){closed=true;generation++;if(pending!=null)pending.cancel(true);worker.shutdownNow();versionToken++;if(versionTask!=null)versionTask.cancel(true);versionWorker.shutdownNow();
 }

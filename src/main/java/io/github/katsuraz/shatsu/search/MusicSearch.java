@@ -21,5 +21,6 @@ public interface MusicSearch extends AutoCloseable {
         }
     }
     CompletionStage<List<Hit>> search(String query);
+    default CompletionStage<List<Hit>> browse(String id){return java.util.concurrent.CompletableFuture.failedFuture(new UnsupportedOperationException("Browse unavailable"));}
     @Override void close();
 }

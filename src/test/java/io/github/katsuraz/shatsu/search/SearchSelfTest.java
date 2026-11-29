@@ -26,6 +26,7 @@ public final class SearchSelfTest {
         check(YoutubeMusicSearch.parse(data).size()==2);
         check(YoutubeMusicSearch.parse(data).getFirst().durationMs()==123000);
         check(YoutubeMusicSearch.parse(data).getFirst().provider().equals("youtube_music"));
+        check(YoutubeMusicSearch.browseId("UCabcdefghijklmnopqrstuv"));check(YoutubeMusicSearch.browseId("MPREb_abc123"));check(!YoutubeMusicSearch.browseId("../watch"));
         class Fake implements BrowserTransport{
             volatile boolean closed;String destination;int evaluations;
             public CompletionStage<Void> open(String u){destination=u;return CompletableFuture.completedFuture(null);}

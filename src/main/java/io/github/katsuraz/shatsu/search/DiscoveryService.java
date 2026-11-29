@@ -130,7 +130,7 @@ public final class DiscoveryService implements AutoCloseable {
         return new Hit(t.providerId(),t.id(),Kind.TRACK,t.title(),t.artist(),t.durationMs(),t.artworkUrl());
     }
     private static void add(Map<String,Hit> out,Hit h,String current){
-        if(out.size()<50&&h!=null&&"youtube_music".equals(h.provider())&&h.id().matches("[A-Za-z0-9_-]{11}")&&!h.id().equals(current))out.putIfAbsent(h.id(),h);
+        if(out.size()<50&&h!=null&&"youtube_music".equals(h.provider())&&(h.id().matches("[A-Za-z0-9_-]{11}")||YoutubeMusicSearch.browseId(h.id()))&&!h.id().equals(current))out.putIfAbsent(h.id(),h);
     }
     @Override public synchronized void close(){closed=true;serial++;if(pending!=null)pending.cancel(true);worker.shutdownNow();homeCatalog.close();}
 }

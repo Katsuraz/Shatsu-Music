@@ -13,17 +13,17 @@ import java.util.function.Supplier;
 public final class YoutubeMusicSearch implements MusicSearch {
     static final String SCRIPT = """
         (()=>{
-          if(document.readyState==='loading'||!(location.pathname==='/search'||location.pathname==='/'||location.pathname==='/browse'))return null;
+          if(document.readyState==='loading'||!(location.pathname==='/search'||location.pathname==='/'||location.pathname.startsWith('/browse/')))return null;
           const rows=[...document.querySelectorAll('ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer,ytmusic-card-shelf-renderer')];
           const results=[];
           for(const r of rows.slice(0,100)){
             const a=r.querySelector('a[href*="watch?v="]');
             const titleNode=r.querySelector('.title,yt-formatted-string.title,#title');
             const data=r.data||r.__data?.data||{};
-            const id=data.playlistItemData?.videoId||data.navigationEndpoint?.watchEndpoint?.videoId||data.onTap?.watchEndpoint?.videoId||
+            let id=data.playlistItemData?.videoId||data.navigationEndpoint?.watchEndpoint?.videoId||data.onTap?.watchEndpoint?.videoId||
                 (a?new URL(a.href,location.href).searchParams.get('v'):null);
             const title=(titleNode?.textContent||a?.textContent||data.title?.runs?.map(x=>x.text).join('')||'').trim();
-            if(!id||!title||!(/^[A-Za-z0-9_-]{11}$/).test(id))continue;
+            if(!title)continue;
             const sub=r.querySelector('.subtitle,.secondary-flex-columns');
             const flex=r.querySelectorAll('.flex-column');
             const detail=(sub?.textContent||flex[1]?.textContent||'').trim();
@@ -32,6 +32,17 @@ public final class YoutubeMusicSearch implements MusicSearch {
             const duration=time?time.split(':').reduce((n,s)=>n*60+Number(s),0)*1000:-1;
             const artist=parts.find(s=>! /^(song|video|music video|[0-9]{1,3}:[0-9]{2}(:[0-9]{2})?)$/i.test(s))||'';
             const artwork=r.querySelector('img')?.currentSrc||r.querySelector('img')?.src||'';
+            if(!id||!(/^[A-Za-z0-9_-]{11}$/).test(id)){
+              const browse=data.navigationEndpoint?.browseEndpoint||data.onTap?.browseEndpoint||data.title?.runs?.[0]?.navigationEndpoint?.browseEndpoint;
+              let bid=browse?.browseId;
+              if(!bid){
+                const link=r.querySelector('a[href*="/browse/"]');
+                try{const u=new URL(link?.href||'',location.href);if(u.origin===location.origin)bid=u.pathname.split('/browse/')[1];}catch(e){}
+              }
+              if(typeof bid==='string'&&/^UC[A-Za-z0-9_-]{22}$/.test(bid)){results.push({id:bid,title,artist,duration:-1,artwork,kind:'ARTIST'});continue;}
+              if(typeof bid==='string'&&/^MPREb_[A-Za-z0-9_-]{3,100}$/.test(bid)){results.push({id:bid,title,artist,duration:-1,artwork,kind:'ALBUM'});continue;}
+              continue;
+            }
             results.push({id,title,artist,duration,artwork,kind:parts.some(s=>/^(video|music video)$/i.test(s))?'VIDEO':'TRACK'});
           }
           // An empty array is accepted only after a visible explicit empty-results state.
@@ -58,6 +69,11 @@ public final class YoutubeMusicSearch implements MusicSearch {
         return start(destination);
     }
     public synchronized CompletionStage<List<Hit>> home(){return start("https://music.youtube.com/");}
+    static boolean browseId(String id){return id!=null&&(id.matches("UC[A-Za-z0-9_-]{22}")||id.matches("MPREb_[A-Za-z0-9_-]{3,100}"));}
+    @Override public synchronized CompletionStage<List<Hit>> browse(String id){
+        if(!browseId(id))return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid browse id"));
+        return start("https://music.youtube.com/browse/"+id);
+    }
     private CompletionStage<List<Hit>> start(String destination){
         if(closed||active!=null)return CompletableFuture.failedFuture(new IllegalStateException("search unavailable or already running"));
         CompletableFuture<List<Hit>> result=new CompletableFuture<>();
@@ -107,14 +123,15 @@ public final class YoutubeMusicSearch implements MusicSearch {
             try{
                 JsonObject o=row.getAsJsonObject();
                 String id=o.get("id").getAsString();
-                if(!id.matches("[A-Za-z0-9_-]{11}"))continue;
+                String type=o.get("kind").getAsString();boolean browse="ARTIST".equals(type)||"ALBUM".equals(type);
+                if(browse?!browseId(id)||"ARTIST".equals(type)!=id.startsWith("UC"):!id.matches("[A-Za-z0-9_-]{11}"))continue;
                 String title=limit(o.get("title").getAsString());
                 if(title.isBlank())continue;
                 String artist=limit(o.get("artist").getAsString());
                 long duration=o.get("duration").getAsLong();
                 if(duration < -1 || duration > 86400000)duration=-1;
                 String art=safeArtwork(o.get("artwork").getAsString());
-                Kind kind="VIDEO".equals(o.get("kind").getAsString())?Kind.VIDEO:Kind.TRACK;
+                Kind kind=browse?Kind.valueOf(type):"VIDEO".equals(type)?Kind.VIDEO:Kind.TRACK;
                 hits.putIfAbsent(id,new Hit("youtube_music",id,kind,title,artist,duration,art));
             }catch(RuntimeException ignored){}
         }

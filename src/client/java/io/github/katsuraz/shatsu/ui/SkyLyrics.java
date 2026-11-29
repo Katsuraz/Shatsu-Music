@@ -41,13 +41,15 @@ public final class SkyLyrics {
     }
     public void submit(LevelRenderContext context){
         Frame f=frame;
-        if(f==null||failed||!display.sky())return;
+        if(display.mode()!=LyricDisplay.Mode.SKY||!display.enabled())return;
         var camera=context.levelState().cameraRenderState;
         if(camera==null||camera.viewRotationMatrix==null)return;
         // Only the inverse rotation is used: camera-relative coordinates avoid precision loss.
         Matrix4f inverse=new Matrix4f(camera.viewRotationMatrix).invert();
         Vector3f forward=inverse.transformDirection(new Vector3f(0,0,-1));
         if(!forward.isFinite())return;
+        display.skyCamera(Math.atan2(forward.y,Math.hypot(forward.x,forward.z)));
+        if(f==null||failed||!display.sky())return;
         float length=(float)Math.hypot(forward.x,forward.z);
         if(length>.08f){headingX=forward.x/length;headingZ=forward.z/length;}
         float distance=28f;
@@ -69,7 +71,7 @@ public final class SkyLyrics {
             }
             if(!f.next().isBlank())text(queue,pose,f.next(),-mc.font.width(f.next())/2f,14,0xffb4a3c8,true);
         }catch(RuntimeException|LinkageError e){
-            failed=true;frame=null;LOG.warn("Shatsu sky renderer disabled; switch to HUD in Lyrics settings",e);
+            failed=true;frame=null;display.skyFailed();LOG.warn("Shatsu sky renderer disabled; switch to HUD in Lyrics settings",e);
         }finally{pose.popPose();}
     }
     private static void text(SubmitNodeCollector queue,PoseStack pose,String text,float x,float y,int color,boolean shadow){

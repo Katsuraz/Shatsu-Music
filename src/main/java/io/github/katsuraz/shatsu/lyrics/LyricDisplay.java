@@ -7,7 +7,23 @@ public final class LyricDisplay {
     private static final String[] NAMES={"Lavender","Ice","White","Amber","Mint"};
     private volatile boolean enabled=true,shaderActive,shaderFallback=true;
     private volatile Mode mode=Mode.HUD;
-    private volatile boolean miniPlayer,glow=true,hideNext;
+    private volatile boolean miniPlayer,glow=true,hideNext,skyFailed;
+    private volatile int theme;
+    private volatile double skyPitch;
+    private volatile long skyFrame;
+    public void skyFailed(){skyFailed=true;}
+    public void skyCamera(double pitch){skyPitch=pitch;skyFrame=System.nanoTime();}
+    public int projectedY(int height){
+        if(!fallback()||System.nanoTime()-skyFrame>1_000_000_000L)return Math.max(16,(int)(height*elevation()));
+        double angle=Math.atan(elevation())-skyPitch;
+        if(Math.abs(angle)>1.2)return -1;
+        int y=(int)Math.round(height*.5-height*.5*Math.tan(angle)/Math.tan(Math.toRadians(35)));
+        return y>=12&&y<height-30?y:-1;
+    }
+    public void cycleTheme(){theme=(theme+1)%5;}
+    public String themeName(){return new String[]{"Artwork","Midnight","Sage","Rose","Ocean"}[theme];}
+    public int themeAccent(int artwork){return switch(theme){case 1->0xffb89be6;case 2->0xff9bc5a1;case 3->0xffe5a2bf;case 4->0xff84c5ed;default->artwork;};}
+    public int themeBackground(){return switch(theme){case 1->0xff25223c;case 2->0xff253c32;case 3->0xff402b38;case 4->0xff223848;default->0xff322941;};}
     public boolean miniPlayer(){return miniPlayer;}
     public void toggleMiniPlayer(){miniPlayer=!miniPlayer;}
     public boolean glow(){return glow;}
@@ -19,9 +35,9 @@ public final class LyricDisplay {
     public void toggle(){enabled=!enabled;}
     public Mode mode(){return mode;}
     public void cycleMode(){mode=mode==Mode.HUD?Mode.SKY:Mode.HUD;}
-    public boolean sky(){return enabled&&mode==Mode.SKY&&!(shaderActive&&shaderFallback);}
+    public boolean sky(){return enabled&&mode==Mode.SKY&&!skyFailed&&!(shaderActive&&shaderFallback);}
     public boolean hud(){return enabled&&!sky();}
-    public boolean fallback(){return mode==Mode.SKY&&shaderActive&&shaderFallback;}
+    public boolean fallback(){return mode==Mode.SKY&&(skyFailed||shaderActive&&shaderFallback);}
     public boolean shaderFallback(){return shaderFallback;}
     public void toggleShaderFallback(){shaderFallback=!shaderFallback;}
     public void shaderActive(boolean value){shaderActive=value;}
@@ -39,9 +55,9 @@ public final class LyricDisplay {
     public String heightName(){return switch(height){case 0->"Low";case 2->"High";default->"Mid";};}
     public double elevation(){return switch(height){case 0->.12;case 2->.36;default->.24;};}
     public void cycleHeight(){height=(height+1)%3;}
-    public record Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback,boolean miniPlayer,boolean noGlow,boolean hideNext){
-        public Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback){this(enabled,mode,offset,color,size,height,shaderFallback,false,false,false);}
+    public record Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback,boolean miniPlayer,boolean noGlow,boolean hideNext,int theme){
+        public Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback){this(enabled,mode,offset,color,size,height,shaderFallback,false,false,false,0);}
     }
-    public Preferences preferences(){return new Preferences(enabled,mode,offset,color,size,height,shaderFallback,miniPlayer,!glow,hideNext);}
-    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();miniPlayer=p.miniPlayer();glow=!p.noGlow();hideNext=p.hideNext();}
+    public Preferences preferences(){return new Preferences(enabled,mode,offset,color,size,height,shaderFallback,miniPlayer,!glow,hideNext,theme);}
+    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();miniPlayer=p.miniPlayer();glow=!p.noGlow();hideNext=p.hideNext();theme=Math.max(0,Math.min(4,p.theme()));}
 }
