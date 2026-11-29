@@ -55,6 +55,10 @@ public final class ShatsuClient implements ClientModInitializer {
         lyricDisplay.restore(saved.lyrics());protection.setEnabled(saved.filter());discovery.setOnline(saved.predictions());acoustics.set(saved.audio());
         ClientTickEvents.END_CLIENT_TICK.register(game->{
             sleep.tick(playback,sequence);sequence.tick();queueMemory.observe(sequence,System.nanoTime());var snapshot=playback.view().snapshot();library.observe(snapshot);lyrics.observe(snapshot);stats.observe(snapshot,System.nanoTime());stats.tickResume(playback,System.nanoTime());
+            if(game.gui.screen() instanceof io.github.katsuraz.shatsu.ui.BrowserWindow){
+                // Do not let rebound music hotkeys consume browser typing or change screens.
+                while(hudToggle.consumeClick()){}while(miniToggle.consumeClick()){}while(playPause.consumeClick()){}while(nextTrack.consumeClick()){}while(previousTrack.consumeClick()){}while(open.consumeClick()){}
+            }
             while(hudToggle.consumeClick())lyricDisplay.toggle();
             while(miniToggle.consumeClick())lyricDisplay.toggleMiniPlayer();
             while(playPause.consumeClick()){if(snapshot!=null)playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(snapshot.status()==io.github.katsuraz.shatsu.core.PlaybackModel.Status.PLAYING?io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PAUSE:io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PLAY));}
