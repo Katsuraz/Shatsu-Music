@@ -71,6 +71,10 @@ public final class LyricDisplay {
     private static final int[] ACCENTS={0,0xffb89be6,0xff9bc5a1,0xffe5a2bf,0xff84c5ed,0xffb9bac3,0xff35dc85,0xffa8d3b6,0xfff6a669,0xffc6adff,0xffe4c696,0xffa9e6f4,0xffed809a,0xffe1e1e1,0xffa8b2c9,0xffb7d88d,0xfff3b5cc,0xff72d9d5,0xffce99ff,0xffd1aa90,0xffb2cfeb,0xffffcf81,0xff8ba8ff,0xffa7d6b5,0xffe8a17d,0xffd9b8ff,0xff42e3a0,0xffff80c4,0xffd6dce8,0xffffbd9b};
     private static final int[] BACKGROUNDS={0xff322941,0xff25223c,0xff253c32,0xff402b38,0xff223848,0xff23252a,0xff142a20,0xff08090b,0xff423025,0xff342b49,0xff383128,0xff263740,0xff40242c,0xff262626,0xff14171e,0xff293a28,0xff432d3b,0xff102e35,0xff281642,0xff382a26,0xff29343f,0xff453221,0xff222a48,0xff1b3028,0xff442b26,0xff352b48,0xff101e18,0xff301b40,0xff171c27,0xff432e2d};
     public static int themeCount(){return THEMES.length;}
+    public int presetIndex(){return theme;}
+    public static String presetName(int i){return THEMES[Math.floorMod(i,THEMES.length)];}
+    public static int presetAccent(int i){return i==0?0xffb89be6:ACCENTS[Math.floorMod(i,THEMES.length)];}
+    public static int presetBackground(int i){return BACKGROUNDS[Math.floorMod(i,THEMES.length)];}
     public void cycleTheme(){theme=(theme+1)%THEMES.length;}
     public String themeName(){return THEMES[theme];}
     private volatile int accentOverride,backgroundOverride,density,artVisibility,panelOpacity;

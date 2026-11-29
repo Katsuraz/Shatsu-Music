@@ -20,7 +20,14 @@ public final class DiscoveryService implements AutoCloseable {
     private final ArrayDeque<String> recent=new ArrayDeque<>();
     private volatile Home home=new Home(List.of(),false,false),charts=new Home(List.of(),false,false),explore=new Home(List.of(),false,false);
     public Home charts(){return charts;}public Home explore(){return explore;}
-    public enum Shelf { FOR_YOU, ARTISTS, PLAYLISTS, HITS, TRENDING, ALBUMS }
+    public enum Shelf { FOR_YOU, ARTISTS, PLAYLISTS, HITS, TRENDING, ALBUMS, HISTORY, LIKED, MY_PLAYLISTS, MY_ARTISTS, MY_ALBUMS }
+    private final EnumMap<Shelf,Home> sections=new EnumMap<>(Shelf.class);
+    private final EnumMap<Shelf,Long> requested=new EnumMap<>(Shelf.class);
+    private long accountEpoch;
+    public synchronized Home section(Shelf key){return sections.getOrDefault(key,new Home(List.of(),false,false));}
+    public synchronized void accountRefresh(){accountEpoch++;homeCatalog.invalidate();home=new Home(List.of(),false,false);charts=new Home(List.of(),false,false);explore=new Home(List.of(),false,false);sections.clear();requested.clear();lastHome=lastCharts=lastExplore=0;refreshHome();}
+    public static boolean personal(Shelf key){return key.ordinal()>=Shelf.HISTORY.ordinal();}
+    public synchronized List<Hit> items(Shelf key,List<Hit> ranked){if(personal(key)){if(io.github.katsuraz.shatsu.browser.AccountProfile.view().state()!=io.github.katsuraz.shatsu.browser.AccountProfile.State.SIGNED_IN)return List.of();return section(key).tracks().stream().filter(h->switch(key){case HISTORY,LIKED->h.kind()==Kind.TRACK||h.kind()==Kind.VIDEO;case MY_PLAYLISTS->h.kind()==Kind.PLAYLIST;case MY_ARTISTS->h.kind()==Kind.ARTIST;case MY_ALBUMS->h.kind()==Kind.ALBUM;default->false;}).toList();}var a=shelf(key,ranked,home.tracks(),charts.tracks(),explore.tracks());if(key==Shelf.ARTISTS||key==Shelf.PLAYLISTS||key==Shelf.ALBUMS){var extra=shelf(key,List.of(),section(key).tracks(),List.of(),List.of());var merged=new LinkedHashMap<String,Hit>();for(var h:a)merged.putIfAbsent(h.id(),h);for(var h:extra)merged.putIfAbsent(h.id(),h);return List.copyOf(merged.values());}return a;}
     public static List<Hit> shelf(Shelf shelf,List<Hit> ranked,List<Hit> provider,List<Hit> charts,List<Hit> explore){
         var out=new LinkedHashMap<String,Hit>();if(shelf==Shelf.FOR_YOU)return ranked;
         List<Hit> source=shelf==Shelf.HITS?charts:shelf==Shelf.TRENDING?explore:java.util.stream.Stream.of(provider,charts,explore).flatMap(List::stream).toList();
@@ -30,9 +37,10 @@ public final class DiscoveryService implements AutoCloseable {
     private volatile boolean online=true;
     private boolean closed;private long lastHome,serial,lastCharts,lastExplore;
     public synchronized void refreshShelf(Shelf shelf){
-        if(closed)return;long now=System.nanoTime();if(home.loading()||charts.loading()||explore.loading())return;
-        if(shelf==Shelf.HITS&&(lastCharts==0||now-lastCharts>(charts.unavailable()?30_000_000_000L:300_000_000_000L))){lastCharts=now;charts=new Home(charts.tracks(),true,false);homeCatalog.charts().whenComplete((hits,e)->{synchronized(this){if(!closed)charts=e==null?new Home(List.copyOf(hits),false,false):new Home(charts.tracks(),false,true);}});}
-        else if(shelf==Shelf.TRENDING&&(lastExplore==0||now-lastExplore>(explore.unavailable()?30_000_000_000L:300_000_000_000L))){lastExplore=now;explore=new Home(explore.tracks(),true,false);homeCatalog.explore().whenComplete((hits,e)->{synchronized(this){if(!closed)explore=e==null?new Home(List.copyOf(hits),false,false):new Home(explore.tracks(),false,true);}});}
+        if(closed)return;long now=System.nanoTime();if(home.loading()||charts.loading()||explore.loading()||sections.values().stream().anyMatch(Home::loading))return;
+        if(personal(shelf)||shelf==Shelf.ARTISTS||shelf==Shelf.PLAYLISTS||shelf==Shelf.ALBUMS){var old=section(shelf);long prev=requested.getOrDefault(shelf,0L);if(prev!=0&&now-prev<(old.unavailable()?20_000_000_000L:180_000_000_000L))return;requested.put(shelf,now);sections.put(shelf,new Home(old.tracks(),true,false));long epoch=accountEpoch;var future=personal(shelf)?homeCatalog.account(shelf.name()):homeCatalog.search(switch(shelf){case ARTISTS->"popular music artists";case PLAYLISTS->"music playlists";default->"popular music albums";});future.whenComplete((hits,e)->{synchronized(this){if(!closed&&epoch==accountEpoch)sections.put(shelf,e==null?new Home(List.copyOf(hits),false,false):new Home(List.of(),false,true));}});return;}
+        if(shelf==Shelf.HITS&&(lastCharts==0||now-lastCharts>(charts.unavailable()?30_000_000_000L:300_000_000_000L))){lastCharts=now;charts=new Home(charts.tracks(),true,false);long epoch=accountEpoch;homeCatalog.charts().whenComplete((hits,e)->{synchronized(this){if(!closed&&epoch==accountEpoch)charts=e==null?new Home(List.copyOf(hits),false,false):new Home(charts.tracks(),false,true);}});}
+        else if(shelf==Shelf.TRENDING&&(lastExplore==0||now-lastExplore>(explore.unavailable()?30_000_000_000L:300_000_000_000L))){lastExplore=now;explore=new Home(explore.tracks(),true,false);long epoch=accountEpoch;homeCatalog.explore().whenComplete((hits,e)->{synchronized(this){if(!closed&&epoch==accountEpoch)explore=e==null?new Home(List.copyOf(hits),false,false):new Home(explore.tracks(),false,true);}});}
     }
     private ScheduledFuture<?> pending;
     public DiscoveryService(YoutubeMusicSearch catalog){homeCatalog=Objects.requireNonNull(catalog);worker.setRemoveOnCancelPolicy(true);}
@@ -42,10 +50,10 @@ public final class DiscoveryService implements AutoCloseable {
     public synchronized void setOnline(boolean value){online=value;serial++;if(pending!=null)pending.cancel(true);predictions=new Predictions("",List.of());}
     public synchronized void refreshHome(){
         long now=System.nanoTime();
-        if(closed||home.loading()||charts.loading()||explore.loading()||lastHome!=0&&now-lastHome<(home.unavailable()?30_000_000_000L:300_000_000_000L))return;
-        lastHome=now;home=new Home(home.tracks(),true,false);
+        if(closed||home.loading()||charts.loading()||explore.loading()||sections.values().stream().anyMatch(Home::loading)||lastHome!=0&&now-lastHome<(home.unavailable()?30_000_000_000L:300_000_000_000L))return;
+        lastHome=now;home=new Home(home.tracks(),true,false);long epoch=accountEpoch;
         homeCatalog.home().whenComplete((hits,e)->{
-            synchronized(this){if(!closed)home=e==null?new Home(List.copyOf(hits),false,false):new Home(home.tracks(),false,true);}
+            synchronized(this){if(!closed&&epoch==accountEpoch)home=e==null?new Home(List.copyOf(hits),false,false):new Home(home.tracks(),false,true);}
         });
     }
     public synchronized void recordQuery(String query){

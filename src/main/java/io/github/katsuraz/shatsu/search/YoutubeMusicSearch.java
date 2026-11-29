@@ -13,8 +13,8 @@ import java.util.function.Supplier;
 public final class YoutubeMusicSearch implements MusicSearch {
     static final String SCRIPT = """
         (()=>{
-          if(document.readyState==='loading'||!(location.pathname==='/search'||location.pathname==='/'||location.pathname.startsWith('/browse/')||location.pathname==='/playlist'||location.pathname==='/explore'))return null;
-          const rows=[...document.querySelectorAll('ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer,ytmusic-card-shelf-renderer')];
+          if(document.readyState==='loading'||!(location.pathname==='/search'||location.pathname==='/'||location.pathname.startsWith('/browse/')||location.pathname==='/playlist'||location.pathname==='/explore'||location.pathname==='/history'||location.pathname.startsWith('/library')))return null;
+          const rows=[...document.querySelectorAll('ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer,ytmusic-card-shelf-renderer,ytmusic-multi-row-list-item-renderer')];
           const results=[];
           for(const r of rows.slice(0,100)){
             const a=r.querySelector('a[href*="watch?v="]');
@@ -31,11 +31,12 @@ public final class YoutubeMusicSearch implements MusicSearch {
             const time=parts.find(s=>/^[0-9]{1,3}:[0-9]{2}(:[0-9]{2})?$/.test(s));
             const duration=time?time.split(':').reduce((n,s)=>n*60+Number(s),0)*1000:-1;
             const artist=parts.find(s=>! /^(song|video|music video|[0-9]{1,3}:[0-9]{2}(:[0-9]{2})?)$/i.test(s))||'';
-            const artwork=r.querySelector('img')?.currentSrc||r.querySelector('img')?.src||'';
-            if(!id||!(/^[A-Za-z0-9_-]{11}$/).test(id)){
+            const artwork=r.querySelector('img')?.currentSrc||r.querySelector('img')?.src||data.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails?.at(-1)?.url||'';
+            for(const col of data.flexColumns||[])for(const run of col.musicResponsiveListItemFlexColumnRenderer?.text?.runs||[]){const aid=run?.navigationEndpoint?.browseEndpoint?.browseId;const name=(run?.text||'').trim();if(/^UC[A-Za-z0-9_-]{22}$/.test(aid||'')&&name)results.push({id:aid,title:name,artist:'Artist',duration:-1,artwork:'',kind:'ARTIST'});}
+            if(!id||!(/^[A-Za-z0-9_-]{11}$/).test(id)||data.navigationEndpoint?.watchPlaylistEndpoint||data.onTap?.watchPlaylistEndpoint){
               const browse=data.navigationEndpoint?.browseEndpoint||data.onTap?.browseEndpoint||data.title?.runs?.[0]?.navigationEndpoint?.browseEndpoint;
-              let bid=browse?.browseId;
-              const playlist=data.navigationEndpoint?.watchPlaylistEndpoint?.playlistId||data.onTap?.watchPlaylistEndpoint?.playlistId;
+              let bid=browse?.browseId||data.flexColumns?.[0]?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId;
+              const playlist=data.navigationEndpoint?.watchPlaylistEndpoint?.playlistId||data.onTap?.watchPlaylistEndpoint?.playlistId||data.navigationEndpoint?.watchEndpoint?.playlistId;
               if(!bid&&typeof playlist==='string'&&/^[A-Za-z0-9_-]{10,120}$/.test(playlist))bid='VL'+playlist;
               if(!bid){
                 const link=r.querySelector('a[href*="/browse/"],a[href*="/playlist?list="]');
@@ -49,7 +50,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
             results.push({id,title,artist,duration,artwork,kind:parts.some(s=>/^(video|music video)$/i.test(s))?'VIDEO':'TRACK'});
           }
           // An empty array is accepted only after a visible explicit empty-results state.
-          const empty=[...document.querySelectorAll('ytmusic-message-renderer')].some(n=>/no results|couldn.t find/i.test(n.textContent||''));
+          const empty=[...document.querySelectorAll('ytmusic-message-renderer')].some(n=>/no results|couldn.t find|no playlists|no songs|nothing here|no history|no albums|no artists/i.test(n.textContent||''));
           return results.length?results:(empty?[]:null);
         })()
         """;
@@ -83,6 +84,10 @@ public final class YoutubeMusicSearch implements MusicSearch {
     public synchronized CompletionStage<List<Hit>> home(){return start("https://music.youtube.com/");}
     public synchronized CompletionStage<List<Hit>> charts(){return start("https://music.youtube.com/browse/FEmusic_charts");}
     public synchronized CompletionStage<List<Hit>> explore(){return start("https://music.youtube.com/explore");}
+    public synchronized CompletionStage<List<Hit>> account(String section){return switch(section){case "HISTORY"->start("https://music.youtube.com/history");case "LIKED"->start("https://music.youtube.com/playlist?list=LM");case "MY_PLAYLISTS"->start("https://music.youtube.com/library/playlists");case "MY_ARTISTS"->start("https://music.youtube.com/library/subscriptions");case "MY_ALBUMS"->start("https://music.youtube.com/library/albums");default->CompletableFuture.failedFuture(new IllegalArgumentException("account section"));};}
+    public synchronized void invalidate(){cache.clear();if(active!=null){var old=active;active=null;old.cancel(false);if(browser!=null)browser.close();}}
+    private static boolean personal(String url){return url.endsWith("/history")||url.contains("/library/")||url.endsWith("list=LM");}
+    private long accountRevision=-1;
     static boolean browseId(String id){return id!=null&&(id.matches("UC[A-Za-z0-9_-]{22}")||id.matches("MPREb_[A-Za-z0-9_-]{3,100}")||id.matches("VL[A-Za-z0-9_-]{10,120}"));}
     @Override public synchronized CompletionStage<List<Hit>> browse(String id){
         if(!browseId(id))return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid browse id"));
@@ -90,6 +95,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
     }
     private CompletionStage<List<Hit>> start(String destination){
         if(closed)return CompletableFuture.failedFuture(new IllegalStateException("search unavailable"));
+        long revision=io.github.katsuraz.shatsu.browser.AccountProfile.revision();if(revision!=accountRevision){cache.clear();accountRevision=revision;}
         if(active!=null){active.cancel(false);if(browser!=null)browser.close();}
         var cached=cache.get(destination);if(cached!=null&&System.nanoTime()-cached.at()<120_000_000_000L){active=null;return CompletableFuture.completedFuture(cached.hits());}
         CompletableFuture<List<Hit>> result=new CompletableFuture<>();
@@ -114,7 +120,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
                     JsonElement value=b.evaluate(url.equals("https://music.youtube.com/explore")?TRENDING_SCRIPT:SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);
                     if(value!=null&&value.isJsonArray()){
                         List<Hit> parsed=parse(value);
-                        if(!parsed.isEmpty()||value.getAsJsonArray().isEmpty()){hits=parsed;if(url.equals("https://music.youtube.com/")&&!result.isCancelled()){try{var account=b.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT).toCompletableFuture().get(2,TimeUnit.SECONDS);if(!result.isCancelled())io.github.katsuraz.shatsu.browser.AccountProfile.observe(account);}catch(Exception ignored){}}break;}
+                        if(!parsed.isEmpty()||value.getAsJsonArray().isEmpty()){if((url.equals("https://music.youtube.com/")||personal(url))&&!result.isCancelled()){try{var account=b.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.DETAIL_SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);if(!result.isCancelled())io.github.katsuraz.shatsu.browser.AccountProfile.observe(account);if(personal(url)&&(account==null||!account.isJsonObject()||!account.getAsJsonObject().has("state")||!"SIGNED_IN".equals(account.getAsJsonObject().get("state").getAsString())))throw new IllegalStateException("Account not verified");}catch(Exception ex){if(personal(url))throw new IllegalStateException("Account not verified in catalog browser",ex);}}hits=parsed;break;}
                     }
                 } catch(ExecutionException | TimeoutException transientFailure) {
                     // DevTools may be temporarily unavailable until the first page is ready.
@@ -126,7 +132,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
         finally{
             synchronized(this){
                 if(browser==b)browser=null;
-                if(active==result){active=null;if(hits!=null&&!result.isCancelled()){cache.put(url,new Cached(hits,System.nanoTime()));while(cache.size()>24)cache.remove(cache.keySet().iterator().next());}}
+                if(active==result){active=null;if(hits!=null&&!result.isCancelled()&&!personal(url)){cache.put(url,new Cached(hits,System.nanoTime()));while(cache.size()>24)cache.remove(cache.keySet().iterator().next());}}
             }
             if(b!=null)try{b.close();}catch(RuntimeException ignored){}
         }
@@ -135,7 +141,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
     static List<Hit> parse(JsonElement value){
         Map<String,Hit> hits=new LinkedHashMap<>();
         for(JsonElement row:value.getAsJsonArray()){
-            if(hits.size()>=50)break;
+            if(hits.size()>=100)break;
             try{
                 JsonObject o=row.getAsJsonObject();
                 String id=o.get("id").getAsString();
