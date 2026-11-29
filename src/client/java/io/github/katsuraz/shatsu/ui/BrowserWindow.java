@@ -144,6 +144,6 @@ public final class BrowserWindow extends Screen {
     @Override public boolean keyReleased(KeyEvent e){if(focus){send(up,e);return true;}return super.keyReleased(e);}
     @Override public boolean charTyped(CharacterEvent e){if(focus){if(!charSeen){charSeen=true;LOG.info("Shatsu browser received text-input event");}send(typed,e);return true;}return super.charTyped(e);}
     @Override public boolean isPauseScreen(){return false;}
-    @Override public void onClose(){minecraft.gui.setScreen(parent);}
+    @Override public void onClose(){minecraft.setScreen(parent);}
     @Override public void removed(){pageFocus(false);closed=true;dispose();}
 }

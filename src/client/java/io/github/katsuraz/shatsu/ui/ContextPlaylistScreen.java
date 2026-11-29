@@ -21,5 +21,5 @@ final class ContextPlaylistScreen extends Screen {
     }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){if(e.button()!=0)return true;double x=e.x(),y=e.y();if(x>=r()-45&&y<29){onClose();return true;}if(x<l()+8||x>=r()-8)return true;if(selected.isEmpty()&&y>=31&&y<49){if(!rules.toggle())notice="Settings unavailable";return true;}int i=(int)Math.floor((y-68)/24);if(i<0||i>=slots()||y>=height-10)return true;if(selected.isEmpty()){var rows=contexts();if(first+i<rows.size()){selected=rows.get(first+i);first=0;notice="";}}else{var list=library.view().playlists();int index=first+i;if(index<=list.size()){if(rules.assign(selected,index==0?"":list.get(index-1).id())){selected="";first=0;notice="";}else notice="Could not save rule";}}return true;}
     @Override public boolean mouseScrolled(double x,double y,double h,double v){int n=selected.isEmpty()?contexts().size():library.view().playlists().size()+1;if(v!=0)first=Math.max(0,Math.min(Math.max(0,n-slots()),first+(v<0?2:-2)));return true;}
-    @Override public void onClose(){if(!selected.isEmpty()){selected="";first=0;}else minecraft.gui.setScreen(parent);}
+    @Override public void onClose(){if(!selected.isEmpty()){selected="";first=0;}else minecraft.setScreen(parent);}
 }

@@ -14,7 +14,7 @@ public final class LyricsBoxHud implements AutoCloseable {
     private static final List<LrcLyrics.Line> SAMPLE=List.of(new LrcLyrics.Line(0,"Underneath the quiet sky"),new LrcLyrics.Line(3000,"Hold on to this moment"),new LrcLyrics.Line(6000,"We could stay here forever"),new LrcLyrics.Line(10000,"Until the morning comes"),new LrcLyrics.Line(14000,"Never let this feeling go"));
     public LyricsBoxHud(Minecraft mc,ProviderSession playback,LyricsService lyrics,LyricDisplay display){this.mc=mc;this.playback=playback;this.lyrics=lyrics;this.display=display;cover=new HudCover(mc);}
     @Override public void close(){cover.close();}
-    public void extract(GuiGraphicsExtractor g,DeltaTracker delta){var p=display.lyricsBox();if(!p.enabled()||mc.player==null||mc.gui.screen()!=null||mc.gui.hud.isHidden()&&!p.showWhenHidden())return;render(g,false);}
+    public void extract(GuiGraphicsExtractor g,DeltaTracker delta){var p=display.lyricsBox();if(!p.enabled()||mc.player==null||mc.screen!=null||mc.options.hideGui&&!p.showWhenHidden())return;render(g,false);}
     private int ink(int slot,int alpha){return display.menuLook().lyric(display,slot,alpha);}
     private net.minecraft.network.chat.Component text(String s){return MenuTypography.component(s,display.effectiveFont());}
     private int width(String s){return mc.font.width(text(s));}

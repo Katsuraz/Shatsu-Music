@@ -23,7 +23,7 @@ public final class LyricsHud {
     }
     public void close(){cover.close();}
     public void extract(GuiGraphicsExtractor g,DeltaTracker delta){
-        if(!display.hud()||mc.player==null||mc.gui.screen()!=null||mc.gui.hud.isHidden()){source=null;outgoing="";return;}
+        if(!display.hud()||mc.player==null||mc.screen!=null||mc.options.hideGui){source=null;outgoing="";return;}
         var v=playback.view();var s=v.snapshot();var l=lyrics.view();
         if(s==null||s.track()==null||s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED||
            l.state()!=LyricsService.State.SYNCED||!l.trackKey().equals(LyricsService.key(s.track()))){source=null;outgoing="";return;}

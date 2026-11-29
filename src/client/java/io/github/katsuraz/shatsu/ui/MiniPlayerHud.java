@@ -12,7 +12,7 @@ public final class MiniPlayerHud {
     public MiniPlayerHud(Minecraft mc,ProviderSession playback,LyricDisplay settings){this.mc=mc;this.playback=playback;this.settings=settings;this.cover=new HudCover(mc);}
     public void close(){cover.close();}
     public void extract(GuiGraphicsExtractor g,DeltaTracker delta){
-        if(!settings.miniPlayer()||mc.player==null||mc.gui.screen()!=null||mc.gui.hud.isHidden()||g.guiWidth()<170)return;
+        if(!settings.miniPlayer()||mc.player==null||mc.screen!=null||mc.options.hideGui||g.guiWidth()<170)return;
         var view=playback.view();var s=view.snapshot();if(s==null||s.track()==null)return;
         int w=settings.miniWidth(g.guiWidth()),x=settings.miniX(g.guiWidth(),w),y=settings.miniY(g.guiHeight(),38),r=x+w;
         int a=settings.miniAlpha();g.fillGradient(x,y,r,y+38,(a<<24)|(settings.themeBackground()&0xffffff),((Math.max(40,a-23))<<24)|(io.github.katsuraz.shatsu.artwork.Artwork.mix(settings.themeBackground(),0xff101016,.40f)&0xffffff));

@@ -54,6 +54,6 @@ final class LyricsBoxEditor extends Screen {
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){if(drag==12)display.extras().placeMini(e.x()-grabX,e.y()-grabY,width,height,display.miniWidth(width),38);else if(drag==10)p().place(e.x()-grabX,e.y()-grabY,width,height);else if(drag==11){p().width(initialWidth+(int)Math.round(e.x()-resizeX));p().rows(initialRows+(int)Math.round((e.y()-resizeY)/Math.max(12,p().bounds(width,height).step())));}else if(drag>=0)slide(e.x());return true;}
     @Override public boolean mouseReleased(MouseButtonEvent e){drag=-1;return true;}
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){if(vertical==0)return true;if(chooser>=0)first=Math.max(0,Math.min(Math.max(0,choices().length-slots()),first+(int)Math.copySign(3,-vertical)));else if(page!=2)rowOffset=Math.max(0,Math.min(Math.max(0,(page==0?9:3)-rowSlots()),rowOffset+(int)Math.copySign(2,-vertical)));return true;}
-    @Override public void onClose(){minecraft.gui.setScreen(parent);}
+    @Override public void onClose(){minecraft.setScreen(parent);}
     @Override public void removed(){if(preview!=null){preview.close();preview=null;}}
 }

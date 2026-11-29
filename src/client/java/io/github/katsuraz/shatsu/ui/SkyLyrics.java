@@ -41,7 +41,7 @@ public final class SkyLyrics {
     }
     /** Tick-side state extraction, no browser or network calls in render callback. */
     public void update(){
-        if(!display.spatial().enabled()||mc.player==null||mc.gui.screen()!=null||mc.gui.hud.isHidden()){frame=null;return;}
+        if(!display.spatial().enabled()||mc.player==null||mc.screen!=null||mc.options.hideGui){frame=null;return;}
         var v=playback.view();var s=v.snapshot();var l=lyrics.view();
         if(s==null||s.track()==null||s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED||
            l.state()!=LyricsService.State.SYNCED||!l.trackKey().equals(LyricsService.key(s.track()))){frame=null;return;}
@@ -147,7 +147,7 @@ public final class SkyLyrics {
     /** Post-world projection keeps lyrics independent of shader lighting and exposure. */
     public void extractFallback(net.minecraft.client.gui.GuiGraphicsExtractor g,net.minecraft.client.DeltaTracker delta){
         Frame f=frame;var sp=display.spatial();var cam=projectedCamera;
-        if(f==null||cam==null||!display.fallback()||System.nanoTime()-cam.at()>750_000_000L||mc.player==null||mc.gui.screen()!=null||mc.gui.hud.isHidden())return;
+        if(f==null||cam==null||!display.fallback()||System.nanoTime()-cam.at()>750_000_000L||mc.player==null||mc.screen!=null||mc.options.hideGui)return;
         int width=g.guiWidth(),height=g.guiHeight();if(width<32||height<40)return;
         Matrix4f projection=cam.projection();
         if(projection==null)projection=new Matrix4f().perspective((float)Math.toRadians(70),width/(float)height,.05f,1024f);
