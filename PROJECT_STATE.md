@@ -299,3 +299,6 @@ Independent implementation; no copied ARR code or third-party binaries in Git. M
 
 ## 26.1.2 backport candidate
 - Based on passing 26.2 branch. Fabric API 0.154.0+26.1.2, Loader 0.19.5, Java 25; adapt screen/HUD access to pre-26.2 API. Native SPR remains disabled until exact supported signatures verified. Compile and runtime pending.
+
+## 1.21.11 backport candidate
+- Remapping Loom with official Mojang mappings, Java 21 target, Fabric API 0.141.4. Native GUI conversion from extractRenderState to render/GuiGraphics; keep dormant world renderer out of compilation. Browser drawing uses a remappable invoker in follow-up. Native SPR unsupported until tested. Candidate only, not a release until CI and in-game verification.

@@ -1,7 +1,7 @@
 name: Build Shatsu
 on:
   push:
-    branches: [fabric-26.1.2]
+    branches: [fabric-1.21.11]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -27,6 +27,6 @@ jobs:
         run: gradle --no-daemon clean build
       - uses: actions/upload-artifact@v4
         with:
-          name: shatsu-fabric-26.1.2
+          name: shatsu-fabric-1.21.11
           path: build/libs/*.jar
           if-no-files-found: error
