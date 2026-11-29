@@ -14,7 +14,7 @@ public final class SettingsStudio {
     }
     public static Appearance appearance(int l,int r,int t,int b){int w=r-l,outer=Math.min(720,w-28),x=(l+r-outer)/2,end=x+outer;
         boolean preview=outer>=450&&b-t>=230;int pr=preview?end:0,pl=preview?end-Math.min(180,outer/3):0,content=preview?pl-8:end;
-        int cols=content-x>=340?5:3,tab=t+48,start=tab+(9+cols-1)/cols*18+4,stop=b-25;
+        int cols=5,tab=t+48,start=tab+36+4,stop=b-25;
         int space=stop-start,step=space>=100?34:25,theme=space>=128?66:space>=58?54:42;
         return new Appearance(x,content,pl,pr,tab,cols,start,stop,step,theme);}
     public record Audio(int left,int right,int top,int bottom,boolean wide){

@@ -1,0 +1,56 @@
+package io.github.katsuraz.shatsu.ui;
+
+import io.github.katsuraz.shatsu.core.ProviderSession;
+import io.github.katsuraz.shatsu.lyrics.*;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+/** A focused layout editor. Sample lyrics are shown only in the editor when no song is synced. */
+final class LyricsBoxEditor extends Screen {
+    private final Screen parent;private final ProviderSession playback;private final LyricsService lyrics;private final LyricDisplay display;
+    private LyricsBoxHud preview;private int page,drag=-1;private double grabX,grabY;private int initialWidth,initialRows;private double resizeX,resizeY;
+    private int chooser=-1,first;
+    LyricsBoxEditor(Screen parent,ProviderSession playback,LyricsService lyrics,LyricDisplay display){super(Component.literal("Lyrics HUD editor"));this.parent=parent;this.playback=playback;this.lyrics=lyrics;this.display=display;}
+    private LyricsBoxSettings p(){return display.lyricsBox();}private LyricStudio ls(){return display.lyricStudio();}
+    @Override protected void init(){if(preview==null)preview=new LyricsBoxHud(minecraft,playback,lyrics,display);}
+    private int panelW(){return Math.min(230,width-16);}private int panelX(){return width-panelW()-8;}private int panelY(){return 8;}
+    private int rowH(){return Math.max(19,Math.min(28,(height-72)/8));}
+    private int rowY(int n){return panelY()+45+n*rowH();}
+    private boolean inside(double x,double y,int l,int t,int r,int b){return x>=l&&x<r&&y>=t&&y<b;}
+    private void label(GuiGraphicsExtractor g,String text,int x,int y,int color){g.text(font,text,x,y,color,false);}
+    private void button(GuiGraphicsExtractor g,String text,int x,int y,int r,int b,int mx,int my,boolean selected){g.fill(x,y,r,b,selected?0xff5d4b76:inside(mx,my,x,y,r,b)?0xff393345:0xff282531);String s=font.width(text)<=r-x-6?text:font.plainSubstrByWidth(text,Math.max(1,r-x-13))+"…";label(g,s,x+(r-x-font.width(s))/2,(y+b-9)/2,0xfff4edf9);}
+    private void setting(GuiGraphicsExtractor g,String name,String value,int i,int mx,int my){int x=panelX()+7,r=width-15,y=rowY(i),split=x+(r-x)/2;label(g,name,x,y+5,0xffdcd3e7);button(g,value,split,y,r,y+rowH()-3,mx,my,false);}
+    private void slider(GuiGraphicsExtractor g,String name,int val,int min,int max,int i,int mx,int my){int x=panelX()+7,r=width-15,y=rowY(i),l=x+(r-x)/2;label(g,name,x,y+5,0xffe0d6ed);int cy=y+rowH()/2,k=l+Math.round((r-31-l)*(val-min)/(float)(max-min));g.fill(l,cy-2,r-31,cy+2,0xff4c435a);g.fill(l,cy-2,k,cy+2,0xffc2a6ed);g.fill(k-2,cy-4,k+3,cy+5,0xfff8f2fd);label(g,Integer.toString(val),r-font.width(Integer.toString(val)),cy-4,0xffeee4f8);}
+    private String on(boolean b){return b?"On":"Off";}
+    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
+        // Screen base extraction supplies its normal background; no festive objects are rendered.
+        super.extractRenderState(g,mx,my,partial);if(preview!=null)preview.render(g,true);var b=p().bounds(width,height);
+        if(page==2){int x=b.x(),y=b.y(),r=x+b.width(),bt=y+b.height();g.fill(x,y,r,y+1,0xffd5b9ff);g.fill(x,bt-1,r,bt,0xffd5b9ff);g.fill(x,y,x+1,bt,0xffd5b9ff);g.fill(r-1,y,r,bt,0xffd5b9ff);g.fill(r-8,bt-8,r,bt,0xffd5b9ff);int bar=Math.min(290,width-12),l=(width-bar)/2,yy=height-25;g.fill(l,yy-14,l+bar,yy+20,0xee17151e);label(g,"Drag the box • drag its corner to resize",l+5,yy-11,0xffe8dcf5);button(g,"Done",l+5,yy+1,l+bar-5,yy+18,mx,my,true);return;}
+        int x=panelX(),r=width-8,y=panelY();g.fill(x,y,r,height-8,0xf51b1922);label(g,"Lyrics HUD",x+8,y+7,0xfff7effc);button(g,"Back",r-48,y+3,r-5,y+18,mx,my,false);
+        int mid=(x+r)/2;button(g,"Layout",x+6,y+23,mid-2,y+40,mx,my,page==0);button(g,"Style",mid+2,y+23,r-6,y+40,mx,my,page==1);
+        if(page==0){setting(g,"Show HUD",on(p().enabled()),0,mx,my);setting(g,"Move & resize","Edit position ›",1,mx,my);slider(g,"Box width",p().width(),100,420,2,mx,my);slider(g,"Visible lines",p().rows(),1,9,3,mx,my);slider(g,"Text size",p().scale(),65,160,4,mx,my);setting(g,"Song title",on(p().title()),5,mx,my);setting(g,"Cover art",on(p().artwork()),6,mx,my);setting(g,"Reset layout","Reset",7,mx,my);}
+        else{setting(g,"Surface",LyricsBoxSettings.SURFACES[p().surface()]+" ›",0,mx,my);slider(g,"Background opacity",p().opacity(),0,100,1,mx,my);setting(g,"Font family",(ls().independentFont()?LyricDisplay.fontName(ls().font(0)):"Follow menu")+" ›",2,mx,my);setting(g,"Highlight",LyricStudio.HIGHLIGHTS[ls().highlight()]+" ›",3,mx,my);setting(g,"Smooth scroll",on(p().smooth()),4,mx,my);setting(g,"Show with F1",on(p().showWhenHidden()),5,mx,my);setting(g,"Colors & effects","Open lyrics style ›",6,mx,my);label(g,"Font, highlight & colors are shared with menu lyrics.",x+7,rowY(7)+4,0xffbbaecf);}
+        if(chooser>=0){String[] options=choices();int slots=slots(),yy=y+43;g.fill(x+3,yy,r-3,height-12,0xff20202b);label(g,"Select "+(chooser==0?"surface":chooser==2?"font":"highlight"),x+9,yy+4,0xfff4ebfc);button(g,"Cancel",r-58,yy,r-7,yy+16,mx,my,false);for(int i=0;i<slots&&first+i<options.length;i++){int j=first+i,top=yy+20+i*18;button(g,options[j],x+8,top,r-8,top+16,mx,my,selected()==j);if(chooser==2&&j>0){var sample=MenuTypography.component("Aa",j-1);g.text(font,sample,r-30,top+4,0xffcdb6ec,false);}}}
+    }
+    private int slots(){return Math.max(1,(height-83)/18);}
+    private String[] choices(){if(chooser==0)return LyricsBoxSettings.SURFACES;if(chooser==3)return LyricStudio.HIGHLIGHTS;String[] s=new String[LyricDisplay.fontCount()+1];s[0]="Follow menu";for(int i=1;i<s.length;i++)s[i]=LyricDisplay.fontName(i-1);return s;}
+    private int selected(){return chooser==0?p().surface():chooser==3?ls().highlight():ls().independentFont()?ls().font(0)+1:0;}
+    private void choose(int i){if(chooser==0)p().surface(i);else if(chooser==3)ls().selectHighlight(i);else ls().selectFont(i-1);chooser=-1;}
+    private void open(int k){chooser=k;first=Math.max(0,Math.min(Math.max(0,choices().length-slots()),selected()-slots()/2));}
+    private void slide(double x){int l=panelX()+7+(width-15-(panelX()+7))/2,r=width-46;double f=Math.max(0,Math.min(1,(x-l)/Math.max(1,r-l)));if(page==0){if(drag==2)p().width(100+(int)Math.round(f*320));if(drag==3)p().rows(1+(int)Math.round(f*8));if(drag==4)p().scale(65+(int)Math.round(f*95));}else if(drag==1)p().opacity((int)Math.round(f*100));}
+    @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){if(e.button()!=1)return super.mouseClicked(e,doubled);double x=e.x(),y=e.y();var b=p().bounds(width,height);
+        if(page==2){int bar=Math.min(290,width-12),l=(width-bar)/2;if(inside(x,y,l,height-25,l+bar,height-5)){page=0;return true;}if(b.contains(x,y)){drag=x>=b.x()+b.width()-10&&y>=b.y()+b.height()-10?11:10;grabX=x-b.x();grabY=y-b.y();resizeX=x;resizeY=y;initialWidth=p().width();initialRows=p().rows();return true;}return true;}
+        int l=panelX(),r=width-8,top=panelY();if(chooser>=0){if(inside(x,y,r-58,top+43,r-7,top+59)){chooser=-1;return true;}int i=(int)Math.floor((y-(top+63))/18);if(x>=l+8&&x<r-8&&i>=0&&i<slots()&&first+i<choices().length){choose(first+i);}else if(x<l)chooser=-1;return true;}
+        if(inside(x,y,r-48,top+3,r-5,top+18)){onClose();return true;}if(inside(x,y,l+6,top+23,r-6,top+40)){page=x<(l+r)/2?0:1;return true;}
+        int i=(int)Math.floor((y-rowY(0))/rowH());if(x<l||x>=r||i<0||i>7)return true;
+        if(page==0)switch(i){case 0->p().toggle();case 1->page=2;case 2,3,4->{drag=i;slide(x);}case 5->p().toggleTitle();case 6->p().toggleArtwork();case 7->p().reset();}
+        else switch(i){case 0,2,3->open(i);case 1->{drag=i;slide(x);}case 4->p().toggleSmooth();case 5->p().toggleHidden();case 6->{if(parent instanceof SearchScreen s)s.openLyricColors();onClose();}}return true;
+    }
+    @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){if(drag==10)p().place(e.x()-grabX,e.y()-grabY,width,height);else if(drag==11){p().width(initialWidth+(int)Math.round(e.x()-resizeX));p().rows(initialRows+(int)Math.round((e.y()-resizeY)/Math.max(12,p().bounds(width,height).step())));}else if(drag>=0)slide(e.x());return true;}
+    @Override public boolean mouseReleased(MouseButtonEvent e){drag=-1;return true;}
+    @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){if(chooser>=0)first=Math.max(0,Math.min(Math.max(0,choices().length-slots()),first+(int)Math.copySign(3,-vertical)));return true;}
+    @Override public void onClose(){minecraft.gui.setScreen(parent);}
+    @Override public void removed(){if(preview!=null){preview.close();preview=null;}}
+}
