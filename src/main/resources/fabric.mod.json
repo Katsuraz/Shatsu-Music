@@ -16,13 +16,13 @@
   },
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "~26.3",
+    "minecraft": "~26.2",
     "java": ">=25",
     "fabric-api": "*"
   },
   "suggests": {
     "mcef-modern": "*",
-    "sound_physics_remastered": "1.5.4+26.3"
+    "sound_physics_remastered": "*"
   },
   "mixins": [
     {

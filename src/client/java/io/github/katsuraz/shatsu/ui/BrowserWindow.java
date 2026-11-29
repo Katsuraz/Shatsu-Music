@@ -85,22 +85,11 @@ public final class BrowserWindow extends Screen {
             if(!inputWarning){inputWarning=true;LOG.warn("Shatsu browser input forwarding failed: {} ({})",m.getName(),e.getClass().getSimpleName());}
         }
     }
-    /** SDL text input is separate from Chromium focus in Minecraft 26.3. */
+    /** GLFW delivers character events to the focused screen in 26.2. */
     private void pageFocus(boolean enabled){
         focus=enabled&&browser!=null;
-        try{
-            if(textManager==null&&focus){
-                textManager=minecraft.getClass().getMethod("textInputManager").invoke(minecraft);
-                textFocus=textManager.getClass().getMethod("onTextInputFocusChange",Object.class,boolean.class);
-            }
-            if(textFocus!=null&&(focus||textInputActive)){
-                textFocus.invoke(textManager,this,focus);textInputActive=focus;
-            }
-        }catch(ReflectiveOperationException|RuntimeException|LinkageError e){
-            if(!inputWarning){inputWarning=true;LOG.warn("Shatsu Minecraft text-input focus unavailable ({})",e.getClass().getSimpleName());}
-        }
         if(browser!=null)send(focusMethod,focus);
-        if(focus)status=textInputActive?"Keyboard active • Play in Shatsu to return":"Page focused • Minecraft text-input unavailable";
+        if(focus)status="Keyboard active • Play in Shatsu to return";
     }
     private void mouseAt(double mx,double my){
         int px=x(mx),py=y(my);
@@ -118,7 +107,7 @@ public final class BrowserWindow extends Screen {
                 Object view=texture.invoke(browser);
                 if(view!=null){
                     Object pipeline=constant("net.minecraft.client.renderer.RenderPipelines","GUI_TEXTURED");
-                    Object sampler=call(call(Class.forName("com.mojang.blaze3d.systems.RenderSystem"),"getSamplerCache"),"getClampToEdge",constant("com.mojang.renderpearl.api.textures.FilterMode","LINEAR"));
+                    Object sampler=call(call(Class.forName("com.mojang.blaze3d.systems.RenderSystem"),"getSamplerCache"),"getClampToEdge",constant("com.mojang.blaze3d.textures.FilterMode","LINEAR"));
                     Object setup=call(Class.forName("net.minecraft.client.gui.render.TextureSetup"),"singleTexture",view,sampler);
                     Object pose=make("org.joml.Matrix3x2f",call(g,"pose"));
                     Object scissor=call(field(g,"scissorStack"),"peek");
@@ -134,7 +123,7 @@ public final class BrowserWindow extends Screen {
     private int hoverX,hoverY;
     private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){boolean hot=hoverX>=x&&hoverX<r&&hoverY>=y&&hoverY<y+20;g.fillGradient(x,y,r,y+20,entrance.hover(s,hot,0xff66507d,0xff8764a1),0xff3a2d4f);g.text(font,s,(x+r-font.width(s))/2,y+6,0xfff5eaff,false);}
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){
-        if(e.y()>=top+5&&e.y()<top+25&&(e.button()==1||e.button()==0)){
+        if(e.y()>=top+5&&e.y()<top+25&&e.button()==0){
             pageFocus(false);
             if(e.x()>=right-30&&e.x()<right-6){onClose();return true;}
             if(e.x()>=right-124&&e.x()<right-34){

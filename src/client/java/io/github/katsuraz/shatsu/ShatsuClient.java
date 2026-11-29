@@ -20,18 +20,18 @@ public final class ShatsuClient implements ClientModInitializer {
     private static final Logger LOGGER=LoggerFactory.getLogger(MOD_ID);
     @Override public void onInitializeClient(){
         KeyMapping.Category category=KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID,"music"));
-        // Minecraft 26.3 uses SDL keyboard scancodes. F8 = 65.
+        // Minecraft 26.2 uses GLFW keyboard codes.
         // New translation ID avoids restoring the invalid alpha.2 saved binding.
         KeyMapping open=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.open_player",
-            InputConstants.Type.KEYBOARD,65,category));
-        KeyMapping lyricsToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.lyrics_box",InputConstants.Type.KEYBOARD,0,category));
-        KeyMapping miniToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.mini_player",InputConstants.Type.KEYBOARD,66,category));
-        KeyMapping playPause=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.play_pause",InputConstants.Type.KEYBOARD,67,category));
-        KeyMapping nextTrack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.next_track",InputConstants.Type.KEYBOARD,69,category));
-        KeyMapping previousTrack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.previous_track",InputConstants.Type.KEYBOARD,0,category));
-        KeyMapping shuffle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.shuffle",InputConstants.Type.KEYBOARD,0,category));
-        KeyMapping repeat=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.repeat",InputConstants.Type.KEYBOARD,0,category));
-        KeyMapping autoplay=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.autoplay",InputConstants.Type.KEYBOARD,0,category));
+            InputConstants.Type.KEYSYM,297,category));
+        KeyMapping lyricsToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.lyrics_box",InputConstants.Type.KEYSYM,-1,category));
+        KeyMapping miniToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.mini_player",InputConstants.Type.KEYSYM,298,category));
+        KeyMapping playPause=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.play_pause",InputConstants.Type.KEYSYM,299,category));
+        KeyMapping nextTrack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.next_track",InputConstants.Type.KEYSYM,301,category));
+        KeyMapping previousTrack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.previous_track",InputConstants.Type.KEYSYM,-1,category));
+        KeyMapping shuffle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.shuffle",InputConstants.Type.KEYSYM,-1,category));
+        KeyMapping repeat=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.repeat",InputConstants.Type.KEYSYM,-1,category));
+        KeyMapping autoplay=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.autoplay",InputConstants.Type.KEYSYM,-1,category));
         ProviderSession playback=new ProviderSession();
         io.github.katsuraz.shatsu.api.NowPlaying.bind(playback);
         var lyricDisplay=new io.github.katsuraz.shatsu.lyrics.LyricDisplay();

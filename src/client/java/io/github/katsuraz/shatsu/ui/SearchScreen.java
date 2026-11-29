@@ -1536,9 +1536,9 @@ public final class SearchScreen extends Screen {
         return super.keyPressed(event);
     }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){
-        // Minecraft 26.3 MouseButtonEvent uses SDL button values (left = 1).
-        if(pickerOpen)return e.button()==1?clickPicker(e,doubled):true;if(choiceItem>=0)return e.button()==1?clickChoice(e.x(),e.y()):true;
-        if(e.button()==3)return rightClick(e.x(),e.y());if(e.button()!=1)return super.mouseClicked(e,doubled);if(clickPopup(e.x(),e.y()))return true;
+        // GLFW left = 0, right = 1.
+        if(pickerOpen)return e.button()==0?clickPicker(e,doubled):true;if(choiceItem>=0)return e.button()==0?clickChoice(e.x(),e.y()):true;
+        if(e.button()==1)return rightClick(e.x(),e.y());if(e.button()!=0)return super.mouseClicked(e,doubled);if(clickPopup(e.x(),e.y()))return true;
         double x=e.x(),y=e.y();updateBody();
         int tab=navStart(),step=navStep();
         if(inside(x,y,right-27,top+5,right-8,top+24)){onClose();return true;}
