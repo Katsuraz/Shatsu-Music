@@ -15,17 +15,17 @@ import net.minecraft.resources.Identifier;
 final class ArtworkTextures implements AutoCloseable {
     private static final AtomicLong IDS=new AtomicLong();
     private final Minecraft mc;
-    private final ThreadPoolExecutor workers=new ThreadPoolExecutor(2,2,0,TimeUnit.MILLISECONDS,
+    private final ThreadPoolExecutor workers=new ThreadPoolExecutor(3,3,0,TimeUnit.MILLISECONDS,
         new ArrayBlockingQueue<>(24),r->{Thread t=new Thread(r,"Shatsu artwork");t.setDaemon(true);return t;});
     private record Entry(Identifier id,int accent){}
     private final LinkedHashMap<String,Entry> entries=new LinkedHashMap<>(64,.75f,true);
-    private final Set<String> pending=new HashSet<>(),failed=new HashSet<>();
+    private final Set<String> pending=new HashSet<>();private final Map<String,Long> failed=new HashMap<>();
     private boolean closed;
     private long generation;
     ArtworkTextures(Minecraft mc){this.mc=mc;}
     void request(String raw){
         String url=Artwork.allowed(raw);
-        if(closed||url.isEmpty()||entries.containsKey(url)||pending.contains(url)||failed.contains(url)
+        if(closed||url.isEmpty()||entries.containsKey(url)||pending.contains(url)||System.nanoTime()<failed.getOrDefault(url,0L)
             ||pending.size()>=24)return;
         long epoch=generation;pending.add(url);
         try{workers.execute(()->{
@@ -38,7 +38,7 @@ final class ArtworkTextures implements AutoCloseable {
     private void finish(String url,long epoch,Artwork.Image image){
         if(closed||epoch!=generation)return;
         pending.remove(url);
-        if(image==null){if(failed.size()<128)failed.add(url);return;}
+        if(image==null){if(failed.size()>=128)failed.clear();failed.put(url,System.nanoTime()+30_000_000_000L);return;}
         Identifier id=Identifier.fromNamespaceAndPath("shatsu_music","artwork/"+IDS.incrementAndGet());
         NativeImage nativeImage=null;DynamicTexture texture=null;
         try{
@@ -49,10 +49,10 @@ final class ArtworkTextures implements AutoCloseable {
             texture=new DynamicTexture(()->"Shatsu artwork",nativeImage);
             nativeImage=null; // ownership transferred to texture
             mc.getTextureManager().register(id,texture);
-            entries.put(url,new Entry(id,image.accent()));while(entries.size()>64){var first=entries.entrySet().iterator().next();mc.getTextureManager().release(first.getValue().id());entries.remove(first.getKey());}
+            entries.put(url,new Entry(id,image.accent()));while(entries.size()>128){var first=entries.entrySet().iterator().next();mc.getTextureManager().release(first.getValue().id());entries.remove(first.getKey());}
         }catch(RuntimeException|LinkageError e){
             if(texture!=null)texture.close();else if(nativeImage!=null)nativeImage.close();
-            if(failed.size()<128)failed.add(url);
+            if(failed.size()>=128)failed.clear();failed.put(url,System.nanoTime()+30_000_000_000L);
         }
     }
     boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size){

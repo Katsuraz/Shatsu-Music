@@ -81,6 +81,17 @@ public final class YoutubeMusicSearch implements MusicSearch {
           return results.length?results:(empty?[]:null);
         })()
         """;
+    static final String ARTIST_IMAGE_SCRIPT="""
+        (()=>{
+            const id=location.pathname.split('/').at(-1);if(!/^UC[A-Za-z0-9_-]{22}$/.test(id||''))return null;
+            const nodes=[...document.querySelectorAll('ytmusic-immersive-header-renderer,ytmusic-visual-header-renderer,ytmusic-detail-header-renderer,ytmusic-responsive-header-renderer')];
+            for(const h of nodes){const d=h.data||h.__data?.data||{};const thumbs=d.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails||d.thumbnail?.thumbnails||d.foregroundThumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails||d.background?.musicThumbnailRenderer?.thumbnail?.thumbnails||[];
+                const image=[...thumbs].reverse().find(x=>x.url?.startsWith('https://'))?.url||[...h.querySelectorAll('img')].map(x=>x.currentSrc||x.src).find(x=>x?.startsWith('https://'))||'';
+                const name=d.title?.runs?.map(x=>x.text).join('')||h.querySelector('#title,.title')?.textContent||'';
+                if(image&&name)return [{id,title:name.trim(),artist:'Artist',duration:-1,artwork:image,kind:'ARTIST'}];
+            }return null;
+        })()
+        """;
     // Only rows under provider-labelled trending shelves qualify; never relabel arbitrary Explore rows.
     static final String TRENDING_SCRIPT=SCRIPT.replace("for(const r of rows.slice(0,100)){","""
         for(const r of rows.slice(0,100)){
@@ -151,7 +162,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
             while(System.nanoTime()<deadline && !result.isCancelled()){
                 try {
                     if(!category.isEmpty()&&!category.equals("artist-image")){String filter="(async()=>{const chip=[...document.querySelectorAll('ytmusic-chip-cloud-chip-renderer,yt-chip-cloud-chip-renderer')].find(x=>(x.textContent||'').trim().toLowerCase()==='"+category+"');if(chip&&!window.__shatsuFilterApplied){window.__shatsuFilterApplied=true;chip.click();await new Promise(r=>setTimeout(r,650));return true;}return false;})()";b.evaluate(filter).toCompletableFuture().get(3,TimeUnit.SECONDS);}
-                    JsonElement value=b.evaluate(url.equals("https://music.youtube.com/explore")?TRENDING_SCRIPT:SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);
+                    JsonElement value=b.evaluate(category.equals("artist-image")?ARTIST_IMAGE_SCRIPT:url.equals("https://music.youtube.com/explore")?TRENDING_SCRIPT:SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);
                     if(value!=null&&value.isJsonArray()){
                         List<Hit> parsed=parse(value);if(category.equals("artist-image"))parsed=parsed.stream().filter(h->h.kind()==Kind.ARTIST&&destination.endsWith("/"+h.id())&&!h.artworkUrl().isBlank()).toList();else if(!category.isEmpty())parsed=parsed.stream().filter(h->switch(category){case "artists"->h.kind()==Kind.ARTIST;case "playlists"->h.kind()==Kind.PLAYLIST;default->h.kind()==Kind.ALBUM;}).toList();
                         if(!parsed.isEmpty()||value.getAsJsonArray().isEmpty()){if((url.equals("https://music.youtube.com/")||personal(url))&&!result.isCancelled()){try{var account=b.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.DETAIL_SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);if(!result.isCancelled())io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG,account,profileEpoch);if(personal(url)&&(profileEpoch!=io.github.katsuraz.shatsu.browser.AccountProfile.epoch()||account==null||!account.isJsonObject()||!account.getAsJsonObject().has("state")||!"SIGNED_IN".equals(account.getAsJsonObject().get("state").getAsString())))throw new IllegalStateException("Account not verified");}catch(Exception ex){if(personal(url))throw new IllegalStateException("Account not verified in catalog browser",ex);}}hits=parsed;break;}

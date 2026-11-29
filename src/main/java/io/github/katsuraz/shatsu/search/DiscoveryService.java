@@ -14,10 +14,15 @@ import java.util.concurrent.*;
 public final class DiscoveryService implements AutoCloseable {
     public record Home(List<Hit> tracks,boolean loading,boolean unavailable){}
     public record Predictions(String query,List<String> values){}
-    private final YoutubeMusicSearch homeCatalog,personalCatalog,categoryCatalog,artistCatalog;
-    private Shelf publicLoading;private long publicRequest;private final java.util.LinkedHashMap<String,String> artistImages=new java.util.LinkedHashMap<>(32,.75f,true);private String artistLoading="";private long artistRetry;
+    private final YoutubeMusicSearch homeCatalog,personalCatalog,categoryCatalog,artistCatalog,artistCatalog2;
+    private Shelf publicLoading;private long publicRequest;
+    private final LinkedHashMap<String,String> artistImages=new LinkedHashMap<>(64,.75f,true);
+    private final Map<String,Long> artistFailures=new HashMap<>();private final Set<String> artistPending=new HashSet<>();private final Set<YoutubeMusicSearch> artistBusy=new HashSet<>();
     public synchronized boolean publicLoading(Shelf s){return s==Shelf.FOR_YOU?home.loading():publicLoading==s;}
-    public synchronized String artistCover(String id){String known=artistImages.get(id);if(known!=null)return known;if(closed||!artistLoading.isEmpty()||System.nanoTime()<artistRetry||!id.matches("UC[A-Za-z0-9_-]{22}"))return "";artistLoading=id;long epoch=accountEpoch;artistCatalog.artistImage(id).whenComplete((image,e)->{synchronized(this){if(closed||epoch!=accountEpoch)return;artistLoading="";artistRetry=System.nanoTime()+500_000_000L;artistImages.put(id,e==null?image:"");while(artistImages.size()>96)artistImages.remove(artistImages.keySet().iterator().next());}});return "";}
+    private void rememberArtists(List<Hit> hits){for(Hit h:hits)if(h.kind()==Kind.ARTIST&&!h.artworkUrl().isBlank()){artistImages.put(h.id(),h.artworkUrl());artistFailures.remove(h.id());}while(artistImages.size()>256)artistImages.remove(artistImages.keySet().iterator().next());}
+    public synchronized String artistCover(String id){String known=artistImages.get(id);if(known!=null)return known;if(closed||artistPending.contains(id)||System.nanoTime()<artistFailures.getOrDefault(id,0L)||!id.matches("UC[A-Za-z0-9_-]{22}"))return "";
+        YoutubeMusicSearch worker=!artistBusy.contains(artistCatalog)?artistCatalog:!artistBusy.contains(artistCatalog2)?artistCatalog2:null;if(worker==null)return "";artistBusy.add(worker);artistPending.add(id);long epoch=accountEpoch;
+        worker.artistImage(id).whenComplete((image,e)->{synchronized(this){if(closed||epoch!=accountEpoch)return;artistBusy.remove(worker);artistPending.remove(id);if(e==null&&image!=null&&!image.isBlank()){artistImages.put(id,image);while(artistImages.size()>256)artistImages.remove(artistImages.keySet().iterator().next());}else{if(artistFailures.size()>256)artistFailures.clear();artistFailures.put(id,System.nanoTime()+45_000_000_000L);}}});return "";}
     public synchronized void selectPublic(Shelf s){if(personal(s)||s==Shelf.FOR_YOU)return;if(publicLoading!=null&&publicLoading!=s){Shelf old=publicLoading;publicRequest++;publicLoading=null;requested.remove(old);sections.put(old,new Home(section(old).tracks(),false,false));if(old==Shelf.HITS)charts=new Home(charts.tracks(),false,false);if(old==Shelf.TRENDING)explore=new Home(explore.tracks(),false,false);categoryCatalog.invalidate();}refreshShelf(s);}
     public synchronized void prefetchPublic(Shelf selected){if(closed||personal(selected))return;refreshHome();refreshShelf(selected);if(publicLoading!=null)return;for(Shelf s:new Shelf[]{Shelf.ARTISTS,Shelf.PLAYLISTS,Shelf.ALBUMS,Shelf.HITS,Shelf.TRENDING})if(!requested.containsKey(s)){refreshShelf(s);break;}}
     private final EnumMap<Shelf,Home> personalSections=new EnumMap<>(Shelf.class);
@@ -32,7 +37,7 @@ public final class DiscoveryService implements AutoCloseable {
         long now=System.nanoTime();var old=personalSections.getOrDefault(key,new Home(List.of(),false,false));long previous=personalRequested.getOrDefault(key,0L);
         if(!force&&previous!=0&&now-previous<(old.unavailable()?20_000_000_000L:180_000_000_000L))return;
         long request=++privateRequest,session=privateSession;privateLoading=key;personalRequested.put(key,now);personalSections.put(key,new Home(old.tracks(),true,false));
-        personalCatalog.account(key.name()).whenComplete((hits,error)->{synchronized(this){if(closed||request!=privateRequest)return;privateLoading=null;if(session!=io.github.katsuraz.shatsu.browser.AccountProfile.librarySession()){checkPrivateSession();return;}personalSections.put(key,error==null?new Home(List.copyOf(hits),false,false):new Home(old.tracks(),false,true));}});
+        personalCatalog.account(key.name()).whenComplete((hits,error)->{synchronized(this){if(closed||request!=privateRequest)return;privateLoading=null;if(session!=io.github.katsuraz.shatsu.browser.AccountProfile.librarySession()){checkPrivateSession();return;}personalSections.put(key,error==null?new Home(List.copyOf(hits),false,false):new Home(old.tracks(),false,true));if(error==null)rememberArtists(hits);}});
     }
     public synchronized void prefetchPersonal(Shelf selected){if(!personal(selected)||closed)return;checkPrivateSession();if(privateLoading!=null)return;refreshPersonal(selected,false);if(privateLoading!=null)return;for(Shelf key:new Shelf[]{Shelf.MY_PLAYLISTS,Shelf.HISTORY,Shelf.LIKED,Shelf.MY_SONGS,Shelf.MY_ARTISTS,Shelf.MY_ALBUMS,Shelf.SUBSCRIPTIONS})if(!personalRequested.containsKey(key)){refreshPersonal(key,false);break;}}
     public synchronized boolean personalBusy(){return privateLoading!=null;}
@@ -51,7 +56,7 @@ public final class DiscoveryService implements AutoCloseable {
     private final EnumMap<Shelf,Long> requested=new EnumMap<>(Shelf.class);
     private long accountEpoch;
     public synchronized Home section(Shelf key){if(personal(key)){checkPrivateSession();return personalSections.getOrDefault(key,new Home(List.of(),false,false));}return sections.getOrDefault(key,new Home(List.of(),false,false));}
-    public synchronized void accountRefresh(){accountEpoch++;publicRequest++;publicLoading=null;categoryCatalog.invalidate();artistLoading="";artistCatalog.invalidate();checkPrivateSession();privateRequest++;privateLoading=null;personalSections.clear();personalRequested.clear();personalCatalog.invalidate();homeCatalog.invalidate();home=new Home(List.of(),false,false);charts=new Home(List.of(),false,false);explore=new Home(List.of(),false,false);sections.clear();requested.clear();lastHome=lastCharts=lastExplore=0;chartFallback=trendFallback=false;accountProbe.refresh(true);refreshHome();}
+    public synchronized void accountRefresh(){accountEpoch++;publicRequest++;publicLoading=null;categoryCatalog.invalidate();artistPending.clear();artistBusy.clear();artistFailures.clear();artistCatalog.invalidate();artistCatalog2.invalidate();checkPrivateSession();privateRequest++;privateLoading=null;personalSections.clear();personalRequested.clear();personalCatalog.invalidate();homeCatalog.invalidate();home=new Home(List.of(),false,false);charts=new Home(List.of(),false,false);explore=new Home(List.of(),false,false);sections.clear();requested.clear();lastHome=lastCharts=lastExplore=0;chartFallback=trendFallback=false;accountProbe.refresh(true);refreshHome();}
     public static boolean personal(Shelf key){return key.ordinal()>=Shelf.HISTORY.ordinal();}
     public synchronized List<Hit> items(Shelf key,List<Hit> ranked){if(personal(key)){if(io.github.katsuraz.shatsu.browser.AccountProfile.source(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG).state()!=io.github.katsuraz.shatsu.browser.AccountProfile.State.SIGNED_IN)return List.of();return section(key).tracks().stream().filter(h->switch(key){case HISTORY,LIKED,MY_SONGS->h.kind()==Kind.TRACK||h.kind()==Kind.VIDEO;case MY_PLAYLISTS->h.kind()==Kind.PLAYLIST;case MY_ARTISTS,SUBSCRIPTIONS->h.kind()==Kind.ARTIST;case MY_ALBUMS->h.kind()==Kind.ALBUM;default->false;}).toList();}var a=shelf(key,ranked,home.tracks(),charts.tracks(),explore.tracks());if(key==Shelf.ARTISTS||key==Shelf.PLAYLISTS||key==Shelf.ALBUMS){var extra=shelf(key,List.of(),section(key).tracks(),List.of(),List.of());var merged=new LinkedHashMap<String,Hit>();for(var h:extra)merged.putIfAbsent(h.id(),h);for(var h:a)merged.merge(h.id(),h,(old,next)->old.artworkUrl().isBlank()&&!next.artworkUrl().isBlank()?next:old);return List.copyOf(merged.values());}return a;}
     public static List<Hit> shelf(Shelf shelf,List<Hit> ranked,List<Hit> provider,List<Hit> charts,List<Hit> explore){
@@ -74,9 +79,9 @@ public final class DiscoveryService implements AutoCloseable {
             if(shelf==Shelf.HITS)chartFallback=false;if(shelf==Shelf.TRENDING)trendFallback=false;publicLoading=null;setPublic(shelf,empty?new Home(old.tracks(),false,true):new Home(List.copyOf(hits),false,false));
         }});
     }
-    private void setPublic(Shelf s,Home value){if(s==Shelf.HITS)charts=value;else if(s==Shelf.TRENDING)explore=value;else sections.put(s,value);}
+    private void setPublic(Shelf s,Home value){rememberArtists(value.tracks());if(s==Shelf.HITS)charts=value;else if(s==Shelf.TRENDING)explore=value;else sections.put(s,value);}
     private ScheduledFuture<?> pending;
-    public DiscoveryService(YoutubeMusicSearch catalog){homeCatalog=Objects.requireNonNull(catalog);personalCatalog=catalog.fork();categoryCatalog=catalog.fork();artistCatalog=catalog.fork();accountProbe=catalog.newAccountProbe();worker.setRemoveOnCancelPolicy(true);}
+    public DiscoveryService(YoutubeMusicSearch catalog){homeCatalog=Objects.requireNonNull(catalog);personalCatalog=catalog.fork();categoryCatalog=catalog.fork();artistCatalog=catalog.fork();artistCatalog2=catalog.fork();accountProbe=catalog.newAccountProbe();worker.setRemoveOnCancelPolicy(true);}
     public Home home(){return home;}
     public Predictions predictions(){return predictions;}
     public boolean online(){return online;}
@@ -86,7 +91,7 @@ public final class DiscoveryService implements AutoCloseable {
         if(closed||home.loading()||lastHome!=0&&now-lastHome<(home.unavailable()?30_000_000_000L:300_000_000_000L))return;
         lastHome=now;home=new Home(home.tracks(),true,false);long epoch=accountEpoch;
         homeCatalog.home().whenComplete((hits,e)->{
-            synchronized(this){if(!closed&&epoch==accountEpoch)home=e==null?new Home(List.copyOf(hits),false,false):new Home(home.tracks(),false,true);}
+            synchronized(this){if(!closed&&epoch==accountEpoch){home=e==null?new Home(List.copyOf(hits),false,false):new Home(home.tracks(),false,true);rememberArtists(home.tracks());}}
         });
     }
     public synchronized void recordQuery(String query){
@@ -188,5 +193,5 @@ public final class DiscoveryService implements AutoCloseable {
     private static void add(Map<String,Hit> out,Hit h,String current){
         if(out.size()<50&&h!=null&&"youtube_music".equals(h.provider())&&(h.id().matches("[A-Za-z0-9_-]{11}")||YoutubeMusicSearch.browseId(h.id()))&&!h.id().equals(current))out.putIfAbsent(h.id(),h);
     }
-    @Override public synchronized void close(){closed=true;serial++;if(pending!=null)pending.cancel(true);worker.shutdownNow();accountProbe.close();personalCatalog.close();categoryCatalog.close();artistCatalog.close();homeCatalog.close();}
+    @Override public synchronized void close(){closed=true;serial++;if(pending!=null)pending.cancel(true);worker.shutdownNow();accountProbe.close();personalCatalog.close();categoryCatalog.close();artistCatalog.close();artistCatalog2.close();homeCatalog.close();}
 }
