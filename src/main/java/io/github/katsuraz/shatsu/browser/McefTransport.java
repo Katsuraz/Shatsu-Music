@@ -179,9 +179,8 @@ public final class McefTransport implements BrowserTransport {
     }
     @Override public boolean canNavigate(){
         if(closed||browser==null||protection==null)return false;
-        var f=protection.view();
-        return f.enabled()==f.sessionEnabled()&&
-            (f.enabled()?f.state()==AdProtection.State.ACTIVE&&f.scriptRunning():f.state()==AdProtection.State.DISABLED);
+        // A retained CEF document intermittently starts before its filter (observed late=true followed by ad media). Use fresh protected browsers.
+        return protection.canReuse();
     }
     @Override public CompletionStage<Void> navigate(String url){
         CompletableFuture<Void> result=new CompletableFuture<>();

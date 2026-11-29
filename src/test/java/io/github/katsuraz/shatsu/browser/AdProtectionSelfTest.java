@@ -15,10 +15,10 @@ public final class AdProtectionSelfTest {
         check(f.view().inspectorBlocks()==1);
         f.scriptRegistered(a,true);check(f.view().scriptRegistered());
         f.observeScript(a,JsonParser.parseString("{\"version\":1,\"removed\":3}"));
-        check(f.view().scriptRunning()&&f.view().removedFields()==3);
+        check(f.view().scriptRunning()&&f.view().removedFields()==3);check(!f.canReuse());
         f.observeScript(a,JsonParser.parseString("{\"version\":1,\"removed\":-1}"));check(!f.view().scriptRunning());
         f.setEnabled(false);check(!f.view().enabled()&&f.view().sessionEnabled());
-        long b=f.begin();check(!f.requested(b));check(f.view().state()==DISABLED);
+        long b=f.begin();check(!f.requested(b));check(f.view().state()==DISABLED);check(f.canReuse());
         f.update(a,ACTIVE);f.end(a);check(f.view().state()==DISABLED);
         check(f.view().inspectorBlocks()==0&&!f.view().scriptRegistered());
         var urls=JsonParser.parseString(AdProtection.parameters()).getAsJsonObject().getAsJsonArray("urls");

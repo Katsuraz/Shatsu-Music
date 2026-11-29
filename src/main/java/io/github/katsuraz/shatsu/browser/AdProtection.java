@@ -22,6 +22,7 @@ public final class AdProtection {
     private boolean scriptRegistered,scriptRunning,late;
     private State state=State.IDLE;
     public synchronized View view(){return new View(enabled,sessionEnabled,state,blocks,scriptRegistered,scriptRunning,removedFields,late);}
+    public synchronized boolean canReuse(){return !enabled&&!sessionEnabled&&state==State.DISABLED;}
     public synchronized void setEnabled(boolean value){enabled=value;}
     public synchronized long begin(){
         sessionEnabled=enabled;blocks=0;removedFields=0;scriptRegistered=false;scriptRunning=false;late=false;state=enabled?State.INSTALLING:State.DISABLED;return ++serial;
