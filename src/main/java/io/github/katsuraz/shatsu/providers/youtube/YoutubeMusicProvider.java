@@ -11,7 +11,7 @@ import java.util.function.Consumer;
 /**
  * Experimental YouTube Music adapter. Fixed top-frame scripts only.
  * A single bounded worker owns observations/commands; no blocking on the client thread.
- * Queue editing, sign-in UI and filtering are intentionally absent in this checkpoint.
+ * Queue observation and exact entry selection are supported; editing and sign-in are not.
  */
 public final class YoutubeMusicProvider implements TrackSelectingProvider {
     static final String OBSERVE = """
@@ -23,7 +23,9 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
           if(!id||!(/^[A-Za-z0-9_-]{11}$/).test(id))return null;
           const next=document.querySelector('ytmusic-player-bar .next-button,ytmusic-player-bar [aria-label="Next song"]');
           const previous=document.querySelector('ytmusic-player-bar .previous-button,ytmusic-player-bar [aria-label="Previous song"]');
-          return {id,playerId:data.video_id||'',urlId:new URL(location.href).searchParams.get('v')||'',title:m?.title||data.title||'',artist:m?.artist||data.author||'',
+          """+YoutubeQueue.READ+"""
+          const q=readQueue(id);
+          return {queue:q?{entries:q.entries,active:q.active,signature:q.signature}:null,id,playerId:data.video_id||'',urlId:new URL(location.href).searchParams.get('v')||'',title:m?.title||data.title||'',artist:m?.artist||data.author||'',
             artwork:m?.artwork?.slice(-1)?.[0]?.src||'',
             duration:Number.isFinite(v.duration)?Math.round(v.duration*1000):-1,
             position:Math.max(0,Math.round(v.currentTime*1000)),volume:Math.round(v.volume*100),
@@ -49,6 +51,8 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
     private long generation,sequence,occurrence;
     private String previousId="";
     private Snapshot latest;
+    private YoutubeQueue.State queue=YoutubeQueue.State.empty();
+    private long queueRevision;
     private Consumer<Snapshot> observer;
     private Ticket awaiting;
     private Snapshot before;
@@ -92,6 +96,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
                 reusable=false;this.generation=generation;this.observer=Objects.requireNonNull(observer);
                 requestedId=trackId;awaitingSelectedDocument=true;latest=null;awaiting=null;before=null;
                 previousId="";observedPlayingId="";sequence=0;occurrence=0;startAttempts=0;
+                queue=YoutubeQueue.State.empty();queueRevision=0;
                 startConfirmed=false;reportedTimeout=false;failures=0;lastStartAttempt=0;
                 openedAt=System.nanoTime();
                 browser.navigate("https://music.youtube.com/watch?v="+trackId).toCompletableFuture().get(5,TimeUnit.SECONDS);
@@ -152,11 +157,14 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
             if(track.durationMs()>=0)caps.add(Capability.SEEK);
             if(o.get("next").getAsBoolean())caps.add(Capability.NEXT);
             if(o.get("previous").getAsBoolean())caps.add(Capability.PREVIOUS);
+            var nextQueue=YoutubeQueue.decode(o.get("queue"),id);
+            if(!nextQueue.equals(queue)){queue=nextQueue;queueRevision++;if(!queue.entries().isEmpty())LOG.debug("Shatsu provider queue: {} entries",queue.entries().size());}
+            if(!queue.selectable().isEmpty())caps.add(Capability.SELECT_QUEUE);
             long evidence=0;
             if(awaiting!=null&&confirmed(awaiting.command(),track,status,position,volume)){
                 evidence=awaiting.id();awaiting=null;before=null;
             }
-            latest=new Snapshot(generation,++sequence,track,Long.toString(occurrence),status,position,volume,0,List.of(),"",caps,evidence);
+            latest=new Snapshot(generation,++sequence,track,Long.toString(occurrence),status,position,volume,queueRevision,queue.entries(),queue.current(),caps,evidence);
             if(!closed){observer.accept(latest);if(status==Status.PLAYING){observedPlayingId=id;reusable=true;}}
         }catch(Exception e){
             // Stop producing DevTools traffic after repeated failures; caller must reconnect explicitly.
@@ -177,7 +185,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
             case VOLUME -> vol==c.value();
             case SEEK -> same && Math.abs(pos-c.value())<=2500;
             case NEXT,PREVIOUS -> !same&&s==Status.PLAYING;
-            case SELECT_QUEUE -> false;
+            case SELECT_QUEUE -> s==Status.PLAYING&&c.queueEntryId().equals(queue.current())&&before!=null&&before.queue().stream().anyMatch(e->e.queueEntryId().equals(c.queueEntryId())&&e.track().id().equals(t.id()));
         };
     }
     @Override public CompletionStage<Void> dispatch(Ticket ticket){
@@ -195,11 +203,16 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
                     case VOLUME -> "v.volume="+(c.value()/100.0)+";return true";
                     case NEXT -> "const b=document.querySelector('ytmusic-player-bar .next-button,ytmusic-player-bar [aria-label=\"Next song\"]');if(!b||b.disabled)return false;b.click();return true";
                     case PREVIOUS -> "const b=document.querySelector('ytmusic-player-bar .previous-button,ytmusic-player-bar [aria-label=\"Previous song\"]');if(!b||b.disabled)return false;b.click();return true";
-                    case SELECT_QUEUE -> throw new IllegalStateException("queue unsupported");
+                    case SELECT_QUEUE -> "";
                 };
                 Snapshot baseline=latest;
                 if(c.type()==Capability.PAUSE)startConfirmed=true;
-                JsonElement accepted=browser.evaluate("(async()=>{const v=document.querySelector('video');if(!v||document.querySelector('.ad-showing,.ad-interrupting'))return false;"+action+"})()",true).toCompletableFuture().get(3,TimeUnit.SECONDS);
+                String expression;
+                if(c.type()==Capability.SELECT_QUEUE){
+                    if(c.queueRevision()!=queueRevision)throw new IllegalStateException("stale queue");
+                    expression=YoutubeQueue.selection(queue,c.queueEntryId(),baseline.track().id());
+                }else expression="(async()=>{const v=document.querySelector('video');if(!v||document.querySelector('.ad-showing,.ad-interrupting'))return false;"+action+"})()";
+                JsonElement accepted=browser.evaluate(expression,true).toCompletableFuture().get(3,TimeUnit.SECONDS);
                 if(accepted==null||!accepted.isJsonPrimitive()||!accepted.getAsBoolean())throw new IllegalStateException("page rejected command");
                 awaiting=ticket;before=baseline;deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(6);
                 result.complete(null);
