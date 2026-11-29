@@ -10,7 +10,12 @@ import java.io.*;
 
 public final class LyricsService implements AutoCloseable {
     public enum State { IDLE, LOADING, SYNCED, PLAIN, INSTRUMENTAL, NOT_FOUND, ERROR }
-    public record View(String trackKey,State state,List<LrcLyrics.Line> lines,List<String> plain){}
+    public record View(String trackKey,State state,List<LrcLyrics.Line> lines,List<String> plain,String source){
+        public View(String trackKey,State state,List<LrcLyrics.Line> lines,List<String> plain){this(trackKey,state,lines,plain,"LRCLIB");}
+    }
+    private final java.nio.file.Path localDir;
+    public LyricsService(){this(null);}
+    public LyricsService(java.nio.file.Path localDir){this.localDir=localDir==null?null:localDir.toAbsolutePath();}
     public record Version(long id,String title,String artist,String album,long duration,View lyrics){}
     public record Versions(String trackKey,boolean loading,List<Version> entries,String message){}
     private volatile Versions versions=new Versions("",false,List.of(),"");
@@ -75,7 +80,7 @@ public final class LyricsService implements AutoCloseable {
         view=new View(id,State.LOADING,List.of(),List.of());
         pending=worker.submit(()->{
             View result;
-            try{result=fetch(t);}catch(Exception e){result=new View(id,State.ERROR,List.of(),List.of());}
+            try{result=local(t);if(result==null)result=fetch(t);}catch(Exception e){result=new View(id,State.ERROR,List.of(),List.of());}
             synchronized(this){
                 if(closed||token!=generation)return;
                 if(result.state()==State.ERROR){errors++;retryAt=System.nanoTime()+errors*15_000_000_000L;}else errors=0;
@@ -85,6 +90,20 @@ public final class LyricsService implements AutoCloseable {
         });
     }
     public synchronized void retry(){requested="";errors=0;retryAt=0;generation++;if(pending!=null)pending.cancel(true);cache.remove(view.trackKey());}
+    private View local(Track t)throws IOException{
+        if(localDir==null||!"youtube_music".equals(t.providerId())||!t.id().matches("[A-Za-z0-9_-]{11}"))return null;
+        var path=localDir.resolve(t.id()+".lrc");
+        if(!java.nio.file.Files.isRegularFile(path,java.nio.file.LinkOption.NOFOLLOW_LINKS))return null;
+        byte[] bytes;
+        try(InputStream in=java.nio.file.Files.newInputStream(path)){bytes=in.readNBytes(256001);}
+        if(bytes.length>256000)return empty(t,State.ERROR);
+        String content=new String(bytes,StandardCharsets.UTF_8);
+        if(content.startsWith("\ufeff"))content=content.substring(1);
+        var lines=LrcLyrics.parse(content);
+        if(lines.stream().anyMatch(x->!x.text().isBlank()))return new View(key(t),State.SYNCED,lines,List.of(),"Local LRC");
+        return new View(key(t),State.ERROR,List.of(),List.of(),"Invalid local LRC");
+    }
+    public String localFilename(Track t){return t!=null&&t.id().matches("[A-Za-z0-9_-]{11}")?t.id()+".lrc":"";}
     private static String enc(String s){return URLEncoder.encode(s,StandardCharsets.UTF_8);}
     private static String norm(String s){return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT).replaceAll("\\s+"," ");}
     private static View empty(Track t,State s){return new View(key(t),s,List.of(),List.of());}

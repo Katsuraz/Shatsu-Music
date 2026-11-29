@@ -101,11 +101,10 @@ public final class MusicLibrary implements AutoCloseable {
         if(value==null||!value.isJsonObject())return null;
         try{return clean(GSON.fromJson(value,Track.class));}catch(RuntimeException e){return null;}
     }
-    private void load(){
-        try{
-            List<Entry> h=new ArrayList<>();LinkedHashMap<String,Track> f=new LinkedHashMap<>();LinkedHashMap<String,Playlist> p=new LinkedHashMap<>();
-            if(Files.exists(path)){
-                byte[] bytes;try(InputStream in=Files.newInputStream(path)){bytes=in.readNBytes(MAX_BYTES+1);}
+    private record Data(List<Entry> history,LinkedHashMap<String,Track> favorites,LinkedHashMap<String,Playlist> playlists){}
+    private static Data read(Path source)throws IOException{
+        List<Entry> h=new ArrayList<>();LinkedHashMap<String,Track> f=new LinkedHashMap<>();LinkedHashMap<String,Playlist> p=new LinkedHashMap<>();
+                byte[] bytes;try(InputStream in=Files.newInputStream(source)){bytes=in.readNBytes(MAX_BYTES+1);}
                 if(bytes.length>MAX_BYTES)throw new IOException("library too large");
                 JsonObject data=JsonParser.parseString(new String(bytes,StandardCharsets.UTF_8)).getAsJsonObject();
                 if(data.get("version").getAsInt()!=1)throw new IOException("unsupported library version");
@@ -130,8 +129,13 @@ public final class MusicLibrary implements AutoCloseable {
                         if(p.putIfAbsent(id,new Playlist(id,name,tracks))!=null)throw new IOException("duplicate playlist");
                     }
                 }
-            }
-            synchronized(this){history.addAll(h);favorites.putAll(f);playlists.putAll(p);ready=true;publish();}
+
+        return new Data(h,f,p);
+    }
+    private void load(){
+        try{
+            Data data=Files.exists(path)?read(path):new Data(List.of(),new LinkedHashMap<>(),new LinkedHashMap<>());
+            synchronized(this){history.addAll(data.history());favorites.putAll(data.favorites());playlists.putAll(data.playlists());ready=true;publish();}
             loaded.complete(null);
         }catch(Exception e){
             synchronized(this){ready=false;writeFailed=true;publish();}
@@ -139,25 +143,59 @@ public final class MusicLibrary implements AutoCloseable {
             loaded.completeExceptionally(e);
         }
     }
+    private static void write(Path target,View copy)throws IOException{
+        JsonObject data=new JsonObject();data.addProperty("version",1);
+        data.add("history",GSON.toJsonTree(copy.history()));data.add("favorites",GSON.toJsonTree(copy.favorites()));data.add("playlists",GSON.toJsonTree(copy.playlists()));
+        byte[] bytes=GSON.toJson(data).getBytes(StandardCharsets.UTF_8);
+        if(bytes.length>MAX_BYTES)throw new IOException("library too large");
+        Files.createDirectories(target.getParent());Path tmp=Files.createTempFile(target.getParent(),"shatsu-library-", ".tmp");
+        try{
+            Files.write(tmp,bytes);
+            try{Files.move(tmp,target,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
+            catch(AtomicMoveNotSupportedException e){Files.move(tmp,target,StandardCopyOption.REPLACE_EXISTING);}
+        }finally{Files.deleteIfExists(tmp);}
+    }
     private void save(){
         View copy;
         synchronized(this){pending=null;if(!ready||!dirty)return;copy=view;dirty=false;}
-        Path tmp=null;
-        try{
-            JsonObject data=new JsonObject();data.addProperty("version",1);
-            data.add("history",GSON.toJsonTree(copy.history()));data.add("favorites",GSON.toJsonTree(copy.favorites()));data.add("playlists",GSON.toJsonTree(copy.playlists()));
-            byte[] bytes=GSON.toJson(data).getBytes(StandardCharsets.UTF_8);
-            if(bytes.length>MAX_BYTES)throw new IOException("library too large");
-            Files.createDirectories(path.getParent());
-            tmp=Files.createTempFile(path.getParent(),"shatsu-library-", ".tmp");
-            Files.write(tmp,bytes);
-            try{Files.move(tmp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
-            catch(AtomicMoveNotSupportedException e){Files.move(tmp,path,StandardCopyOption.REPLACE_EXISTING);}
-            synchronized(this){writeFailed=false;publish();}
-        }catch(Exception e){
-            synchronized(this){writeFailed=true;dirty=true;publish();}
-            LOG.warn("Shatsu library save failed ({})",e.getClass().getSimpleName());
-        }finally{if(tmp!=null)try{Files.deleteIfExists(tmp);}catch(IOException ignored){}}
+        try{write(path,copy);synchronized(this){writeFailed=false;publish();}}
+        catch(Exception e){synchronized(this){writeFailed=true;dirty=true;publish();}LOG.warn("Shatsu library save failed ({})",e.getClass().getSimpleName());}
+    }
+    private volatile String transferStatus="";
+    private boolean transferring;
+    public String transferStatus(){return transferStatus;}
+    public synchronized void exportLibrary(){
+        if(!ready||closed||transferring)return;transferring=true;transferStatus="Exporting…";View copy=view;
+        worker.execute(()->{
+            try{write(path.resolveSibling("library-export.json"),copy);transferStatus="Exported library-export.json";}
+            catch(Exception e){transferStatus="Export failed";}
+            finally{synchronized(this){transferring=false;}}
+        });
+    }
+    /** Explicit merge: keep existing entries and reject malformed imports before mutation. */
+    public synchronized void importLibrary(){
+        if(!ready||closed||transferring)return;transferring=true;transferStatus="Importing…";
+        worker.execute(()->{
+            try{
+                Data data=read(path.resolveSibling("library-import.json"));
+                synchronized(this){
+                    if(closed)return;
+                    Set<Entry> unique=new HashSet<>(history);
+                    for(Entry e:data.history())if(unique.add(e))history.addLast(e);
+                    List<Entry> sorted=new ArrayList<>(history);sorted.sort(Comparator.comparingLong(Entry::playedAt).reversed());
+                    history.clear();history.addAll(sorted.subList(0,Math.min(MAX_HISTORY,sorted.size())));
+                    for(var e:data.favorites().entrySet())if(favorites.size()<MAX_FAVORITES)favorites.putIfAbsent(e.getKey(),e.getValue());
+                    Set<String> names=new HashSet<>();for(Playlist p:playlists.values())names.add(p.name().toLowerCase(Locale.ROOT));
+                    int total=playlists.values().stream().mapToInt(p->p.tracks().size()).sum();
+                    for(Playlist p:data.playlists().values()){
+                        if(playlists.size()>=MAX_PLAYLISTS||total+p.tracks().size()>MAX_TOTAL_PLAYLIST_TRACKS||playlists.containsKey(p.id())||!names.add(p.name().toLowerCase(Locale.ROOT)))continue;
+                        playlists.put(p.id(),p);total+=p.tracks().size();
+                    }
+                    changed();transferStatus="Merged library (existing kept)";
+                }
+            }catch(Exception e){transferStatus="Import failed • check library-import.json";}
+            finally{synchronized(this){transferring=false;}}
+        });
     }
     @Override public void close(){
         synchronized(this){
