@@ -65,7 +65,7 @@ public final class SearchScreen extends Screen {
     private static final String[] SHELF_LABELS={"For you","Artists","Playlists","Hits","Trending","Albums"},ACCOUNT_LABELS={"Home","History","Liked","Lists","Artists","Albums","Songs","Subs"};
     private boolean accountPage,refreshAfterBrowser;
     private long seenLibrarySession=-1;
-    private void guardAccountSession(){long now=io.github.katsuraz.shatsu.browser.AccountProfile.librarySession();if(seenLibrarySession==-1){seenLibrarySession=now;return;}if(seenLibrarySession==now)return;seenLibrarySession=now;if(accountPage){searchRequest++;searching=false;browseBack.clear();browseId="";browseTitle="";results=List.of();searchScroll.reset();renderedHits=List.of();renderedSearchStart=-1;resetTransition();}}
+    private void guardAccountSession(){long now=io.github.katsuraz.shatsu.browser.AccountProfile.librarySession();if(seenLibrarySession==-1){seenLibrarySession=now;return;}if(seenLibrarySession==now)return;seenLibrarySession=now;contextTrack=null;if(accountPage){searchRequest++;searching=false;browseBack.clear();browseId="";browseTitle="";results=List.of();searchScroll.reset();renderedHits=List.of();renderedSearchStart=-1;resetTransition();}}
     private String[] activeShelves(){return accountPage?ACCOUNT_LABELS:SHELF_LABELS;}
     private int selectedShelf(){return accountPage?shelf.ordinal()-5:shelf.ordinal();}
     private void openProfile(){accountPage=true;setShelf(1);}
@@ -306,7 +306,7 @@ public final class SearchScreen extends Screen {
         queueMemory.capture(sequence);stats.cancelResume();sequence.cancel();selected=id;selectedAt=System.nanoTime();long request=++selectionSerial;notice="Opening "+title+"…";
         LOG.info("Selected YouTube Music track {}",id);
         if(openPlayer)setTab(true);
-        playback.selectTrack("youtube_music",id,()->new YoutubeMusicProvider(new McefTransport(minecraft::execute,protection),id,acoustics))
+        sequence.armAdoption(id);playback.selectTrack("youtube_music",id,()->new YoutubeMusicProvider(new McefTransport(minecraft::execute,protection),id,acoustics))
             .whenComplete((v,e)->minecraft.execute(()->{
                 if(removed||request!=selectionSerial)return;
                 if(e!=null)notice="Browser could not open the selected track.";
@@ -402,7 +402,7 @@ public final class SearchScreen extends Screen {
                     text(g,font,trim(suggestions.get(idx),right-left-67),left+35,y+10,0xfffaf5ff,false);
                     continue;
                 }
-                Hit h=hits.get(idx);trackArea(left+12,Math.max(row,homeRowsY()),right-12,Math.min(row+29,bottom-67),asTrack(h));
+                Hit h=hits.get(idx);trackArea(left+12,Math.max(y,homeRowsY()),right-12,Math.min(y+29,bottom-67),asTrack(h));
                 boolean hover=inside(mx,my,left+12,y,right-12,y+29);
                 float rowHover=motion.hover("hit:"+h.id(),hover);panel(g,left+12,y,right-12,y+29,mixColor(0xff342c45,accent,.30f*rowHover),mixColor(0xff201c2d,accent,.12f*rowHover));
                 panel(g,left+16,y+3,left+39,y+26,tint(0xffae91e0,.35f),tint(0xff634a91,.35f));

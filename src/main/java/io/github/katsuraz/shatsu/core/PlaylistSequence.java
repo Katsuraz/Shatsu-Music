@@ -34,6 +34,9 @@ public final class PlaylistSequence {
     private int index=-1;
     private boolean active,shuffle,confirmed,finishing,autoplay;
     private int consecutiveFailures;
+    private String pendingAdoption="";private long adoptionDeadline;
+    public void armAdoption(String id){pendingAdoption=id;adoptionDeadline=clock.getAsLong()+45_000_000_000L;}
+    public void applySelectionModes(){if(pendingAdoption.isEmpty())return;if(clock.getAsLong()>=adoptionDeadline||active){pendingAdoption="";return;}Snapshot s=observe.get();if(s==null||s.track()==null||!pendingAdoption.equals(s.track().id())||s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED)return;if(!shuffle&&repeat==Repeat.OFF&&!autoplay){pendingAdoption="";return;}if(s.queue().isEmpty()&&clock.getAsLong()<adoptionDeadline-35_000_000_000L)return;pendingAdoption="";adopt(s);}
     private Supplier<List<Track>> recommendations=List::of;
     public record Modes(boolean shuffle,Repeat repeat,boolean autoplay){public static boolean valid(Modes m){return m!=null&&m.repeat()!=null;}}
     public Modes modes(){return new Modes(shuffle,repeat,autoplay);}
@@ -53,7 +56,7 @@ public final class PlaylistSequence {
         this.observe=observe;this.select=select;this.pause=pause;this.clock=clock;this.random=random;
     }
     public View view(){return new View(name,order,index,active,shuffle,repeat,status);}
-    public void cancel(){consecutiveFailures=0;active=false;confirmed=false;finishing=false;opening=null;order=List.of();original=List.of();index=-1;status="";}
+    public void cancel(){pendingAdoption="";consecutiveFailures=0;active=false;confirmed=false;finishing=false;opening=null;order=List.of();original=List.of();index=-1;status="";}
     public void start(String name,List<Track> tracks,int first){
         if(first<0||first>=tracks.size()||tracks.size()>200||tracks.stream().anyMatch(t->!valid(t))||tracks.stream().map(Track::id).distinct().count()!=tracks.size())return;
         cancel();this.name=name;original=List.copyOf(tracks);order=original;index=first;active=true;
