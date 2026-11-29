@@ -27,7 +27,7 @@ public final class Atmosphere {
     public int angle(){return angle;}public void angle(int n){angle=clamp(n,0,360);}
     public boolean animateGradient(){return animateGradient;}public void toggleAnimateGradient(){animateGradient=!animateGradient;}
     public int resolvedParticles(String theme){if(particles!=1)return particles;return themeParticles(theme);}
-    public static int themeParticles(String theme){String t=theme.toLowerCase(java.util.Locale.ROOT);if(t.contains("sakura")||t.contains("rose")||t.contains("pink"))return 2;if(t.contains("autumn")||t.contains("amber")||t.contains("sunset"))return 3;if(t.contains("ice")||t.contains("winter")||t.contains("snow"))return 4;if(t.contains("forest")||t.contains("green")||t.contains("matcha"))return 5;if(t.contains("ocean")||t.contains("aqua"))return 7;return 6;}
+    public static int themeParticles(String theme){String t=theme.toLowerCase(java.util.Locale.ROOT);if(t.contains("sakura")||t.contains("rose")||t.contains("pink"))return 2;if(t.contains("autumn")||t.contains("amber")||t.contains("sunset"))return 3;if(t.contains("ice")||t.contains("winter")||t.contains("snow"))return 4;if(t.contains("forest")||t.contains("green")||t.contains("matcha"))return 5;if(t.contains("ocean")||t.contains("aqua")||t.contains("sea"))return 7;return 6;}
     public int particleCount(boolean lightweight){return density==0?0:Math.max(1,(int)((lightweight?16:new int[]{24,48,88}[quality])*density/100f));}
     public static int hsv(float h,float s,float v){return Color.HSBtoRGB(h,Math.max(0,Math.min(1,s)),Math.max(0,Math.min(1,v)));}
     public static float[] hsv(int c){return Color.RGBtoHSB(c>>16&255,c>>8&255,c&255,null);}

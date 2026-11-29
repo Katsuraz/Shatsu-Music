@@ -62,10 +62,12 @@ final class ArtworkTextures implements AutoCloseable {
             if(failed.size()>=128)failed.clear();failed.put(url,System.nanoTime()+30_000_000_000L);
         }
     }
-    boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size){
+    boolean ready(String url){return entries.containsKey(url);}
+    boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size){return draw(g,url,x,y,size,255);}
+    boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size,int alpha){
         Entry e=entries.get(url);
         if(e==null){request(url);return false;}
-        g.blit(RenderPipelines.GUI_TEXTURED,e.id(),x,y,0f,0f,size,size,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,0xffffffff);
+        g.blit(RenderPipelines.GUI_TEXTURED,e.id(),x,y,0f,0f,size,size,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,(Math.max(0,Math.min(255,alpha))<<24)|0xffffff);
         return true;
     }
     int accent(String url){Entry e=entries.get(url);return e==null?0xffb89be6:e.accent();}

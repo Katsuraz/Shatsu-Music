@@ -31,6 +31,7 @@ public final class McefTransport implements BrowserTransport {
         try { Class.forName("net.dimaskama.mcef.api.MCEFApi", false, McefTransport.class.getClassLoader()); return true; }
         catch (ClassNotFoundException | LinkageError e) { return false; }
     }
+    public static boolean ready(){try{Class<?> a=api("net.dimaskama.mcef.api.MCEFApi");var f=(CompletionStage<?>)invoke(a,null,"getInstanceFuture",new Class<?>[0]);var c=f.toCompletableFuture();return c.isDone()&&!c.isCompletedExceptionally()&&!c.isCancelled();}catch(Exception|LinkageError e){return false;}}
     private static Class<?> api(String name) throws ClassNotFoundException { return Class.forName(name); }
     private static Object invoke(Class<?> type, Object object, String name, Class<?>[] args, Object... values) throws Exception {
         Method m = type.getMethod(name,args);
