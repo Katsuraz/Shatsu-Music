@@ -345,12 +345,12 @@ public final class SearchScreen extends Screen {
     }
     private boolean clickLibrary(double x,double y){
         if(libraryTools){
-            if(inside(x,y,left+12,bottom-24,left+60,bottom-7))libraryTools=false;
+            if(inside(x,y,left+12,bottom-24,left+60,bottom-7)){libraryTools=false;syncPlaylistInput();}
             else if(inside(x,y,left+14,top+65,right-14,top+87))library.exportLibrary();
             else if(inside(x,y,left+14,top+99,right-14,top+121))library.importLibrary();
             return true;
         }
-        if(inside(x,y,right-65,bottom-24,right-12,bottom-7)){libraryTools=true;return true;}
+        if(!playlistsTab&&inside(x,y,right-65,bottom-24,right-12,bottom-7)){libraryTools=true;syncPlaylistInput();return true;}
         int a=left+12,b=a+(right-left-24)/3,c=a+2*(right-left-24)/3;
         if(y>=top+33&&y<top+53&&x>=a&&x<right-12){
             playlistsTab=x>=c;favoritesTab=x>=b&&x<c;playlistId="";playlistPending=null;deleteArmed="";
