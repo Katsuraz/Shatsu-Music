@@ -46,6 +46,8 @@ public final class SettingsSelfTest {
             }
             try(var rules=new io.github.katsuraz.shatsu.core.ContextPlaylists(contextFile)){for(int i=0;i<200&&!rules.ready();i++)Thread.sleep(10);if(!rules.enabled()||!rules.assigned("World: Test").equals("world"))throw new AssertionError("context persistence");}
             Files.deleteIfExists(contextFile);
+            var design=new LyricDisplay();if(LyricDisplay.themeCount()!=42)throw new AssertionError("preset count");for(int i=0;i<LyricDisplay.themeCount();i++){design.applyDisplayPreset(i);if(design.presetIndex()!=i||design.themeBackground()!=LyricDisplay.presetBackground(i)||design.atmosphere().albumTheme()!=(i==0))throw new AssertionError("preset identity");}
+            Path profileDir=dir.resolve("profiles");var profiles=new DesignProfiles(profileDir);if(!profiles.exportCurrent(design.preferences()))throw new AssertionError("export");Files.copy(profileDir.resolve("export.json"),profileDir.resolve("import.json"));if(!design.preferences().equals(profiles.importCurrent()))throw new AssertionError("import roundtrip");Files.writeString(profileDir.resolve("import.json"),"invalid");if(profiles.importCurrent()!=null)throw new AssertionError("invalid import");Files.delete(profileDir.resolve("export.json"));Files.delete(profileDir.resolve("import.json"));Files.delete(profileDir);
             System.out.println("Shatsu settings and acoustics self-test passed");
         }finally{Files.deleteIfExists(file);Files.deleteIfExists(dir);}
     }

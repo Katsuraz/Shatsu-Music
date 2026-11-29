@@ -25,6 +25,7 @@ public final class Atmosphere {
     public int density(){return density;}public int speed(){return speed;}public int transparency(){return transparency;}public int gloss(){return gloss;}
     public void density(int n){density=clamp(n,0,100);}public void speed(int n){speed=clamp(n,0,100);}public void transparency(int n){transparency=clamp(n,0,100);}public void gloss(int n){gloss=clamp(n,0,100);}
     public boolean adaptiveFont(){return adaptiveFont;}public void toggleAdaptiveFont(){adaptiveFont=!adaptiveFont;}
+    public void applyTheme(boolean album,int end,boolean gradientOn){albumTheme=album;gradientEnd=end;gradient=gradientOn;animateGradient=false;textColor=0;adaptiveColor=false;}
     public boolean albumTheme(){return albumTheme;}public void toggleAlbumTheme(){albumTheme=!albumTheme;}
     public boolean adaptiveColor(){return adaptiveColor;}public void toggleAdaptiveColor(){adaptiveColor=!adaptiveColor;}
     public int textColor(){return textColor;}public void textColor(int c){textColor=0xff000000|c;adaptiveColor=false;}public void resetText(){textColor=0;adaptiveColor=false;}
