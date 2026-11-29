@@ -18,6 +18,7 @@ public final class PlaylistSequenceSelfTest {
         q.cancel();q.tick();if(q.view().active())throw new AssertionError("cancel");
         Track c=new Track("youtube_music","ccccccccccc","C","Artist",10000),d=new Track("youtube_music","ddddddddddd","D","Artist",10000);
         snapshot.set(new Snapshot(4,1,a,"1",Status.PLAYING,1000,50,1,List.of(new QueueEntry("a",a),new QueueEntry("b",b)),"a",Set.of(),0));
+        if(!b.equals(TrackNavigation.neighbor(snapshot.get(),true))||TrackNavigation.neighbor(snapshot.get(),false)!=null)throw new AssertionError("verified neighbor routing");
         int before=selected.size();
         if(!q.enqueue(c,true)||!q.view().order().equals(List.of(a,c,b))||selected.size()!=before)throw new AssertionError("adopt and play next");
         if(!q.enqueue(d,false)||q.enqueue(c,false)||!q.move(3,1)||!q.view().order().equals(List.of(a,d,c,b)))throw new AssertionError("append and drag");

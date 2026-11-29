@@ -4,13 +4,13 @@ public final class MenuMotionSelfTest {
     public static void main(String[] args){
         var m=new MenuMotion();
         m.frame(0,.016,true);check(m.indicator()==0);
-        m.frame(3,.016,true);check(m.indicator()>0&&m.indicator()<3&&m.reveal()>0);
+        m.frame(3,.016,true);check(m.indicator()>0&&m.indicator()<3&&m.reveal()>0&&m.slide()>0);
         float h=m.hover("button",true);check(h>0&&h<1);
         m.frame(3,.016,true);check(m.hover("button",false)<h);
         for(int i=0;i<400;i++)m.hover("row"+i,true);
         check(m.cached()<=256);
         for(int i=0;i<100;i++)m.frame(3,.016,true);
-        check(m.indicator()==3&&m.reveal()==0);
+        check(m.indicator()==3&&m.reveal()==0&&m.slide()==0);
         m.frame(5,.016,false);check(m.indicator()==5&&m.reveal()==0&&m.hover("button",true)==1&&m.seek(true)==1);
         m.frame(1,Double.NaN,true);check(Float.isFinite(m.indicator()));
         m.frame(1,.016,true);m.section("playing");check(m.reveal()==1);

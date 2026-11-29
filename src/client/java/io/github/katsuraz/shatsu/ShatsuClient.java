@@ -55,8 +55,8 @@ public final class ShatsuClient implements ClientModInitializer {
             }
             while(miniToggle.consumeClick())lyricDisplay.toggleMiniPlayer();
             while(playPause.consumeClick()){if(snapshot!=null)playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(snapshot.status()==io.github.katsuraz.shatsu.core.PlaybackModel.Status.PLAYING?io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PAUSE:io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PLAY));}
-            while(nextTrack.consumeClick()){if(sequence.view().active())sequence.next();else playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(io.github.katsuraz.shatsu.core.PlaybackModel.Capability.NEXT));}
-            while(previousTrack.consumeClick()){if(sequence.view().active())sequence.previous();else playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PREVIOUS));}
+            while(nextTrack.consumeClick()){io.github.katsuraz.shatsu.core.TrackNavigation.move(playback,sequence,true);}
+            while(previousTrack.consumeClick()){io.github.katsuraz.shatsu.core.TrackNavigation.move(playback,sequence,false);}
             if(acoustics.preset()!=io.github.katsuraz.shatsu.audio.AcousticProfile.Preset.OFF&&game.player!=null&&game.level!=null){
                 var env=game.player.isUnderWater()?io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.UNDERWATER:game.level.canSeeSky(game.player.blockPosition().above())?io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN:io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.SHELTERED;
                 acoustics.environment(env);

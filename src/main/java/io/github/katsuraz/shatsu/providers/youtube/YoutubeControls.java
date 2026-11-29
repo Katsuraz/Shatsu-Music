@@ -32,7 +32,7 @@ final class YoutubeControls {
         function canMove(direction){
           const q=playerList(),delta=direction==='next'?1:-1;
           const method=direction==='next'?'nextVideo':'previousVideo';
-          return !!(buttonFor(direction)||q&&q.index+delta>=0&&q.index+delta<q.list.length&&(typeof player.playVideoAt==='function'||typeof player[method]==='function')||direction==='previous'&&media&&media.currentTime>=4);
+          return !!(buttonFor(direction)||q&&q.index+delta>=0&&q.index+delta<q.list.length&&(typeof player.playVideoAt==='function'||typeof player[method]==='function')||!q&&typeof player?.[method]==='function'||direction==='previous'&&media&&media.currentTime>=4);
         }
         function move(direction){
           const q=playerList(),delta=direction==='next'?1:-1,method=direction==='next'?'nextVideo':'previousVideo';
@@ -42,6 +42,7 @@ final class YoutubeControls {
           }
           const button=buttonFor(direction);
           if(button){button.click();return true;}
+          if(!q&&typeof player?.[method]==='function'){try{player[method]();return true;}catch(e){}}
           if(direction==='previous'&&media&&media.currentTime>=4){media.currentTime=0;return true;}
           return false;
         }

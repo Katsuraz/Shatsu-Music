@@ -9,21 +9,22 @@ public final class MenuMotion {
     private String section="",track="";
     private float coverReveal;
     private boolean coverReady;
-    private float indicator, reveal, seek;
+    private float indicator, reveal, seek, slide;
+    public float slide(){return slide;}
     private double dt;
     private boolean animated;
     public void frame(int nextPage,double seconds,boolean animate){
         dt=Double.isFinite(seconds)?Math.max(0,Math.min(.12,seconds)):0;
         animated=animate;
         if(page!=nextPage){
-            if(page<0)indicator=nextPage;
+            if(page<0){indicator=nextPage;slide=0;}else slide=nextPage>page?24:-24;
             page=nextPage;reveal=1;hover.clear();seek=0;
         }
         indicator=approach(indicator,page,dt,16,animated);
-        reveal=approach(reveal,0,dt,13,animated);
+        reveal=approach(reveal,0,dt,13,animated);slide=approach(slide,0,dt,15,animated);if(Math.abs(slide)<.5f)slide=0;
     }
     public void section(String key){
-        if(!section.equals(key)){section=key;reveal=animated?1:0;hover.clear();}
+        if(!section.equals(key)){if(!section.isEmpty()&&slide==0)slide=animated?16:0;section=key;reveal=animated?1:0;hover.clear();}
     }
     public float cover(String key,boolean ready){
         if(!track.equals(key)||ready&&!coverReady){coverReveal=1;track=key;}
