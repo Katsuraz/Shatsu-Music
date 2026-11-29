@@ -8,13 +8,31 @@ public final class LyricDisplay {
     private volatile boolean enabled=true,shaderActive,shaderFallback=true;
     private volatile Mode mode=Mode.HUD;
     private volatile boolean miniPlayer,glow=true,hideNext,skyFailed;
-    private volatile int theme,performance;
+    private volatile int theme,performance,miniCorner,miniSize,miniOpacity,menuFinish,motion;
+    public String miniCornerName(){return switch(miniCorner){case 1->"Top right";case 2->"Bottom left";case 3->"Bottom right";default->"Top left";};}
+    public void cycleMiniCorner(){miniCorner=(miniCorner+1)%4;}
+    public int miniX(int width,int box){return Math.max(4,(miniCorner&1)==1?width-box-8:8);}
+    public int miniY(int height,int box){return Math.max(4,miniCorner>=2?height-box-46:8);}
+    public String miniSizeName(){return switch(miniSize){case 1->"Compact";case 2->"Wide";default->"Normal";};}
+    public void cycleMiniSize(){miniSize=(miniSize+1)%3;}
+    public int miniWidth(int width){return Math.max(64,Math.min(switch(miniSize){case 1->116;case 2->204;default->158;},width/2-10));}
+    public int miniAlpha(){return switch(miniOpacity){case 1->112;case 2->245;default->204;};}
+    public String miniOpacityName(){return switch(miniOpacity){case 1->"Soft";case 2->"Solid";default->"Medium";};}
+    public void cycleMiniOpacity(){miniOpacity=(miniOpacity+1)%3;}
+    public boolean matte(){return menuFinish==1||lightweight();}
+    public String finishName(){return menuFinish==1?"Matte":"Glass";}
+    public void cycleFinish(){menuFinish=1-menuFinish;}
+    public String motionName(){return switch(motion){case 1->"Reduced";case 2->"Fluid";default->"Smooth";};}
+    public void cycleMotion(){motion=(motion+1)%3;}
+    public boolean animate(){return motion!=1&&!lightweight();}
+    public long transitionNanos(){return animate()?(motion==2?320_000_000L:200_000_000L):1;}
+    public boolean glowConfigured(){return glow;}
     public boolean lightweight(){return performance==1;}
     public String performanceName(){return switch(performance){case 1->"Lightweight";case 2->"Quality";default->"Balanced";};}
     public void cyclePerformance(){performance=(performance+1)%3;}
     public int rankingIntervalMs(){return lightweight()?1200:performance==2?150:300;}
     public boolean rowArtwork(){return !lightweight();}
-    public double animationDelta(double seconds){return lightweight()?.12:seconds;}
+    public double animationDelta(double seconds){return animate()?seconds:.12;}
     private volatile double skyPitch;
     private volatile long skyFrame;
     public void skyFailed(){skyFailed=true;}
@@ -61,9 +79,9 @@ public final class LyricDisplay {
     public String heightName(){return switch(height){case 0->"Low";case 2->"High";default->"Mid";};}
     public double elevation(){return switch(height){case 0->.12;case 2->.36;default->.24;};}
     public void cycleHeight(){height=(height+1)%3;}
-    public record Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback,boolean miniPlayer,boolean noGlow,boolean hideNext,int theme,int performance){
-        public Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback){this(enabled,mode,offset,color,size,height,shaderFallback,false,false,false,0,0);}
+    public record Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback,boolean miniPlayer,boolean noGlow,boolean hideNext,int theme,int performance,int miniCorner,int miniSize,int miniOpacity,int menuFinish,int motion){
+        public Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback){this(enabled,mode,offset,color,size,height,shaderFallback,false,false,false,0,0,0,0,0,0,0);}
     }
-    public Preferences preferences(){return new Preferences(enabled,mode,offset,color,size,height,shaderFallback,miniPlayer,!glow,hideNext,theme,performance);}
-    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();miniPlayer=p.miniPlayer();glow=!p.noGlow();hideNext=p.hideNext();theme=Math.max(0,Math.min(4,p.theme()));performance=Math.max(0,Math.min(2,p.performance()));}
+    public Preferences preferences(){return new Preferences(enabled,mode,offset,color,size,height,shaderFallback,miniPlayer,!glow,hideNext,theme,performance,miniCorner,miniSize,miniOpacity,menuFinish,motion);}
+    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();miniPlayer=p.miniPlayer();glow=!p.noGlow();hideNext=p.hideNext();theme=Math.max(0,Math.min(4,p.theme()));performance=Math.max(0,Math.min(2,p.performance()));miniCorner=Math.max(0,Math.min(3,p.miniCorner()));miniSize=Math.max(0,Math.min(2,p.miniSize()));miniOpacity=Math.max(0,Math.min(2,p.miniOpacity()));menuFinish=Math.max(0,Math.min(1,p.menuFinish()));motion=Math.max(0,Math.min(2,p.motion()));}
 }

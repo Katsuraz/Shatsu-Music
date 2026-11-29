@@ -45,6 +45,11 @@ public final class SearchScreen extends Screen {
     private boolean lyricsTab;
     private final io.github.katsuraz.shatsu.lyrics.LyricDisplay lyricDisplay;
     private boolean lyricAppearance,audioTab,versionPicker,diagnostics,libraryTools;
+    private final io.github.katsuraz.shatsu.lyrics.LyricMotion lyricMotion=new io.github.katsuraz.shatsu.lyrics.LyricMotion();
+    private io.github.katsuraz.shatsu.lyrics.LyricsService.View renderedLyricView;
+    private int renderedLyricFirst,renderedLyricPixel,renderedLyricCount;
+    private long renderedLyricGeneration;
+    private final java.util.LinkedHashMap<String,String> trimCache=new java.util.LinkedHashMap<>(128,.75f,true);
     private String browseTitle="",browseId="";
     private final io.github.katsuraz.shatsu.core.ScrollList versionScroll=new io.github.katsuraz.shatsu.core.ScrollList();
     private List<io.github.katsuraz.shatsu.lyrics.LyricsService.Version> shownVersions=List.of();
@@ -187,7 +192,7 @@ public final class SearchScreen extends Screen {
         }
         long now=System.nanoTime();
         scrollDt=lyricDisplay.animationDelta(Math.min(.12,Math.max(0,(now-lastFrame)/1e9)));
-        float blend=(float)(1-Math.exp(-scrollDt*7));
+        float blend=lyricDisplay.animate()?(float)(1-Math.exp(-scrollDt*7)):1f;
         lastFrame=now;
         artwork.request(art);
         accent=io.github.katsuraz.shatsu.artwork.Artwork.mix(accent,lyricDisplay.themeAccent(artwork.accent(art)),blend);
@@ -201,7 +206,7 @@ public final class SearchScreen extends Screen {
             else if(snap.status()==Status.BUFFERING)notice="Buffering…";
             else if(snap.status()==Status.ERROR)notice="Playback unavailable • retry the song";
         }else if(selectedAt!=0&&System.nanoTime()-selectedAt>45_000_000_000L&&notice.contains("awaiting"))notice="Playback not detected • select a track to retry";
-        if(right-left>=425)g.text(font,"SHATSU",left+13,top+11,0xfff6eaff,true);
+        if(right-left>=425){g.text(font,"SHATSU",left+13,top+11,0xfff6eaff,true);g.fill(left+13,top+22,left+48,top+23,accent);}
         int tab=navStart(),step=navStep();
         navButton(g,tab,step,"Home",mx,my,!nowPlaying&&!queueTab&&!libraryTab&&!lyricsTab&&!audioTab);
         navButton(g,tab+step,step,"Playing",mx,my,nowPlaying);
@@ -218,7 +223,7 @@ public final class SearchScreen extends Screen {
         panel(g,left+12,top+30,right-77,top+53,0xff3b334e,0xff211e31);
         button(g,right-70,top+30,right-12,top+53,searching?"Wait…":"Search",mx,my,!searching);
         boolean predicting=predictionMode();
-        var suggestions=suggestions();var hits=displayedHits();
+        var suggestions=predicting?suggestions():List.<String>of();var hits=predicting?List.<Hit>of():displayedHits();
         String heading=homeMode()?"FOR YOU":predicting?"SUGGESTED SEARCHES":!browseId.isEmpty()?trim(browseTitle,right-left-95):"TRACKS / ALBUMS / ARTISTS";
         g.text(font,heading,left+15,top+59,0xffc9aaff,false);
         if(predicting)button(g,right-82,top+55,right-12,top+69,discovery.online()?"Online ON":"Online OFF",mx,my,true);
@@ -255,7 +260,6 @@ public final class SearchScreen extends Screen {
                 int available=Math.max(12,right-left-150);
                 g.text(font,trim(h.title(),available),left+45,y+4,0xfffaf5ff,false);
                 g.text(font,trim(h.artist().isBlank()?"Unknown artist":h.artist(),available),left+45,y+16,0xffbfb1d0,false);
-                String time=h.durationMs()<0?"--:--":String.format(java.util.Locale.ROOT,"%d:%02d",h.durationMs()/60000,(h.durationMs()/1000)%60);
                 if(catalog(h))button(g,right-88,y+4,right-13,y+25,h.kind()==MusicSearch.Kind.ARTIST?"Artist":"Album",mx,my,true);
                 else{button(g,right-88,y+4,right-49,y+25,"Next",mx,my,true);
                 button(g,right-45,y+4,right-13,y+25,"+ Q",mx,my,true);}
@@ -293,7 +297,7 @@ public final class SearchScreen extends Screen {
         super.extractRenderState(g,mx,my,partial);
     }
     private void setTab(boolean playing){
-        cancelDrag();clearQueueArmed=false;
+        cancelDrag();clearQueueArmed=false;lyricMotion.reset();renderedLyricView=null;
         if(playlistName!=null){playlistName.visible=false;playlistName.setFocused(false);}playlistPending=null;deleteArmed="";
         draggingScroll=false;volumeSlider.cancel();if(playing)discovery.cancelPredictions();nowPlaying=playing;queueTab=false;libraryTab=false;lyricsTab=false;audioTab=false;
         if(query!=null){query.visible=!playing;query.setFocused(!playing);if(!playing)setFocused(query);else setFocused(null);}
@@ -303,6 +307,7 @@ public final class SearchScreen extends Screen {
     private void navButton(GuiGraphicsExtractor g,int x,int w,String label,int mx,int my,boolean active){
         boolean hover=inside(mx,my,x,top+5,x+w-3,top+24);
         panel(g,x,top+5,x+w-3,top+24,active?tint(0xff8b6aa9,.55f):hover?0xff60506e:0xff40364f,active?0xff65477d:0xff252031);
+        if(active&&w>12)g.fill(x+5,top+22,x+w-8,top+23,accent);
         String name=trim(label,Math.max(3,w-7));
         g.text(font,name,x+(w-3-font.width(name))/2,top+11,active?0xffffffff:0xffd5c4e7,false);
     }
@@ -598,7 +603,7 @@ public final class SearchScreen extends Screen {
         return true;
     }
     private void drawLyrics(GuiGraphicsExtractor g,int mx,int my,PlaybackCoordinator.View view){
-        var s=view.snapshot();var l=lyrics.view();int cx=center();
+        var s=view.snapshot();var l=lyrics.view();int cx=center();renderedLyricView=null;
         g.text(font,trim(s==null||s.track()==null?"LYRICS":s.track().title(),right-left-90),left+14,top+36,0xffefe0ff,true);
         button(g,right-70,top+31,right-12,top+46,lyricDisplay.enabled()?"Lyrics ON":"Lyrics OFF",mx,my,true);
         if(lyricAppearance){drawLyricAppearance(g,mx,my);return;}
@@ -611,15 +616,21 @@ public final class SearchScreen extends Screen {
         g.text(font,trim(notice.startsWith("config/shatsu_music/lyrics/")?notice:status,right-left-145),left+14,top+49,0xffc1a9d8,false);
         int count=Math.max(0,(bottom-top-100)/17),start=top+64;
         if(same&&l.state()==io.github.katsuraz.shatsu.lyrics.LyricsService.State.SYNCED&&count>0){
-            int active=io.github.katsuraz.shatsu.lyrics.LrcLyrics.active(l.lines(),Math.max(0,view.estimatedPositionMs()+lyricDisplay.offset()));
-            int from=Math.max(0,Math.min(Math.max(0,l.lines().size()-count),active-count/2));
-            for(int i=0;i<count&&from+i<l.lines().size();i++){
-                int idx=from+i,y=start+i*17;String line=trim(l.lines().get(idx).text(),right-left-30);
+            long position=Math.max(0,view.estimatedPositionMs()+lyricDisplay.offset());
+            int active=io.github.katsuraz.shatsu.lyrics.LrcLyrics.active(l.lines(),position);
+            double origin=lyricMotion.update(l,active,l.lines().size(),count,scrollDt,lyricDisplay.animate());
+            int from=(int)Math.floor(origin),pixel=(int)Math.round((origin-from)*17);
+            renderedLyricView=l;renderedLyricGeneration=s.generation();renderedLyricFirst=from;renderedLyricPixel=pixel;renderedLyricCount=Math.min(l.lines().size()-from,count+(pixel>0?1:0));
+            g.enableScissor(left+10,start,right-10,bottom-32);
+            for(int i=0;i<renderedLyricCount;i++){
+                int idx=from+i,y=start+i*17-pixel;String line=trim(l.lines().get(idx).text(),right-left-30);
                 if(idx==active)panel(g,left+10,y-2,right-10,y+13,tint(0xff6b4a89,.5f),0xff39274b);
+                else if(!line.isBlank()&&inside(mx,my,left+12,y-2,right-12,y+13)&&my>=start&&my<bottom-32)g.fill(left+12,y-2,right-12,y+13,0x224b3c61);
                 int tx=cx-font.width(line)/2;
-                if(idx==active)KaraokeText.draw(g,font,line,tx,y,0xffd9c7ef,0xff000000|lyricDisplay.color(),lyricDisplay.glow(),l.lines(),idx,Math.max(0,view.estimatedPositionMs()+lyricDisplay.offset()));
-                else g.text(font,line,tx,y,0xffa594bd,false);
+                if(idx==active)KaraokeText.draw(g,font,line,tx,y,0xffd9c7ef,0xff000000|lyricDisplay.color(),lyricDisplay.glow(),l.lines(),idx,position);
+                else g.text(font,line,tx,y,idx<active?0xff82758f:0xffb8a5d0,false);
             }
+            g.disableScissor();
         }else if(same&&l.state()==io.github.katsuraz.shatsu.lyrics.LyricsService.State.PLAIN&&count>0){
             plainScroll.animate(l.plain().size(),count,scrollDt);int from=plainScroll.visualFirst(),pixel=plainScroll.pixelOffset(17);
             scrollBar(g,plainScroll,l.plain().size(),count,start,bottom-32);
@@ -646,6 +657,13 @@ public final class SearchScreen extends Screen {
         if(inside(x,y,right-126,top+47,right-72,top+61)){var s=playback.view().snapshot();if(s!=null&&s.track()!=null){versionPicker=true;versionScroll.reset();shownVersions=List.of();lyrics.findVersions(s.track());}return true;}
         if(inside(x,y,right-68,top+47,right-12,top+61)){lyricAppearance=true;styleScroll.reset();return true;}
         int row=bottom-27;
+        if(renderedLyricView!=null&&inside(x,y,left+12,top+64,right-12,bottom-32)){
+            var v=playback.view();var s=v.snapshot();int slot=(int)Math.floor((y-(top+64)+renderedLyricPixel)/17.0);
+            if(slot>=0&&slot<renderedLyricCount&&s!=null&&s.track()!=null&&s.generation()==renderedLyricGeneration&&lyrics.view()==renderedLyricView&&renderedLyricView.trackKey().equals(io.github.katsuraz.shatsu.lyrics.LyricsService.key(s.track()))&&s.capabilities().contains(Capability.SEEK)){
+                var line=renderedLyricView.lines().get(renderedLyricFirst+slot);long target=Math.max(0,line.atMs()-lyricDisplay.offset());
+                if(!line.text().isBlank()&&target<=s.track().durationMs()){stats.cancelResume();playback.command(Command.seek(target));}
+            }return true;
+        }
         boolean plain=lyrics.view().state()==io.github.katsuraz.shatsu.lyrics.LyricsService.State.PLAIN;
         if(!plain&&inside(x,y,left+12,row,left+45,row+18)){lyricDisplay.adjust(-100);return true;}
         if(!plain&&inside(x,y,left+49,row,left+82,row+18)){lyricDisplay.adjust(100);return true;}
@@ -707,8 +725,8 @@ public final class SearchScreen extends Screen {
     private void drawLyricAppearance(GuiGraphicsExtractor g,int mx,int my){
         g.text(font,"LYRIC APPEARANCE",left+14,top+50,0xffc6b0e2,true);
         int y=top+65,step=21;
-        String[] labels={"Display","Highlight","Sky size","Height","Shader fallback","Glow","Next lyric","Mini player","Theme","Performance"};
-        String[] values={lyricDisplay.mode().name(),lyricDisplay.colorName(),lyricDisplay.sizeName(),lyricDisplay.heightName(),lyricDisplay.shaderFallback()?"ON":"OFF",lyricDisplay.glow()?"ON":"OFF",lyricDisplay.nextLine()?"ON":"OFF",lyricDisplay.miniPlayer()?"ON":"OFF",lyricDisplay.themeName(),lyricDisplay.performanceName()};
+        String[] labels={"Display","Highlight","Sky size","Height","Shader fallback","Glow","Next lyric","Mini player","Theme","Performance","Mini position","Mini size","Mini opacity","Menu finish","Motion"};
+        String[] values={lyricDisplay.mode().name(),lyricDisplay.colorName(),lyricDisplay.sizeName(),lyricDisplay.heightName(),lyricDisplay.shaderFallback()?"ON":"OFF",lyricDisplay.glowConfigured()?"ON":"OFF",lyricDisplay.nextLine()?"ON":"OFF",lyricDisplay.miniPlayer()?"ON":"OFF",lyricDisplay.themeName(),lyricDisplay.performanceName(),lyricDisplay.miniCornerName(),lyricDisplay.miniSizeName(),lyricDisplay.miniOpacityName(),lyricDisplay.finishName(),lyricDisplay.motionName()};
         int slots=Math.min(labels.length,Math.max(0,(bottom-31-y)/step));
         int first=styleScroll.clamp(labels.length,slots);
         for(int slot=0;slot<slots&&first+slot<labels.length;slot++){
@@ -723,10 +741,10 @@ public final class SearchScreen extends Screen {
     }
     private boolean clickLyricAppearance(double x,double y){
         if(inside(x,y,left+12,bottom-25,left+60,bottom-9)){lyricAppearance=false;return true;}
-        int start=top+65,slots=Math.min(10,Math.max(0,(bottom-31-start)/21)),first=styleScroll.clamp(10,slots);
-        for(int slot=0;slot<slots&&first+slot<10;slot++){
+        int start=top+65,slots=Math.min(15,Math.max(0,(bottom-31-start)/21)),first=styleScroll.clamp(15,slots);
+        for(int slot=0;slot<slots&&first+slot<15;slot++){
             int i=first+slot,row=start+slot*21;if(!inside(x,y,right-92,row,right-12,row+18))continue;
-            switch(i){case 0->lyricDisplay.cycleMode();case 1->lyricDisplay.cycleColor();case 2->lyricDisplay.cycleSize();case 3->lyricDisplay.cycleHeight();case 4->lyricDisplay.toggleShaderFallback();case 5->lyricDisplay.toggleGlow();case 6->lyricDisplay.toggleNextLine();case 7->lyricDisplay.toggleMiniPlayer();case 8->lyricDisplay.cycleTheme();case 9->lyricDisplay.cyclePerformance();}
+            switch(i){case 0->lyricDisplay.cycleMode();case 1->lyricDisplay.cycleColor();case 2->lyricDisplay.cycleSize();case 3->lyricDisplay.cycleHeight();case 4->lyricDisplay.toggleShaderFallback();case 5->lyricDisplay.toggleGlow();case 6->lyricDisplay.toggleNextLine();case 7->lyricDisplay.toggleMiniPlayer();case 8->lyricDisplay.cycleTheme();case 9->lyricDisplay.cyclePerformance();case 10->lyricDisplay.cycleMiniCorner();case 11->lyricDisplay.cycleMiniSize();case 12->lyricDisplay.cycleMiniOpacity();case 13->lyricDisplay.cycleFinish();case 14->lyricDisplay.cycleMotion();}
             return true;
         }
         return true;
@@ -739,7 +757,7 @@ public final class SearchScreen extends Screen {
         if(libraryTab)return libraryTools?null:playlistsTab?playlistScroll:libraryScroll;if(queueTab)return queueScroll;if(nowPlaying)return null;return searchScroll;
     }
     private int scrollTotal(){
-        if(lyricsTab)return lyricAppearance?10:versionPicker?lyrics.versions().entries().size():lyrics.view().plain().size();
+        if(lyricsTab)return lyricAppearance?15:versionPicker?lyrics.versions().entries().size():lyrics.view().plain().size();
         if(libraryTab)return playlistsTab?playlistTotal():libraryTracks(library.view()).size();
         if(queueTab)return upcoming(playback.view().snapshot()).size();
         return searchTotal();
@@ -917,13 +935,16 @@ public final class SearchScreen extends Screen {
     }
     private int tint(int base,float amount){return io.github.katsuraz.shatsu.artwork.Artwork.mix(base,accent,amount);}
     private String trim(String s,int w){
-        if(font.width(s)<=w)return s;
-        while(!s.isEmpty()&&font.width(s+"…")>w)s=s.substring(0,s.offsetByCodePoints(s.length(),-1));
-        return s+"…";
+        if(w<=0)return "";
+        String key=w+"\u0000"+s;String cached=trimCache.get(key);if(cached!=null)return cached;
+        String result=font.width(s)<=w?s:font.plainSubstrByWidth(s,Math.max(0,w-font.width("…")))+"…";
+        if(trimCache.size()>=512)trimCache.remove(trimCache.keySet().iterator().next());
+        trimCache.put(key,result);return result;
     }
     private static boolean inside(double x,double y,int x1,int y1,int x2,int y2){return x>=x1&&x<x2&&y>=y1&&y<y2;}
-    private static void panel(GuiGraphicsExtractor g,int x,int y,int r,int b,int hi,int lo){
+    private void panel(GuiGraphicsExtractor g,int x,int y,int r,int b,int hi,int lo){
         if(r-x<7||b-y<7)return;
+        if(lyricDisplay.matte()){g.fillGradient(x+1,y+1,r-1,b-1,hi,lo);return;}
         if(r-x<18||b-y<12){g.fillGradient(x+1,y+1,r-1,b-1,hi,lo);return;}
         // Translucent gradient with a bright specular edge. Preserve explicit shadow alpha.
         if((hi>>>24)==255)hi=(hi&0xffffff)|0xb8000000;

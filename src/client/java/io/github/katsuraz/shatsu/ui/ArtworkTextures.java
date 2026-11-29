@@ -15,7 +15,7 @@ import net.minecraft.resources.Identifier;
 final class ArtworkTextures implements AutoCloseable {
     private static final AtomicLong IDS=new AtomicLong();
     private final Minecraft mc;
-    private final ExecutorService workers=new ThreadPoolExecutor(2,2,0,TimeUnit.MILLISECONDS,
+    private final ThreadPoolExecutor workers=new ThreadPoolExecutor(2,2,0,TimeUnit.MILLISECONDS,
         new ArrayBlockingQueue<>(24),r->{Thread t=new Thread(r,"Shatsu artwork");t.setDaemon(true);return t;});
     private record Entry(Identifier id,int accent){}
     private final LinkedHashMap<String,Entry> entries=new LinkedHashMap<>();
@@ -63,7 +63,7 @@ final class ArtworkTextures implements AutoCloseable {
     }
     int accent(String url){Entry e=entries.get(url);return e==null?0xffb89be6:e.accent();}
     void clear(){
-        generation++;pending.clear();failed.clear();
+        generation++;workers.getQueue().clear();pending.clear();failed.clear();
         for(Entry e:entries.values())mc.getTextureManager().release(e.id());
         entries.clear();
     }

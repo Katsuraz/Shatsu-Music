@@ -30,6 +30,13 @@ public final class LyricsSelfTest {
         if(!LyricsService.cleanTitle("Song (Live)").equals("Song (Live)"))throw new AssertionError("version retained");
         var display=new LyricDisplay();display.toggleMiniPlayer();display.toggleGlow();display.toggleNextLine();var restored=new LyricDisplay();restored.restore(display.preferences());
         if(!restored.miniPlayer()||restored.glow()||restored.nextLine())throw new AssertionError("appearance persistence");
+        display.cycleMiniCorner();display.cycleMiniSize();display.cycleMiniOpacity();display.cycleFinish();display.cycleMotion();restored.restore(display.preferences());
+        if(restored.miniX(400,100)!=292||restored.miniWidth(400)!=116||restored.miniAlpha()!=112||!restored.matte()||restored.animate())throw new AssertionError("mini and motion settings");
+        var motion=new LyricMotion();Object source=new Object();
+        if(motion.update(source,10,100,9,.016,true)!=6)throw new AssertionError("initial position");
+        double moving=motion.update(source,11,100,9,.016,true);
+        if(moving<=6||moving>=7)throw new AssertionError("smooth follow");
+        if(motion.update(source,40,100,9,.016,true)!=36)throw new AssertionError("seek snap");
         System.out.println("Shatsu lyrics self-test passed");
     }
 }

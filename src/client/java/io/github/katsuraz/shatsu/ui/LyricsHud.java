@@ -16,25 +16,31 @@ public final class LyricsHud {
     private String track="";
     private int lastLine=-2;
     private long changed;
+    private Object source;
+    private String outgoing="",current="";
     public LyricsHud(Minecraft mc,ProviderSession playback,LyricsService lyrics,LyricDisplay display){
         this.mc=mc;this.playback=playback;this.lyrics=lyrics;this.display=display;
     }
     public void extract(GuiGraphicsExtractor g,DeltaTracker delta){
-        if(!display.hud()||mc.player==null||mc.gui.screen()!=null||mc.gui.hud.isHidden())return;
+        if(!display.hud()||mc.player==null||mc.gui.screen()!=null||mc.gui.hud.isHidden()){source=null;outgoing="";return;}
         var v=playback.view();var s=v.snapshot();var l=lyrics.view();
         if(s==null||s.track()==null||s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED||
-           l.state()!=LyricsService.State.SYNCED||!l.trackKey().equals(LyricsService.key(s.track())))return;
+           l.state()!=LyricsService.State.SYNCED||!l.trackKey().equals(LyricsService.key(s.track()))){source=null;outgoing="";return;}
         long position=Math.max(0,v.estimatedPositionMs()+display.offset());
         int active=LrcLyrics.active(l.lines(),position);
-        if(active<0)return;
+        if(active<0){source=null;outgoing="";return;}
         String line=trim(l.lines().get(active).text(),Math.max(10,g.guiWidth()-32));
-        if(line.isBlank())return;
+        if(line.isBlank()){source=null;outgoing="";return;}
         long now=System.nanoTime();
-        if(!track.equals(l.trackKey())||active!=lastLine){track=l.trackKey();lastLine=active;changed=now;}
-        double ease=1-Math.pow(1-Math.max(0,Math.min(1,(now-changed)/200_000_000.0)),3);
+        if(source!=l||active!=lastLine){
+            outgoing=source==l&&active==lastLine+1&&display.animate()?current:"";
+            current=line;source=l;track=l.trackKey();lastLine=active;changed=now;
+        }
+        double ease=display.animate()?1-Math.pow(1-Math.max(0,Math.min(1,(now-changed)/(double)display.transitionNanos())),3):1;
         int projected=display.projectedY(g.guiHeight());if(projected<0)return;
         int center=g.guiWidth()/2,y=projected+(int)Math.round((1-ease)*4);
         int alpha=Math.max(30,(int)(255*ease));
+        if(!outgoing.isEmpty()&&ease<.99){int a=(int)(140*(1-ease));if(a>=8)g.text(mc.font,outgoing,center-mc.font.width(outgoing)/2,projected-12-(int)(ease*5),(a<<24)|0xc7b4e0,true);}
         int x=center-mc.font.width(line)/2;
         int fade=Math.min(110,alpha/2);
         int half=Math.min(g.guiWidth()/2-4,Math.max(35,mc.font.width(line)/2+13));
