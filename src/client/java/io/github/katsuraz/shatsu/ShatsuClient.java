@@ -25,6 +25,7 @@ public final class ShatsuClient implements ClientModInitializer {
         KeyMapping open=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.open_player",
             InputConstants.Type.KEYBOARD,65,category));
         KeyMapping hudToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.toggle_lyrics",InputConstants.Type.KEYBOARD,64,category));
+        KeyMapping spatialToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.toggle_spatial",InputConstants.Type.KEYBOARD,0,category));
         KeyMapping miniToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.mini_player",InputConstants.Type.KEYBOARD,66,category));
         KeyMapping playPause=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.play_pause",InputConstants.Type.KEYBOARD,67,category));
         KeyMapping nextTrack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.next_track",InputConstants.Type.KEYBOARD,69,category));
@@ -42,6 +43,7 @@ public final class ShatsuClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"mini_player"),mini::extract);
         var sky=new io.github.katsuraz.shatsu.ui.SkyLyrics(mc,playback,lyrics,lyricDisplay);
         var shader=new io.github.katsuraz.shatsu.ui.ShaderStatus();
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"spatial_fallback"),sky::extractFallback);
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(sky::submit);
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"lyrics"),hud::extract);
         YoutubeMusicSearch search=new YoutubeMusicSearch(()->new McefTransport(mc::execute));
@@ -57,9 +59,10 @@ public final class ShatsuClient implements ClientModInitializer {
             sleep.tick(playback,sequence);sequence.tick();queueMemory.observe(sequence,System.nanoTime());var snapshot=playback.view().snapshot();library.observe(snapshot);lyrics.observe(snapshot);stats.observe(snapshot,System.nanoTime());stats.tickResume(playback,System.nanoTime());
             if(game.gui.screen() instanceof io.github.katsuraz.shatsu.ui.BrowserWindow){
                 // Do not let rebound music hotkeys consume browser typing or change screens.
-                while(hudToggle.consumeClick()){}while(miniToggle.consumeClick()){}while(playPause.consumeClick()){}while(nextTrack.consumeClick()){}while(previousTrack.consumeClick()){}while(open.consumeClick()){}
+                while(hudToggle.consumeClick()){}while(spatialToggle.consumeClick()){}while(miniToggle.consumeClick()){}while(playPause.consumeClick()){}while(nextTrack.consumeClick()){}while(previousTrack.consumeClick()){}while(open.consumeClick()){}
             }
             while(hudToggle.consumeClick())lyricDisplay.toggle();
+            while(spatialToggle.consumeClick())lyricDisplay.toggleSpatial();
             while(miniToggle.consumeClick())lyricDisplay.toggleMiniPlayer();
             while(playPause.consumeClick()){if(snapshot!=null)playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(snapshot.status()==io.github.katsuraz.shatsu.core.PlaybackModel.Status.PLAYING?io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PAUSE:io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PLAY));}
             while(nextTrack.consumeClick()){if(sequence.view().active())sequence.next();else playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(io.github.katsuraz.shatsu.core.PlaybackModel.Capability.NEXT));}

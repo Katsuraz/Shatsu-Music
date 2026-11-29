@@ -3,6 +3,9 @@ package io.github.katsuraz.shatsu.lyrics;
 /** Shared session appearance; shader-safe HUD remains available in every mode. */
 public final class LyricDisplay {
     public enum Mode { HUD, SKY }
+    private final SpatialSettings spatial=new SpatialSettings();
+    public SpatialSettings spatial(){return spatial;}
+    public void toggleSpatial(){spatial.toggle();}
     private static final int[] COLORS={0xc39aff,0x89e3ff,0xffffff,0xffc18b,0x9be4ac};
     private static final String[] NAMES={"Lavender","Ice","White","Amber","Mint"};
     private volatile boolean enabled=true,shaderActive,shaderFallback=true;
@@ -54,8 +57,11 @@ public final class LyricDisplay {
     public void skyFailed(){skyFailed=true;}
     public void skyCamera(double pitch){skyPitch=pitch;skyFrame=System.nanoTime();}
     public int projectedY(int height){
-        if(!fallback()||System.nanoTime()-skyFrame>1_000_000_000L)return Math.max(16,(int)(height*elevation()));
-        double angle=Math.atan(elevation())-skyPitch;
+        return Math.max(16,(int)(height*elevation()));
+    }
+    public int projectedSpatialY(int height){
+        if(System.nanoTime()-skyFrame>1_000_000_000L)return -1;
+        double angle=Math.atan(spatial.elevation())-skyPitch;
         if(Math.abs(angle)>1.2)return -1;
         int y=(int)Math.round(height*.5-height*.5*Math.tan(angle)/Math.tan(Math.toRadians(35)));
         return y>=12&&y<height-30?y:-1;
@@ -70,16 +76,20 @@ public final class LyricDisplay {
     public void toggleGlow(){glow=!glow;}
     public boolean nextLine(){return !hideNext;}
     public void toggleNextLine(){hideNext=!hideNext;}
+    private volatile int hudHeader;
+    public int hudHeader(){return hudHeader;}
+    public String hudHeaderName(){return switch(hudHeader){case 1->"Off";case 2->"Title";case 3->"Title + artist";default->"Playing now";};}
+    public void cycleHudHeader(){hudHeader=(hudHeader+1)%4;}
     private volatile int offset,color,size=1,height=1;
     public boolean enabled(){return enabled;}
     public void toggle(){enabled=!enabled;}
     public Mode mode(){return mode;}
-    public void cycleMode(){mode=mode==Mode.HUD?Mode.SKY:Mode.HUD;}
-    public boolean sky(){return enabled&&mode==Mode.SKY&&!skyFailed&&!(shaderActive&&shaderFallback);}
-    public boolean hud(){return enabled&&!sky();}
-    public boolean fallback(){return mode==Mode.SKY&&(skyFailed||shaderActive&&shaderFallback);}
-    public boolean shaderFallback(){return shaderFallback;}
-    public void toggleShaderFallback(){shaderFallback=!shaderFallback;}
+    public void cycleMode(){toggleSpatial();}
+    public boolean sky(){return spatial.enabled()&&!skyFailed&&!(shaderActive&&spatial.fallback());}
+    public boolean hud(){return enabled;}
+    public boolean fallback(){return spatial.enabled()&&(skyFailed||shaderActive&&spatial.fallback());}
+    public boolean shaderFallback(){return spatial.fallback();}
+    public void toggleShaderFallback(){spatial.cycle(6);}
     public void shaderActive(boolean value){shaderActive=value;}
     public int offset(){return offset;}
     public void adjust(int delta){offset=Math.max(-10000,Math.min(10000,offset+delta));}
@@ -95,9 +105,9 @@ public final class LyricDisplay {
     public String heightName(){return switch(height){case 0->"Low";case 2->"High";default->"Mid";};}
     public double elevation(){return switch(height){case 0->.12;case 2->.36;default->.24;};}
     public void cycleHeight(){height=(height+1)%3;}
-    public record Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback,boolean miniPlayer,boolean noGlow,boolean hideNext,int theme,int performance,int miniCorner,int miniSize,int miniOpacity,int menuFinish,int motion,int miniArt,int lyricArt,int artSize,int distance,int skyAnchor){
-        public Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback){this(enabled,mode,offset,color,size,height,shaderFallback,false,false,false,0,0,0,0,0,0,0,0,0,0,0,0);}
+    public record Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback,boolean miniPlayer,boolean noGlow,boolean hideNext,int theme,int performance,int miniCorner,int miniSize,int miniOpacity,int menuFinish,int motion,int miniArt,int lyricArt,int artSize,int distance,int skyAnchor,SpatialSettings.Preferences spatial,int hudHeader){
+        public Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback){this(enabled,mode,offset,color,size,height,shaderFallback,false,false,false,0,0,0,0,0,0,0,0,0,0,0,0,null,0);}
     }
-    public Preferences preferences(){return new Preferences(enabled,mode,offset,color,size,height,shaderFallback,miniPlayer,!glow,hideNext,theme,performance,miniCorner,miniSize,miniOpacity,menuFinish,motion,miniArt,lyricArt,artSize,distance,skyAnchor);}
-    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();miniPlayer=p.miniPlayer();glow=!p.noGlow();hideNext=p.hideNext();theme=Math.max(0,Math.min(4,p.theme()));performance=Math.max(0,Math.min(2,p.performance()));miniCorner=Math.max(0,Math.min(3,p.miniCorner()));miniSize=Math.max(0,Math.min(2,p.miniSize()));miniOpacity=Math.max(0,Math.min(2,p.miniOpacity()));menuFinish=Math.max(0,Math.min(1,p.menuFinish()));motion=Math.max(0,Math.min(2,p.motion()));miniArt=Math.max(0,Math.min(2,p.miniArt()));lyricArt=Math.max(0,Math.min(2,p.lyricArt()));artSize=Math.max(0,Math.min(2,p.artSize()));distance=Math.max(0,Math.min(2,p.distance()));skyAnchor=Math.max(0,Math.min(1,p.skyAnchor()));}
+    public Preferences preferences(){return new Preferences(enabled,mode,offset,color,size,height,shaderFallback,miniPlayer,!glow,hideNext,theme,performance,miniCorner,miniSize,miniOpacity,menuFinish,motion,miniArt,lyricArt,artSize,distance,skyAnchor,spatial.preferences(),hudHeader);}
+    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();miniPlayer=p.miniPlayer();glow=!p.noGlow();hideNext=p.hideNext();theme=Math.max(0,Math.min(4,p.theme()));performance=Math.max(0,Math.min(2,p.performance()));miniCorner=Math.max(0,Math.min(3,p.miniCorner()));miniSize=Math.max(0,Math.min(2,p.miniSize()));miniOpacity=Math.max(0,Math.min(2,p.miniOpacity()));menuFinish=Math.max(0,Math.min(1,p.menuFinish()));motion=Math.max(0,Math.min(2,p.motion()));miniArt=Math.max(0,Math.min(2,p.miniArt()));lyricArt=Math.max(0,Math.min(2,p.lyricArt()));artSize=Math.max(0,Math.min(2,p.artSize()));distance=Math.max(0,Math.min(2,p.distance()));skyAnchor=Math.max(0,Math.min(1,p.skyAnchor()));hudHeader=Math.max(0,Math.min(3,p.hudHeader()));if(p.spatial()!=null)spatial.restore(p.spatial());else spatial.migrate(p.enabled()&&p.mode()==Mode.SKY,p.color(),p.size(),p.height(),p.distance(),p.skyAnchor(),p.shaderFallback());}
 }

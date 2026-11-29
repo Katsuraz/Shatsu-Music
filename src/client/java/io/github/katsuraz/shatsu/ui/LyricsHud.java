@@ -43,7 +43,10 @@ public final class LyricsHud {
         int projected=display.projectedY(g.guiHeight());if(projected<0)return;
         String next=display.nextLine()&&active+1<l.lines().size()?trim(l.lines().get(active+1).text(),Math.max(10,g.guiWidth()-32-reserve)):"";
         int center=g.guiWidth()/2+(side==1?reserve/2:side==2?-reserve/2:0),y=projected+(int)Math.round((1-ease)*4);
-        int textWidth=Math.max(mc.font.width(line),mc.font.width(next));
+        String title=switch(display.hudHeader()){case 1->"";case 2->s.track().title();case 3->s.track().title()+" • "+s.track().artist();default->"Playing now: "+s.track().title();};
+        title=trim(title,Math.max(10,g.guiWidth()-32-reserve));
+        if(!title.isBlank()){g.text(mc.font,title,center-mc.font.width(title)/2,Math.max(2,projected-24),0xff000000|display.color(),true);}
+        int textWidth=Math.max(mc.font.width(title),Math.max(mc.font.width(line),mc.font.width(next)));
         if(side!=0){int ax=side==1?center-textWidth/2-art-6:center+textWidth/2+6;cover.draw(g,s.track(),ax,Math.max(1,y+(next.isBlank()?9:22)/2-art/2),art,display.animate(),display.themeBackground());}
         int alpha=Math.max(8,(int)(255*ease));
         int background=display.themeBackground()&0xffffff;
