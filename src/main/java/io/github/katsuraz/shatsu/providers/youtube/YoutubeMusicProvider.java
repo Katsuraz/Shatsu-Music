@@ -25,7 +25,8 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
 
           """+YoutubeQueue.READ+"""
           let q=null;try{q=readQueue(id)}catch(e){}
-          return {queue:q?{entries:q.entries,active:q.active,signature:q.signature}:null,id,playerId:data.video_id||'',urlId:new URL(location.href).searchParams.get('v')||'',title:m?.title||data.title||'',artist:m?.artist||data.author||'',
+          return {account:("""+io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT+"""
+          ),queue:q?{entries:q.entries,active:q.active,signature:q.signature}:null,id,playerId:data.video_id||'',urlId:new URL(location.href).searchParams.get('v')||'',title:m?.title||data.title||'',artist:m?.artist||data.author||'',
             artwork:m?.artwork?.slice(-1)?.[0]?.src||'',
             duration:Number.isFinite(v.duration)?Math.round(v.duration*1000):-1,
             position:Math.max(0,Math.round(v.currentTime*1000)),volume:getVolume(),
@@ -119,6 +120,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
         if(closed||System.nanoTime()<retryPollAt)return;
         if(awaiting!=null && System.nanoTime()-deadline>=0){LOG.warn("Shatsu command {} not confirmed",awaiting.command().type());awaiting=null;before=null;}
         try{
+            long accountEpoch=io.github.katsuraz.shatsu.browser.AccountProfile.epoch();
             JsonElement value=eval(OBSERVE);
             failures=0;retryPollAt=0;
             if(closed)return;
@@ -129,6 +131,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
                 return;
             }
             JsonObject o=value.getAsJsonObject();
+            io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.PLAYBACK,o.get("account"),accountEpoch);
             String id=o.get("id").getAsString();
             if(!id.matches("[A-Za-z0-9_-]{11}"))return;
             if(awaitingSelectedDocument){

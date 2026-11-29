@@ -66,6 +66,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
         Thread t=new Thread(r,"Shatsu catalog search");t.setDaemon(true);return t;
     });
     private boolean closed;
+    public io.github.katsuraz.shatsu.browser.AccountProbe newAccountProbe(){return new io.github.katsuraz.shatsu.browser.AccountProbe(factory);}
     private CompletableFuture<List<Hit>> active;
     private record Cached(List<Hit> hits,long at){}
     private final LinkedHashMap<String,Cached> cache=new LinkedHashMap<>(24,.75f,true);
@@ -113,6 +114,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
                 if(closed||result.isCancelled()||active!=result)throw new IllegalStateException("search superseded");
                 b=factory.get();browser=b;
             }
+            long profileEpoch=io.github.katsuraz.shatsu.browser.AccountProfile.epoch();
             b.open(url).toCompletableFuture().get(25,TimeUnit.SECONDS);
             long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(15);
             while(System.nanoTime()<deadline && !result.isCancelled()){
@@ -120,7 +122,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
                     JsonElement value=b.evaluate(url.equals("https://music.youtube.com/explore")?TRENDING_SCRIPT:SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);
                     if(value!=null&&value.isJsonArray()){
                         List<Hit> parsed=parse(value);
-                        if(!parsed.isEmpty()||value.getAsJsonArray().isEmpty()){if((url.equals("https://music.youtube.com/")||personal(url))&&!result.isCancelled()){try{var account=b.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.DETAIL_SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);if(!result.isCancelled())io.github.katsuraz.shatsu.browser.AccountProfile.observe(account);if(personal(url)&&(account==null||!account.isJsonObject()||!account.getAsJsonObject().has("state")||!"SIGNED_IN".equals(account.getAsJsonObject().get("state").getAsString())))throw new IllegalStateException("Account not verified");}catch(Exception ex){if(personal(url))throw new IllegalStateException("Account not verified in catalog browser",ex);}}hits=parsed;break;}
+                        if(!parsed.isEmpty()||value.getAsJsonArray().isEmpty()){if((url.equals("https://music.youtube.com/")||personal(url))&&!result.isCancelled()){try{var account=b.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.DETAIL_SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);if(!result.isCancelled())io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG,account,profileEpoch);if(personal(url)&&(account==null||!account.isJsonObject()||!account.getAsJsonObject().has("state")||!"SIGNED_IN".equals(account.getAsJsonObject().get("state").getAsString())))throw new IllegalStateException("Account not verified");}catch(Exception ex){if(personal(url))throw new IllegalStateException("Account not verified in catalog browser",ex);}}hits=parsed;break;}
                     }
                 } catch(ExecutionException | TimeoutException transientFailure) {
                     // DevTools may be temporarily unavailable until the first page is ready.

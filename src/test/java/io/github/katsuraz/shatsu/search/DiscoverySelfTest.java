@@ -21,6 +21,10 @@ public final class DiscoverySelfTest {
         if(!DiscoveryService.shelf(DiscoveryService.Shelf.HITS,List.of(),List.of(),List.of(h,h),List.of()).equals(List.of(h)))throw new AssertionError("chart category");
         if(!DiscoveryService.shelf(DiscoveryService.Shelf.ARTISTS,List.of(),List.of(h),List.of(),List.of()).isEmpty())throw new AssertionError("artist category excludes songs");
         io.github.katsuraz.shatsu.browser.AccountProfile.observe(JsonParser.parseString("{\"state\":\"SIGNED_IN\",\"name\":\"Example\",\"avatar\":\"\"}"));if(io.github.katsuraz.shatsu.browser.AccountProfile.view().state()!=io.github.katsuraz.shatsu.browser.AccountProfile.State.SIGNED_IN)throw new AssertionError("account evidence");
+        var AP=io.github.katsuraz.shatsu.browser.AccountProfile.view();long epoch=io.github.katsuraz.shatsu.browser.AccountProfile.epoch();
+        io.github.katsuraz.shatsu.browser.AccountProfile.refreshRequested();
+        if(io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.PLAYBACK,JsonParser.parseString("{\"state\":\"SIGNED_IN\",\"name\":\"Example\",\"avatar\":\"\"}"),epoch))throw new AssertionError("stale account evidence");
+        if(io.github.katsuraz.shatsu.browser.AccountProfile.source(io.github.katsuraz.shatsu.browser.AccountProfile.Source.PLAYBACK).state()!=io.github.katsuraz.shatsu.browser.AccountProfile.State.UNKNOWN)throw new AssertionError("unverified player");
         System.out.println("Shatsu discovery self-test passed");
     }
 }

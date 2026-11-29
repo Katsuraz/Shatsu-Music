@@ -52,7 +52,7 @@ public final class SearchScreen extends Screen {
     private int selectedShelf(){return accountPage?shelf.ordinal()-5:shelf.ordinal();}
     private void openProfile(){accountPage=true;setShelf(1);}
     private void refreshAccount(){io.github.katsuraz.shatsu.browser.AccountProfile.refreshRequested();discovery.accountRefresh();if(search instanceof io.github.katsuraz.shatsu.search.YoutubeMusicSearch ys)ys.invalidate();homeRankedAt=0;searchScroll.reset();renderedSearchStart=-1;}
-    private int homeRowsY(){return rowsY+(homeMode()?19:0);}
+    private int homeRowsY(){return rowsY+(homeMode()?(accountPage?61:19):0);}
     private int searchStride(){return lyricDisplay.searchRowHeight();}
     private int homeSlots(){return Math.max(0,(bottom-67-homeRowsY())/searchStride());}
     private int styleTab;
@@ -67,7 +67,7 @@ public final class SearchScreen extends Screen {
     private int presetX(int k){return left+12+k*(right-left-24)/presetCols();}
     private int shelfLeft(int n){return left+12+n*(right-left-24)/SHELF_LABELS.length;}
     private void setShelf(int n){if(accountPage&&n==0){accountPage=false;n=0;}shelf=io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.values()[accountPage?n+5:n];searchScroll.reset();renderedHits=List.of();renderedSearchStart=-1;discovery.refreshShelf(shelf);}
-    private String accountLabel(){var p=io.github.katsuraz.shatsu.browser.AccountProfile.view();return switch(p.state()){case SIGNED_IN->p.name().isBlank()?"Profile":p.name();case GUEST->"Sign in";case UNKNOWN->"Account";};}
+    private String accountLabel(){var p=io.github.katsuraz.shatsu.browser.AccountProfile.view();return switch(p.state()){case SIGNED_IN->p.name().isBlank()?"Signed in":p.name();case GUEST->"Sign in";case UNKNOWN->discovery.accountChecking()?"Checking…":"Account";};}
     private List<String> localPredictions=List.of(),renderedPredictions=List.of();
     private List<Hit> renderedHits=List.of();
     private final io.github.katsuraz.shatsu.lyrics.LyricsService lyrics;
@@ -143,7 +143,7 @@ public final class SearchScreen extends Screen {
     }
     @Override protected void init(){
         if(artwork==null)artwork=new ArtworkTextures(minecraft);
-        removed=false;if(usable()){if(refreshAfterBrowser){refreshAfterBrowser=false;refreshAccount();}else discovery.refreshHome();}
+        removed=false;if(usable()){discovery.checkAccount();if(refreshAfterBrowser){refreshAfterBrowser=false;refreshAccount();}else discovery.refreshHome();}
         String old=query==null?"":query.getValue();
         int panelWidth=Math.min(540,Math.min(width-12,Math.max(230,(int)(width*.82))));
         int panelHeight=Math.min(370,Math.min(height-10,Math.max(188,(int)(height*.85))));
@@ -286,7 +286,8 @@ public final class SearchScreen extends Screen {
         else if(!homeMode()){button(g,right-58,top+55,right-12,top+69,browseId.isEmpty()?"Home":"Back",mx,my,true);if(!browseId.isEmpty()&&right-left>=270)button(g,right-118,top+55,right-62,top+69,"Play all",mx,my,!searching&&!results.isEmpty());}
         else {var p=io.github.katsuraz.shatsu.browser.AccountProfile.view();int aw=right-left>=330?106:73;button(g,right-aw,top+55,right-12,top+69,trim(accountPage?"Manage":accountLabel(),aw-30),mx,my,usable());if(p.state()==io.github.katsuraz.shatsu.browser.AccountProfile.State.SIGNED_IN){g.fill(right-aw+4,top+58,right-aw+7,top+66,0xff35dc85);if(!p.avatar().isBlank())artwork.draw(g,p.avatar(),right-25,top+57,10);}if(right-left>=330)button(g,right-166,top+55,right-110,top+69,accountPage?"Refresh":"Display",mx,my,true);
             for(int k=0;k<activeShelves().length;k++){int a=shelfLeft(k),b=shelfLeft(k+1)-2;boolean selected=selectedShelf()==k;button(g,a,top+75,b,top+91,activeShelves()[k],mx,my,true);if(selected)g.fill(a+3,top+89,b-3,top+90,accent);}
-            if(usable())discovery.refreshShelf(shelf);
+            if(usable()){discovery.checkAccount();discovery.refreshShelf(shelf);}
+            if(accountPage){int y=top+95;panel(g,left+12,y,right-12,y+38,mixColor(lyricDisplay.themeBackground(),accent,.15f),lyricDisplay.themeBackground());if(!p.avatar().isBlank())artwork.draw(g,p.avatar(),left+16,y+4,28);else g.text(font,"♪",left+23,y+13,accent,false);String name=p.name().isBlank()?accountLabel():p.name();g.text(font,trim(name,right-left-62),left+50,y+4,0xfff4efff,true);g.text(font,trim("Library: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG)+" • Player: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.PLAYBACK),right-left-62),left+50,y+16,0xffd2c5e6,false);g.text(font,trim("Browser: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER)+(discovery.accountChecking()?" • Checking…":""),right-left-62),left+50,y+27,0xffd2c5e6,false);}
         }
         int total=predicting?suggestions.size():hits.size();int startY=homeRowsY(),slots=Math.max(0,(bottom-67-startY)/searchStride());
         searchScroll.animate(total,slots,scrollDt);
@@ -1121,7 +1122,7 @@ public final class SearchScreen extends Screen {
         if(queueTab){if(queueOffsets.values().stream().anyMatch(n->Math.abs(n)>2))return true;return clickQueue(x,y);}
         if(nowPlaying)return clickPlaying(x,y);
         if(inside(x,y,right-70,top+30,right-12,top+53)){submit();return true;}
-        if(homeMode()){int aw=right-left>=330?106:73;if(inside(x,y,right-aw,top+55,right-12,top+69)&&usable()){if(!accountPage&&io.github.katsuraz.shatsu.browser.AccountProfile.view().state()==io.github.katsuraz.shatsu.browser.AccountProfile.State.SIGNED_IN)openProfile();else openAccountBrowser();return true;}
+        if(homeMode()){int aw=right-left>=330?106:73;if(inside(x,y,right-aw,top+55,right-12,top+69)&&usable()){if(!accountPage){openProfile();discovery.checkAccount();}else openAccountBrowser();return true;}
             if(right-left>=330&&inside(x,y,right-166,top+55,right-110,top+69)){if(accountPage)refreshAccount();else openDisplay();return true;}
             if(y>=top+75&&y<top+91){for(int k=0;k<activeShelves().length;k++)if(x>=shelfLeft(k)&&x<shelfLeft(k+1)-2){setShelf(k);return true;}}}
         if(predictionMode()&&inside(x,y,right-82,top+55,right-12,top+69)){discovery.setOnline(!discovery.online());queryChanged(query.getValue());return true;}

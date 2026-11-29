@@ -2,41 +2,68 @@ package io.github.katsuraz.shatsu.browser;
 
 import com.google.gson.*;
 import io.github.katsuraz.shatsu.artwork.Artwork;
+import java.util.EnumMap;
 
-/** UI-only account evidence, never credentials, tokens, email addresses or cookies. */
+/** Local, bounded account evidence only. Never reads tokens, cookies, email or credentials. */
 public final class AccountProfile {
     public enum State { UNKNOWN, GUEST, SIGNED_IN }
+    public enum Source { BROWSER, CATALOG, PLAYBACK }
     public record View(State state,String name,String avatar){}
-    private static volatile View view=new View(State.UNKNOWN,"","");
-    private static volatile long observed,revision;
+    private record Evidence(View view,long at){}
+    private static final View UNKNOWN=new View(State.UNKNOWN,"","");
+    private static final EnumMap<Source,Evidence> observations=new EnumMap<>(Source.class);
+    private static volatile long revision,epoch;
     public static long revision(){return revision;}
-    public static synchronized void refreshRequested(){revision++;}
+    public static long epoch(){return epoch;}
+    public static synchronized void refreshRequested(){epoch++;revision++;observations.remove(Source.CATALOG);observations.remove(Source.PLAYBACK);}
     private AccountProfile(){}
-    public static View view(){return System.nanoTime()-observed>300_000_000_000L?new View(State.UNKNOWN,"",""):view;}
+    public static synchronized View source(Source source){var e=observations.get(source);return e==null||System.nanoTime()-e.at()>300_000_000_000L?UNKNOWN:e.view();}
+    public static synchronized View view(){
+        View c=source(Source.CATALOG),p=source(Source.PLAYBACK),b=source(Source.BROWSER);
+        View primary=c.state()!=State.UNKNOWN?c:p.state()!=State.UNKNOWN?p:b;
+        if(primary.state()!=State.SIGNED_IN)return primary;
+        for(View other:new View[]{c,p,b})if(other.state()==State.SIGNED_IN&&!primary.avatar().isBlank()&&primary.avatar().equals(other.avatar())&&primary.name().isBlank()&&!other.name().isBlank())return new View(primary.state(),other.name(),primary.avatar());
+        return primary;
+    }
+    public static String label(Source source){return switch(source(source).state()){case SIGNED_IN->"Signed in";case GUEST->"Guest";case UNKNOWN->"Not verified";};}
     public static final String SCRIPT="""
         (()=>{
-          if(location.origin!=='https://music.youtube.com'||document.readyState==='loading')return null;
-          const avatar=document.querySelector('ytmusic-settings-button #avatar-btn,ytmusic-settings-button button[aria-label*="Account"],#avatar-btn');
-          const sign=[...document.querySelectorAll('ytmusic-nav-bar a,ytmusic-nav-bar button,ytmusic-settings-button a')].find(x=>x.getClientRects().length&&(/sign in/i.test(x.innerText||x.getAttribute('aria-label')||'')||/accounts.google.com/.test(x.href||'')));
-          if(avatar&&avatar.getClientRects().length){
-            const img=avatar.querySelector('img');const menu=document.querySelector('ytmusic-multi-page-menu-renderer,yt-multi-page-menu-renderer');
-            const n=menu?.querySelector('#account-name, #channel-title, yt-formatted-string#account-name')||document.querySelector('ytmusic-active-account-header-renderer #account-name,ytmusic-account-item-renderer[selected] #account-name');
-            const name=n&&n.getClientRects().length?(n.textContent||'').trim():'';
+          if(window!==window.top||location.origin!=='https://music.youtube.com'||document.readyState==='loading')return null;
+          const visible=x=>!!x&&x.getClientRects().length>0;
+          const first=selector=>[...document.querySelectorAll(selector)].find(visible);
+          let logged=null;
+          try{const value=window.ytcfg?.get?.('LOGGED_IN');if(typeof value==='boolean')logged=value;}catch(e){}
+          const avatar=first('ytmusic-settings-button #avatar-btn,ytmusic-settings-button-renderer #avatar-btn,ytmusic-nav-bar #avatar-btn,ytmusic-nav-bar button#avatar,ytmusic-nav-bar tp-yt-paper-icon-button#avatar,ytmusic-settings-button #avatar,ytmusic-settings-button-renderer #avatar,button#avatar-btn,#avatar-btn');
+          const avatarImg=avatar?.querySelector('img')||(avatar?.tagName==='IMG'?avatar:null)||first('ytmusic-settings-button img,ytmusic-settings-button-renderer img,ytmusic-nav-bar #avatar img');
+          const header=first('ytmusic-active-account-header-renderer,yt-active-account-header-renderer,ytmusic-account-item-renderer[selected],ytmusic-multi-page-menu-renderer #account-header');
+          const n=header?.querySelector('#account-name,#channel-title,#name,yt-formatted-string#account-name')||first('ytmusic-active-account-header-renderer #account-name,yt-active-account-header-renderer #account-name,ytmusic-multi-page-menu-renderer #account-name,yt-multi-page-menu-renderer #account-name');
+          const name=visible(n)?(n.textContent||'').trim():'';
+          const sign=[...document.querySelectorAll('ytmusic-nav-bar a,ytmusic-nav-bar button,ytmusic-settings-button a,ytmusic-settings-button-renderer a')].find(x=>visible(x)&&(/sign in/i.test(x.innerText||x.getAttribute('aria-label')||'')||/accounts[.]google[.]com/.test(x.href||'')));
+          if(logged===false||sign&&logged!==true)return {state:'GUEST',name:'',avatar:''};
+          if(logged===true||header&&name||avatar&&avatarImg&&/googleusercontent[.]com/.test(avatarImg.currentSrc||avatarImg.src||'')){
+            const img=header?.querySelector('img')||avatarImg;
             return {state:'SIGNED_IN',name,avatar:img?.currentSrc||img?.src||''};
           }
-          return sign?{state:'GUEST',name:'',avatar:''}:null;
+          return null;
         })()
         """;
-    public static final String DETAIL_SCRIPT="(async()=>{const first=("+SCRIPT+");if(first?.state!=='SIGNED_IN'||first.name)return first;const a=document.querySelector('ytmusic-settings-button #avatar-btn,#avatar-btn,ytmusic-settings-button button[aria-label*=Account]');if(!a)return first;try{a.click();await new Promise(r=>setTimeout(r,700));return ("+SCRIPT+")||first;}catch(e){return first;}})()";
-    public static synchronized void observe(JsonElement raw){
+    // Only used in a disposable, hidden profile browser. Never open menus on the playback page.
+    public static final String DETAIL_SCRIPT="(async()=>{let first=("+SCRIPT+");if(first?.state==='GUEST'||first?.name)return first;const a=[...document.querySelectorAll('ytmusic-settings-button #avatar-btn,ytmusic-settings-button-renderer #avatar-btn,ytmusic-nav-bar #avatar-btn,ytmusic-nav-bar button#avatar,ytmusic-settings-button #avatar,ytmusic-settings-button-renderer #avatar,ytmusic-settings-button,ytmusic-settings-button-renderer')].find(x=>x.getClientRects().length);if(!a)return first;try{a.click();for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,350));const next=("+SCRIPT+");if(next?.name||next?.state==='GUEST')return next;if(next)first=next;}return first;}catch(e){return first;}})()";
+    public static void observe(JsonElement raw){observe(Source.CATALOG,raw,epoch());}
+    public static synchronized boolean observe(Source source,JsonElement raw,long expectedEpoch){
+        if(expectedEpoch!=epoch)return false;
         try{
-            if(raw==null||!raw.isJsonObject())return;
-            var o=raw.getAsJsonObject();State state=State.valueOf(o.get("state").getAsString());if(state==State.UNKNOWN)return;
+            if(raw==null||!raw.isJsonObject())return false;
+            var o=raw.getAsJsonObject();State state=State.valueOf(o.get("state").getAsString());if(state==State.UNKNOWN)return false;
             String name=o.get("name").getAsString().strip(),avatar=Artwork.allowed(o.get("avatar").getAsString());
             if(name.length()>80||name.contains("@")||name.codePoints().anyMatch(Character::isISOControl))name="";
+            View old=source(source);
             if(state==State.GUEST){name="";avatar="";}
-            else if(name.isEmpty()&&!avatar.isEmpty()&&avatar.equals(view.avatar())&&view.state()==state)name=view.name();
-            var next=new View(state,name,avatar);if(!next.equals(view))revision++;view=next;observed=System.nanoTime();
-        }catch(RuntimeException ignored){}
+            else if(name.isEmpty()&&!avatar.isEmpty()&&avatar.equals(old.avatar())&&old.state()==state)name=old.name();
+            var next=new View(state,name,avatar);
+            observations.put(source,new Evidence(next,System.nanoTime()));
+            if(!next.equals(old)){revision++;org.slf4j.LoggerFactory.getLogger("Shatsu").info("Account evidence: {} {}",source,state);}
+            return true;
+        }catch(RuntimeException ignored){return false;}
     }
 }
