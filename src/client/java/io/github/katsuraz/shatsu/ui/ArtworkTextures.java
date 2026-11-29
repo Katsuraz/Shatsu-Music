@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
@@ -64,8 +64,8 @@ final class ArtworkTextures implements AutoCloseable {
         }
     }
     boolean ready(String url){return entries.containsKey(url);}
-    boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size){return draw(g,url,x,y,size,255);}
-    boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size,int alpha){
+    boolean draw(GuiGraphics g,String url,int x,int y,int size){return draw(g,url,x,y,size,255);}
+    boolean draw(GuiGraphics g,String url,int x,int y,int size,int alpha){
         Entry e=entries.get(url);
         if(e==null){request(url);return false;}
         g.blit(RenderPipelines.GUI_TEXTURED,e.id(),x,y,0f,0f,size,size,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,(Math.max(0,Math.min(255,alpha))<<24)|0xffffff);

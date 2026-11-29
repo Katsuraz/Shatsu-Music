@@ -1,6 +1,6 @@
 package io.github.katsuraz.shatsu.ui;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.*;
 import net.minecraft.network.chat.Component;
@@ -97,8 +97,8 @@ public final class BrowserWindow extends Screen {
         lastMouseX=px;lastMouseY=py;send(move,px,py);
     }
     private void nav(String name){if(cef!=null)try{call(cef,name);}catch(Exception e){status="Navigation unavailable";}}
-    @Override public void extractBackground(GuiGraphicsExtractor g,int x,int y,float p){}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float p){if(entrance==null)entrance=new ScreenMotion(parent);entrance.frame(0);hoverX=mx;hoverY=my;
+    @Override public void renderBackground(GuiGraphics g,int x,int y,float p){}
+    @Override public void render(GuiGraphics g,int mx,int my,float p){if(entrance==null)entrance=new ScreenMotion(parent);entrance.frame(0);hoverX=mx;hoverY=my;
         g.fillGradient(left,top,right,bottom,0xff30263f,0xff15101e);entrance.reveal(g,left,top,right,top+28,0xffb89be6);
         button(g,left+6,top+5,left+34,"‹");button(g,left+38,top+5,left+66,"›");button(g,left+70,top+5,left+112,"Reload");
         button(g,right-124,top+5,right-34,"Play in Shatsu");button(g,right-30,top+5,right-6,"×");
@@ -106,22 +106,16 @@ public final class BrowserWindow extends Screen {
             try{
                 Object view=texture.invoke(browser);
                 if(view!=null){
-                    Object pipeline=constant("net.minecraft.client.renderer.RenderPipelines","GUI_TEXTURED");
-                    Object sampler=call(call(Class.forName("com.mojang.blaze3d.systems.RenderSystem"),"getSamplerCache"),"getClampToEdge",constant("com.mojang.blaze3d.textures.FilterMode","LINEAR"));
-                    Object setup=call(Class.forName("net.minecraft.client.gui.render.TextureSetup"),"singleTexture",view,sampler);
-                    Object pose=make("org.joml.Matrix3x2f",call(g,"pose"));
-                    Object scissor=call(field(g,"scissorStack"),"peek");
-                    Object render=make("net.minecraft.client.renderer.state.gui.BlitRenderState",pipeline,setup,pose,left+6,top+30,right-6,bottom-28,0f,1f,0f,1f,-1,scissor);
-                    call(field(g,"guiRenderState"),"addGuiElement",render);
+                    ((io.github.katsuraz.shatsu.ui.mixin.GuiBlitInvoker)g).shatsu$blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED,(com.mojang.blaze3d.textures.GpuTextureView)view,com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR),left+6,top+30,right-6,bottom-28,0f,1f,0f,1f,-1);
                     if(in(mx,my)||down)mouseAt(mx,my);
                 }
             }catch(Exception|LinkageError e){fail();}
         }
         var f=protection.view();String flag=!f.enabled()?"Filter OFF":f.scriptRunning()?"Filter active":f.state()==io.github.katsuraz.shatsu.browser.AdProtection.State.UNAVAILABLE?"Filter unavailable":"Filter pending";
-        g.text(font,font.plainSubstrByWidth(flag+" • Account: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER)+" • "+status,Math.max(10,right-left-20)),left+9,bottom-17,0xffdac8ed,false);
+        g.drawString(font,font.plainSubstrByWidth(flag+" • Account: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER)+" • "+status,Math.max(10,right-left-20)),left+9,bottom-17,0xffdac8ed,false);
     }
     private int hoverX,hoverY;
-    private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){boolean hot=hoverX>=x&&hoverX<r&&hoverY>=y&&hoverY<y+20;g.fillGradient(x,y,r,y+20,entrance.hover(s,hot,0xff66507d,0xff8764a1),0xff3a2d4f);g.text(font,s,(x+r-font.width(s))/2,y+6,0xfff5eaff,false);}
+    private void button(GuiGraphics g,int x,int y,int r,String s){boolean hot=hoverX>=x&&hoverX<r&&hoverY>=y&&hoverY<y+20;g.fillGradient(x,y,r,y+20,entrance.hover(s,hot,0xff66507d,0xff8764a1),0xff3a2d4f);g.drawString(font,s,(x+r-font.width(s))/2,y+6,0xfff5eaff,false);}
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){
         if(e.y()>=top+5&&e.y()<top+25&&e.button()==0){
             pageFocus(false);

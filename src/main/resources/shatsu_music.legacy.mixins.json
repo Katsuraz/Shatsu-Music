@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "io.github.katsuraz.shatsu.ui.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "GuiBlitInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

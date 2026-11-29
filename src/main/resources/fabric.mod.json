@@ -28,6 +28,10 @@
     {
       "config": "shatsu_music.physics.mixins.json",
       "environment": "client"
+    },
+    {
+      "config": "shatsu_music.legacy.mixins.json",
+      "environment": "client"
     }
   ]
 }

@@ -1,7 +1,7 @@
 package io.github.katsuraz.shatsu.ui;
 import io.github.katsuraz.shatsu.core.MenuMotion;
 import io.github.katsuraz.shatsu.artwork.Artwork;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 /** Screen-local decorative motion. Never transform input coordinates or browser pixels. */
 final class ScreenMotion {
@@ -11,7 +11,7 @@ final class ScreenMotion {
     void frame(int section){long now=System.nanoTime();double dt=last==0?.016:Math.min(.12,Math.max(0,(now-last)/1e9));last=now;motion.frame(section,dt,enabled());}
     private boolean enabled(){return !(parent instanceof SearchScreen s)||s.menuAnimations();}
     int hover(String key,boolean hot,int base,int highlight){return Artwork.mix(base,highlight,motion.hover(key,hot));}
-    void reveal(GuiGraphicsExtractor g,int x,int y,int r,int b,int accent){
+    void reveal(GuiGraphics g,int x,int y,int r,int b,int accent){
         if(r-x<4||b-y<3||!enabled())return;float a=Math.max(motion.opening(),motion.reveal());if(a<.01f)return;
         int alpha=Math.round(100*a),mid=(x+r)/2,half=Math.round((r-x-4)*(1-a*.7f)/2);
         g.fill(mid-half,y+1,mid+half,y+3,(alpha<<24)|(accent&0xffffff));

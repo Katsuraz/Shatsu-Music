@@ -1,7 +1,7 @@
 package io.github.katsuraz.shatsu.ui;
 import io.github.katsuraz.shatsu.core.PlaybackModel.Track;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 
 /** Single-track HUD texture lifecycle, independent of the native menu cache. */
 final class HudCover implements AutoCloseable {
@@ -19,9 +19,9 @@ final class HudCover implements AutoCloseable {
     }
     io.github.katsuraz.shatsu.artwork.AlbumPalette palette(){return textures.palette(url);}
     int accent(){return textures.accent(url);}
-    void draw(GuiGraphicsExtractor g,Track track,int x,int y,int size,boolean animate,int background){
+    void draw(GuiGraphics g,Track track,int x,int y,int size,boolean animate,int background){
         prepare(track);boolean ready=textures.draw(g,url,x,y,size);
-        if(!ready){g.fill(x,y,x+size,y+size,0xff30283d);g.text(mc.font,"♪",x+size/2-3,y+size/2-4,0xffede5f6,true);loaded=false;return;}
+        if(!ready){g.fill(x,y,x+size,y+size,0xff30283d);g.drawString(mc.font,"♪",x+size/2-3,y+size/2-4,0xffede5f6,true);loaded=false;return;}
         long now=System.nanoTime();if(!loaded){loaded=true;readyAt=now;}
         int alpha=animate?(int)(170*Math.max(0,1-(now-readyAt)/220_000_000.0)):0;
         if(alpha>0)g.fill(x,y,x+size,y+size,(alpha<<24)|(background&0xffffff));
