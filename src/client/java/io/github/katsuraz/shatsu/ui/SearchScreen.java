@@ -1420,7 +1420,7 @@ public final class SearchScreen extends Screen {
         var view=playback.view();var snap=view.snapshot();
         var ctl=controls();
         if(clickTransport(ctl,x,y))return true;
-        if(snap==null||snap.track()==null){int ct=top+33,available=seekY()-ct;boolean w=right-left>=340&&available>=65;int c=playerCover(w,available),tx=c>=20?left+19+c+12:left+13,ty=ct+19;if(!selected.isBlank()&&ty+44<seekY()&&inside(x,y,tx,ty+26,Math.min(right-14,tx+74),ty+43)){String retry=selected;playback.disconnect();playTrack(retry,retry);return true;}return false;}if(right-left>=340&&inside(x,y,right-151,top+32,right-92,top+51)){minecraft.gui.setScreen(new AmbientScreen(this,playback,sequence,lyrics,lyricDisplay));return true;}
+        if(snap==null||snap.track()==null){int ct=top+33,available=seekY()-ct;boolean w=right-left>=340&&available>=65;int c=playerCover(w,available),tx=c>=20?left+19+c+12:left+13,ty=ct+19;if(!selected.isBlank()&&ty+44<seekY()&&inside(x,y,tx,ty+26,Math.min(right-14,tx+74),ty+43)){String retry=selected;playback.disconnect();playTrack(retry,retry);return true;}return false;}if(right-left>=340&&inside(x,y,right-151,top+32,right-92,top+51)){minecraft.gui.setScreen(new AmbientScreen(this,playback,sequence,lyrics,lyricDisplay,acoustics));return true;}
         int contentTop=top+33,avail=seekY()-contentTop;
         if(right-left>=340&&avail>=65&&contentTop+19+74<seekY()){
             int tx=left+19+playerCover(true,avail)+12,ty=contentTop+19;
