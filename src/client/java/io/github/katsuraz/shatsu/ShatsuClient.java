@@ -20,9 +20,10 @@ public final class ShatsuClient implements ClientModInitializer {
     private static final Logger LOGGER=LoggerFactory.getLogger(MOD_ID);
     @Override public void onInitializeClient(){
         KeyMapping.Category category=KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID,"music"));
-        // Unbound by default: avoids conflicts with modpacks. Assign in Controls.
-        KeyMapping open=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.open",
-            InputConstants.Type.KEYBOARD,-1,category));
+        // Minecraft 26.3 uses SDL keyboard scancodes. F8 = 65.
+        // New translation ID avoids restoring the invalid alpha.2 saved binding.
+        KeyMapping open=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.open_player",
+            InputConstants.Type.KEYBOARD,65,category));
         ProviderSession playback=new ProviderSession();
         Minecraft mc=Minecraft.getInstance();
         YoutubeMusicSearch search=new YoutubeMusicSearch(()->new McefTransport(mc::execute));
@@ -33,6 +34,6 @@ public final class ShatsuClient implements ClientModInitializer {
             }
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(game->{search.close();playback.close();});
-        LOGGER.info("Shatsu native search preview initialized; assign Open Shatsu in Controls. MCEF present: {}",McefTransport.available());
+        LOGGER.info("Shatsu native search preview initialized; press F8 or change Open Shatsu Music in Controls. MCEF present: {}",McefTransport.available());
     }
 }

@@ -160,7 +160,7 @@ public final class SearchScreen extends Screen {
         g.text(font,text,(x+r-font.width(text))/2,(y+b-8)/2,enabled?0xfffcf4ff:0xff898092,false);
     }
     @Override public boolean keyPressed(KeyEvent event){
-        if(event.key()==257||event.key()==335){submit();return true;}
+        if(event.isConfirmation()){submit();return true;}
         return super.keyPressed(event);
     }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){

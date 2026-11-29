@@ -4,7 +4,7 @@ An independently developed client-side music and synchronized lyrics mod for Min
 
 **Status: experimental native search preview; live playback not yet verified.**
 
-Install matching MCEF Modern and bind Open Shatsu Music in Controls. See [native search design and limitations](docs/NATIVE_SEARCH.md).
+Install matching MCEF Modern and press F8 (change Open Shatsu Music in Controls if needed). See [native search design and limitations](docs/NATIVE_SEARCH.md).
 
 ## Goals
 - YouTube Music playback via an embedded browser; verified playback commands and queue.

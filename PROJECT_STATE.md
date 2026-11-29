@@ -2,8 +2,8 @@
 
 - Native search preview CI passed (46269137318, commit 5097b12). Actual MCEF search and playback remain unverified.
 - Alpha.2 adds bounded artwork retrieval/decoding, per-screen texture cache and cleanup, cover thumbnails, artwork-based animated accents, playback cover and seek progress bar. Artwork uses HTTPS allowlisted CDN hosts, no redirects, no browser credentials, bounded dimensions and download size; JPEG/PNG only. Unsupported artwork falls back to a music-note tile or YouTube video thumbnail.
-- New artwork self-tests and CI added; compilation/live rendering for alpha.2 pending.
-- Target Fabric 26.3 / Java 25 / shatsu_music. Install matching MCEF Modern and bind Open Shatsu Music in Controls.
+- Alpha.2 CI succeeded (46269481543). User runtime log: Shatsu initialized; world-entry crash in InputConstants.isKeyDown -> KeyMapping.setAll. Raw -1 keyboard registration is the leading cause. Alpha.2.1 changes default to SDL F8 scancode 65, changes binding ID to avoid old saved invalid value, and replaces GLFW confirmation key codes with KeyEvent.isConfirmation(). New CI and runtime retest pending.
+- Target Fabric 26.3 / Java 25 / shatsu_music. Install matching MCEF Modern and press F8 or change Open Shatsu Music in Controls.
 
 ## Next
 1. Verify alpha.2 CI, live search/audio/rendering and GUI scaling.
