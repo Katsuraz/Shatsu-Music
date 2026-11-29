@@ -24,6 +24,7 @@ public final class YoutubeMusicProvider implements MusicProvider {
           const next=document.querySelector('ytmusic-player-bar .next-button,ytmusic-player-bar [aria-label="Next song"]');
           const previous=document.querySelector('ytmusic-player-bar .previous-button,ytmusic-player-bar [aria-label="Previous song"]');
           return {id,title:m?.title||data.title||'',artist:m?.artist||data.author||'',
+            artwork:m?.artwork?.slice(-1)?.[0]?.src||'',
             duration:Number.isFinite(v.duration)?Math.round(v.duration*1000):-1,
             position:Math.max(0,Math.round(v.currentTime*1000)),volume:Math.round(v.volume*100),
             status:v.ended?'ENDED':v.paused?'PAUSED':v.readyState<3?'BUFFERING':'PLAYING',
@@ -80,7 +81,7 @@ public final class YoutubeMusicProvider implements MusicProvider {
             String id=o.get("id").getAsString();
             if(!id.matches("[A-Za-z0-9_-]{11}"))return;
             if(!id.equals(previousId)){occurrence++;previousId=id;}
-            Track track=new Track(id(),id,limit(o.get("title").getAsString()),limit(o.get("artist").getAsString()),o.get("duration").getAsLong());
+            Track track=new Track(id(),id,limit(o.get("title").getAsString()),limit(o.get("artist").getAsString()),o.get("duration").getAsLong(),io.github.katsuraz.shatsu.artwork.Artwork.allowed(o.has("artwork")?o.get("artwork").getAsString():""));
             Status status=Status.valueOf(o.get("status").getAsString());
             long position=o.get("position").getAsLong();
             int volume=o.get("volume").getAsInt();

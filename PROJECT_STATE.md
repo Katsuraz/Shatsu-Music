@@ -1,19 +1,14 @@
 # Shatsu project state
 
-## Current checkpoint
-- Initial starter CI passed (45901373391); core self-test 28 assertions passed.
-- Browser adapter CI passed (45902559161, commit 43f685f). Live MCEF remains unverified.
-- Added provider-neutral catalog, experimental YouTube Music track/video search with separate browser, native glossy Search screen and basic persistent player controls, open-menu keybind and search self-tests. See docs/NATIVE_SEARCH.md.
-- Native interface is first experimental preview, not a stable release. Search extraction, rendering, audio and playback commands need live testing; CI for new commit pending.
-- Fabric 26.3 / Java 25 / shatsu_music. MCEF Modern optional dependency (required to use YouTube Music).
-- Assign Open Shatsu Music under Controls; unbound by default to avoid conflicts.
+- Native search preview CI passed (46269137318, commit 5097b12). Actual MCEF search and playback remain unverified.
+- Alpha.2 adds bounded artwork retrieval/decoding, per-screen texture cache and cleanup, cover thumbnails, artwork-based animated accents, playback cover and seek progress bar. Artwork uses HTTPS allowlisted CDN hosts, no redirects, no browser credentials, bounded dimensions and download size; JPEG/PNG only. Unsupported artwork falls back to a music-note tile or YouTube video thumbnail.
+- New artwork self-tests and CI added; compilation/live rendering for alpha.2 pending.
+- Target Fabric 26.3 / Java 25 / shatsu_music. Install matching MCEF Modern and bind Open Shatsu Music in Controls.
 
-## Next work
-1. Verify CI and native search/playback with matching MCEF in isolated game instance.
-2. Address search readiness, error recovery, artwork cache, focus and GUI scale.
-3. Add real queue/history, exact selection and category/artist/album browsing.
-4. Lyrics matching and synchronization, filtering, optional extensions, Spotify authorized companion.
-5. Native glossy app navigation, favorites, local library and mini player.
+## Next
+1. Verify alpha.2 CI, live search/audio/rendering and GUI scaling.
+2. Improve provider queue and local history; song context menus and favorites.
+3. Add synchronized lyrics, search categories and richer UI navigation.
+4. Filtering, extension compatibility and authorized Spotify companion after security review.
 
-## Constraints
-Independent implementation; Kangetsu ARR reference only. No third-party binaries or credentials in Git. MCEF security flags require review before sign-in. uBlock runtime unverified. No DRM bypass, fake controls or fabricated test claims.
+Independent implementation; no copied ARR code or third-party binaries in Git. MCEF security flags require review before sign-in. No fabricated results, unsupported provider controls, DRM bypass or claims of live testing.

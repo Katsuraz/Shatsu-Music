@@ -9,12 +9,14 @@ public final class PlaybackModel {
     private PlaybackModel() {}
     public enum Capability { PLAY, PAUSE, NEXT, PREVIOUS, SEEK, VOLUME, SELECT_QUEUE }
     public enum Status { IDLE, PLAYING, PAUSED, BUFFERING, ENDED, ERROR }
-    public record Track(String providerId, String id, String title, String artist, long durationMs) {
+    public record Track(String providerId, String id, String title, String artist, long durationMs, String artworkUrl) {
+        public Track(String providerId,String id,String title,String artist,long durationMs){this(providerId,id,title,artist,durationMs,"");}
         public Track {
             providerId = nonblank(providerId);
             id = nonblank(id);
             title = Objects.requireNonNullElse(title, "");
             artist = Objects.requireNonNullElse(artist, "");
+            artworkUrl = Objects.requireNonNullElse(artworkUrl, "");
             if (durationMs < -1) throw new IllegalArgumentException("duration");
         }
     }

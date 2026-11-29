@@ -1,0 +1,31 @@
+package io.github.katsuraz.shatsu.artwork;
+
+import java.awt.image.BufferedImage;
+import java.io.*;
+import javax.imageio.ImageIO;
+
+public final class ArtworkSelfTest {
+    static int n;
+    static void check(boolean b){if(!b)throw new AssertionError("artwork check "+(n+1));n++;}
+    public static void main(String[] args)throws Exception{
+        check(!Artwork.allowed("https://i.ytimg.com/a.jpg").isEmpty());
+        check(!Artwork.allowed("https://lh3.googleusercontent.com/a").isEmpty());
+        check(Artwork.allowed("https://i.ytimg.com.evil.test/a").isEmpty());
+        check(Artwork.allowed("https://i.ytimg.com@evil.test/a").isEmpty());
+        check(Artwork.allowed("https://i.ytimg.com:444/a").isEmpty());
+        check(Artwork.allowed("http://i.ytimg.com/a").isEmpty());
+        check(Artwork.allowed("file:///etc/passwd").isEmpty());
+        BufferedImage input=new BufferedImage(180,100,BufferedImage.TYPE_INT_RGB);
+        for(int y=0;y<100;y++)for(int x=0;x<180;x++)input.setRGB(x,y,0xffd02040);
+        ByteArrayOutputStream out=new ByteArrayOutputStream();ImageIO.write(input,"png",out);
+        Artwork.Image result=Artwork.decode(out.toByteArray());
+        check(result.pixels().length==96*96);check(result.pixels()[0]==0xffd02040);
+        check((result.accent()>>>24)==255);check(result.accent()!=0xffb89be6);
+        int[] copy=result.pixels();copy[0]=0;check(result.pixels()[0]==0xffd02040);
+        try{Artwork.decode(new byte[Artwork.MAX_BYTES+1]);throw new AssertionError();}catch(IOException ok){n++;}
+        try{Artwork.decode(new byte[]{1,2,3});throw new AssertionError();}catch(IOException ok){n++;}
+        check(Artwork.mix(0xff000000,0xffffffff,0.5f)==0xff808080);
+        check(Artwork.accent(new int[]{0,0xff000000,0xffffffff})==0xffb89be6);
+        System.out.println("Shatsu artwork self-test: "+n+" assertions passed");
+    }
+}

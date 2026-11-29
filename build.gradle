@@ -44,3 +44,11 @@ tasks.register('searchSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.search.SearchSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('searchSelfTest') }
+
+tasks.register('artworkSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.artwork.ArtworkSelfTest'
+    jvmArgs '-Djava.awt.headless=true'
+}
+tasks.named('check') { dependsOn tasks.named('artworkSelfTest') }

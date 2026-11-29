@@ -120,15 +120,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
         s=s.replaceAll("[\\p{Cntrl}]"," ").strip();
         return s.length()>300?s.substring(0,300):s;
     }
-    static String safeArtwork(String s){
-        try{
-            URI u=URI.create(s);String host=u.getHost();
-            if("https".equals(u.getScheme()) && u.getUserInfo()==null &&
-               (u.getPort()==-1||u.getPort()==443) && host!=null &&
-               (host.equals("i.ytimg.com")||host.matches("lh[0-9]+\\.googleusercontent\\.com")))return s;
-        }catch(RuntimeException ignored){}
-        return "";
-    }
+    static String safeArtwork(String s){return io.github.katsuraz.shatsu.artwork.Artwork.allowed(s);}
     @Override public synchronized void close(){
         closed=true;
         if(active!=null)active.cancel(false);
