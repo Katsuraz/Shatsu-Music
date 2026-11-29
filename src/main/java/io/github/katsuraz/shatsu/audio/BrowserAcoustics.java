@@ -95,6 +95,7 @@ public final class BrowserAcoustics {
         }
         """;
     public static String expression(AcousticProfile profile){return "(()=>{"+apply(profile)+"return acousticStatus;})()";}
+    public static String measuredExpression(AcousticProfile profile){return "(()=>{"+apply(profile)+"const r=window.__shatsuAcousticRoute?.route;const result={status:acousticStatus};if(r?.owns&&r.meter&&(acousticStatus==='active'||acousticStatus==='compatible')){const v=new Uint8Array(r.meter.frequencyBinCount);r.meter.getByteFrequencyData(v);const bars=[];for(let i=0;i<12;i++){const lo=Math.min(v.length-1,Math.floor(Math.pow(v.length,i/12))),hi=Math.min(v.length,Math.max(lo+1,Math.ceil(Math.pow(v.length,(i+1)/12))));let sum=0;for(let j=lo;j<hi;j++)sum+=v[j]*v[j];bars.push(Math.sqrt(sum/(hi-lo))/255);}result.track=r.trackId;result.bands=bars;}return result;})()";}
     public static String apply(AcousticProfile profile){
         var p=profile.effectivePhysics();double strength=switch(profile.preset()){case OFF->0;case SUBTLE->.8;case BALANCED->1.6;case IMMERSIVE->3.2;case CINEMATIC->3.8;};
         boolean enabled=p!=null&&strength>0;

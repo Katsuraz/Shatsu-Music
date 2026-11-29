@@ -177,7 +177,9 @@ public final class DiscoveryService implements AutoCloseable {
         }
         for(var p:library.playlists())for(Track t:p.tracks())taste.merge(artistKey(t.artist()),2,Integer::sum);
         taste.remove("");
-        var ranked=provider.stream().sorted(Comparator.comparingInt((Hit h)->taste.getOrDefault(artistKey(h.artist()),0)+(played.contains(h.id())?0:4)).reversed()).toList();
+        var recentlyPlayed=new HashSet<String>();for(var e:library.history().stream().limit(15).toList())recentlyPlayed.add(e.track().id());
+        var ranked=provider.stream().sorted(Comparator.comparingInt((Hit h)->Math.min(24,taste.getOrDefault(artistKey(h.artist()),0))+(played.contains(h.id())?0:8)-(recentlyPlayed.contains(h.id())?12:0)).reversed()).toList();
+        var diverse=new ArrayList<Hit>();var deferred=new ArrayList<Hit>();var perArtist=new HashMap<String,Integer>();for(Hit h:ranked){String artist=artistKey(h.artist());if(!artist.isBlank()&&perArtist.merge(artist,1,Integer::sum)>3)deferred.add(h);else diverse.add(h);}diverse.addAll(deferred);ranked=List.copyOf(diverse);
         var q=queue.stream().map(e->hit(e.track())).filter(Objects::nonNull).toList();
         var favorites=library.favorites().reversed().stream().map(DiscoveryService::hit).filter(Objects::nonNull).toList();
         var history=library.history().stream().map(e->hit(e.track())).filter(Objects::nonNull).toList();

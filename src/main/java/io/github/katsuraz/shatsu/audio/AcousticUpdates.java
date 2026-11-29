@@ -18,7 +18,7 @@ public final class AcousticUpdates implements AutoCloseable {
     private boolean lastCompatibility;
     public AcousticUpdates(BrowserTransport browser,AcousticProfile profile){this.browser=browser;this.profile=profile;}
     public void start(){suspended=false;clock.scheduleWithFixedDelay(this::pulse,0,200,TimeUnit.MILLISECONDS);}
-    public void suspend(){suspended=true;epoch++;}
+    public void suspend(){suspended=true;epoch++;profile.clearSpectrum();}
     public void resume(){epoch++;suspended=false;}
     private void pulse(){
         if(closed||suspended)return;
@@ -30,13 +30,13 @@ public final class AcousticUpdates implements AutoCloseable {
         lastPulse=now;lastEnvironment=profile.environment();lastPreset=profile.preset();lastCompatibility=profile.mediaCompatibility();
         long token=epoch;
         try{
-            browser.evaluateAudio(BrowserAcoustics.expression(profile)).toCompletableFuture().orTimeout(3,TimeUnit.SECONDS).whenComplete((value,error)->{
+            browser.evaluateAudio(BrowserAcoustics.measuredExpression(profile)).toCompletableFuture().orTimeout(3,TimeUnit.SECONDS).whenComplete((value,error)->{
                 try{
                     if(closed||suspended||token!=epoch)return;
-                    if(error==null&&value!=null&&value.isJsonPrimitive()){
-                        String status=value.getAsString();profile.status(status);
+                    if(error==null&&value!=null&&value.isJsonObject()){
+                        var o=value.getAsJsonObject();String status=o.get("status").getAsString();profile.status(status);profile.observeSpectrum(o,System.nanoTime());
                         cleanup=enabled||!"off".equals(status);
-                    }else if(enabled){cleanup=true;profile.status("error");}
+                    }else{profile.clearSpectrum();if(enabled){cleanup=true;profile.status("error");}}
                 }finally{inFlight.set(false);}
             });
         }catch(RuntimeException e){inFlight.set(false);if(enabled)profile.status("error");}

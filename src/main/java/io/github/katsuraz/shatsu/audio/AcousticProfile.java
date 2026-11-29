@@ -5,6 +5,11 @@ public final class AcousticProfile {
     public enum Environment { OPEN, SHELTERED, UNDERWATER }
     public record Mix(double cutoff,double wet){}
     public record Physics(float[] coefficients,float[] gains){public Physics{coefficients=coefficients.clone();gains=gains.clone();}public float[] coefficients(){return coefficients.clone();}public float[] gains(){return gains.clone();}}
+    public record Spectrum(String track,float[] bands,long at){public Spectrum{bands=bands.clone();}public float[] bands(){return bands.clone();}}
+    private volatile Spectrum spectrum;
+    public void clearSpectrum(){spectrum=null;}
+    public Spectrum spectrum(String track,long now){Spectrum s=spectrum;return s!=null&&s.track().equals(track)&&now-s.at()>=0&&now-s.at()<1_500_000_000L?s:null;}
+    public void observeSpectrum(com.google.gson.JsonObject o,long now){try{String id=o.get("track").getAsString();var a=o.getAsJsonArray("bands");if(!id.matches("[A-Za-z0-9_-]{11}")||a.size()!=12){clearSpectrum();return;}float[] bands=new float[12];for(int i=0;i<12;i++){float f=a.get(i).getAsFloat();if(!Float.isFinite(f)||f<0||f>1){clearSpectrum();return;}bands[i]=f;}spectrum=new Spectrum(id,bands,now);}catch(RuntimeException e){clearSpectrum();}}
     private volatile Physics physics;
     private volatile boolean worldActive,mediaCompatibility;
     public void mediaCompatibility(boolean value){mediaCompatibility=value;}
@@ -36,7 +41,7 @@ public final class AcousticProfile {
     private volatile Environment environment=Environment.OPEN;
     private volatile String status="Off • original audio";
     public Preset preset(){return preset;}
-    public void set(Preset value){preset=value==null?Preset.OFF:value;if(preset==Preset.OFF){physics=null;status="Off • original audio";}else status="Waiting for audio";}
+    public void set(Preset value){preset=value==null?Preset.OFF:value;if(preset==Preset.OFF){physics=null;clearSpectrum();status="Off • original audio";}else status="Waiting for audio";}
     public void cycle(){set(Preset.values()[(preset.ordinal()+1)%Preset.values().length]);}
     public Environment environment(){return environment;}
     public void environment(Environment value){environment=value==null?Environment.OPEN:value;}
