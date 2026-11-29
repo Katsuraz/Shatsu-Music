@@ -25,12 +25,13 @@ public final class ShatsuClient implements ClientModInitializer {
         KeyMapping open=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.open_player",
             InputConstants.Type.KEYBOARD,65,category));
         ProviderSession playback=new ProviderSession();
+        var protection=new io.github.katsuraz.shatsu.browser.AdProtection();
         Minecraft mc=Minecraft.getInstance();
         YoutubeMusicSearch search=new YoutubeMusicSearch(()->new McefTransport(mc::execute));
         ClientTickEvents.END_CLIENT_TICK.register(game->{
             while(open.consumeClick()){
                 if(game.gui.screen() instanceof SearchScreen s)s.onClose();
-                else game.gui.setScreen(new SearchScreen(game.gui.screen(),search,playback));
+                else game.gui.setScreen(new SearchScreen(game.gui.screen(),search,playback,protection));
             }
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(game->{search.close();playback.close();});

@@ -16,7 +16,12 @@ public final class McefTransport implements BrowserTransport {
     private volatile boolean closed;
     private volatile Object browser;
     private boolean opening;
-    public McefTransport(Executor clientExecutor) { client = Objects.requireNonNull(clientExecutor); }
+    private final AdProtection protection;
+    private long filterToken;
+    private Object eventClient,eventListener;
+    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("Shatsu");
+    public McefTransport(Executor clientExecutor) { this(clientExecutor,null); }
+    public McefTransport(Executor clientExecutor,AdProtection protection) { client = Objects.requireNonNull(clientExecutor);this.protection=protection; }
     public static boolean available() {
         try { Class.forName("net.dimaskama.mcef.api.MCEFApi", false, McefTransport.class.getClassLoader()); return true; }
         catch (ClassNotFoundException | LinkageError e) { return false; }
@@ -37,33 +42,105 @@ public final class McefTransport implements BrowserTransport {
         if (closed || opening || browser != null || !allowed(url))
             return CompletableFuture.failedFuture(new IllegalStateException("browser unavailable or invalid destination"));
         opening = true;
+        if(protection!=null)filterToken=protection.begin();
         CompletableFuture<Void> result = new CompletableFuture<>();
         client.execute(() -> {
             try {
                 Class<?> a = api("net.dimaskama.mcef.api.MCEFApi");
                 CompletionStage<?> future = (CompletionStage<?>) invoke(a,null,"getInstanceFuture",new Class<?>[0]);
                 future.whenComplete((instance,error) -> client.execute(() -> {
-                    if (error != null || closed) { result.completeExceptionally(new IllegalStateException("MCEF initialization unavailable")); return; }
+                    if (error != null || closed) { if(!closed&&protection!=null)protection.update(filterToken,AdProtection.State.UNAVAILABLE);result.completeExceptionally(new IllegalStateException("MCEF initialization unavailable")); return; }
                     Object created = null;
                     try {
-                        created = invoke(a,instance,"createBrowser",new Class<?>[]{String.class,boolean.class},url,false);
+                        boolean filtering=protection!=null&&protection.requested(filterToken);
+                        created = invoke(a,instance,"createBrowser",new Class<?>[]{String.class,boolean.class},filtering?"about:blank":url,false);
                         Class<?> b = api("net.dimaskama.mcef.api.MCEFBrowser");
                         invoke(b,created,"resize",new Class<?>[]{int.class,int.class},960,540);
                         synchronized (this) {
                             if (closed) throw new IllegalStateException("browser closed");
                             browser = created;
                         }
-                        result.complete(null);
+                        if(filtering)installFilter(instance,a,url,result,System.nanoTime()+8_000_000_000L);
+                        else result.complete(null);
                     } catch (Exception | LinkageError e) {
                         dispose(created);
+                        if(protection!=null)protection.update(filterToken,AdProtection.State.UNAVAILABLE);
                         result.completeExceptionally(new IllegalStateException("MCEF browser creation failed",e));
                     }
                 }));
             } catch (Exception | LinkageError e) {
+                if(protection!=null)protection.update(filterToken,AdProtection.State.UNAVAILABLE);
                 result.completeExceptionally(new IllegalStateException("MCEF unavailable",e));
             }
         });
         return result;
+    }
+    /** Install before navigation; fall back to a fresh browser if filter setup fails. */
+    private void installFilter(Object instance,Class<?> a,String url,CompletableFuture<Void> result,long deadline){
+        if(closed){result.completeExceptionally(new IllegalStateException("closed"));return;}
+        if(System.nanoTime()-deadline>=0){fallback(instance,a,url,result);return;}
+        try{
+            Object cef=invoke(api("net.dimaskama.mcef.api.MCEFBrowser"),browser,"getCefBrowser",new Class<?>[0]);
+            Object dev=invoke(api("org.cef.browser.CefBrowser"),cef,"getDevToolsClient",new Class<?>[0]);
+            if(dev==null)throw new IllegalStateException("DevTools not ready");
+            Class<?> d=api("org.cef.browser.CefDevToolsClient");
+            // The browser is still blank. Enable Network before installing URL patterns.
+            @SuppressWarnings("unchecked")
+            CompletableFuture<String> enabled=(CompletableFuture<String>)invoke(d,dev,"executeDevToolsMethod",new Class<?>[]{String.class,String.class},"Network.enable","{}");
+            enabled.orTimeout(2,TimeUnit.SECONDS).whenComplete((v,error)->client.execute(()->{
+                if(closed){result.completeExceptionally(new IllegalStateException("closed"));return;}
+                if(error!=null){retryFilter(instance,a,url,result,deadline);return;}
+                try{
+                    @SuppressWarnings("unchecked")
+                    CompletableFuture<String> installed=(CompletableFuture<String>)invoke(d,dev,"executeDevToolsMethod",new Class<?>[]{String.class,String.class},"Network.setBlockedURLs",AdProtection.parameters());
+                    installed.orTimeout(3,TimeUnit.SECONDS).whenComplete((ok,e)->client.execute(()->{
+                        if(closed){result.completeExceptionally(new IllegalStateException("closed"));return;}
+                        if(e!=null){fallback(instance,a,url,result);return;}
+                        try{
+                            // Count inspector-blocked events only, not advertisements or successful ad removal.
+                            try{
+                                Class<?> listenerType=api("org.cef.browser.CefDevToolsClient$EventListener");
+                                Object listener=java.lang.reflect.Proxy.newProxyInstance(listenerType.getClassLoader(),new Class<?>[]{listenerType},(proxy,method,args)->{
+                                    if(method.getName().equals("hashCode"))return System.identityHashCode(proxy);
+                                    if(method.getName().equals("equals"))return proxy==args[0];
+                                    if(method.getName().equals("toString"))return "Shatsu network diagnostics";
+                                    if(method.getName().equals("onEvent")&&"Network.loadingFailed".equals(args[0]))
+                                        protection.inspectorBlock(filterToken,(String)args[1]);
+                                    return null;
+                                });
+                                invoke(d,dev,"addEventListener",new Class<?>[]{listenerType},listener);
+                                eventClient=dev;eventListener=listener;
+                            }catch(Exception | LinkageError diagnosticError){LOG.warn("Filter diagnostics listener unavailable");}
+                            protection.update(filterToken,AdProtection.State.ACTIVE);
+                            invoke(api("org.cef.browser.CefBrowser"),cef,"loadURL",new Class<?>[]{String.class},url);
+                            LOG.info("Shatsu network filter accepted by Chromium; actual ad removal unverified");
+                            result.complete(null);
+                        }catch(Exception | LinkageError navigationError){fallback(instance,a,url,result);}
+                    }));
+                }catch(Exception | LinkageError failure){fallback(instance,a,url,result);}
+            }));
+        }catch(Exception | LinkageError e){retryFilter(instance,a,url,result,deadline);}
+    }
+    private void retryFilter(Object instance,Class<?> a,String url,CompletableFuture<Void> result,long deadline){
+        CompletableFuture.delayedExecutor(400,TimeUnit.MILLISECONDS).execute(()->client.execute(()->installFilter(instance,a,url,result,deadline)));
+    }
+    private void removeListener(){
+        if(eventClient!=null&&eventListener!=null)try{
+            invoke(api("org.cef.browser.CefDevToolsClient"),eventClient,"removeEventListener",
+                new Class<?>[]{api("org.cef.browser.CefDevToolsClient$EventListener")},eventListener);
+        }catch(Exception | LinkageError ignored){}
+        eventClient=null;eventListener=null;
+    }
+    private synchronized void fallback(Object instance,Class<?> a,String url,CompletableFuture<Void> result){
+        if(closed){result.completeExceptionally(new IllegalStateException("closed"));return;}
+        protection.update(filterToken,AdProtection.State.UNAVAILABLE);
+        LOG.warn("Shatsu network filter unavailable; restarting playback browser without filtering");
+        removeListener();dispose(browser);browser=null;
+        try{
+            browser=invoke(a,instance,"createBrowser",new Class<?>[]{String.class,boolean.class},url,false);
+            invoke(api("net.dimaskama.mcef.api.MCEFBrowser"),browser,"resize",new Class<?>[]{int.class,int.class},960,540);
+            result.complete(null);
+        }catch(Exception | LinkageError e){dispose(browser);browser=null;result.completeExceptionally(new IllegalStateException("browser recovery failed"));}
     }
     @Override public CompletionStage<JsonElement> evaluate(String script) {return evaluate(script,false);}
     @Override public CompletionStage<JsonElement> evaluate(String script,boolean userGesture) {
@@ -107,6 +184,7 @@ public final class McefTransport implements BrowserTransport {
         closed = true;
         Object old = browser;
         browser = null;
-        if (old != null) client.execute(() -> dispose(old));
+        if(protection!=null)protection.end(filterToken);
+        if (old != null) client.execute(() -> {removeListener();dispose(old);});
     }
 }

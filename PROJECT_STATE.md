@@ -16,3 +16,9 @@ Independent implementation; no copied ARR code or third-party binaries in Git. M
 ## Alpha.2.2 — live search feedback
 - User confirmed native search works in alpha.2.1; song selection did not play. Log confirms MCEF initialized, but prior code had no selection/playback diagnostics. Source review: custom mouse handler rejected SDL left-click 1 (expected obsolete GLFW 0). Fixed hit routing and logging. Explicit selected-track start attempts with observed media ID, ad-state guard, bounded retries and user gesture only for requested playback. No live confirmation yet.
 - Smaller centered translucent glossy panel, no full-screen tint. Native search, artwork and player retained. Small GUI scales may have fewer visible results; adjust GUI scale if needed. No adblock yet.
+
+## Alpha.3 — Now Playing and network filter
+- Alpha.2.2 CI passed (46271102999); latest live playback still needs retest.
+- Dedicated native Playing tab with artwork, adaptive accent, observed title/artist, elapsed time, seek, play/pause/previous/next, volume, filter controls and close. Search selection opens Playing; Search tab retains results. Compact glass layout preserved.
+- Experimental narrow CDP Network.setBlockedURLs filter installed on about:blank before playback navigation, only for explicit playback browsers. Six ad-serving URL patterns; no media/auth/general API blocks, no extension runtime or full EasyList engine. Filter defaults on for this game session; toggle applies to next selected song. On setup failure recreate unfiltered browser. Inspector-block counts are diagnostics, not ad-removal counts. No first-party in-stream ad filtering yet. Native playback and actual ad reduction unverified.
+- New filter state/rule self-tests; CI pending. Next test search/play/seek/volume/filter fallback with actual MCEF, then evaluate uBlock runtime and expand queue/history/lyrics.
