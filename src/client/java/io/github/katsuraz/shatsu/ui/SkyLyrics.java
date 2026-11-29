@@ -23,6 +23,10 @@ public final class SkyLyrics {
     private boolean failed;
     private float headingX=0,headingZ=-1;
     private boolean anchored;
+    private int anchorPlacement=-1;
+    private Object anchorWorld;
+    private String anchorTrack="";
+    private long orbitStart;
     private volatile CameraFrame projectedCamera;
     private record CameraFrame(Matrix4f view,Matrix4f projection,long at,float hx,float hz){}
     private static Matrix4f cameraProjection(Object camera){
@@ -31,7 +35,7 @@ public final class SkyLyrics {
     }
     private long lineChanged;
     private String lastLine="",previousLine="",lastTrack="";
-    private record Frame(String line,String prefix,String next,int color,float scale,double elevation){}
+    private record Frame(String line,String prefix,String next,int color,float scale,double elevation,int verse,java.util.List<String> before,java.util.List<String> after){}
     public SkyLyrics(Minecraft mc,ProviderSession playback,LyricsService lyrics,LyricDisplay display){
         this.mc=mc;this.playback=playback;this.lyrics=lyrics;this.display=display;
     }
@@ -47,7 +51,9 @@ public final class SkyLyrics {
         String line=trim(l.lines().get(i).text(),sp.width()),prefix=sp.karaoke()?LrcLyrics.prefix(line,l.lines(),i,pos):"";
         String next=sp.next()&&i+1<l.lines().size()?trim(l.lines().get(i+1).text(),sp.width()):"";
         String trackKey=l.trackKey();if(!trackKey.equals(lastTrack)||!line.equals(lastLine)){previousLine=trackKey.equals(lastTrack)?lastLine:"";lastLine=line;lastTrack=trackKey;lineChanged=System.nanoTime();}
-        frame=new Frame(line,prefix,next,sp.color(),sp.scale(),sp.elevation());
+        var before=new java.util.ArrayList<String>();var after=new java.util.ArrayList<String>();
+        for(int k=1;k<=2;k++){before.add(i-k>=0?trim(l.lines().get(i-k).text(),sp.width()):"");after.add(i+k<l.lines().size()?trim(l.lines().get(i+k).text(),sp.width()):"");}
+        frame=new Frame(line,prefix,next,sp.color(),sp.scale(),sp.elevation(),i,java.util.List.copyOf(before),java.util.List.copyOf(after));
     }
     public void submit(LevelRenderContext context){
         Frame f=frame;
@@ -61,28 +67,30 @@ public final class SkyLyrics {
         display.skyCamera(Math.atan2(forward.y,Math.hypot(forward.x,forward.z)));
         float length=(float)Math.hypot(forward.x,forward.z);
         var sp=display.spatial();
+        if(anchorPlacement!=sp.placement()||anchorWorld!=mc.level||!anchorTrack.equals(lastTrack)){anchored=false;anchorPlacement=sp.placement();anchorWorld=mc.level;anchorTrack=lastTrack;orbitStart=System.nanoTime();}
+        if(f==null){projectedCamera=null;return;}
         if(length>.08f&&(!sp.headingLocked()||!anchored)){headingX=forward.x/length;headingZ=forward.z/length;anchored=true;}
-        if(f==null){projectedCamera=null;anchored=false;return;}
+        if(!anchored)return;
         if(display.fallback()){projectedCamera=new CameraFrame(new Matrix4f(camera.viewRotationMatrix),cameraProjection(camera),System.nanoTime(),headingX,headingZ);return;}
         projectedCamera=null;if(failed||!display.sky())return;
         double phase=(System.nanoTime()-lineChanged)/1e9;
         boolean animate=display.animate()&&sp.motion()!=1&&sp.visualMotion()!=1;
         double progress=animate?SpatialDesign.ease(phase*2.7,sp.curve()):1;
         int p=sp.placement(),layout=sp.layout();
-        boolean distributed=p==2||p==3||p==4||p==9;
-        var parts=distributed||layout!=0?SpatialDesign.words(f.line(),display.lightweight()?6:12):java.util.List.of(f.line());
-        int prefixLen=f.prefix().length(),consumed=0;
+        boolean distributed=SpatialDesign.distributed(p);
+        var nodes=SpatialDesign.scene(f.line(),f.prefix().length(),f.verse(),f.before(),sp.next()?f.after():java.util.List.of(),p,layout,sp.sceneContext(),display.lightweight()?6:12);
+        double orbitPhase=animate?(System.nanoTime()-orbitStart)/1e9:0;
         try{
-            for(int i=0;i<parts.size();i++){
-                String word=parts.get(i);int n=word.length();
-                String lit=word.substring(0,Math.min(n,Math.max(0,prefixLen-consumed)));consumed+=n+1;
-                var point=SpatialDesign.point(p,i,parts.size(),animate?phase:0,lastLine.hashCode());
-                double u=parts.size()<=1?0:i/(double)(parts.size()-1)-.5;
-                double a=sp.heading()+point.angle()*sp.spread();
+            for(var node:nodes){
+                int i=node.index(),count=node.count();boolean contextNode=node.relative()!=0;
+                String word=node.text();int n=word.length();String lit=word.substring(0,node.prefix());
+                var point=SpatialDesign.scenePoint(p,node,orbitPhase,lastLine.hashCode(),sp.coverage(),sp.spread());
+                double u=count<=1?0:i/(double)(count-1)-.5;
+                double a=sp.heading()+point.angle();
                 double hx=headingX*Math.cos(a)-headingZ*Math.sin(a),hz=headingX*Math.sin(a)+headingZ*Math.cos(a);
                 double distance=sp.distance()*point.distance();
                 double lateral=sp.lateral()+(distributed?0:layout==1||layout==2?u*.55*sp.spread():layout==3?Math.sin(i*2.4)*.23:layout==5?(i%3-1)*.2:0);
-                double elevation=f.elevation()+point.elevation()+(layout==4?(i-(parts.size()-1)/2.0)*-.055:layout==5?-(i/3)*.09:layout==3?Math.cos(i*2.7)*.14:0);
+                double elevation=f.elevation()+point.elevation()+(layout==4?(i-(count-1)/2.0)*-.055:layout==5?-(i/3)*.09:layout==3?Math.cos(i*2.7)*.14:0);
                 if(p==5)elevation=-.12;
                 if(p==11&&mc.player!=null&&mc.player.isUnderWater())elevation=-.04;
                 PoseStack pose=context.poseStack();pose.pushPose();
@@ -92,10 +100,10 @@ public final class SkyLyrics {
                     else if(p==6){pose.mulPose(new Matrix4f().rotateY((float)Math.atan2(-hx,-hz)));}
                     else pose.mulPose(new Matrix4f(inverse).m30(0).m31(0).m32(0));
                     if(layout==2)pose.mulPose(new Matrix4f().rotateZ((float)(Math.sin(i*2.2)*.16)));
-                    float size=.075f*f.scale();if(p==8)size*=1.7f;if(p==9)size*=.8f+i*.07f;
+                    float size=(SpatialDesign.immersive(p)?.115f:.075f)*f.scale();if(contextNode)size*=.82f;if(p==8)size*=1.7f;if(p==9)size*=.8f+i*.07f;
                     int motion=sp.visualMotion();double intensity=sp.intensity(),age=animate?phase:0;
                     float dx=0,dy=0,scale=1;double opacity=1;
-                    if(animate)switch(motion){
+                    if(animate&&!contextNode)switch(motion){
                         case 0->dy=(float)((1-progress)*5*intensity);case 2->dy=(float)(Math.sin(age*2)*3*intensity);
                         case 4->dy=(float)(-(1-progress)*18*intensity);case 5->dy=(float)((1-progress)*18*intensity);
                         case 7->opacity=progress;case 8->scale=(float)(.55+.45*progress);case 9,15->dy=(float)(Math.sin(age*4+i*.8)*4*intensity);
@@ -103,15 +111,15 @@ public final class SkyLyrics {
                         case 12->scale=(float)(1+Math.sin(age*4)*.07*intensity);case 13->dx=(float)(Math.sin(age*2+i*.3)*5*intensity);
                         case 14->dx=(float)(Math.sin(age*39+i)*1.7*intensity);case 16->scale=(float)(.4+.6*progress);
                     }
-                    if(animate&&motion==6&&progress*parts.size()<i)continue;
-                    if(animate&&motion==3){int end=Math.min(n,(int)Math.ceil(n*progress));if(end==0)continue;if(end<n&&Character.isHighSurrogate(word.charAt(end-1)))end--;word=word.substring(0,end);if(lit.length()>end)lit=lit.substring(0,end);}
+                    if(!contextNode&&animate&&motion==6&&progress*count<i)continue;
+                    if(!contextNode&&animate&&motion==3){int end=Math.min(n,(int)Math.ceil(n*progress));if(end==0)continue;if(end<n&&Character.isHighSurrogate(word.charAt(end-1)))end--;word=word.substring(0,end);if(lit.length()>end)lit=lit.substring(0,end);}
                     pose.scale(size*scale,-size*scale,size*scale);
-                    var queue=context.submitNodeCollector();int alpha=Math.max(8,(int)(sp.alpha()*opacity));
+                    var queue=context.submitNodeCollector();int alpha=Math.max(8,(int)(sp.alpha()*opacity*(contextNode?.48:1)));
                     int color=switch(sp.colorMode()){case 1->SpatialDesign.blend(f.color(),0xffedf5,u+.5);case 2->SpatialDesign.rainbow((animate?phase*.12:0)+i*.13);case 3->SpatialDesign.palette(lastLine);case 4->SpatialDesign.palette(lastTrack);default->f.color();};
                     float x=aligned(word,sp.alignment())+dx;
                     drawStyled(queue,pose,word,x,dy,(alpha<<24)|(sp.karaoke()?0xeee6fb:color),sp,color);
                     if(!lit.isEmpty()&&sp.karaoke()){pose.pushPose();try{pose.translate(0,0,.025f);styledText(queue,pose,lit,x,dy,(alpha<<24)|color,false,sp.through(),sp.type());}finally{pose.popPose();}}
-                    if(i==0&&!distributed&&parts.size()==1){
+                    if(!contextNode&&i==0&&!SpatialDesign.immersive(p)&&!distributed&&count==1){
                         if(!f.next().isBlank())styledText(queue,pose,f.next(),aligned(f.next(),sp.alignment()),sp.spacing()+dy,(alpha<<24)|0xb4a3c8,sp.shadow(),sp.through(),sp.type());
                         if(animate&&progress<.9&&!previousLine.isBlank()&&sp.exit()!=0){float ey=-sp.spacing()+(float)(progress*(sp.exit()==3?14:-14));float ex=sp.exit()==1?(float)(progress*18):0;styledText(queue,pose,previousLine,aligned(previousLine,sp.alignment())+ex,ey,((int)(150*(1-progress))<<24)|0xb4a3c8,sp.shadow(),sp.through(),sp.type());}
                     }
@@ -147,16 +155,17 @@ public final class SkyLyrics {
         boolean animate=display.animate()&&sp.motion()!=1&&sp.visualMotion()!=1;
         double progress=animate?SpatialDesign.ease(phase*2.7,sp.curve()):1;
         int p=sp.placement(),layout=sp.layout();
-        boolean distributed=p==2||p==3||p==4||p==9;
-        var parts=distributed||layout!=0?SpatialDesign.words(f.line(),display.lightweight()?6:12):java.util.List.of(f.line());
-        int prefixLen=f.prefix().length(),consumed=0;
-        for(int k=0;k<parts.size();k++){
-            String word=parts.get(k);int n=word.length(),litLength=Math.min(n,Math.max(0,prefixLen-consumed));consumed+=n+1;
-            var pt=SpatialDesign.point(p,k,parts.size(),animate?phase:0,lastLine.hashCode());
-            double u=parts.size()<=1?0:k/(double)(parts.size()-1)-.5;
-            double a=sp.heading()+pt.angle()*sp.spread(),hx=cam.hx()*Math.cos(a)-cam.hz()*Math.sin(a),hz=cam.hx()*Math.sin(a)+cam.hz()*Math.cos(a);
+        boolean distributed=SpatialDesign.distributed(p);
+        var nodes=SpatialDesign.scene(f.line(),f.prefix().length(),f.verse(),f.before(),sp.next()?f.after():java.util.List.of(),p,layout,sp.sceneContext(),display.lightweight()?6:12);
+        double orbitPhase=animate?(System.nanoTime()-orbitStart)/1e9:0;
+        for(var node:nodes){
+            int k=node.index(),count=node.count();boolean contextNode=node.relative()!=0;
+            String word=node.text();int n=word.length(),litLength=node.prefix();
+            var pt=SpatialDesign.scenePoint(p,node,orbitPhase,lastLine.hashCode(),sp.coverage(),sp.spread());
+            double u=count<=1?0:k/(double)(count-1)-.5;
+            double a=sp.heading()+pt.angle(),hx=cam.hx()*Math.cos(a)-cam.hz()*Math.sin(a),hz=cam.hx()*Math.sin(a)+cam.hz()*Math.cos(a);
             double distance=sp.distance()*pt.distance(),lateral=sp.lateral()+(distributed?0:layout==1||layout==2?u*.55*sp.spread():layout==3?Math.sin(k*2.4)*.23:layout==5?(k%3-1)*.2:0);
-            double elevation=f.elevation()+pt.elevation()+(layout==4?(k-(parts.size()-1)/2.0)*-.055:layout==5?-(k/3)*.09:layout==3?Math.cos(k*2.7)*.14:0);
+            double elevation=f.elevation()+pt.elevation()+(layout==4?(k-(count-1)/2.0)*-.055:layout==5?-(k/3)*.09:layout==3?Math.cos(k*2.7)*.14:0);
             if(p==5)elevation=-.12;if(p==11&&mc.player.isUnderWater())elevation=-.04;
             var eye=cam.view().transformDirection(new Vector3f((float)((hx-hz*lateral)*distance),(float)(distance*elevation),(float)((hz+hx*lateral)*distance)));
             var clip=projection.transform(new org.joml.Vector4f(eye.x,eye.y,eye.z,1));
@@ -164,14 +173,14 @@ public final class SkyLyrics {
             double nx=clip.x/clip.w,ny=clip.y/clip.w;
             if(Math.abs(nx)>1.3||Math.abs(ny)>1.3)continue;
             int motion=sp.visualMotion();double age=animate?phase:0,intensity=sp.intensity();double dx=0,dy=0,opacity=1,zoom=1;
-            if(animate)switch(motion){case 0->dy=(1-progress)*5*intensity;case 2->dy=Math.sin(age*2)*3*intensity;case 4->dy=-(1-progress)*18*intensity;case 5->dy=(1-progress)*18*intensity;case 7->opacity=progress;case 8->zoom=.55+.45*progress;case 9,15->dy=Math.sin(age*4+k*.8)*4*intensity;case 10->dy=-Math.abs(Math.sin(age*5+k*.45))*6*intensity;case 11->dx=Math.sin(age*29+k)*2*intensity;case 12->zoom=1+Math.sin(age*4)*.07*intensity;case 13->dx=Math.sin(age*2+k*.3)*5*intensity;case 14->dx=Math.sin(age*39+k)*1.7*intensity;case 16->zoom=.4+.6*progress;}
-            if(animate&&motion==6&&progress*parts.size()<k)continue;
-            if(animate&&motion==3){int count=Math.min(n,(int)Math.ceil(n*progress));if(count>0&&count<n&&Character.isHighSurrogate(word.charAt(count-1)))count--;if(count<=0)continue;word=word.substring(0,count);litLength=Math.min(litLength,count);}
+            if(animate&&!contextNode)switch(motion){case 0->dy=(1-progress)*5*intensity;case 2->dy=Math.sin(age*2)*3*intensity;case 4->dy=-(1-progress)*18*intensity;case 5->dy=(1-progress)*18*intensity;case 7->opacity=progress;case 8->zoom=.55+.45*progress;case 9,15->dy=Math.sin(age*4+k*.8)*4*intensity;case 10->dy=-Math.abs(Math.sin(age*5+k*.45))*6*intensity;case 11->dx=Math.sin(age*29+k)*2*intensity;case 12->zoom=1+Math.sin(age*4)*.07*intensity;case 13->dx=Math.sin(age*2+k*.3)*5*intensity;case 14->dx=Math.sin(age*39+k)*1.7*intensity;case 16->zoom=.4+.6*progress;}
+            if(!contextNode&&animate&&motion==6&&progress*count<k)continue;
+            if(!contextNode&&animate&&motion==3){int chars=Math.min(n,(int)Math.ceil(n*progress));if(chars>0&&chars<n&&Character.isHighSurrogate(word.charAt(chars-1)))chars--;if(chars<=0)continue;word=word.substring(0,chars);litLength=Math.min(litLength,chars);}
             if(sp.type()==4)word=word.toUpperCase(java.util.Locale.ROOT);
-            float scale=(float)Math.max(.55,Math.min(2.5,.075*f.scale()*height*Math.abs(projection.m11())/(2*clip.w)*zoom*(p==8?1.7:1)));
+            float scale=(float)Math.max(.55,Math.min(2.5,(SpatialDesign.immersive(p)?.115:.075)*f.scale()*height*Math.abs(projection.m11())/(2*clip.w)*zoom*(p==8?1.7:1)*(contextNode?.82:1)));
             int cx=(int)Math.round(width*(.5+.5*nx)),cy=(int)Math.round(height*(.5-.5*ny));
             cy+=(int)Math.round(dy*scale);cx+=(int)Math.round(dx*scale);
-            int aColor=Math.max(8,(int)(sp.alpha()*opacity))<<24;
+            int aColor=Math.max(8,(int)(sp.alpha()*opacity*(contextNode?.48:1)))<<24;
             int color=switch(sp.colorMode()){case 1->SpatialDesign.blend(f.color(),0xffedf5,u+.5);case 2->SpatialDesign.rainbow(age*.12+k*.13);case 3->SpatialDesign.palette(lastLine);case 4->SpatialDesign.palette(lastTrack);default->f.color();};
             var pose=g.pose();pose.pushMatrix();
             try{
@@ -180,8 +189,8 @@ public final class SkyLyrics {
                 int x=(int)aligned(word,sp.alignment());
                 drawProjected(g,word,x,0,aColor|(sp.karaoke()?0xeee6fb:color),sp,color);
                 if(sp.karaoke()&&litLength>0)g.text(mc.font,word.substring(0,Math.min(word.length(),litLength)),x,0,aColor|color,false);
-                if(k==0&&!distributed&&parts.size()==1&&!f.next().isBlank())g.text(mc.font,f.next(),(int)aligned(f.next(),sp.alignment()),(int)sp.spacing(),aColor|0xb4a3c8,sp.shadow());
-                if(k==0&&!distributed&&parts.size()==1&&animate&&progress<.9&&!previousLine.isBlank()&&sp.exit()!=0)g.text(mc.font,previousLine,(int)aligned(previousLine,sp.alignment())+(sp.exit()==1?(int)(progress*18):0),-(int)sp.spacing()+(int)(progress*(sp.exit()==3?14:-14)),((int)(150*(1-progress))<<24)|0xb4a3c8,sp.shadow());
+                if(!contextNode&&k==0&&!SpatialDesign.immersive(p)&&!distributed&&count==1&&!f.next().isBlank())g.text(mc.font,f.next(),(int)aligned(f.next(),sp.alignment()),(int)sp.spacing(),aColor|0xb4a3c8,sp.shadow());
+                if(!contextNode&&k==0&&!SpatialDesign.immersive(p)&&!distributed&&count==1&&animate&&progress<.9&&!previousLine.isBlank()&&sp.exit()!=0)g.text(mc.font,previousLine,(int)aligned(previousLine,sp.alignment())+(sp.exit()==1?(int)(progress*18):0),-(int)sp.spacing()+(int)(progress*(sp.exit()==3?14:-14)),((int)(150*(1-progress))<<24)|0xb4a3c8,sp.shadow());
             }finally{pose.popMatrix();}
         }
     }

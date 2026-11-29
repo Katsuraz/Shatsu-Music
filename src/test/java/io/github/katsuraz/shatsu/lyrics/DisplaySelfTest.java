@@ -15,6 +15,12 @@ public final class DisplaySelfTest {
         var sp=restored.spatial();for(int i=0;i<SpatialDesign.PRESETS.length;i++){sp.selectPreset(i);var copy=new SpatialSettings();copy.restore(sp.preferences());if(!copy.preferences().equals(sp.preferences()))throw new AssertionError("preset persistence");}
         for(int i=0;i<SpatialDesign.PLACEMENTS.length;i++){var point=SpatialDesign.point(i,2,5,1,42);if(!Double.isFinite(point.angle())||point.distance()<=0)throw new AssertionError("placement");}
         if(SpatialDesign.words("one two three four",3).size()!=3||SpatialDesign.ease(0,0)!=0||SpatialDesign.ease(1,3)!=1)throw new AssertionError("design math");
+        var scene=SpatialDesign.scene("one two three four",7,0,java.util.List.of("previous"),java.util.List.of("next"),2,0,0,12);
+        if(scene.size()!=6||scene.get(0).prefix()!=3||scene.get(1).prefix()!=3)throw new AssertionError("scene context and karaoke");
+        double a0=SpatialDesign.scenePoint(2,scene.get(0),0,42,360,1).angle(),a2=SpatialDesign.scenePoint(2,scene.get(2),0,42,360,1).angle();
+        if(Math.abs(Math.abs(a2-a0)-Math.PI)>.001)throw new AssertionError("full circle opposite side");
+        if(!SpatialDesign.immersive(2)||SpatialDesign.immersive(0))throw new AssertionError("heading mode");
+        sp.cycle(30);sp.cycle(31);var copy=new SpatialSettings();copy.restore(sp.preferences());if(copy.coverage()!=240||copy.sceneContext()!=1)throw new AssertionError("scene settings");
         System.out.println("Shatsu display self-test passed");
     }
 }

@@ -44,7 +44,7 @@ public final class SearchScreen extends Screen {
     private final io.github.katsuraz.shatsu.lyrics.LyricsService lyrics;
     private boolean lyricsTab,spatialTab;
     private int spatialGroup;
-    private static final int[][] SPATIAL_GROUPS={{0,19,20,21,22,23,24},{20,1,3,4,5,7,18,29,6},{21,2,13,16,12,26,14,15},{22,11,25,27,28,17},{23,8,9,10,24}};
+    private static final int[][] SPATIAL_GROUPS={{0,19,20,21,22,23,24},{20,30,31,1,3,4,5,7,18,29,6},{21,2,13,16,12,26,14,15},{22,11,25,27,28,17},{23,8,9,10,24}};
     private static final String[] SPATIAL_TABS={"Presets","Placement","Layout","Motion","Effects"};
     private final io.github.katsuraz.shatsu.core.ScrollList spatialScroll=new io.github.katsuraz.shatsu.core.ScrollList();
     private final io.github.katsuraz.shatsu.lyrics.LyricDisplay lyricDisplay;
@@ -742,7 +742,7 @@ public final class SearchScreen extends Screen {
         int[] rows=SPATIAL_GROUPS[spatialGroup];int slots=scrollVisible(),first=spatialScroll.clamp(rows.length,slots);
         for(int slot=0;slot<slots&&first+slot<rows.length;slot++){int i=rows[first+slot],y=top+71+slot*21;g.text(font,trim(labels[i],Math.max(10,right-left-133)),left+15,y+5,0xffd5c3e9,false);button(g,right-112,y,right-12,y+18,sp.value(i),mx,my,true);}
         spatialScroll.animate(rows.length,slots,scrollDt);scrollBar(g,spatialScroll,rows.length,slots,top+71,bottom-31);
-        button(g,left+12,bottom-25,left+86,bottom-9,"Reset style",mx,my,true);g.text(font,trim(lyricDisplay.fallback()?"Shader-safe spatial projection":"Saved automatically",right-left-112),left+94,bottom-20,0xffc4abd9,false);
+        button(g,left+12,bottom-25,left+86,bottom-9,"Reset style",mx,my,true);g.text(font,trim(lyricDisplay.fallback()?"Shader-safe • stable scene bearing":"Immersive modes keep world bearing",right-left-112),left+94,bottom-20,0xffc4abd9,false);
     }
     private boolean clickSpatial(double x,double y){
         int step=Math.max(10,(right-left-24)/5);

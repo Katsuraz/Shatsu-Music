@@ -16,11 +16,11 @@ public final class SpatialDesign {
     public static final String[] CURVES={"Smooth","Linear","Accelerate","Smooth both","Bounce"};
     public record Style(int placement,int layout,int motion,int color,int effect,int exit,int type,int curve){}
     private static final Style[] STYLES={
-        new Style(0,0,0,0,0,0,0,0),new Style(1,0,16,1,1,1,1,3),new Style(0,0,2,1,1,2,0,0),
+        new Style(0,0,0,0,0,0,0,0),new Style(9,4,16,1,1,1,1,3),new Style(11,0,2,1,1,2,0,0),
         new Style(9,1,8,2,3,3,1,4),new Style(0,0,1,0,0,0,0,1),new Style(3,2,14,2,3,2,1,1),
-        new Style(0,0,3,0,2,2,4,1),new Style(7,3,10,1,1,4,0,4),new Style(8,0,2,1,1,1,2,3),
-        new Style(4,1,12,2,1,3,1,4),new Style(0,0,7,4,1,2,0,0),new Style(0,1,15,1,1,1,2,3),
-        new Style(9,2,16,1,3,1,1,3),new Style(5,0,6,0,0,2,1,1),new Style(7,3,10,1,4,4,1,4),
+        new Style(3,1,3,0,2,2,4,1),new Style(4,3,10,1,1,4,0,4),new Style(2,0,2,1,1,1,2,3),
+        new Style(4,1,12,2,1,3,1,4),new Style(11,0,7,4,1,2,0,0),new Style(3,1,15,1,1,1,2,3),
+        new Style(9,2,16,1,3,1,1,3),new Style(5,0,6,0,0,2,1,1),new Style(4,3,10,1,4,4,1,4),
         new Style(2,3,9,3,4,1,0,3),new Style(9,4,5,1,2,3,1,0)
     };
     public static Style preset(int n){return STYLES[Math.max(0,Math.min(STYLES.length-1,n))];}
@@ -35,6 +35,32 @@ public final class SpatialDesign {
     public static int blend(int a,int b,double t){t=clamp(t);return ((int)(((a>>16)&255)*(1-t)+((b>>16)&255)*t)<<16)|((int)(((a>>8)&255)*(1-t)+((b>>8)&255)*t)<<8)|(int)((a&255)*(1-t)+(b&255)*t);}
     public static int palette(String key){return rainbow(Math.floorMod(key==null?0:key.hashCode(),360)/360.0);}
     public record Point(double angle,double distance,double elevation){}
+    public static boolean immersive(int placement){return placement==2||placement==3||placement==4||placement==9||placement==11;}
+    public static boolean distributed(int placement){return placement==2||placement==3||placement==4||placement==9;}
+    /** Immutable scene nodes: current words plus optional neighboring verse cards. */
+    public record SceneNode(String text,int prefix,int index,int count,int verse,int relative){}
+    public static List<SceneNode> scene(String line,int prefix,int verse,List<String> before,List<String> after,int placement,int layout,int context,int limit){
+        var result=new ArrayList<SceneNode>();boolean surround=immersive(placement);
+        var parts=distributed(placement)||layout!=0?words(line,limit):List.of(line);
+        int used=0;for(int i=0;i<parts.size();i++){String part=parts.get(i);int lit=Math.min(part.length(),Math.max(0,prefix-used));used+=part.length()+1;result.add(new SceneNode(part,lit,i,parts.size(),verse,0));}
+        if(surround&&context!=1){int max=context==2?2:1;for(int k=0;k<max;k++){if(k<before.size()&&!before.get(k).isBlank())result.add(new SceneNode(before.get(k),0,0,1,verse-k-1,-k-1));if(k<after.size()&&!after.get(k).isBlank())result.add(new SceneNode(after.get(k),0,0,1,verse+k+1,k+1));}}
+        return List.copyOf(result);
+    }
+    /** Full-circle ring uses a nonduplicating 2π/n spacing; neighboring verses keep the same world bearing as they advance. */
+    public static Point scenePoint(int placement,SceneNode node,double phase,int seed,double coverage,double spread){
+        int k=node.index(),n=node.count();double fraction=n<=1?0:(k/(double)n),u=n<=1?0:k/(double)(n-1)-.5;
+        double bearing=node.verse()*2.399963229728653; // stable golden-angle sequence, no camera-relative reseeding
+        double arc=Math.toRadians(coverage);double relative=coverage>=359?fraction*arc:u*arc;
+        if(node.relative()!=0){return new Point(bearing,1.08+Math.abs(node.relative())*.24,.08+Math.abs(node.relative())*.08);}
+        return switch(placement){
+            case 2->new Point(bearing+relative,1.15,.18);
+            case 3->new Point(bearing+relative+Math.sin(seed*.01+k*4.7)*.12*spread,.65+Math.floorMod(seed+k*31,7)*.12,Math.sin(k*2.3+seed*.03)*.22);
+            case 4->new Point(bearing+relative+phase*.22,.78,.02+Math.sin(k*1.7)*.08);
+            case 9->new Point(bearing+relative*.72,.55+k*.14,u*.24);
+            case 11->new Point(bearing+relative*.65,.85,.08+u*.12);
+            default->{var p=point(placement,k,n,phase,seed);yield new Point(p.angle()*spread,p.distance(),p.elevation());}
+        };
+    }
     public static Point point(int placement,int index,int count,double phase,int seed){
         double u=count<=1?0:(index/(double)(count-1)-.5),r=1;
         return switch(placement){
