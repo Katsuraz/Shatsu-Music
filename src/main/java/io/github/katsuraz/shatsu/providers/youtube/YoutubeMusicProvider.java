@@ -36,6 +36,11 @@ public final class YoutubeMusicProvider implements MusicProvider {
         Thread t = new Thread(r,"Shatsu YouTube provider"); t.setDaemon(true); return t;
     });
     private final String url;
+    private final String requestedId;
+    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("Shatsu");
+    private long openedAt,lastStartAttempt;
+    private int startAttempts;
+    private boolean startConfirmed,reportedTimeout;
     private volatile boolean closed;
     private boolean started;
     private long generation,sequence,occurrence;
@@ -50,6 +55,7 @@ public final class YoutubeMusicProvider implements MusicProvider {
     public YoutubeMusicProvider(BrowserTransport browser,String videoId) {
         this.browser=Objects.requireNonNull(browser);
         if (videoId != null && !videoId.matches("[A-Za-z0-9_-]{11}")) throw new IllegalArgumentException("invalid video id");
+        requestedId=videoId;
         url = videoId == null ? "https://music.youtube.com/" : "https://music.youtube.com/watch?v="+videoId;
     }
     @Override public String id(){return "youtube_music";}
@@ -60,6 +66,8 @@ public final class YoutubeMusicProvider implements MusicProvider {
         browser.open(url).whenComplete((v,e)->{
             synchronized(this){
                 if(closed||e!=null){ready.completeExceptionally(new IllegalStateException("browser initialization failed"));return;}
+                openedAt=System.nanoTime();
+                LOG.info("Playback browser created for requested track {}",requestedId);
                 polling=worker.scheduleWithFixedDelay(this::poll,0,900,TimeUnit.MILLISECONDS);
                 // Initialization is not a playback confirmation; first observation establishes media readiness.
                 ready.complete(null);
@@ -76,15 +84,39 @@ public final class YoutubeMusicProvider implements MusicProvider {
         try{
             JsonElement value=eval(OBSERVE);
             failures=0;
-            if(value==null||value.isJsonNull()||closed)return;
+            if(closed)return;
+            if(value==null||value.isJsonNull()){
+                if(!reportedTimeout && System.nanoTime()-openedAt>35_000_000_000L){
+                    reportedTimeout=true;LOG.warn("No media observation after 35 seconds (page loading, ad or unavailable media)");
+                }
+                return;
+            }
             JsonObject o=value.getAsJsonObject();
             String id=o.get("id").getAsString();
             if(!id.matches("[A-Za-z0-9_-]{11}"))return;
-            if(!id.equals(previousId)){occurrence++;previousId=id;}
+            if(!id.equals(previousId)){occurrence++;previousId=id;LOG.info("Observed media track {}",id);}
             Track track=new Track(id(),id,limit(o.get("title").getAsString()),limit(o.get("artist").getAsString()),o.get("duration").getAsLong(),io.github.katsuraz.shatsu.artwork.Artwork.allowed(o.has("artwork")?o.get("artwork").getAsString():""));
             Status status=Status.valueOf(o.get("status").getAsString());
             long position=o.get("position").getAsLong();
             int volume=o.get("volume").getAsInt();
+            if(!startConfirmed&&Objects.equals(requestedId,id)){
+                if(status==Status.PLAYING){
+                    startConfirmed=true;LOG.info("Requested track confirmed playing {}",id);
+                }else if(status==Status.PAUSED&&startAttempts<3&&System.nanoTime()-openedAt<35_000_000_000L&&
+                    (startAttempts==0||System.nanoTime()-lastStartAttempt>3_000_000_000L)){
+                    // A selected result is an explicit play request. Only start the matching track, never an ad.
+                    startAttempts++;lastStartAttempt=System.nanoTime();
+                    try{
+                        String script="(async()=>{const p=document.querySelector('#movie_player'),v=document.querySelector('video');"+
+                            "if(!v||document.querySelector('.ad-showing,.ad-interrupting'))return false;"+
+                            "const id=p?.getVideoData?.()?.video_id||new URL(location.href).searchParams.get('v');"+
+                            "if(id!=="+new JsonPrimitive(requestedId)+"||!v.paused)return false;"+
+                            "try{await v.play();return true}catch(e){return false}})()";
+                        JsonElement started=browser.evaluate(script,true).toCompletableFuture().get(3,TimeUnit.SECONDS);
+                        LOG.info("Requested playback attempt {} accepted={}",startAttempts,started!=null&&started.isJsonPrimitive()&&started.getAsBoolean());
+                    }catch(Exception ex){LOG.warn("Requested playback attempt {} failed: {}",startAttempts,ex.getClass().getSimpleName());}
+                }
+            }
             EnumSet<Capability> caps=EnumSet.of(Capability.PLAY,Capability.PAUSE,Capability.VOLUME);
             if(track.durationMs()>=0)caps.add(Capability.SEEK);
             if(o.get("next").getAsBoolean())caps.add(Capability.NEXT);
@@ -97,7 +129,12 @@ public final class YoutubeMusicProvider implements MusicProvider {
             if(!closed)observer.accept(latest);
         }catch(Exception e){
             // Stop producing DevTools traffic after repeated failures; caller must reconnect explicitly.
-            if(++failures>=3){ScheduledFuture<?> p=polling;if(p!=null)p.cancel(false);}
+            failures++;
+            if(failures==1||failures==5)LOG.warn("Playback observation failed ({}): {}",failures,e.getClass().getSimpleName());
+            if(failures>=10&&System.nanoTime()-openedAt>45_000_000_000L){
+                LOG.warn("Playback observation stopped after repeated failures; select a track to reconnect");
+                ScheduledFuture<?> p=polling;if(p!=null)p.cancel(false);
+            }
         }
     }
     private static String limit(String s){return s.length()<=300?s:s.substring(0,300);}
@@ -130,7 +167,8 @@ public final class YoutubeMusicProvider implements MusicProvider {
                     case SELECT_QUEUE -> throw new IllegalStateException("queue unsupported");
                 };
                 Snapshot baseline=latest;
-                JsonElement accepted=eval("(async()=>{const v=document.querySelector('video');if(!v||document.querySelector('.ad-showing,.ad-interrupting'))return false;"+action+"})()");
+                if(c.type()==Capability.PAUSE)startConfirmed=true;
+                JsonElement accepted=browser.evaluate("(async()=>{const v=document.querySelector('video');if(!v||document.querySelector('.ad-showing,.ad-interrupting'))return false;"+action+"})()",true).toCompletableFuture().get(3,TimeUnit.SECONDS);
                 if(accepted==null||!accepted.isJsonPrimitive()||!accepted.getAsBoolean())throw new IllegalStateException("page rejected command");
                 awaiting=ticket;before=baseline;deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(6);
                 result.complete(null);

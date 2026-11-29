@@ -12,3 +12,7 @@
 4. Filtering, extension compatibility and authorized Spotify companion after security review.
 
 Independent implementation; no copied ARR code or third-party binaries in Git. MCEF security flags require review before sign-in. No fabricated results, unsupported provider controls, DRM bypass or claims of live testing.
+
+## Alpha.2.2 — live search feedback
+- User confirmed native search works in alpha.2.1; song selection did not play. Log confirms MCEF initialized, but prior code had no selection/playback diagnostics. Source review: custom mouse handler rejected SDL left-click 1 (expected obsolete GLFW 0). Fixed hit routing and logging. Explicit selected-track start attempts with observed media ID, ad-state guard, bounded retries and user gesture only for requested playback. No live confirmation yet.
+- Smaller centered translucent glossy panel, no full-screen tint. Native search, artwork and player retained. Small GUI scales may have fewer visible results; adjust GUI scale if needed. No adblock yet.

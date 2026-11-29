@@ -7,5 +7,6 @@ import com.google.gson.JsonElement;
 public interface BrowserTransport extends AutoCloseable {
     CompletionStage<Void> open(String url);
     CompletionStage<JsonElement> evaluate(String trustedScript);
+    default CompletionStage<JsonElement> evaluate(String trustedScript,boolean userGesture){return evaluate(trustedScript);}
     @Override void close();
 }

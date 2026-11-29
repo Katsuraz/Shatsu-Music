@@ -65,7 +65,8 @@ public final class McefTransport implements BrowserTransport {
         });
         return result;
     }
-    @Override public CompletionStage<JsonElement> evaluate(String script) {
+    @Override public CompletionStage<JsonElement> evaluate(String script) {return evaluate(script,false);}
+    @Override public CompletionStage<JsonElement> evaluate(String script,boolean userGesture) {
         CompletableFuture<JsonElement> result = new CompletableFuture<>();
         client.execute(() -> {
             try {
@@ -80,6 +81,7 @@ public final class McefTransport implements BrowserTransport {
                 params.addProperty("expression","(()=>{if(window!==window.top||location.origin!=='https://music.youtube.com')return null;return ("+script+");})()");
                 params.addProperty("returnByValue",true);
                 params.addProperty("awaitPromise",true);
+                if(userGesture)params.addProperty("userGesture",true);
                 CompletionStage<?> response = (CompletionStage<?>) invoke(api("org.cef.browser.CefDevToolsClient"),dev,
                     "executeDevToolsMethod",new Class<?>[]{String.class,String.class},"Runtime.evaluate",params.toString());
                 response.whenComplete((value,error) -> {
