@@ -18,6 +18,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.2'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test player response filter
+        run: node src/test/js/player-filter.test.cjs
       - name: Build
         run: gradle --no-daemon clean build
       - uses: actions/upload-artifact@v4

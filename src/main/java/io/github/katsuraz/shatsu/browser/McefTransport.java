@@ -111,15 +111,43 @@ public final class McefTransport implements BrowserTransport {
                                 invoke(d,dev,"addEventListener",new Class<?>[]{listenerType},listener);
                                 eventClient=dev;eventListener=listener;
                             }catch(Exception | LinkageError diagnosticError){LOG.warn("Filter diagnostics listener unavailable");}
-                            protection.update(filterToken,AdProtection.State.ACTIVE);
-                            invoke(api("org.cef.browser.CefBrowser"),cef,"loadURL",new Class<?>[]{String.class},url);
-                            LOG.info("Shatsu network filter accepted by Chromium; actual ad removal unverified");
-                            result.complete(null);
+                            installPlayerFilter(instance,a,url,result,cef,dev,d);
                         }catch(Exception | LinkageError navigationError){fallback(instance,a,url,result);}
                     }));
                 }catch(Exception | LinkageError failure){fallback(instance,a,url,result);}
             }));
         }catch(Exception | LinkageError e){retryFilter(instance,a,url,result,deadline);}
+    }
+    private void installPlayerFilter(Object instance,Class<?> a,String url,CompletableFuture<Void> result,Object cef,Object dev,Class<?> d){
+        try(var resource=McefTransport.class.getResourceAsStream("/assets/shatsu_music/browser/player-filter.js")){
+            if(resource==null)throw new IllegalStateException("missing player filter");
+            String source=new String(resource.readNBytes(65537),java.nio.charset.StandardCharsets.UTF_8);
+            if(source.length()>65536)throw new IllegalStateException("oversized player filter");
+            JsonObject params=new JsonObject();params.addProperty("source",source);
+            @SuppressWarnings("unchecked")
+            CompletableFuture<String> installed=(CompletableFuture<String>)invoke(d,dev,"executeDevToolsMethod",
+                new Class<?>[]{String.class,String.class},"Page.addScriptToEvaluateOnNewDocument",params.toString());
+            installed.orTimeout(3,TimeUnit.SECONDS).whenComplete((raw,error)->client.execute(()->{
+                if(closed){result.completeExceptionally(new IllegalStateException("closed"));return;}
+                boolean registered=false;
+                if(error==null)try{
+                    String id=JsonParser.parseString(raw).getAsJsonObject().get("identifier").getAsString();
+                    registered=!id.isBlank();
+                }catch(RuntimeException ignored){}
+                if(!registered){
+                    // A timed-out injection might complete later; discard this browser to avoid ambiguous state.
+                    LOG.warn("Shatsu document-start filter registration failed; use unfiltered recovery");
+                    fallback(instance,a,url,result);return;
+                }
+                protection.scriptRegistered(filterToken,true);
+                try{
+                    protection.update(filterToken,AdProtection.State.ACTIVE);
+                    invoke(api("org.cef.browser.CefBrowser"),cef,"loadURL",new Class<?>[]{String.class},url);
+                    LOG.info("Shatsu network rules and document-start filter registered; awaiting page runtime evidence");
+                    result.complete(null);
+                }catch(Exception|LinkageError e){fallback(instance,a,url,result);}
+            }));
+        }catch(Exception|LinkageError e){fallback(instance,a,url,result);}
     }
     private void retryFilter(Object instance,Class<?> a,String url,CompletableFuture<Void> result,long deadline){
         CompletableFuture.delayedExecutor(400,TimeUnit.MILLISECONDS).execute(()->client.execute(()->installFilter(instance,a,url,result,deadline)));
@@ -133,6 +161,7 @@ public final class McefTransport implements BrowserTransport {
     }
     private synchronized void fallback(Object instance,Class<?> a,String url,CompletableFuture<Void> result){
         if(closed){result.completeExceptionally(new IllegalStateException("closed"));return;}
+        protection.scriptRegistered(filterToken,false);
         protection.update(filterToken,AdProtection.State.UNAVAILABLE);
         LOG.warn("Shatsu network filter unavailable; restarting playback browser without filtering");
         removeListener();dispose(browser);browser=null;
@@ -155,7 +184,10 @@ public final class McefTransport implements BrowserTransport {
                 if (dev == null) throw new IllegalStateException("DevTools not ready");
                 // Wrap even fixed scripts: execution is denied outside the trusted top-level page.
                 JsonObject params = new JsonObject();
-                params.addProperty("expression","(()=>{if(window!==window.top||location.origin!=='https://music.youtube.com')return null;return ("+script+");})()");
+                boolean report=protection!=null&&protection.view().scriptRegistered();
+                String expression="(()=>{if(window!==window.top||location.origin!=='https://music.youtube.com')return null;return ("+script+");})()";
+                if(report)expression="(async()=>{if(window!==window.top||location.origin!=='https://music.youtube.com')return {payload:null,filter:null};const payload=await ("+script+");return {payload:payload??null,filter:window.__shatsuPlayerFilter??null};})()";
+                params.addProperty("expression",expression);
                 params.addProperty("returnByValue",true);
                 params.addProperty("awaitPromise",true);
                 if(userGesture)params.addProperty("userGesture",true);
@@ -169,7 +201,18 @@ public final class McefTransport implements BrowserTransport {
                         JsonObject envelope = JsonParser.parseString(json).getAsJsonObject();
                         if (envelope.has("exceptionDetails")) throw new IllegalStateException("page evaluation failed");
                         JsonObject remote = envelope.getAsJsonObject("result");
-                        result.complete(remote != null && remote.has("value") ? remote.get("value") : JsonNull.INSTANCE);
+                        JsonElement payload=remote != null && remote.has("value") ? remote.get("value") : JsonNull.INSTANCE;
+                        if(report&&payload.isJsonObject()){
+                            JsonObject packet=payload.getAsJsonObject();
+                            boolean wasRunning=protection.view().scriptRunning();
+                            long previous=protection.view().removedFields();
+                            protection.observeScript(filterToken,packet.get("filter"));
+                            var status=protection.view();
+                            if(status.scriptRunning()&&!wasRunning)LOG.info("Shatsu document-start filter verified executing in playback page");
+                            if(status.removedFields()>previous)LOG.info("Shatsu player-response ad fields removed in current document: {}",status.removedFields());
+                            payload=packet.has("payload")?packet.get("payload"):JsonNull.INSTANCE;
+                        }
+                        result.complete(payload);
                     } catch (RuntimeException e) { result.completeExceptionally(new IllegalStateException("invalid DevTools response",e)); }
                 });
             } catch (Exception | LinkageError e) { result.completeExceptionally(new IllegalStateException("browser evaluation unavailable",e)); }
