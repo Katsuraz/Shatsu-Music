@@ -10,7 +10,7 @@ public final class PlayerLayout {
     public record Controls(Rect previous,Rect play,Rect next,Rect shuffle,Rect repeat){}
     public static Controls controls(int left,int right,int y){
         int cx=(left+right)/2,half=Math.min(74,Math.max(24,(right-left-28)/3)),primary=Math.min(29,Math.max(13,half/2-3));
-        return new Controls(new Rect(cx-half,y,cx-primary-4,y+23),new Rect(cx-primary,y,cx+primary,y+23),new Rect(cx+primary+4,y,cx+half,y+23),new Rect(left+12,y,cx-half-5,y+23),new Rect(cx+half+5,y,right-12,y+23));
+        return new Controls(new Rect(cx-half,y,cx-primary-4,y+21),new Rect(cx-primary,y,cx+primary,y+21),new Rect(cx+primary+4,y,cx+half,y+21),new Rect(left+12,y,cx-half-5,y+21),new Rect(cx+half+5,y,right-12,y+21));
     }
     public static boolean secondaryDock(int panelHeight,boolean secondary){return secondary&&panelHeight>=242;}
     public static int bodyBottom(int panelBottom,int top,boolean secondary){return panelBottom-(secondaryDock(panelBottom-top,secondary)?46:0);}

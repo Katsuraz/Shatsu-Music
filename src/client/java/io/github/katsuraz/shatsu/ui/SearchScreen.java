@@ -560,6 +560,7 @@ public final class SearchScreen extends Screen {
         queueScroll.animate(upcoming.size(),slots,scrollDt);int start=queueScroll.visualFirst();queuePixel=queueScroll.pixelOffset(30);
         int end=Math.min(upcoming.size(),start+slots+(queuePixel>0?1:0));
         renderedQueue=List.copyOf(upcoming.subList(start,end));
+        if(queueDrag<0){var visibleIds=renderedQueue.stream().map(e->e.track().id()).collect(java.util.stream.Collectors.toSet());queueOffsets.keySet().retainAll(visibleIds);}
         g.text(font,local.active()?trim("PLAYLIST • "+local.name(),right-left-110):"UP NEXT",left+14,top+36,0xffe5cbff,true);
         String count=upcoming.size()+" tracks";g.text(font,count,right-13-font.width(count),top+36,0xffb9a4ce,false);
         if(s!=null&&s.track()!=null)g.text(font,trim("Now: "+s.track().title(),right-left-28),left+14,top+49,0xffc5b2d8,false);
@@ -976,8 +977,8 @@ public final class SearchScreen extends Screen {
         var ctl=controls();
         if(ctl.shuffle().width()>=19&&ctl.shuffle().contains(x,y)){if(sequence.adopt(snap))sequence.toggleShuffle();return true;}
         if(ctl.repeat().width()>=19&&ctl.repeat().contains(x,y)){if(sequence.adopt(snap))sequence.cycleRepeat();return true;}
-        if(ctl.previous().contains(x,y)){trackMove(false);return true;}
-        if(ctl.next().contains(x,y)){trackMove(true);return true;}
+        if(ctl.previous().width()>=19&&ctl.previous().contains(x,y)){trackMove(false);return true;}
+        if(ctl.next().width()>=19&&ctl.next().contains(x,y)){trackMove(true);return true;}
         if(ctl.play().contains(x,y)){playPause();return true;}
         if(snap==null||snap.track()==null)return false;
         int contentTop=top+33,avail=seekY()-contentTop;
