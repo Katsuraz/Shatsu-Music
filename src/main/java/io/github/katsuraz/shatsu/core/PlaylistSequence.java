@@ -29,7 +29,7 @@ public final class PlaylistSequence {
     public View view(){return new View(name,order,index,active,shuffle,repeat,status);}
     public void cancel(){active=false;confirmed=false;finishing=false;opening=null;order=List.of();original=List.of();index=-1;status="";}
     public void start(String name,List<Track> tracks,int first){
-        if(first<0||first>=tracks.size()||tracks.size()>200)return;
+        if(first<0||first>=tracks.size()||tracks.size()>200||tracks.stream().anyMatch(t->!valid(t))||tracks.stream().map(Track::id).distinct().count()!=tracks.size())return;
         cancel();this.name=name;original=List.copyOf(tracks);order=original;index=first;active=true;
         if(shuffle)reorder();open(index);
     }
@@ -43,6 +43,42 @@ public final class PlaylistSequence {
     }
     public void toggleShuffle(){shuffle=!shuffle;reorder();}
     public void cycleRepeat(){repeat=Repeat.values()[(repeat.ordinal()+1)%Repeat.values().length];}
+    private static boolean valid(Track t){return t!=null&&"youtube_music".equals(t.providerId())&&t.id().matches("[A-Za-z0-9_-]{11}")&&!t.title().isBlank();}
+    /** Adopt confirmed current playback and its observed upcoming rows without navigating. */
+    public boolean adopt(Snapshot s){
+        if(active)return !finishing;
+        if(s==null||!valid(s.track())||s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED&&s.status()!=Status.BUFFERING)return false;
+        var list=new ArrayList<Track>();list.add(s.track());Set<String> seen=new HashSet<>();seen.add(s.track().id());
+        boolean after=false;
+        for(var row:s.queue()){
+            if(!after){after=row.queueEntryId().equals(s.currentQueueEntryId());continue;}
+            Track t=row.track();if(valid(t)&&seen.add(t.id())&&list.size()<199)list.add(t);
+        }
+        original=List.copyOf(list);order=original;name="Local queue";index=0;active=true;confirmed=true;finishing=false;opening=null;
+        generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();status="Local queue";
+        if(shuffle)reorder();
+        return true;
+    }
+    public boolean enqueue(Track t,boolean next){
+        if(!valid(t))return false;
+        if(!active&&!adopt(observe.get())){start("Local queue",List.of(t),0);return active;}
+        if(finishing||order.size()>=200||order.stream().anyMatch(x->x.id().equals(t.id())))return false;
+        var list=new ArrayList<>(order);list.add(next?index+1:list.size(),t);order=List.copyOf(list);
+        var base=new ArrayList<>(original);
+        int at=base.indexOf(order.get(index));base.add(next&&at>=0?at+1:base.size(),t);original=List.copyOf(base);
+        status=next?"Added to play next":"Added to queue";return true;
+    }
+    public boolean remove(int target){
+        if(!active||finishing||target<=index||target>=order.size())return false;
+        var list=new ArrayList<>(order);Track t=list.remove(target);order=List.copyOf(list);
+        original=original.stream().filter(x->!x.id().equals(t.id())).toList();return true;
+    }
+    public boolean move(int from,int to){
+        if(!active||finishing||from<=index||to<=index||from>=order.size()||to>=order.size()||from==to)return false;
+        var list=new ArrayList<>(order);Track t=list.remove(from);list.add(to,t);order=List.copyOf(list);
+        // Manual order becomes the new baseline, so subsequent shuffle toggles preserve it.
+        original=order;return true;
+    }
     public boolean canNext(){return active&&!finishing&&(index+1<order.size()||repeat==Repeat.ALL);}
     public boolean canPrevious(){return active&&!finishing&&(index>0||repeat==Repeat.ALL);}
     public boolean next(){if(!canNext())return false;advance(false);return true;}
@@ -84,7 +120,7 @@ public final class PlaylistSequence {
         if(s.generation()!=generation){active=false;status="Playlist interrupted";return;}
         if(s.sequence()<=sequence)return;sequence=s.sequence();
         if(!expected.equals(s.track().id())){
-            if(duration>0&&position>=Math.max(0,duration-5000))advance(true);
+            if(duration>0&&position>=Math.max(duration/2,duration-3500))advance(true);
             else{active=false;status="Provider changed track";}
             return;
         }

@@ -16,7 +16,16 @@ public final class PlaylistSequenceSelfTest {
         snapshot.set(s(2,1,b,Status.PLAYING,9500));q.tick();q.cycleRepeat();
         snapshot.set(s(2,2,b,Status.ENDED,10000));q.tick();if(!selected.getLast().equals(a))throw new AssertionError("repeat all");
         q.cancel();q.tick();if(q.view().active())throw new AssertionError("cancel");
-        System.out.println("Shatsu playlist sequence self-test passed");
+        Track c=new Track("youtube_music","ccccccccccc","C","Artist",10000),d=new Track("youtube_music","ddddddddddd","D","Artist",10000);
+        snapshot.set(new Snapshot(4,1,a,"1",Status.PLAYING,1000,50,1,List.of(new QueueEntry("a",a),new QueueEntry("b",b)),"a",Set.of(),0));
+        int before=selected.size();
+        if(!q.enqueue(c,true)||!q.view().order().equals(List.of(a,c,b))||selected.size()!=before)throw new AssertionError("adopt and play next");
+        if(!q.enqueue(d,false)||q.enqueue(c,false)||!q.move(3,1)||!q.view().order().equals(List.of(a,d,c,b)))throw new AssertionError("append and drag");
+        if(q.remove(0)||!q.remove(2)||!q.view().order().equals(List.of(a,d,b)))throw new AssertionError("remove");
+        q.cancel();
+        var timer=new SleepTimer(clock::get);timer.cycle();if(!timer.label().equals("Sleep 15:00"))throw new AssertionError("timer");
+        clock.addAndGet(60_000_000_000L);if(!timer.label().equals("Sleep 14:00"))throw new AssertionError("countdown");
+        System.out.println("Shatsu playlist sequence and queue self-test passed");
     }
     static Snapshot s(long g,long seq,Track t,Status status,long pos){return new Snapshot(g,seq,t,"1",status,pos,50,0,List.of(),"",Set.of(),0);}
 }
