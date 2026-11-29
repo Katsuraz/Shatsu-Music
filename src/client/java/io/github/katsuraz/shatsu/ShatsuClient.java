@@ -28,6 +28,9 @@ public final class ShatsuClient implements ClientModInitializer {
         KeyMapping playPause=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.play_pause",InputConstants.Type.KEYBOARD,67,category));
         KeyMapping nextTrack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.next_track",InputConstants.Type.KEYBOARD,69,category));
         KeyMapping previousTrack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.previous_track",InputConstants.Type.KEYBOARD,0,category));
+        KeyMapping shuffle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.shuffle",InputConstants.Type.KEYBOARD,0,category));
+        KeyMapping repeat=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.repeat",InputConstants.Type.KEYBOARD,0,category));
+        KeyMapping autoplay=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.autoplay",InputConstants.Type.KEYBOARD,0,category));
         ProviderSession playback=new ProviderSession();
         io.github.katsuraz.shatsu.api.NowPlaying.bind(playback);
         var lyricDisplay=new io.github.katsuraz.shatsu.lyrics.LyricDisplay();
@@ -53,7 +56,11 @@ public final class ShatsuClient implements ClientModInitializer {
             sleep.tick(playback,sequence);sequence.applySelectionModes();sequence.tick();var snapshot=playback.view().snapshot();queueMemory.observe(sequence,snapshot,System.nanoTime());library.observe(snapshot);lyrics.observe(snapshot);stats.observe(snapshot,System.nanoTime());stats.tickResume(playback,System.nanoTime());
             if(game.gui.screen() instanceof io.github.katsuraz.shatsu.ui.BrowserWindow){
                 // Do not let rebound music hotkeys consume browser typing or change screens.
-                while(miniToggle.consumeClick()){}while(playPause.consumeClick()){}while(nextTrack.consumeClick()){}while(previousTrack.consumeClick()){}while(open.consumeClick()){}
+                if(game.gui.screen() instanceof SearchScreen screen&&screen.typingMusicText()){while(shuffle.consumeClick()){}while(repeat.consumeClick()){}while(autoplay.consumeClick()){}}
+            while(shuffle.consumeClick()){if(snapshot==null||snapshot.track()==null||sequence.adopt(snapshot))sequence.toggleShuffle();}
+            while(repeat.consumeClick()){if(snapshot==null||snapshot.track()==null||sequence.adopt(snapshot))sequence.cycleRepeat();}
+            while(autoplay.consumeClick()){sequence.toggleAutoplay();}
+            while(miniToggle.consumeClick()){}while(playPause.consumeClick()){}while(nextTrack.consumeClick()){}while(previousTrack.consumeClick()){}while(open.consumeClick()){}while(shuffle.consumeClick()){}while(repeat.consumeClick()){}while(autoplay.consumeClick()){}
             }
             while(miniToggle.consumeClick())lyricDisplay.toggleMiniPlayer();
             while(playPause.consumeClick()){if(snapshot!=null)playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(snapshot.status()==io.github.katsuraz.shatsu.core.PlaybackModel.Status.PLAYING?io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PAUSE:io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PLAY));}

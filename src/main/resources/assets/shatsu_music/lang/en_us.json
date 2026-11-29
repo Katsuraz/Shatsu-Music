@@ -4,5 +4,8 @@
   "key.shatsu_music.mini_player": "Toggle Shatsu Mini Player",
   "key.shatsu_music.play_pause": "Shatsu Play / Pause",
   "key.shatsu_music.next_track": "Shatsu Next Track",
-  "key.shatsu_music.previous_track": "Shatsu Previous Track"
+  "key.shatsu_music.previous_track": "Shatsu Previous Track",
+  "key.shatsu_music.shuffle": "Shatsu Toggle Shuffle",
+  "key.shatsu_music.repeat": "Shatsu Cycle Repeat",
+  "key.shatsu_music.autoplay": "Shatsu Toggle Autoplay"
 }
