@@ -198,7 +198,9 @@ public final class McefTransport implements BrowserTransport {
         return result;
     }
     @Override public CompletionStage<JsonElement> evaluate(String script) {return evaluate(script,false);}
-    @Override public CompletionStage<JsonElement> evaluate(String script,boolean userGesture) {
+    @Override public CompletionStage<JsonElement> evaluate(String script,boolean userGesture) {return evaluateInternal(script,userGesture,true);}
+    @Override public CompletionStage<JsonElement> evaluateAudio(String script){return evaluateInternal(script,false,false);}
+    private CompletionStage<JsonElement> evaluateInternal(String script,boolean userGesture,boolean reportFilter) {
         CompletableFuture<JsonElement> result = new CompletableFuture<>();
         client.execute(() -> {
             try {
@@ -210,7 +212,7 @@ public final class McefTransport implements BrowserTransport {
                 if (dev == null) throw new IllegalStateException("DevTools not ready");
                 // Wrap even fixed scripts: execution is denied outside the trusted top-level page.
                 JsonObject params = new JsonObject();
-                boolean report=protection!=null&&protection.view().scriptRegistered();
+                boolean report=reportFilter&&protection!=null&&protection.view().scriptRegistered();
                 boolean repair=report&&!protection.view().scriptRunning()&&!filterSource.isBlank()&&
                     (lastLiveInjection==0||System.nanoTime()-lastLiveInjection>=2_000_000_000L);
                 if(repair)lastLiveInjection=System.nanoTime();

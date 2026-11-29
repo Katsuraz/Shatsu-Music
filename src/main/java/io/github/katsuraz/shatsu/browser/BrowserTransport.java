@@ -10,5 +10,7 @@ public interface BrowserTransport extends AutoCloseable {
     default CompletionStage<Void> navigate(String url){return java.util.concurrent.CompletableFuture.failedFuture(new UnsupportedOperationException("navigation unavailable"));}
     CompletionStage<JsonElement> evaluate(String trustedScript);
     default CompletionStage<JsonElement> evaluate(String trustedScript,boolean userGesture){return evaluate(trustedScript);}
+    /** Independent, read-back audio control channel; no filter recovery or metadata polling. */
+    default CompletionStage<JsonElement> evaluateAudio(String trustedScript){return evaluate(trustedScript);}
     @Override void close();
 }

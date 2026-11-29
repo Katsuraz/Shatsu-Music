@@ -35,6 +35,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
         """;
     private final BrowserTransport browser;
     private final io.github.katsuraz.shatsu.audio.AcousticProfile acoustics;
+    private final io.github.katsuraz.shatsu.audio.AcousticUpdates audioUpdates;
     private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r,"Shatsu YouTube provider"); t.setDaemon(true); return t;
     });
@@ -63,7 +64,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
     public YoutubeMusicProvider(BrowserTransport browser,String videoId){this(browser,videoId,new io.github.katsuraz.shatsu.audio.AcousticProfile());}
     public YoutubeMusicProvider(BrowserTransport browser,String videoId,io.github.katsuraz.shatsu.audio.AcousticProfile acoustics) {
         this.acoustics=Objects.requireNonNull(acoustics);
-        this.browser=Objects.requireNonNull(browser);
+        this.browser=Objects.requireNonNull(browser);this.audioUpdates=new io.github.katsuraz.shatsu.audio.AcousticUpdates(browser,acoustics);
         if (videoId != null && !videoId.matches("[A-Za-z0-9_-]{11}")) throw new IllegalArgumentException("invalid video id");
         requestedId=videoId;
         url = videoId == null ? "https://music.youtube.com/" : "https://music.youtube.com/watch?v="+videoId;
@@ -78,7 +79,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
                 if(closed||e!=null){ready.completeExceptionally(new IllegalStateException("browser initialization failed"));return;}
                 openedAt=System.nanoTime();
                 LOG.info("Playback browser created for requested track {}",requestedId);
-                polling=worker.scheduleWithFixedDelay(this::poll,0,900,TimeUnit.MILLISECONDS);
+                polling=worker.scheduleWithFixedDelay(this::poll,0,900,TimeUnit.MILLISECONDS);audioUpdates.start();
                 // Initialization is not a playback confirmation; first observation establishes media readiness.
                 ready.complete(null);
             }
@@ -91,7 +92,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
     }
     @Override public synchronized CompletionStage<Void> selectTrack(String trackId,long generation,Consumer<Snapshot> observer){
         if(!canSelectTrack(trackId)||generation<=0)return CompletableFuture.failedFuture(new IllegalStateException("reuse unavailable"));
-        reuseQueued=true;reusable=false;
+        reuseQueued=true;reusable=false;audioUpdates.suspend();
         CompletableFuture<Void> ready=new CompletableFuture<>();
         try{worker.execute(()->{
             try{
@@ -104,7 +105,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
                 openedAt=System.nanoTime();
                 browser.navigate("https://music.youtube.com/watch?v="+trackId).toCompletableFuture().get(5,TimeUnit.SECONDS);
                 LOG.info("Requested new track in retained playback browser {}",trackId);
-                reuseQueued=false;ready.complete(null);
+                reuseQueued=false;audioUpdates.resume();ready.complete(null);
             }catch(Exception e){reusable=false;reuseQueued=false;ready.completeExceptionally(new IllegalStateException("track navigation failed",e));}
         });}catch(RejectedExecutionException e){reuseQueued=false;ready.completeExceptionally(e);}
         return ready;
@@ -116,8 +117,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
         if(closed)return;
         if(awaiting!=null && System.nanoTime()-deadline>=0){LOG.warn("Shatsu command {} not confirmed",awaiting.command().type());awaiting=null;before=null;}
         try{
-            String observation=OBSERVE.replace("const p=player,v=media;", "const p=player,v=media;"+io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(acoustics)).replace("return {queue:q?","return {acousticStatus,queue:q?");
-            JsonElement value=eval(observation);
+            JsonElement value=eval(OBSERVE);
             failures=0;
             if(closed)return;
             if(value==null||value.isJsonNull()){
@@ -127,7 +127,6 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
                 return;
             }
             JsonObject o=value.getAsJsonObject();
-            if(o.has("acousticStatus"))acoustics.status(o.get("acousticStatus").getAsString());
             String id=o.get("id").getAsString();
             if(!id.matches("[A-Za-z0-9_-]{11}"))return;
             if(awaitingSelectedDocument){
@@ -227,5 +226,5 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
         });}catch(RejectedExecutionException e){result.completeExceptionally(e);}
         return result;
     }
-    @Override public synchronized void close(){closed=true;reusable=false;worker.shutdownNow();browser.close();}
+    @Override public synchronized void close(){closed=true;reusable=false;audioUpdates.close();worker.shutdownNow();browser.close();}
 }

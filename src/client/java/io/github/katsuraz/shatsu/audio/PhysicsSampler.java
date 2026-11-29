@@ -13,7 +13,9 @@ public final class PhysicsSampler {
     private Object enabled;
     private Method[] gains;
     private Field gain;
-    private long next;
+    private long next,lastProbe;
+    private AcousticProfile.Environment previousEnvironment;
+    private AcousticProfile.Preset previousPreset;
     private boolean failed;
     private String previous="";
     public static boolean owns(int id){return id==PROBE&&OUT.get()!=null;}
@@ -21,7 +23,10 @@ public final class PhysicsSampler {
     public void update(Minecraft mc,AcousticProfile profile,boolean playing){
         if(profile.preset()==AcousticProfile.Preset.OFF||!playing||mc.player==null||mc.level==null){profile.clearPhysics("Waiting for playback/world");next=0;return;}
         if(!PhysicsMixinGate.compatible()){profile.clearPhysics("Requires SPR 1.5.4+26.3 (no old Kangetsu Lyrics)");return;}
-        long now=System.nanoTime();if(failed||now<next)return;
+        long now=System.nanoTime();
+        boolean changed=previousEnvironment!=profile.environment()||previousPreset!=profile.preset();
+        if(failed||now<next&&!(changed&&now-lastProbe>=200_000_000L))return;
+        lastProbe=now;previousEnvironment=profile.environment();previousPreset=profile.preset();
         next=now+400_000_000L;
         try{
             if(evaluator==null){
@@ -46,6 +51,6 @@ public final class PhysicsSampler {
             if(!previous.equals("live")){LOG.info("Shatsu Sound Physics probe live; coefficients captured");previous="live";}
         }catch(ReflectiveOperationException|RuntimeException|LinkageError e){
             failed=true;profile.clearPhysics("Sound Physics bridge unavailable");LOG.warn("Shatsu Sound Physics probe unavailable",e);
-        }finally{next=System.nanoTime()+Math.max(400_000_000L,Math.min(2_000_000_000L,(System.nanoTime()-now)*45));}
+        }finally{next=System.nanoTime()+Math.max(400_000_000L,Math.min(1_500_000_000L,(System.nanoTime()-now)*45));}
     }
 }

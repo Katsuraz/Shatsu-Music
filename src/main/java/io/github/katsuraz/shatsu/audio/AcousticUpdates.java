@@ -1,0 +1,38 @@
+package io.github.katsuraz.shatsu.audio;
+
+import io.github.katsuraz.shatsu.browser.BrowserTransport;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** 200ms audio-only updates, independent of expensive metadata/queue observations. */
+public final class AcousticUpdates implements AutoCloseable {
+    private final BrowserTransport browser;
+    private final AcousticProfile profile;
+    private final ScheduledExecutorService clock=Executors.newSingleThreadScheduledExecutor(r->{Thread t=new Thread(r,"Shatsu acoustics");t.setDaemon(true);return t;});
+    private final AtomicBoolean inFlight=new AtomicBoolean();
+    private volatile boolean closed,suspended=true,cleanup;
+    private volatile long epoch;
+    public AcousticUpdates(BrowserTransport browser,AcousticProfile profile){this.browser=browser;this.profile=profile;}
+    public void start(){suspended=false;clock.scheduleWithFixedDelay(this::pulse,0,200,TimeUnit.MILLISECONDS);}
+    public void suspend(){suspended=true;epoch++;}
+    public void resume(){epoch++;suspended=false;}
+    private void pulse(){
+        if(closed||suspended)return;
+        boolean enabled=profile.preset()!=AcousticProfile.Preset.OFF&&profile.physics()!=null;
+        if(!enabled&&!cleanup)return;
+        if(!inFlight.compareAndSet(false,true))return;
+        long token=epoch;
+        try{
+            browser.evaluateAudio(BrowserAcoustics.expression(profile)).whenComplete((value,error)->{
+                try{
+                    if(closed||suspended||token!=epoch)return;
+                    if(error==null&&value!=null&&value.isJsonPrimitive()){
+                        String status=value.getAsString();profile.status(status);
+                        cleanup=enabled||!"off".equals(status);
+                    }else if(enabled)cleanup=true;
+                }finally{inFlight.set(false);}
+            });
+        }catch(RuntimeException e){inFlight.set(false);}
+    }
+    @Override public void close(){closed=true;suspend();clock.shutdownNow();}
+}
