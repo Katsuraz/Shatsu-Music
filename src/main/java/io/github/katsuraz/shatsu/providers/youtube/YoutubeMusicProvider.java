@@ -37,7 +37,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
     });
     private final String url;
     private String requestedId;
-    private volatile boolean reusable;
+    private volatile boolean reusable,reuseQueued;
     private boolean awaitingSelectedDocument;
     private volatile String observedPlayingId="";
     private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("Shatsu");
@@ -79,26 +79,26 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
         return ready;
     }
     @Override public boolean canSelectTrack(String trackId){
-        return !closed&&reusable&&trackId!=null&&trackId.matches("[A-Za-z0-9_-]{11}")&&
+        return !closed&&reusable&&!reuseQueued&&trackId!=null&&trackId.matches("[A-Za-z0-9_-]{11}")&&
             !trackId.equals(observedPlayingId)&&browser.canNavigate();
     }
     @Override public synchronized CompletionStage<Void> selectTrack(String trackId,long generation,Consumer<Snapshot> observer){
         if(!canSelectTrack(trackId)||generation<=0)return CompletableFuture.failedFuture(new IllegalStateException("reuse unavailable"));
-        reusable=false;
+        reuseQueued=true;reusable=false;
         CompletableFuture<Void> ready=new CompletableFuture<>();
         try{worker.execute(()->{
             try{
                 if(closed)throw new IllegalStateException("closed");
-                this.generation=generation;this.observer=Objects.requireNonNull(observer);
+                reusable=false;this.generation=generation;this.observer=Objects.requireNonNull(observer);
                 requestedId=trackId;awaitingSelectedDocument=true;latest=null;awaiting=null;before=null;
                 previousId="";observedPlayingId="";sequence=0;occurrence=0;startAttempts=0;
                 startConfirmed=false;reportedTimeout=false;failures=0;lastStartAttempt=0;
                 openedAt=System.nanoTime();
                 browser.navigate("https://music.youtube.com/watch?v="+trackId).toCompletableFuture().get(5,TimeUnit.SECONDS);
                 LOG.info("Requested new track in retained playback browser {}",trackId);
-                ready.complete(null);
-            }catch(Exception e){ready.completeExceptionally(new IllegalStateException("track navigation failed",e));}
-        });}catch(RejectedExecutionException e){ready.completeExceptionally(e);}
+                reuseQueued=false;ready.complete(null);
+            }catch(Exception e){reusable=false;reuseQueued=false;ready.completeExceptionally(new IllegalStateException("track navigation failed",e));}
+        });}catch(RejectedExecutionException e){reuseQueued=false;ready.completeExceptionally(e);}
         return ready;
     }
     private JsonElement eval(String script) throws Exception {
