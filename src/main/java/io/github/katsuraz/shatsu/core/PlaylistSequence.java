@@ -8,6 +8,22 @@ import static io.github.katsuraz.shatsu.core.PlaybackModel.*;
 public final class PlaylistSequence {
     public enum Repeat { OFF, ALL, ONE }
     public record View(String name,List<Track> order,int index,boolean active,boolean shuffle,Repeat repeat,String status){}
+    public record Saved(String name,List<Track> order,int index,boolean shuffle,Repeat repeat,long position){
+        public Saved{order=List.copyOf(order);}
+        public static boolean valid(Saved s){
+            return s!=null&&s.name()!=null&&s.name().length()<=300&&s.order()!=null&&s.order().size()<=200&&s.repeat()!=null&&s.position()>=0&&s.position()<=86400000&&
+                (s.order().isEmpty()?s.index()==-1:s.index()>=0&&s.index()<s.order().size())&&
+                s.order().stream().allMatch(t->PlaylistSequence.valid(t)&&t.title().length()<=300&&t.artist().length()<=300&&t.artworkUrl().length()<=2048)&&
+                s.order().stream().map(Track::id).distinct().count()==s.order().size();
+        }
+    }
+    public Saved saved(){
+        return new Saved(name,order,index,shuffle,repeat,Math.max(0,Math.min(86400000,position)));
+    }
+    public boolean restore(Saved s){
+        if(!Saved.valid(s)||s.order().isEmpty())return false;
+        cancel();name=s.name();order=s.order();original=order;shuffle=s.shuffle();repeat=s.repeat();active=true;open(s.index());return true;
+    }
     private final Supplier<Snapshot> observe;
     private final Function<Track,CompletionStage<Void>> select;
     private final Runnable pause;
@@ -19,6 +35,7 @@ public final class PlaylistSequence {
     private boolean active,shuffle,confirmed,finishing;
     private Repeat repeat=Repeat.OFF;
     private long request,deadline,generation=-1,sequence=-1,position,duration;
+    private boolean retried;
     private CompletableFuture<Void> opening;
     public PlaylistSequence(ProviderSession session,Function<Track,CompletionStage<Void>> select){
         this(()->session.view().snapshot(),select,()->session.command(Command.simple(Capability.PAUSE)),System::nanoTime,new Random());
@@ -84,7 +101,8 @@ public final class PlaylistSequence {
     public boolean next(){if(!canNext())return false;advance(false);return true;}
     public boolean previous(){if(!canPrevious())return false;open(index>0?index-1:order.size()-1);return true;}
     public boolean jump(int target){if(!active||finishing||target<0||target>=order.size())return false;open(target);return true;}
-    private void open(int target){
+    private void open(int target){retried=false;openAttempt(target);}
+    private void openAttempt(int target){
         index=target;confirmed=false;finishing=false;generation=-1;sequence=-1;position=0;duration=-1;
         deadline=clock.getAsLong()+45_000_000_000L;status="Opening "+order.get(index).title();request++;
         try{opening=select.apply(order.get(index)).toCompletableFuture();}
@@ -109,11 +127,13 @@ public final class PlaylistSequence {
             if(s!=null&&s.status()==Status.PAUSED||now>=deadline){active=false;finishing=false;}
             return;
         }
-        if(opening!=null&&opening.isCompletedExceptionally()||!confirmed&&now>=deadline){active=false;status="Track unavailable";return;}
+        if(opening!=null&&opening.isCompletedExceptionally()||!confirmed&&now>=deadline){
+            if(!retried){retried=true;openAttempt(index);status="Retrying track";}else{active=false;status="Track unavailable";}return;
+        }
         if(s==null||s.track()==null)return;
         String expected=order.get(index).id();
         if(!confirmed){
-            if(expected.equals(s.track().id())&&s.status()==Status.PLAYING){
+            if(expected.equals(s.track().id())&&s.status()==Status.PLAYING&&(opening==null||opening.isDone()&&!opening.isCompletedExceptionally())){
                 confirmed=true;generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();status="Playlist playing";
             }return;
         }
@@ -126,6 +146,6 @@ public final class PlaylistSequence {
         }
         position=s.positionMs();duration=s.track().durationMs();
         if(s.status()==Status.ENDED)advance(true);
-        else if(s.status()==Status.ERROR){active=false;status="Playback error";}
+        else if(s.status()==Status.ERROR){if(!retried){retried=true;openAttempt(index);status="Retrying track";}else{active=false;status="Playback error";}}
     }
 }

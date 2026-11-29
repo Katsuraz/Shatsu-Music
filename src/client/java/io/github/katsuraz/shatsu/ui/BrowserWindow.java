@@ -13,7 +13,7 @@ final class BrowserWindow extends Screen {
     private final Screen parent;
     private final Consumer<String> play;
     private Object browser,cef;
-    private boolean closed,down,focus,failed;
+    private boolean closed,down,focus,failed,opening;
     private int left,top,right,bottom,pxW,pxH;
     private String status="Opening YouTube Music…";
     private Method texture,focusMethod,move,click,release,wheel,key,up,typed,close;
@@ -23,11 +23,11 @@ final class BrowserWindow extends Screen {
         left=(width-w)/2;top=(height-h)/2;right=left+w;bottom=top+h;
         pxW=Math.max(1,(w-12)*2);pxH=Math.max(1,(h-58)*2);
         if(browser!=null){try{call(browser,"resize",pxW,pxH);}catch(Exception e){fail();}return;}
-        if(closed||failed)return;
+        if(closed||failed||opening)return;opening=true;
         try{
             Class<?> api=Class.forName("net.dimaskama.mcef.api.MCEFApi");
             ((CompletableFuture<?>)api.getMethod("getInstanceFuture").invoke(null)).whenComplete((instance,error)->minecraft.execute(()->{
-                if(closed)return;
+                opening=false;if(closed)return;
                 if(error!=null){fail();return;}
                 try{
                     Class<?> b=Class.forName("net.dimaskama.mcef.api.MCEFBrowser");
@@ -41,7 +41,7 @@ final class BrowserWindow extends Screen {
             }));
         }catch(Exception|LinkageError e){fail();}
     }
-    private void fail(){failed=true;status="Browser unavailable • return to Shatsu";dispose();}
+    private void fail(){opening=false;failed=true;status="Browser unavailable • return to Shatsu";dispose();}
     private void dispose(){Object b=browser;browser=null;cef=null;if(b!=null)try{if(close!=null)close.invoke(b);else call(b,"close");}catch(Exception ignored){}}
     private static boolean match(Class<?>[] types,Object[] args){
         if(types.length!=args.length)return false;
@@ -101,7 +101,8 @@ final class BrowserWindow extends Screen {
             if(e.x()>=left+38&&e.x()<left+66){nav("goForward");return true;}
             if(e.x()>=left+70&&e.x()<left+112){nav("reload");return true;}
         }
-        if(in(e.x(),e.y())&&browser!=null){focus=true;down=true;send(focusMethod,true);send(move,x(e.x()),y(e.y()));send(click,translated(e),doubled);return true;}return false;
+        if(in(e.x(),e.y())&&browser!=null){focus=true;down=true;send(focusMethod,true);send(move,x(e.x()),y(e.y()));send(click,translated(e),doubled);return true;}
+        if(focus){focus=false;send(focusMethod,false);}return false;
     }
     @Override public boolean mouseReleased(MouseButtonEvent e){if(down){down=false;send(release,translated(e));return true;}return false;}
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){if(down){send(move,x(e.x()),y(e.y()));return true;}return false;}
