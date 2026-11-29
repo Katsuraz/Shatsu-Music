@@ -284,3 +284,5 @@ Independent implementation; no copied ARR code or third-party binaries in Git. M
 
 ## Alpha.60 — personalization and final UI polish
 - Alpha.59 CI passed 46316422941. 12 additional curated themes (42 total), 6 quick setups, preset-specific palette/font/surface/gradient choices and album theme only for Artwork preset. Existing preset indices preserved; choosing a preset intentionally resets conflicting manual color overrides. Profile import/export uses bounded JSON in config/shatsu_music/profiles/import.json and export.json, no account or library data, undo supported. Regression tests for every preset and profile roundtrip/rejection. CI pending. Next: animated native menus, then beta stabilization.
+
+- Alpha.60.1: animate nested-page reveal, settings button hover, and auxiliary menu entry accents across bookmarks, context playlists, HUD layout editor, ambient and browser chrome. Shared ScreenMotion follows parent reduced-motion setting; fixed hit geometry, no browser content transformation. Existing major page transitions retained. CI pending; in-game appearance not yet verified.

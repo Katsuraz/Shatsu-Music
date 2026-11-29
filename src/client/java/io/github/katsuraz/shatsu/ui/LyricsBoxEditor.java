@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 
 /** A focused layout editor. Sample lyrics are shown only in the editor when no song is synced. */
 final class LyricsBoxEditor extends Screen {
-    private final Screen parent;private final ProviderSession playback;private final LyricsService lyrics;private final LyricDisplay display;
+    private final Screen parent;private ScreenMotion entrance;private final ProviderSession playback;private final LyricsService lyrics;private final LyricDisplay display;
     private LyricsBoxHud preview;private int page,drag=-1;private double grabX,grabY;private int initialWidth,initialRows;private double resizeX,resizeY;
     private int chooser=-1,first,rowOffset;private int moving=0;
     LyricsBoxEditor(Screen parent,ProviderSession playback,LyricsService lyrics,LyricDisplay display){super(Component.literal("HUD layout editor"));this.parent=parent;this.playback=playback;this.lyrics=lyrics;this.display=display;}
@@ -22,15 +22,15 @@ final class LyricsBoxEditor extends Screen {
     private boolean rowVisible(int i){return i>=rowOffset&&i<rowOffset+rowSlots();}
     private boolean inside(double x,double y,int l,int t,int r,int b){return x>=l&&x<r&&y>=t&&y<b;}
     private void label(GuiGraphicsExtractor g,String text,int x,int y,int color){g.text(font,text,x,y,color,false);}
-    private void button(GuiGraphicsExtractor g,String text,int x,int y,int r,int b,int mx,int my,boolean selected){g.fill(x,y,r,b,selected?0xff5d4b76:inside(mx,my,x,y,r,b)?0xff393345:0xff282531);String s=font.width(text)<=r-x-6?text:font.plainSubstrByWidth(text,Math.max(1,r-x-13))+"…";label(g,s,x+(r-x-font.width(s))/2,(y+b-9)/2,0xfff4edf9);}
+    private void button(GuiGraphicsExtractor g,String text,int x,int y,int r,int b,int mx,int my,boolean selected){g.fill(x,y,r,b,selected?0xff5d4b76:entrance.hover("btn:"+x+":"+y,inside(mx,my,x,y,r,b),0xff282531,0xff443953));String s=font.width(text)<=r-x-6?text:font.plainSubstrByWidth(text,Math.max(1,r-x-13))+"…";label(g,s,x+(r-x-font.width(s))/2,(y+b-9)/2,0xfff4edf9);}
     private void setting(GuiGraphicsExtractor g,String name,String value,int i,int mx,int my){if(!rowVisible(i))return;int x=panelX()+7,r=width-15,y=rowY(i),split=x+(r-x)/2;label(g,name,x,y+5,0xffdcd3e7);button(g,value,split,y,r,y+rowH()-3,mx,my,false);}
     private void slider(GuiGraphicsExtractor g,String name,int val,int min,int max,int i,int mx,int my){if(!rowVisible(i))return;int x=panelX()+7,r=width-15,y=rowY(i),l=x+(r-x)/2;label(g,name,x,y+5,0xffe0d6ed);int cy=y+rowH()/2,k=l+Math.round((r-31-l)*(val-min)/(float)(max-min));g.fill(l,cy-2,r-31,cy+2,0xff4c435a);g.fill(l,cy-2,k,cy+2,0xffc2a6ed);g.fill(k-2,cy-4,k+3,cy+5,0xfff8f2fd);label(g,Integer.toString(val),r-font.width(Integer.toString(val)),cy-4,0xffeee4f8);}
     private String on(boolean b){return b?"On":"Off";}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
+    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){if(entrance==null)entrance=new ScreenMotion(parent);entrance.frame(page);
         // Screen base extraction supplies its normal background; no festive objects are rendered.
         super.extractRenderState(g,mx,my,partial);if(preview!=null)preview.render(g,true);var b=p().bounds(width,height);if(page==2||display.miniPlayer()){int mw=display.miniWidth(width),xx=display.miniX(width,mw),yy=display.miniY(height,38);g.fill(xx,yy,xx+mw,yy+38,0xde211e2a);g.fill(xx+5,yy+5,xx+29,yy+29,0xff4a3d5b);label(g,"♪",xx+14,yy+12,0xffd5b9ff);label(g,"Mini player",xx+35,yy+7,0xffeee5f9);label(g,"Now playing",xx+35,yy+19,0xffc2b3d2);g.fill(xx+5,yy+32,xx+mw-5,yy+34,0xff9f83bd);if(page==2){g.fill(xx,yy,xx+mw,yy+1,0xffd5b9ff);g.fill(xx,yy+37,xx+mw,yy+38,0xffd5b9ff);}}
         if(page==2){int x=b.x(),y=b.y(),r=x+b.width(),bt=y+b.height();g.fill(x,y,r,y+1,0xffd5b9ff);g.fill(x,bt-1,r,bt,0xffd5b9ff);g.fill(x,y,x+1,bt,0xffd5b9ff);g.fill(r-1,y,r,bt,0xffd5b9ff);g.fill(r-8,bt-8,r,bt,0xffd5b9ff);int bar=Math.min(290,width-12),l=(width-bar)/2,yy=height-25;g.fill(l,yy-14,l+bar,yy+20,0xee17151e);label(g,"Drag either HUD • lyric corner resizes",l+5,yy-11,0xffe8dcf5);button(g,"Done",l+5,yy+1,l+bar-5,yy+18,mx,my,true);return;}
-        int x=panelX(),r=width-8,y=panelY();g.fill(x,y,r,height-8,0xf51b1922);label(g,"HUD editor",x+8,y+7,0xfff7effc);button(g,"Back",r-48,y+3,r-5,y+18,mx,my,false);
+        int x=panelX(),r=width-8,y=panelY();g.fill(x,y,r,height-8,0xf51b1922);entrance.reveal(g,x,y,r,height-8,display.menuLook().accent());label(g,"HUD editor",x+8,y+7,0xfff7effc);button(g,"Back",r-48,y+3,r-5,y+18,mx,my,false);
         int mid=(x+r)/2;button(g,"Layout",x+6,y+23,mid-2,y+40,mx,my,page==0);button(g,"Behavior",mid+2,y+23,r-6,y+40,mx,my,page==1);
         if(page==0){setting(g,"Show HUD",on(p().enabled()),0,mx,my);setting(g,"Move & resize","Edit position ›",1,mx,my);slider(g,"Box width",p().width(),100,420,2,mx,my);slider(g,"Visible lines",p().rows(),1,9,3,mx,my);slider(g,"Text size",p().scale(),65,160,4,mx,my);setting(g,"Song title",on(p().title()),5,mx,my);setting(g,"Cover art",on(p().artwork()),6,mx,my);setting(g,"Mini player",on(display.miniPlayer()),7,mx,my);setting(g,"Reset positions","Reset",8,mx,my);}
         else{setting(g,"Smooth scroll",on(p().smooth()),0,mx,my);setting(g,"Show with F1",on(p().showWhenHidden()),1,mx,my);if(rowVisible(2))label(g,"Appearance follows menu.",x+7,rowY(2)+4,0xffbbaecf);}

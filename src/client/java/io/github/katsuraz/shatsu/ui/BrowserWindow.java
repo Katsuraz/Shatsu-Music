@@ -15,7 +15,7 @@ public final class BrowserWindow extends Screen {
     private int lastMouseX=-1,lastMouseY=-1;
     private Object textManager;
     private Method textFocus;
-    private final Screen parent;
+    private final Screen parent;private ScreenMotion entrance;
     private final Consumer<String> play;
     private final io.github.katsuraz.shatsu.browser.AdProtection protection;
     private io.github.katsuraz.shatsu.browser.McefTransport transport;
@@ -109,8 +109,8 @@ public final class BrowserWindow extends Screen {
     }
     private void nav(String name){if(cef!=null)try{call(cef,name);}catch(Exception e){status="Navigation unavailable";}}
     @Override public void extractBackground(GuiGraphicsExtractor g,int x,int y,float p){}
-    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float p){
-        g.fillGradient(left,top,right,bottom,0xff30263f,0xff15101e);
+    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float p){if(entrance==null)entrance=new ScreenMotion(parent);entrance.frame(0);hoverX=mx;hoverY=my;
+        g.fillGradient(left,top,right,bottom,0xff30263f,0xff15101e);entrance.reveal(g,left,top,right,top+28,0xffb89be6);
         button(g,left+6,top+5,left+34,"‹");button(g,left+38,top+5,left+66,"›");button(g,left+70,top+5,left+112,"Reload");
         button(g,right-124,top+5,right-34,"Play in Shatsu");button(g,right-30,top+5,right-6,"×");
         if(browser!=null&&!failed){
@@ -131,7 +131,8 @@ public final class BrowserWindow extends Screen {
         var f=protection.view();String flag=!f.enabled()?"Filter OFF":f.scriptRunning()?"Filter active":f.state()==io.github.katsuraz.shatsu.browser.AdProtection.State.UNAVAILABLE?"Filter unavailable":"Filter pending";
         g.text(font,font.plainSubstrByWidth(flag+" • Account: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER)+" • "+status,Math.max(10,right-left-20)),left+9,bottom-17,0xffdac8ed,false);
     }
-    private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){g.fillGradient(x,y,r,y+20,0xff66507d,0xff3a2d4f);g.text(font,s,(x+r-font.width(s))/2,y+6,0xfff5eaff,false);}
+    private int hoverX,hoverY;
+    private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){boolean hot=hoverX>=x&&hoverX<r&&hoverY>=y&&hoverY<y+20;g.fillGradient(x,y,r,y+20,entrance.hover(s,hot,0xff66507d,0xff8764a1),0xff3a2d4f);g.text(font,s,(x+r-font.width(s))/2,y+6,0xfff5eaff,false);}
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){
         if(e.y()>=top+5&&e.y()<top+25&&(e.button()==1||e.button()==0)){
             pageFocus(false);
