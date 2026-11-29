@@ -30,7 +30,7 @@ public final class LyricStudio {
     public static int festiveParticleStyle(int festival){return switch(festival){case 2->4;case 3,6->2;case 4,5->3;case 7->6;case 8->5;default->0;};}
     public boolean lights(){return !hideLights;}public boolean objects(){return !hideObjects;}public void toggleLights(){hideLights=!hideLights;}public void toggleObjects(){hideObjects=!hideObjects;}
     public int layout(){return layout;}public void cycleLayout(){layout=(layout+1)%4;}public boolean cinematic(){return layout!=0;}
-    public int highlight(){return highlight;}public void cycleHighlight(){highlight=(highlight+1)%7;}
+    public int highlight(){return highlight;}public void selectHighlight(int n){highlight=clamp(n,0,HIGHLIGHTS.length-1);}public void cycleHighlight(){highlight=(highlight+1)%7;}
     public int anchor(){return anchor;}public void cycleAnchor(){anchor=(anchor+1)%3;}
     public int motion(){return motion;}public void cycleMotion(){motion=(motion+1)%4;}
     public int placement(){return placement;}public void cyclePlacement(){placement=(placement+1)%4;}
@@ -39,7 +39,7 @@ public final class LyricStudio {
     public int fragmentOpacity(){return fragmentOpacity;}public void fragmentOpacity(int n){fragmentOpacity=clamp(n,0,100);}
     public int fragmentSize(){return fragmentSize;}public void fragmentSize(int n){fragmentSize=clamp(n,0,100);}
     public int fragmentCount(){return fragmentCount;}public void fragmentCount(int n){fragmentCount=clamp(n,0,6);}
-    public int font(int menu){return independentFont?font:menu;}public boolean independentFont(){return independentFont;}public void cycleFont(){if(!independentFont){independentFont=true;font=0;}else if(++font>=LyricDisplay.fontCount()){independentFont=false;font=0;}}
+    public int font(int menu){return independentFont?font:menu;}public boolean independentFont(){return independentFont;}public void selectFont(int n){independentFont=n>=0;font=clamp(n,0,LyricDisplay.fontCount()-1);}public void cycleFont(){if(!independentFont){independentFont=true;font=0;}else if(++font>=LyricDisplay.fontCount()){independentFont=false;font=0;}}
     public boolean fragments(){return !hideFragments;}public void toggleFragments(){hideFragments=!hideFragments;}
     public boolean separator(){return !hideSeparator;}public void toggleSeparator(){hideSeparator=!hideSeparator;}
     public boolean shadow(){return !noShadow;}public void toggleShadow(){noShadow=!noShadow;}

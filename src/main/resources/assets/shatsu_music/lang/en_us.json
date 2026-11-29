@@ -7,5 +7,6 @@
   "key.shatsu_music.previous_track": "Shatsu Previous Track",
   "key.shatsu_music.shuffle": "Shatsu Toggle Shuffle",
   "key.shatsu_music.repeat": "Shatsu Cycle Repeat",
-  "key.shatsu_music.autoplay": "Shatsu Toggle Autoplay"
+  "key.shatsu_music.autoplay": "Shatsu Toggle Autoplay",
+  "key.shatsu_music.lyrics_box": "Shatsu Toggle Lyrics HUD"
 }
