@@ -131,3 +131,10 @@ tasks.register('playlistSequenceSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.core.PlaylistSequenceSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('playlistSequenceSelfTest') }
+
+ tasks.register('menuMotionSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.MenuMotionSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('menuMotionSelfTest') }
