@@ -23,6 +23,15 @@ public final class MenuMotionSelfTest {
         check(PlayerLayout.rowShift(1,3,2)==-30&&PlayerLayout.rowShift(3,1,2)==30&&PlayerLayout.rowShift(1,3,4)==0);
         check(m.progress("a",.5,true)==.5f&&m.progress("b",.2,false)==.2f);
         var t=new PageTransition();t.start(100,1,1000,true);check(t.frame(100,320,true).incoming()==320);var middle=t.frame(600,320,true);check(middle.outgoing()==-160&&middle.incoming()==160&&middle.active());check(!t.frame(1100,320,true).active());t.start(1200,-1,1000,true);check(t.frame(1700,320,true).outgoing()==160);check(!t.frame(1800,320,false).active());
+        t.reset();check(!t.navigate(0,"home",0,300_000_000,true,true));
+        check(!t.navigate(0,"artists",100_000_000,300_000_000,true,true)&&!t.active());
+        check(t.frame(100_000_000,320,true).incoming()==0&&t.submenuReveal(100_000_000,true)>0);
+        check(t.submenuReveal(260_000_000,true)==0);
+        check(t.navigate(3,"history",300_000_000,300_000_000,true,true));
+        check(t.frame(450_000_000,320,true).incoming()==160);
+        check(!t.frame(600_000_000,320,true).active());
+        check(!t.navigate(3,"playlists",610_000_000,300_000_000,true,true)&&!t.active());
+        check(!t.navigate(4,"style",620_000_000,300_000_000,false,true)&&!t.active());
         System.out.println("MenuMotionSelfTest passed");
     }
 }
