@@ -6,6 +6,9 @@ import java.util.LinkedHashMap;
 public final class MenuMotion {
     private final LinkedHashMap<String,Float> hover=new LinkedHashMap<>(64,.75f,true);
     private int page=-1;
+    private String section="",track="";
+    private float coverReveal;
+    private boolean coverReady;
     private float indicator, reveal, seek;
     private double dt;
     private boolean animated;
@@ -18,6 +21,13 @@ public final class MenuMotion {
         }
         indicator=approach(indicator,page,dt,16,animated);
         reveal=approach(reveal,0,dt,13,animated);
+    }
+    public void section(String key){
+        if(!section.equals(key)){section=key;reveal=animated?1:0;hover.clear();}
+    }
+    public float cover(String key,boolean ready){
+        if(!track.equals(key)||ready&&!coverReady){coverReveal=1;track=key;}
+        coverReady=ready;coverReveal=approach(coverReveal,0,dt,10,animated);return coverReveal;
     }
     public float indicator(){return indicator;}
     public float reveal(){return reveal;}

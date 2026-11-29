@@ -13,6 +13,11 @@ public final class MenuMotionSelfTest {
         check(m.indicator()==3&&m.reveal()==0);
         m.frame(5,.016,false);check(m.indicator()==5&&m.reveal()==0&&m.hover("button",true)==1&&m.seek(true)==1);
         m.frame(1,Double.NaN,true);check(Float.isFinite(m.indicator()));
+        m.frame(1,.016,true);m.section("playing");check(m.reveal()==1);
+        float first=m.cover("a",false);check(first>0&&first<1);
+        m.frame(1,.016,true);check(m.cover("a",false)<first);
+        m.frame(1,.016,true);check(m.cover("a",true)==first);
+        m.frame(1,.016,false);m.section("lyrics");check(m.reveal()==0&&m.cover("b",true)==0);
         System.out.println("MenuMotionSelfTest passed");
     }
 }
