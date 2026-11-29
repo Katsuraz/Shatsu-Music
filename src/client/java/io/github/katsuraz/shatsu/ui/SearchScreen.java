@@ -102,8 +102,8 @@ public final class SearchScreen extends Screen {
     private final boolean mcefPresent=McefTransport.available();
     private int left, right, top, bottom, panelBottom, rowsY, pageSize;
     private boolean secondaryPage(){return queueTab||libraryTab||lyricsTab||audioTab;}
-    private boolean dockVisible(){return !nowPlaying&&(!secondaryPage()||io.github.katsuraz.shatsu.core.PlayerLayout.secondaryDock(panelBottom-top,true));}
-    private void updateBody(){bottom=io.github.katsuraz.shatsu.core.PlayerLayout.bodyBottom(panelBottom,top,secondaryPage());}
+    private boolean dockVisible(){return !nowPlaying&&(!secondaryPage()||io.github.katsuraz.shatsu.core.PlayerLayout.secondaryDock(panelBottom-top,true)&&(!audioTab||panelBottom-top>=270));}
+    private void updateBody(){bottom=io.github.katsuraz.shatsu.core.PlayerLayout.bodyBottom(panelBottom,top,secondaryPage()&&(!audioTab||panelBottom-top>=270));}
     private io.github.katsuraz.shatsu.core.PlayerLayout.Controls controls(){return io.github.katsuraz.shatsu.core.PlayerLayout.controls(left,right,playerControlsY());}
     private void playPause(){var s=playback.view().snapshot();if(s!=null)playback.command(Command.simple(s.status()==Status.PLAYING?Capability.PAUSE:Capability.PLAY));}
     private void control(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.PlayerLayout.Rect r,String text,int mx,int my,boolean enabled){if(r.width()>=19)button(g,r.x(),r.y(),r.right(),r.bottom(),text,mx,my,enabled);}
@@ -747,19 +747,19 @@ public final class SearchScreen extends Screen {
         if(diagnostics){
             long now=System.nanoTime();if(now-lastDiagnostics>500_000_000L){lastDiagnostics=now;var rt=Runtime.getRuntime();diagnosticSummary="JVM heap "+((rt.totalMemory()-rt.freeMemory())/1048576)+" MiB / "+(rt.maxMemory()/1048576)+" MiB";}
             var s=playback.view().snapshot();var f=protection.view();
-            String[] rows={diagnosticSummary,"MCEF: "+(usable()?"present":"missing"),"Playback: "+(s==null?"idle":s.status()),"Command: "+playback.view().result().outcome(),"Filter: "+f.state()+" • "+f.removedFields()+" fields","Lyrics: "+lyrics.view().state(),acoustics.physicsStatus(),"Audio: "+acoustics.status()};
+            String[] rows={diagnosticSummary,"MCEF: "+(usable()?"present":"missing"),"Playback: "+(s==null?"idle":s.status()),"Command: "+playback.view().result().outcome(),"Filter: "+f.state()+" • "+f.removedFields()+" fields","Lyrics: "+lyrics.view().state(),acoustics.sourceStatus(),"Audio: "+acoustics.status()};
             for(int i=0;i<rows.length&&top+56+i*15<bottom-14;i++)g.text(font,trim(rows[i],right-left-28),left+14,top+56+i*15,0xffd8c6e9,false);
             return;
         }
-        g.text(font,"Sound Physics Remastered bridge",left+14,top+50,0xffbda7d4,false);
+        g.text(font,"Sound Physics • environmental audio",left+14,top+50,0xffbda7d4,false);
         int y=top+68;
         panel(g,left+12,y,right-12,y+36,0xff4e3d63,0xff271d38);
         g.text(font,"Preset",left+19,y+5,0xffeee4ff,true);
         g.text(font,trim(acoustics.status(),Math.max(8,right-left-130)),left+19,y+19,0xffc1addb,false);
         button(g,right-100,y+6,right-17,y+29,acoustics.preset().name(),mx,my,true);
         if(y+55<bottom-9)g.text(font,"Environment: "+acoustics.environment().name(),left+15,y+45,0xffd8c6e9,false);
-        if(y+70<bottom-9)g.text(font,trim(acoustics.physicsStatus(),right-left-28),left+15,y+59,0xffbca8d2,false);
-        if(y+85<bottom-9)g.text(font,trim("Four-band environmental reverb",right-left-28),left+15,y+73,0xffbca8d2,false);
+        if(y+70<bottom-9)g.text(font,trim(acoustics.sourceStatus(),right-left-28),left+15,y+59,0xffbca8d2,false);
+        if(y+85<bottom-9)g.text(font,trim(acoustics.routeStatus(),right-left-28),left+15,y+73,0xffbca8d2,false);
         if(y+100<bottom-9)g.text(font,trim("Requires Fabric SPR 1.5.4+26.3",right-left-28),left+15,y+87,0xffbca8d2,false);
     }
     private boolean clickAudio(double x,double y){
@@ -1071,7 +1071,7 @@ public final class SearchScreen extends Screen {
         if(nowPlaying)return clickPlaying(x,y);
         if(inside(x,y,right-70,top+30,right-12,top+53)){submit();return true;}
         if(homeMode()&&inside(x,y,right-74,top+55,right-12,top+69)&&usable()){
-            queueMemory.capture(sequence);stats.cancelResume();sequence.cancel();playback.disconnect();minecraft.gui.setScreen(new BrowserWindow(this,id->playTrack(id,"YouTube Music"),protection));return true;
+            queueMemory.capture(sequence);stats.cancelResume();sequence.cancel();playback.disconnect();minecraft.gui.setScreen(new BrowserWindow(this,id->playTrack(id,"YouTube Music"),protection,acoustics));return true;
         }
         if(homeMode()&&right-left>=265&&inside(x,y,right-144,top+55,right-78,top+69)){resumeLast();return true;}
         if(predictionMode()&&inside(x,y,right-82,top+55,right-12,top+69)){discovery.setOnline(!discovery.online());queryChanged(query.getValue());return true;}

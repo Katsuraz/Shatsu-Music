@@ -10,6 +10,7 @@ public final class PhysicsMixinGate implements IMixinConfigPlugin {
         return !loader.isModLoaded("kangetsulyrics")&&loader.getModContainer("sound_physics_remastered")
             .map(m->m.getMetadata().getVersion().getFriendlyString().equals("1.5.4+26.3")).orElse(false);
     }
+    public static String reason(){var loader=FabricLoader.getInstance();if(loader.isModLoaded("kangetsulyrics"))return "Kangetsu capture conflict";return loader.getModContainer("sound_physics_remastered").map(m->"Unsupported SPR: "+m.getMetadata().getVersion().getFriendlyString()).orElse("Sound Physics not installed");}
     public void onLoad(String p){}
     public String getRefMapperConfig(){return null;}
     public boolean shouldApplyMixin(String target,String mixin){return compatible();}

@@ -19,13 +19,15 @@ public final class BrowserWindow extends Screen {
     private final Consumer<String> play;
     private final io.github.katsuraz.shatsu.browser.AdProtection protection;
     private io.github.katsuraz.shatsu.browser.McefTransport transport;
+    private final io.github.katsuraz.shatsu.audio.AcousticProfile acoustics;
+    private io.github.katsuraz.shatsu.audio.AcousticUpdates audioUpdates;
     private long lastProbe;
     private Object browser,cef;
     private boolean closed,down,focus,failed,opening;
     private int left,top,right,bottom,pxW,pxH;
     private String status="Opening YouTube Music…";
     private Method texture,focusMethod,move,click,release,wheel,key,up,typed,close;
-    BrowserWindow(Screen parent,Consumer<String> play,io.github.katsuraz.shatsu.browser.AdProtection protection){super(Component.literal("Shatsu • YouTube Music"));this.parent=parent;this.play=play;this.protection=protection;}
+    BrowserWindow(Screen parent,Consumer<String> play,io.github.katsuraz.shatsu.browser.AdProtection protection,io.github.katsuraz.shatsu.audio.AcousticProfile acoustics){super(Component.literal("Shatsu • YouTube Music"));this.parent=parent;this.play=play;this.protection=protection;this.acoustics=acoustics;}
     @Override protected void init(){
         int w=Math.min(740,width-16),h=Math.min(460,height-16);
         left=(width-w)/2;top=(height-h)/2;right=left+w;bottom=top+h;
@@ -44,13 +46,14 @@ public final class BrowserWindow extends Screen {
                     texture=b.getMethod("getTextureView");focusMethod=b.getMethod("setFocus",boolean.class);
                     move=b.getMethod("onMouseMoved",int.class,int.class);click=b.getMethod("onMouseClicked",MouseButtonEvent.class,boolean.class);release=b.getMethod("onMouseReleased",MouseButtonEvent.class);
                     wheel=b.getMethod("onMouseScrolled",int.class,int.class,double.class);key=b.getMethod("onKeyPressed",KeyEvent.class);up=b.getMethod("onKeyReleased",KeyEvent.class);typed=b.getMethod("onCharTyped",CharacterEvent.class);close=b.getMethod("close");
+                    audioUpdates=new io.github.katsuraz.shatsu.audio.AcousticUpdates(transport,acoustics);audioUpdates.start();
                     status="Click the page to type • select a song, then Play in Shatsu";
                 }catch(Exception|LinkageError e){fail();}
             }));
         }catch(Exception|LinkageError e){fail();}
     }
     private void fail(){opening=false;failed=true;status="Browser unavailable • return to Shatsu";pageFocus(false);dispose();}
-    private void dispose(){browser=null;cef=null;var t=transport;transport=null;if(t!=null)t.close();}
+    private void dispose(){if(audioUpdates!=null){audioUpdates.close();audioUpdates=null;}browser=null;cef=null;var t=transport;transport=null;if(t!=null)t.close();}
     @Override public void tick(){super.tick();long now=System.nanoTime();if(browser!=null&&transport!=null&&now-lastProbe>=2_000_000_000L){lastProbe=now;transport.evaluate("true").exceptionally(e->null);}}
     private static boolean match(Class<?>[] types,Object[] args){
         if(types.length!=args.length)return false;

@@ -18,7 +18,7 @@ public final class AcousticUpdates implements AutoCloseable {
     public void resume(){epoch++;suspended=false;}
     private void pulse(){
         if(closed||suspended)return;
-        boolean enabled=profile.preset()!=AcousticProfile.Preset.OFF&&profile.physics()!=null;
+        boolean enabled=profile.effectivePhysics()!=null;
         if(!enabled&&!cleanup)return;
         if(!inFlight.compareAndSet(false,true))return;
         long token=epoch;
@@ -29,10 +29,10 @@ public final class AcousticUpdates implements AutoCloseable {
                     if(error==null&&value!=null&&value.isJsonPrimitive()){
                         String status=value.getAsString();profile.status(status);
                         cleanup=enabled||!"off".equals(status);
-                    }else if(enabled)cleanup=true;
+                    }else if(enabled){cleanup=true;profile.status("error");}
                 }finally{inFlight.set(false);}
             });
-        }catch(RuntimeException e){inFlight.set(false);}
+        }catch(RuntimeException e){inFlight.set(false);if(enabled)profile.status("error");}
     }
     @Override public void close(){closed=true;suspend();clock.shutdownNow();}
 }

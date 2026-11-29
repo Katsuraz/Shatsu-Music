@@ -69,7 +69,7 @@ public final class BrowserAcoustics {
               if(el.muted){s.release();return 'dry';}
               r.originalMute=el.muted;r.owns=true;el.muted=true;
             }else if(!el.muted||now-r.lastSignal>4500){s.release();s.retry=now+3000;return 'dry';}
-            const set=(p,v)=>{p.cancelScheduledValues(ctx.currentTime);p.setTargetAtTime(v,ctx.currentTime,.065);};
+            const set=(p,v)=>{p.cancelScheduledValues(ctx.currentTime);p.setTargetAtTime(v,ctx.currentTime,.045);};
             const cutoff=hf=>Math.min(ctx.sampleRate*.48,250+19750*Math.pow(Math.max(0,Math.min(1,hf)),2.2));
             const wet=Array.from({length:4},(_,i)=>Math.min(strength>=3?.9:.48,Math.max(0,values[i]*gains[i]*strength)));
             const total=Math.hypot(...wet),cap=strength>=3?1:.55,scale=total>cap?cap/total:1;
@@ -82,7 +82,7 @@ public final class BrowserAcoustics {
         """;
     public static String expression(AcousticProfile profile){return "(()=>{"+apply(profile)+"return acousticStatus;})()";}
     public static String apply(AcousticProfile profile){
-        var p=profile.physics();double strength=switch(profile.preset()){case OFF->0;case SUBTLE->.8;case BALANCED->1.6;case IMMERSIVE->3.2;case CINEMATIC->3.8;};
+        var p=profile.effectivePhysics();double strength=switch(profile.preset()){case OFF->0;case SUBTLE->.8;case BALANCED->1.6;case IMMERSIVE->3.2;case CINEMATIC->3.8;};
         boolean enabled=p!=null&&strength>0;
         return SCRIPT+" const acousticStatus=shatsuAcoustics("+enabled+","+(enabled?Arrays.toString(p.coefficients()):"[]")+","+(enabled?Arrays.toString(p.gains()):"[]")+","+strength+");";
     }

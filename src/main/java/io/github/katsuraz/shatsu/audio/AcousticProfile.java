@@ -6,6 +6,17 @@ public final class AcousticProfile {
     public record Mix(double cutoff,double wet){}
     public record Physics(float[] coefficients,float[] gains){public Physics{coefficients=coefficients.clone();gains=gains.clone();}public float[] coefficients(){return coefficients.clone();}public float[] gains(){return gains.clone();}}
     private volatile Physics physics;
+    private volatile boolean worldActive;
+    public void worldActive(boolean value){worldActive=value;}
+    public boolean worldActive(){return worldActive;}
+    /** Environment estimate, explicitly distinct from measured SPR coefficients. */
+    public Physics effectivePhysics(){if(!worldActive||preset==Preset.OFF)return null;Physics p=physics;if(p!=null)return p;
+        // Four-band estimate, never reported as real Sound Physics. Dry in open air.
+        float[] values=switch(environment){case OPEN->new float[]{0,0,0,0,1,1,1,1,1,1};case SHELTERED->new float[]{.12f,.21f,.24f,.16f,.85f,.72f,.61f,.5f,.72f,.94f};case UNDERWATER->new float[]{.06f,.12f,.16f,.12f,.35f,.25f,.18f,.1f,.16f,.85f};};
+        return new Physics(values,new float[]{.4f,.5f,.55f,.5f});
+    }
+    public String routeStatus(){return status;}
+    public String sourceStatus(){if(preset==Preset.OFF)return "Effects off";if(!worldActive)return "Waiting for world/playback";return physics==null?"Estimated acoustics • "+physicsStatus:physicsStatus;}
     private volatile String physicsStatus="Waiting for Sound Physics";
     public Physics physics(){return physics;}
     public String physicsStatus(){return physicsStatus;}
@@ -21,12 +32,12 @@ public final class AcousticProfile {
     private volatile Environment environment=Environment.OPEN;
     private volatile String status="Off • original audio";
     public Preset preset(){return preset;}
-    public void set(Preset value){preset=value==null?Preset.OFF:value;if(preset==Preset.OFF)status="Off • original audio";}
+    public void set(Preset value){preset=value==null?Preset.OFF:value;if(preset==Preset.OFF){physics=null;status="Off • original audio";}else status="Waiting for audio";}
     public void cycle(){set(Preset.values()[(preset.ordinal()+1)%Preset.values().length]);}
     public Environment environment(){return environment;}
     public void environment(Environment value){environment=value==null?Environment.OPEN:value;}
     public String status(){return status;}
-    public void status(String value){status=switch(value){case "active"->"Sound Physics routed";case "checking"->"Checking captured audio";case "dry"->"Dry audio";case "waiting"->"Waiting for audio";case "unsupported"->"Unsupported media • original audio";case "error"->"Effects unavailable • reselect song";default->"Off • original audio";};}
+    public void status(String value){status=switch(value){case "active"->physics!=null?"Sound Physics routed":"Estimated acoustics routed";case "checking"->"Checking captured audio";case "dry"->"Dry audio";case "waiting"->"Waiting for audio";case "unsupported"->"Unsupported media • original audio";case "error"->"Effects unavailable • reselect song";default->"Off • original audio";};}
     public Mix mix(){
         double strength=switch(preset){case OFF->0;case SUBTLE->.35;case BALANCED->.65;case IMMERSIVE->.85;case CINEMATIC->1;};
         return switch(environment){
