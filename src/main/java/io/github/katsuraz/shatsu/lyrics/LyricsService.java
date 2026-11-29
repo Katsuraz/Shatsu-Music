@@ -42,7 +42,7 @@ public final class LyricsService implements AutoCloseable {
     public synchronized boolean chooseVersion(String trackKey,long id){
         if(closed||!requested.equals(trackKey)||!versions.trackKey().equals(trackKey))return false;
         for(var v:versions.entries())if(v.id()==id){
-            generation++;if(pending!=null)pending.cancel(true);view=new View(trackKey,v.lyrics().state(),v.lyrics().lines(),v.lyrics().plain(),"Selected LRCLIB");remember(trackKey,new Pin(v.id(),v.title(),v.artist(),v.duration()));cache.put(trackKey,view);while(cache.size()>64)cache.remove(cache.keySet().iterator().next());errors=0;return true;
+            generation++;if(pending!=null)pending.cancel(true);view=new View(trackKey,v.lyrics().state(),v.lyrics().lines(),v.lyrics().plain(),"Selected LRCLIB");remember(trackKey,new Pin(v.id(),v.title(),v.artist(),v.duration()));rememberCache(trackKey,view);errors=0;return true;
         }
         return false;
     }
@@ -84,6 +84,9 @@ public final class LyricsService implements AutoCloseable {
     private static String shortText(String s){return s.substring(0,Math.min(240,s.length()));}
     private final ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"Shatsu lyrics");t.setDaemon(true);return t;});
     private final LinkedHashMap<String,View> cache=new LinkedHashMap<>(32,.75f,true);
+    private final Map<String,String> cacheMetadata=new HashMap<>();private final Map<String,Long> cacheExpiry=new HashMap<>();
+    private void rememberCache(String id,View v){cache.put(id,v);cacheMetadata.put(id,requestedMetadata);cacheExpiry.put(id,v.state()==State.NOT_FOUND?System.nanoTime()+120_000_000_000L:Long.MAX_VALUE);while(cache.size()>64){String key=cache.keySet().iterator().next();cache.remove(key);cacheMetadata.remove(key);cacheExpiry.remove(key);}}
+    private void evict(String id){cache.remove(id);cacheMetadata.remove(id);cacheExpiry.remove(id);}
     private volatile View view=new View("",State.IDLE,List.of(),List.of());
     private String requested="",requestedMetadata="";private long generation,retryAt;private int errors;private boolean closed;private Future<?> pending;
     public View view(){return view;}
@@ -95,24 +98,24 @@ public final class LyricsService implements AutoCloseable {
         if(s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED||t.title().isBlank()||t.artist().isBlank()||t.durationMs()<=0)return;
         String metadata=norm(cleanTitle(t.title()))+"|"+artistKey(t.artist())+"|"+Math.round(t.durationMs()/1000.0);
         if(id.equals(requested)&&metadata.equals(requestedMetadata)){
-            if(view.state()!=State.ERROR||System.nanoTime()<retryAt||errors>=3)return;
-        }else{errors=0;if(id.equals(requested))cache.remove(id);}
+            if(view.state()==State.NOT_FOUND){if(System.nanoTime()<cacheExpiry.getOrDefault(id,Long.MAX_VALUE))return;evict(id);}else if(view.state()!=State.ERROR||System.nanoTime()<retryAt||errors>=5)return;
+        }else{errors=0;if(id.equals(requested))evict(id);}
         requested=id;requestedMetadata=metadata;long token=++generation;
         if(pending!=null)pending.cancel(true);
-        View cached=cache.get(id);if(cached!=null){view=cached;return;}
+        View cached=cache.get(id);if(cached!=null&&metadata.equals(cacheMetadata.get(id))&&System.nanoTime()<cacheExpiry.getOrDefault(id,0L)){view=cached;return;}if(cached!=null)evict(id);
         view=new View(id,State.LOADING,List.of(),List.of());
         pending=worker.submit(()->{
             View result;
             try{result=local(t);if(result==null)result=pinned(t);if(result==null)result=fetch(t);}catch(Exception e){result=new View(id,State.ERROR,List.of(),List.of());}
             synchronized(this){
                 if(closed||token!=generation)return;
-                if(result.state()==State.ERROR){errors++;retryAt=System.nanoTime()+errors*15_000_000_000L;}else errors=0;
-                if(result.state()!=State.ERROR){cache.put(id,result);while(cache.size()>64)cache.remove(cache.keySet().iterator().next());}
+                if(result.state()==State.ERROR){errors++;retryAt=System.nanoTime()+Math.min(120,10L*(1L<<Math.min(4,errors-1)))*1_000_000_000L;}else errors=0;
+                if(result.state()!=State.ERROR)rememberCache(id,result);
                 view=result;
             }
         });
     }
-    public synchronized void retry(){requested="";errors=0;retryAt=0;generation++;if(pending!=null)pending.cancel(true);cache.remove(view.trackKey());}
+    public synchronized void retry(){requested="";errors=0;retryAt=0;generation++;if(pending!=null)pending.cancel(true);evict(view.trackKey());}
     private View local(Track t)throws IOException{
         if(localDir==null||!"youtube_music".equals(t.providerId())||!t.id().matches("[A-Za-z0-9_-]{11}"))return null;
         var path=localDir.resolve(t.id()+".lrc");
@@ -137,7 +140,7 @@ public final class LyricsService implements AutoCloseable {
         // Only equivalent explicit collaborator delimiters; never drop a credited vocalist.
         return normalized.replaceAll("\\s+(?:feat\\.?|ft\\.?|featuring|and|&)\\s+"," & ").replaceAll("\\s*,\\s*"," & ");
     }
-    static boolean artistMatches(String a,String b){return artistKey(a).equals(artistKey(b));}
+    static boolean artistMatches(String a,String b){String x=artistKey(a),y=artistKey(b);if(x.equals(y))return true;var left=new ArrayList<>(Arrays.asList(x.split(" & ")));var right=new ArrayList<>(Arrays.asList(y.split(" & ")));if(left.size()<2||right.size()!=left.size())return false;Collections.sort(left);Collections.sort(right);return left.equals(right); }
     private static View fetch(Track t)throws Exception{
         String title=cleanTitle(t.title()),artist=cleanArtist(t.artist());
         if(title.isBlank()||artist.isBlank())return empty(t,State.NOT_FOUND);
@@ -150,7 +153,7 @@ public final class LyricsService implements AutoCloseable {
         if(Thread.currentThread().isInterrupted())throw new InterruptedException();
         JsonElement search;
         try{search=request("/api/search?"+query);}catch(Exception e){if(exactMatch!=null)return exactMatch;throw e;}
-        if((search==null||!search.isJsonArray()||search.getAsJsonArray().isEmpty())&&exactMatch==null){
+        if((search==null||!search.isJsonArray()||search.getAsJsonArray().isEmpty()||java.util.stream.StreamSupport.stream(search.getAsJsonArray().spliterator(),false).noneMatch(e->{try{return match(t,e.getAsJsonObject())!=null;}catch(RuntimeException ex){return false;}}))&&exactMatch==null){
             search=request("/api/search?q="+enc(title+" "+artist));
         }
         if(search==null||!search.isJsonArray())return exactMatch==null?empty(t,State.NOT_FOUND):exactMatch;

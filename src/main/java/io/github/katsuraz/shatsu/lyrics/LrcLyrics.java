@@ -82,6 +82,8 @@ public final class LrcLyrics {
         int count=(int)Math.floor(progress*ends.size());
         return count==0?"":count>=ends.size()?text:text.substring(0,ends.get(count-1));
     }
+    /** Explicit empty timestamps and conservative long-gap detection; never invent word times. */
+    public static boolean instrumentalGap(List<Line> lines,int index,long position){if(index<0||index>=lines.size())return true;Line line=lines.get(index);if(line.text().isBlank())return true;long next=index+1<lines.size()?lines.get(index+1).atMs():Long.MAX_VALUE;if(!line.words().isEmpty()){Word last=line.words().get(line.words().size()-1);if(last.endMs()>last.atMs()&&next-last.endMs()>2500&&position>=last.endMs()+1000)return true;}return next-line.atMs()>16000&&position-line.atMs()>12000;}
     public static int active(List<Line> lines,long position){
         int low=0,high=lines.size();while(low<high){int mid=(low+high)>>>1;if(lines.get(mid).atMs()<=position)low=mid+1;else high=mid;}
         return low-1;

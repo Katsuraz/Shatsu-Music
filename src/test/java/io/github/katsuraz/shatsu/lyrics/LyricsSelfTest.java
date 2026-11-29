@@ -37,6 +37,9 @@ public final class LyricsSelfTest {
         double moving=motion.update(source,11,100,9,.016,true);
         if(moving<=6||moving>=7)throw new AssertionError("smooth follow");
         if(motion.update(source,40,100,9,.016,true)!=36)throw new AssertionError("seek snap");
+        if(!LyricsService.artistMatches("A & B","B feat. A")||LyricsService.artistMatches("A & B","B & C"))throw new AssertionError("collaborator identity");
+        var gap=java.util.List.of(new LrcLyrics.Line(0,"verse"),new LrcLyrics.Line(25000,"next"));
+        if(LrcLyrics.instrumentalGap(gap,0,5000)||!LrcLyrics.instrumentalGap(gap,0,15000)||LrcLyrics.instrumentalGap(gap,1,25000))throw new AssertionError("instrumental gap");
         System.out.println("Shatsu lyrics self-test passed");
     }
 }
