@@ -7,7 +7,9 @@ public final class LyricMotion {
     private double visual;
     public void reset(){source=null;previous=-2;visual=0;}
     public double update(Object identity,int active,int count,int visible,double dt,boolean animate){
-        int target=Math.max(0,Math.min(Math.max(0,count-visible),active-visible/2));
+        return update(identity,active,count,visible,dt,animate,visible/2);}
+    public double update(Object identity,int active,int count,int visible,double dt,boolean animate,int focus){
+        int target=Math.max(0,Math.min(Math.max(0,count-visible),active-Math.max(0,Math.min(visible-1,focus))));
         if(source!=identity||!animate||Math.abs(active-previous)>1||!Double.isFinite(dt))visual=target;
         else{
             visual+=(target-visual)*(1-Math.exp(-Math.max(0,Math.min(.12,dt))*13));
