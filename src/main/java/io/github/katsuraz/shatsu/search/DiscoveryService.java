@@ -39,6 +39,7 @@ public final class DiscoveryService implements AutoCloseable {
         long request=++privateRequest,session=privateSession;privateLoading=key;personalRequested.put(key,now);personalSections.put(key,new Home(old.tracks(),true,false));
         personalCatalog.account(key.name()).whenComplete((hits,error)->{synchronized(this){if(closed||request!=privateRequest)return;privateLoading=null;if(session!=io.github.katsuraz.shatsu.browser.AccountProfile.librarySession()){checkPrivateSession();return;}personalSections.put(key,error==null?new Home(List.copyOf(hits),false,false):new Home(old.tracks(),false,true));if(error==null)rememberArtists(hits);}});
     }
+    public synchronized void selectPersonal(Shelf key){if(!personal(key)||closed)return;checkPrivateSession();Home cached=section(key);if(!cached.tracks().isEmpty()||cached.loading())return;refreshPersonal(key,true);}
     public synchronized void prefetchPersonal(Shelf selected){if(!personal(selected)||closed)return;checkPrivateSession();if(privateLoading!=null)return;refreshPersonal(selected,false);if(privateLoading!=null)return;for(Shelf key:new Shelf[]{Shelf.MY_PLAYLISTS,Shelf.HISTORY,Shelf.LIKED,Shelf.MY_SONGS,Shelf.MY_ARTISTS,Shelf.MY_ALBUMS,Shelf.SUBSCRIPTIONS})if(!personalRequested.containsKey(key)){refreshPersonal(key,false);break;}}
     public synchronized boolean personalBusy(){return privateLoading!=null;}
     private final io.github.katsuraz.shatsu.browser.AccountProbe accountProbe;

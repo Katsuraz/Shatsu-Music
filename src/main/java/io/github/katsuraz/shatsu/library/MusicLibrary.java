@@ -98,6 +98,7 @@ public final class MusicLibrary implements AutoCloseable {
         var tracks=new ArrayList<>(p.tracks());if(!tracks.removeIf(x->key(x).equals(key(t))))return false;
         playlists.put(id,new Playlist(id,p.name(),tracks));changed();return true;
     }
+    public synchronized boolean renamePlaylist(String id,String value){String name=playlistName(value);Playlist p=playlists.get(id);if(!ready||closed||p==null||name.isEmpty()||playlists.values().stream().anyMatch(other->!other.id().equals(id)&&other.name().equalsIgnoreCase(name)))return false;playlists.put(id,new Playlist(id,name,p.tracks()));changed();return true;}
     public synchronized boolean deletePlaylist(String id){
         if(!ready||closed||playlists.remove(id)==null)return false;changed();return true;
     }

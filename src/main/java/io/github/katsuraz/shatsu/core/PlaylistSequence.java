@@ -32,7 +32,16 @@ public final class PlaylistSequence {
     private List<Track> original=List.of(),order=List.of();
     private String name="",status="";
     private int index=-1;
-    private boolean active,shuffle,confirmed,finishing;
+    private boolean active,shuffle,confirmed,finishing,autoplay;
+    private int consecutiveFailures;
+    private Supplier<List<Track>> recommendations=List::of;
+    public record Modes(boolean shuffle,Repeat repeat,boolean autoplay){public static boolean valid(Modes m){return m!=null&&m.repeat()!=null;}}
+    public Modes modes(){return new Modes(shuffle,repeat,autoplay);}
+    public void restoreModes(Modes m){if(!Modes.valid(m))return;shuffle=m.shuffle();repeat=m.repeat();autoplay=m.autoplay();reorder();}
+    public boolean autoplay(){return autoplay;}
+    public void toggleAutoplay(){autoplay=!autoplay;}
+    public void recommendations(Supplier<List<Track>> source){recommendations=Objects.requireNonNull(source);}
+    private boolean extend(){if(!autoplay||order.isEmpty())return false;var seen=new HashSet<String>();for(Track t:order)seen.add(t.id());var added=new ArrayList<Track>();for(Track t:recommendations.get()){if(valid(t)&&seen.add(t.id()))added.add(t);if(added.size()>=12)break;}if(added.isEmpty())return false;var tail=new ArrayList<>(order.subList(Math.max(0,index-80),order.size()));int retainedIndex=index-Math.max(0,index-80);for(Track t:added){if(tail.size()>=200)break;tail.add(t);}if(tail.size()<=retainedIndex+1)return false;order=List.copyOf(tail);original=order;index=retainedIndex;return true;}
     private Repeat repeat=Repeat.OFF;
     private long request,deadline,generation=-1,sequence=-1,position,duration;
     private boolean retried;
@@ -44,7 +53,7 @@ public final class PlaylistSequence {
         this.observe=observe;this.select=select;this.pause=pause;this.clock=clock;this.random=random;
     }
     public View view(){return new View(name,order,index,active,shuffle,repeat,status);}
-    public void cancel(){active=false;confirmed=false;finishing=false;opening=null;order=List.of();original=List.of();index=-1;status="";}
+    public void cancel(){consecutiveFailures=0;active=false;confirmed=false;finishing=false;opening=null;order=List.of();original=List.of();index=-1;status="";}
     public void start(String name,List<Track> tracks,int first){
         if(first<0||first>=tracks.size()||tracks.size()>200||tracks.stream().anyMatch(t->!valid(t))||tracks.stream().map(Track::id).distinct().count()!=tracks.size())return;
         cancel();this.name=name;original=List.copyOf(tracks);order=original;index=first;active=true;
@@ -94,9 +103,9 @@ public final class PlaylistSequence {
         // Manual order becomes the new baseline, so subsequent shuffle toggles preserve it.
         original=order;return true;
     }
-    public boolean canNext(){return active&&confirmed&&!finishing&&(index+1<order.size()||repeat==Repeat.ALL&&order.size()>1);}
+    public boolean canNext(){return active&&confirmed&&!finishing&&(index+1<order.size()||repeat==Repeat.ALL||autoplay); }
     public boolean canPrevious(){return active&&confirmed&&!finishing&&(index>0||repeat==Repeat.ALL&&order.size()>1);}
-    public boolean next(){if(!canNext())return false;advance(false);return true;}
+    public boolean next(){if(!canNext())return false;if(index+1>=order.size()&&repeat!=Repeat.ALL&&!extend())return false;advance(false);return true;}
     public boolean previous(){if(!canPrevious())return false;open(index>0?index-1:order.size()-1);return true;}
     public boolean jump(int target){if(!active||finishing||target<0||target>=order.size())return false;open(target);return true;}
     private void open(int target){retried=false;openAttempt(target);}
@@ -115,8 +124,10 @@ public final class PlaylistSequence {
                 order=List.copyOf(list);}
             open(0);return;
         }
+        if(automatic&&extend()){open(index+1);return;}
         finishing=true;deadline=clock.getAsLong()+8_000_000_000L;status="Playlist finished";
     }
+    private void failed(String message){if(!retried){retried=true;openAttempt(index);status="Retrying track";return;}if(autoplay&&++consecutiveFailures<=2&&index+1<order.size()){open(index+1);status="Skipping unavailable track";return;}active=false;status=message;}
     public void tick(){
         if(!active)return;
         Snapshot s=observe.get();long now=clock.getAsLong();
@@ -126,13 +137,13 @@ public final class PlaylistSequence {
             return;
         }
         if(opening!=null&&opening.isCompletedExceptionally()||!confirmed&&now>=deadline){
-            if(!retried){retried=true;openAttempt(index);status="Retrying track";}else{active=false;status="Track unavailable";}return;
+            failed("Track unavailable");return;
         }
         if(s==null||s.track()==null)return;
         String expected=order.get(index).id();
         if(!confirmed){
             if(expected.equals(s.track().id())&&(s.status()==Status.PLAYING||s.status()==Status.PAUSED)&&(opening==null||opening.isDone()&&!opening.isCompletedExceptionally())){
-                confirmed=true;generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();status="Playlist playing";
+                confirmed=true;generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();consecutiveFailures=0;status="Playlist playing";
             }return;
         }
         if(s.generation()!=generation){active=false;status="Playlist interrupted";return;}
@@ -144,6 +155,6 @@ public final class PlaylistSequence {
         }
         position=s.positionMs();duration=s.track().durationMs();
         if(s.status()==Status.ENDED)advance(true);
-        else if(s.status()==Status.ERROR){if(!retried){retried=true;openAttempt(index);status="Retrying track";}else{active=false;status="Playback error";}}
+        else if(s.status()==Status.ERROR){failed("Playback error");}
     }
 }

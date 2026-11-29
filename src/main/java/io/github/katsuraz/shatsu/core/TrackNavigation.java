@@ -31,6 +31,8 @@ public final class TrackNavigation {
             return !next&&restartable(s)&&session.command(Command.seek(0)).isPresent();
         }
         Track target=neighbor(s,next);
+        if(target!=null&&s.capabilities().contains(Capability.SELECT_QUEUE)){for(var row:s.queue())if(row.track().id().equals(target.id())&&session.command(Command.select(row.queueEntryId(),s.queueRevision())).isPresent())return true;}
+        if(session.command(Command.simple(next?Capability.NEXT:Capability.PREVIOUS)).isPresent())return true;
         if(target!=null&&seq.adopt(s)){
             var q=seq.view();int index=q.order().indexOf(target);
             if(index>=0&&index!=q.index()&&seq.jump(index))return true;
