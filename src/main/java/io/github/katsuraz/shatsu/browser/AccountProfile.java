@@ -12,10 +12,11 @@ public final class AccountProfile {
     private record Evidence(View view,long at){}
     private static final View UNKNOWN=new View(State.UNKNOWN,"","");
     private static final EnumMap<Source,Evidence> observations=new EnumMap<>(Source.class);
-    private static volatile long revision,epoch;
+    private static volatile long revision,epoch,librarySession;
+    public static long librarySession(){return librarySession;}
     public static long revision(){return revision;}
     public static long epoch(){return epoch;}
-    public static synchronized void refreshRequested(){epoch++;revision++;observations.remove(Source.CATALOG);observations.remove(Source.PLAYBACK);}
+    public static synchronized void refreshRequested(){epoch++;revision++;librarySession++;observations.remove(Source.CATALOG);observations.remove(Source.PLAYBACK);}
     private AccountProfile(){}
     public static synchronized View source(Source source){var e=observations.get(source);return e==null||System.nanoTime()-e.at()>300_000_000_000L?UNKNOWN:e.view();}
     public static synchronized View view(){
@@ -61,6 +62,7 @@ public final class AccountProfile {
             if(state==State.GUEST){name="";avatar="";}
             else if(name.isEmpty()&&!avatar.isEmpty()&&avatar.equals(old.avatar())&&old.state()==state)name=old.name();
             var next=new View(state,name,avatar);
+            if(source==Source.CATALOG&&old.state()!=State.UNKNOWN&&(old.state()!=state||state==State.SIGNED_IN&&((!old.name().isBlank()&&!name.isBlank()&&!old.name().equals(name))||(!old.avatar().isBlank()&&!avatar.isBlank()&&!old.avatar().split("=")[0].equals(avatar.split("=")[0])))))librarySession++;
             observations.put(source,new Evidence(next,System.nanoTime()));
             if(!next.equals(old)){revision++;org.slf4j.LoggerFactory.getLogger("Shatsu").info("Account evidence: {} {}",source,state);}
             return true;
