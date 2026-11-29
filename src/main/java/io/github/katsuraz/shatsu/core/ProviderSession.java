@@ -52,6 +52,7 @@ public final class ProviderSession implements AutoCloseable {
         });
         return ticket;
     }
+    public synchronized boolean idle(){return !closed&&active==null;}
     public PlaybackCoordinator.View view(){return coordinator.view();}
     public synchronized void disconnect(){
         if(closed)return;revision++;coordinator.beginSession("idle");MusicProvider old=active;active=null;if(old!=null)old.close();

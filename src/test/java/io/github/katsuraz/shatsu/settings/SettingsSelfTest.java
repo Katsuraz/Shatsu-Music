@@ -27,6 +27,18 @@ public final class SettingsSelfTest {
             a.worldActive(true);if(!io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a).endsWith(",3.2,false);"))throw new AssertionError("full route");
             String route=io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a);if(route.contains("el.muted=true")||!route.contains("r.userVolume*.06")||!route.contains("ms.setPositionState")||!route.contains("r.el.volume=r.userVolume"))throw new AssertionError("native media preservation contract");a.toggleRoute();if(!io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a).endsWith(",3.2,true);"))throw new AssertionError("lyrics-safe route");
             a.clearPhysics("missing");if(a.physics()!=null)throw new AssertionError("dry fallback");
+            Path contextFile=dir.resolve("context.json");
+            try(var rules=new io.github.katsuraz.shatsu.core.ContextPlaylists(contextFile)){
+                for(int i=0;i<200&&!rules.ready();i++)Thread.sleep(10);
+                if(!rules.ready()||!rules.assign("World: Test","world")||!rules.assign("Biome: test","biome")||!rules.assign("Activity: Mining","mining")||!rules.toggle())throw new AssertionError("context settings");
+                var contexts=java.util.List.of("Activity: Mining","Biome: test","World: Test");
+                if(rules.decide(contexts,1,true).isPresent()||rules.decide(contexts,9_000_000_001L,false).isPresent())throw new AssertionError("context debounce or interruption");
+                if(!rules.decide(contexts,10_000_000_001L,true).orElseThrow().playlist().equals("mining")||rules.decide(contexts,20_000_000_001L,true).isPresent())throw new AssertionError("context priority or retry");
+                var next=java.util.List.of("Biome: test","World: Test");rules.decide(next,21_000_000_001L,true);
+                if(!rules.decide(next,30_000_000_001L,true).orElseThrow().playlist().equals("biome"))throw new AssertionError("context change");
+            }
+            try(var rules=new io.github.katsuraz.shatsu.core.ContextPlaylists(contextFile)){for(int i=0;i<200&&!rules.ready();i++)Thread.sleep(10);if(!rules.enabled()||!rules.assigned("World: Test").equals("world"))throw new AssertionError("context persistence");}
+            Files.deleteIfExists(contextFile);
             System.out.println("Shatsu settings and acoustics self-test passed");
         }finally{Files.deleteIfExists(file);Files.deleteIfExists(dir);}
     }

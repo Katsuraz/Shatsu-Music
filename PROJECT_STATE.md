@@ -264,3 +264,4 @@ Independent implementation; no copied ARR code or third-party binaries in Git. M
 
 ## Alpha.55 — context playlists
 - Alpha.54 CI passed 46313277617. Optional local world/server, biome and activity playlist rules, single editor under Playback, existing local playlist selection, activity > biome > world priority, 8-second stabilization, idle-only automatic launch, no interruption of paused/playing sessions, one attempt per stable context. Client-side mining/building/combat interaction intent (not a claim that each action succeeded). Settings local only; no changes to Kangetsu or audio routing. Full visual preset expansion deferred per user. CI pending; test game activity detection and world identity.
+- Alpha.55 follow-up: explicitly distinguish idle from an in-flight provider selection; context rules cannot preempt a connecting browser. Regression test covers debounce, idle-only priority, one-shot behavior, context transitions and persistence.
