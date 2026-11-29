@@ -58,7 +58,7 @@ public final class LyricDisplay {
     public int fontChoice(){return fontChoice;}
     public String fontName(){return fontName(effectiveFont());}
     public void cycleFont(){fontChoice=(fontChoice+1)%FONTS.length;}
-    public void selectFont(int choice){fontChoice=Math.max(0,Math.min(FONTS.length-1,choice));}
+    public void selectFont(int choice){if(atmosphere.adaptiveFont())atmosphere.toggleAdaptiveFont();fontChoice=Math.max(0,Math.min(FONTS.length-1,choice));}
     public int colorChannel(boolean bg,int channel){return ((bg?themeBackground():themeAccent(0xffb89be6))>>>((2-Math.floorMod(channel,3))*8))&255;}
     public void setColorChannel(boolean bg,int channel,int value){int shift=(2-Math.floorMod(channel,3))*8,c=bg?themeBackground():themeAccent(0xffb89be6);int out=0xff000000|(c&0xffffff&~(255<<shift))|(Math.max(0,Math.min(255,value))<<shift);if(bg)backgroundOverride=out;else accentOverride=out;}
     public long transitionNanos(){return animate()?(motion==2?320_000_000L:200_000_000L):1;}
