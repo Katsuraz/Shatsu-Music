@@ -12,11 +12,14 @@ import org.slf4j.LoggerFactory;
 
 /** Local-only, bounded library. All filesystem work runs on a single worker. */
 public final class MusicLibrary implements AutoCloseable {
-    private static final int MAX_HISTORY=500,MAX_FAVORITES=500,MAX_BYTES=4*1024*1024;
+    private static final int MAX_HISTORY=500,MAX_FAVORITES=500,MAX_BYTES=8*1024*1024,MAX_PLAYLISTS=30,MAX_PLAYLIST_TRACKS=200,MAX_TOTAL_PLAYLIST_TRACKS=1500;
     private static final Gson GSON=new GsonBuilder().disableHtmlEscaping().create();
     private static final org.slf4j.Logger LOG=LoggerFactory.getLogger("Shatsu");
     public record Entry(Track track,long playedAt){}
-    public record View(boolean ready,boolean writeFailed,List<Entry> history,List<Track> favorites){}
+    public record Playlist(String id,String name,List<Track> tracks){public Playlist{tracks=List.copyOf(tracks);}}
+    public record View(boolean ready,boolean writeFailed,List<Entry> history,List<Track> favorites,List<Playlist> playlists){
+        public View(boolean ready,boolean writeFailed,List<Entry> history,List<Track> favorites){this(ready,writeFailed,history,favorites,List.of());}
+    }
     private final Path path;
     private final ScheduledExecutorService worker=Executors.newSingleThreadScheduledExecutor(r->{
         Thread t=new Thread(r,"Shatsu library");t.setDaemon(true);return t;
@@ -24,6 +27,7 @@ public final class MusicLibrary implements AutoCloseable {
     private final CompletableFuture<Void> loaded=new CompletableFuture<>();
     private final ArrayDeque<Entry> history=new ArrayDeque<>();
     private final LinkedHashMap<String,Track> favorites=new LinkedHashMap<>();
+    private final LinkedHashMap<String,Playlist> playlists=new LinkedHashMap<>();
     private View view=new View(false,false,List.of(),List.of());
     private boolean ready,dirty,closed,writeFailed;
     private ScheduledFuture<?> pending;
@@ -42,7 +46,7 @@ public final class MusicLibrary implements AutoCloseable {
         long duration=t.durationMs();if(duration<0||duration>86400000L)duration=-1;
         return new Track(t.providerId(),t.id(),title,bounded(t.artist(),300),duration,Artwork.allowed(t.artworkUrl()));
     }
-    private synchronized void publish(){view=new View(ready,writeFailed,List.copyOf(history),List.copyOf(favorites.values()));}
+    private synchronized void publish(){view=new View(ready,writeFailed,List.copyOf(history),List.copyOf(favorites.values()),List.copyOf(playlists.values()));}
     /** The currently observed playing occurrence, never a search click or predicted position. */
     public synchronized void observe(Snapshot s){
         if(!ready||closed||s==null||s.status()!=Status.PLAYING)return;
@@ -64,6 +68,31 @@ public final class MusicLibrary implements AutoCloseable {
         }
         changed();return true;
     }
+    private static String playlistName(String name){
+        if(name==null)return "";String s=name.strip();
+        return s.isEmpty()||s.length()>48||s.codePoints().anyMatch(Character::isISOControl)?"":s;
+    }
+    public synchronized Optional<Playlist> playlist(String id){return Optional.ofNullable(playlists.get(id));}
+    public synchronized Optional<String> createPlaylist(String value){
+        String name=playlistName(value);
+        if(!ready||closed||name.isEmpty()||playlists.size()>=MAX_PLAYLISTS||playlists.values().stream().anyMatch(p->p.name().equalsIgnoreCase(name)))return Optional.empty();
+        String id=UUID.randomUUID().toString();playlists.put(id,new Playlist(id,name,List.of()));changed();return Optional.of(id);
+    }
+    public synchronized boolean addToPlaylist(String id,Track value){
+        Playlist p=playlists.get(id);Track t=clean(value);
+        if(!ready||closed||p==null||t==null||p.tracks().size()>=MAX_PLAYLIST_TRACKS||
+            playlists.values().stream().mapToInt(x->x.tracks().size()).sum()>=MAX_TOTAL_PLAYLIST_TRACKS||
+            p.tracks().stream().anyMatch(x->key(x).equals(key(t))))return false;
+        var tracks=new ArrayList<>(p.tracks());tracks.add(t);playlists.put(id,new Playlist(id,p.name(),tracks));changed();return true;
+    }
+    public synchronized boolean removeFromPlaylist(String id,Track t){
+        Playlist p=playlists.get(id);if(!ready||closed||p==null||t==null)return false;
+        var tracks=new ArrayList<>(p.tracks());if(!tracks.removeIf(x->key(x).equals(key(t))))return false;
+        playlists.put(id,new Playlist(id,p.name(),tracks));changed();return true;
+    }
+    public synchronized boolean deletePlaylist(String id){
+        if(!ready||closed||playlists.remove(id)==null)return false;changed();return true;
+    }
     private void changed(){
         dirty=true;publish();
         if(pending==null)pending=worker.schedule(this::save,350,TimeUnit.MILLISECONDS);
@@ -74,7 +103,7 @@ public final class MusicLibrary implements AutoCloseable {
     }
     private void load(){
         try{
-            List<Entry> h=new ArrayList<>();LinkedHashMap<String,Track> f=new LinkedHashMap<>();
+            List<Entry> h=new ArrayList<>();LinkedHashMap<String,Track> f=new LinkedHashMap<>();LinkedHashMap<String,Playlist> p=new LinkedHashMap<>();
             if(Files.exists(path)){
                 byte[] bytes;try(InputStream in=Files.newInputStream(path)){bytes=in.readNBytes(MAX_BYTES+1);}
                 if(bytes.length>MAX_BYTES)throw new IOException("library too large");
@@ -89,8 +118,20 @@ public final class MusicLibrary implements AutoCloseable {
                     h.add(new Entry(t,at));
                 }
                 for(JsonElement value:fs){Track t=readTrack(value);if(t==null||f.putIfAbsent(key(t),t)!=null)throw new IOException("invalid favorites");}
+                if(data.has("playlists")){
+                    JsonArray ps=data.getAsJsonArray("playlists");if(ps.size()>MAX_PLAYLISTS)throw new IOException("playlist limit");
+                    int total=0;Set<String> names=new HashSet<>();
+                    for(JsonElement value:ps){
+                        JsonObject row=value.getAsJsonObject();String id=row.get("id").getAsString(),name=playlistName(row.get("name").getAsString());
+                        if(!UUID.fromString(id).toString().equals(id)||name.isEmpty()||!names.add(name.toLowerCase(Locale.ROOT)))throw new IOException("invalid playlist");
+                        JsonArray raw=row.getAsJsonArray("tracks");if(raw.size()>MAX_PLAYLIST_TRACKS||(total+=raw.size())>MAX_TOTAL_PLAYLIST_TRACKS)throw new IOException("playlist track limit");
+                        List<Track> tracks=new ArrayList<>();Set<String> keys=new HashSet<>();
+                        for(JsonElement item:raw){Track t=readTrack(item);if(t==null||!keys.add(key(t)))throw new IOException("invalid playlist track");tracks.add(t);}
+                        if(p.putIfAbsent(id,new Playlist(id,name,tracks))!=null)throw new IOException("duplicate playlist");
+                    }
+                }
             }
-            synchronized(this){history.addAll(h);favorites.putAll(f);ready=true;publish();}
+            synchronized(this){history.addAll(h);favorites.putAll(f);playlists.putAll(p);ready=true;publish();}
             loaded.complete(null);
         }catch(Exception e){
             synchronized(this){ready=false;writeFailed=true;publish();}
@@ -104,7 +145,7 @@ public final class MusicLibrary implements AutoCloseable {
         Path tmp=null;
         try{
             JsonObject data=new JsonObject();data.addProperty("version",1);
-            data.add("history",GSON.toJsonTree(copy.history()));data.add("favorites",GSON.toJsonTree(copy.favorites()));
+            data.add("history",GSON.toJsonTree(copy.history()));data.add("favorites",GSON.toJsonTree(copy.favorites()));data.add("playlists",GSON.toJsonTree(copy.playlists()));
             byte[] bytes=GSON.toJson(data).getBytes(StandardCharsets.UTF_8);
             if(bytes.length>MAX_BYTES)throw new IOException("library too large");
             Files.createDirectories(path.getParent());

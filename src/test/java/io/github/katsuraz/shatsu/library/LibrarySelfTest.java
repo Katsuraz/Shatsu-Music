@@ -24,10 +24,18 @@ public final class LibrarySelfTest {
                 check(l.toggleFavorite(A)&&l.isFavorite(A));check(l.toggleFavorite(B)&&l.isFavorite(B));check(l.toggleFavorite(B)&&!l.isFavorite(B));
             }
             check(Files.exists(path));
+            String playlist;
+            try(var l=new MusicLibrary(path)){
+                l.loaded().toCompletableFuture().get(5,TimeUnit.SECONDS);check(l.view().playlists().isEmpty());
+                playlist=l.createPlaylist("Late night").orElseThrow();check(l.createPlaylist("late NIGHT").isEmpty());
+                check(l.addToPlaylist(playlist,A)&&!l.addToPlaylist(playlist,A));check(l.addToPlaylist(playlist,B));
+            }
             try(var l=new MusicLibrary(path)){
                 l.loaded().toCompletableFuture().get(5,TimeUnit.SECONDS);
                 check(l.view().history().size()==3&&l.view().history().get(0).track().equals(A));
                 check(l.view().favorites().equals(List.of(A)));
+                check(l.playlist(playlist).orElseThrow().tracks().equals(List.of(A,B)));
+                check(l.removeFromPlaylist(playlist,A));check(l.deletePlaylist(playlist));
             }
             String invalid="{\"version\":999}";Files.writeString(path,invalid);
             try(var l=new MusicLibrary(path)){

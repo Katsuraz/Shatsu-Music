@@ -43,6 +43,7 @@ public final class DiscoveryService implements AutoCloseable {
     public synchronized List<String> local(String query,MusicLibrary.View library,List<Hit> previous){
         List<String> candidates=new ArrayList<>(recent);
         for(Track t:library.favorites()){candidates.add(t.title());candidates.add(t.artist());}
+        for(var p:library.playlists())for(Track t:p.tracks()){candidates.add(t.title());candidates.add(t.artist());}
         for(var e:library.history()){candidates.add(e.track().title());candidates.add(e.track().artist());}
         for(Hit h:previous){candidates.add(h.title());candidates.add(h.artist());}
         for(Hit h:home.tracks()){candidates.add(h.title());candidates.add(h.artist());}
@@ -100,12 +101,30 @@ public final class DiscoveryService implements AutoCloseable {
     }
     public static List<Hit> recommendations(List<QueueEntry> queue,List<Hit> provider,MusicLibrary.View library,String current){
         Map<String,Hit> out=new LinkedHashMap<>();
-        for(var entry:queue)add(out,hit(entry.track()),current);
-        for(Hit h:provider)add(out,h,current);
-        for(Track t:library.favorites().reversed())add(out,hit(t),current);
-        for(var e:library.history())add(out,hit(e.track()),current);
+        // Interleave discovery and personal replay rather than letting a long queue occupy the whole feed.
+        Map<String,Integer> taste=new HashMap<>();Set<String> played=new HashSet<>();
+        for(Track t:library.favorites()){taste.merge(artistKey(t.artist()),5,Integer::sum);played.add(t.id());}
+        int seen=0;for(var e:library.history()){
+            if(seen++>=100)break;Track t=e.track();taste.merge(artistKey(t.artist()),Math.max(1,4-seen/25),Integer::sum);played.add(t.id());
+        }
+        for(var p:library.playlists())for(Track t:p.tracks())taste.merge(artistKey(t.artist()),2,Integer::sum);
+        taste.remove("");
+        var ranked=provider.stream().sorted(Comparator.comparingInt((Hit h)->taste.getOrDefault(artistKey(h.artist()),0)+(played.contains(h.id())?0:4)).reversed()).toList();
+        var q=queue.stream().map(e->hit(e.track())).filter(Objects::nonNull).toList();
+        var favorites=library.favorites().reversed().stream().map(DiscoveryService::hit).filter(Objects::nonNull).toList();
+        var history=library.history().stream().map(e->hit(e.track())).filter(Objects::nonNull).toList();
+        var saved=library.playlists().stream().flatMap(p->p.tracks().stream()).map(DiscoveryService::hit).filter(Objects::nonNull).limit(50).toList();
+        for(int i=0;i<50&&out.size()<50;i++){
+            if(i*2<ranked.size())add(out,ranked.get(i*2),current);
+            if(i<q.size())add(out,q.get(i),current);
+            if(i*2+1<ranked.size())add(out,ranked.get(i*2+1),current);
+            if(i<favorites.size())add(out,favorites.get(i),current);
+            if(i<history.size())add(out,history.get(i),current);
+            if(i<saved.size())add(out,saved.get(i),current);
+        }
         return List.copyOf(out.values());
     }
+    private static String artistKey(String artist){return java.text.Normalizer.normalize(artist,java.text.Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT);}
     private static Hit hit(Track t){
         if(t==null||t.title().isBlank())return null;
         return new Hit(t.providerId(),t.id(),Kind.TRACK,t.title(),t.artist(),t.durationMs(),t.artworkUrl());

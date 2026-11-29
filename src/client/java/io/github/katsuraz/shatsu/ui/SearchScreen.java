@@ -48,7 +48,13 @@ public final class SearchScreen extends Screen {
     
     private long renderedQueueGeneration=-1,renderedQueueRevision=-1;
     private List<QueueEntry> renderedQueue=List.of();
-    private EditBox query;
+    private EditBox query,playlistName;
+    private boolean playlistsTab;
+    private String playlistId="",playlistNotice="",deleteArmed="";
+    private Track playlistPending;
+    private List<MusicLibrary.Playlist> renderedPlaylists=List.of();
+    private int playlistPixel;
+    private final io.github.katsuraz.shatsu.core.ScrollList playlistScroll=new io.github.katsuraz.shatsu.core.ScrollList();
     private ArtworkTextures artwork;
     private int accent=0xffb89be6;
     private long lastFrame=System.nanoTime();
@@ -77,6 +83,8 @@ public final class SearchScreen extends Screen {
         query=new EditBox(font,left+16,top+32,Math.max(35,panelWidth-103),18,Component.literal("Music search"));
         query.setMaxLength(120);query.setValue(old);query.setBordered(false);query.setHint(Component.literal("Search songs or artists…"));addRenderableWidget(query);
         query.setResponder(this::queryChanged);
+        playlistName=new EditBox(font,left+16,top+57,Math.max(20,panelWidth-104),18,Component.literal("Playlist name"));
+        playlistName.setBordered(false);playlistName.setMaxLength(48);playlistName.setHint(Component.literal("New playlist name…"));addRenderableWidget(playlistName);playlistName.visible=playlistOverview();
         query.visible=!nowPlaying&&!queueTab&&!libraryTab&&!lyricsTab&&!audioTab;
         if(!nowPlaying&&!queueTab&&!libraryTab&&!lyricsTab&&!audioTab)setInitialFocus(query);
     }
@@ -245,6 +253,7 @@ public final class SearchScreen extends Screen {
         super.extractRenderState(g,mx,my,partial);
     }
     private void setTab(boolean playing){
+        if(playlistName!=null){playlistName.visible=false;playlistName.setFocused(false);}playlistPending=null;deleteArmed="";
         draggingScroll=false;volumeSlider.cancel();if(playing)discovery.cancelPredictions();nowPlaying=playing;queueTab=false;libraryTab=false;lyricsTab=false;audioTab=false;
         if(query!=null){query.visible=!playing;query.setFocused(!playing);if(!playing)setFocused(query);else setFocused(null);}
     }
@@ -262,8 +271,11 @@ public final class SearchScreen extends Screen {
     private void drawLibrary(GuiGraphicsExtractor g,int mx,int my){
         var v=library.view();
         int cx=center(),y=top+33;
-        button(g,left+12,y,cx-2,y+20,"History",mx,my,!favoritesTab);
-        button(g,cx+2,y,right-12,y+20,"Favorites",mx,my,favoritesTab);
+        int a=left+12,b=a+(right-left-24)/3,c=a+2*(right-left-24)/3;
+        button(g,a,y,b-2,y+20,"History",mx,my,!favoritesTab&&!playlistsTab);
+        button(g,b,y,c-2,y+20,"Favorites",mx,my,favoritesTab&&!playlistsTab);
+        button(g,c,y,right-12,y+20,"Playlists",mx,my,playlistsTab);
+        if(playlistsTab){drawPlaylists(g,mx,my);return;}
         var tracks=libraryTracks(v);
         int slots=queueSlots();
         libraryScroll.animate(tracks.size(),slots,scrollDt);int from=libraryScroll.visualFirst();libraryPixel=libraryScroll.pixelOffset(30);
@@ -294,12 +306,109 @@ public final class SearchScreen extends Screen {
         g.text(font,status,cx-font.width(status)/2,py+4,0xffcfbcdf,false);
     }
     private boolean clickLibrary(double x,double y){
-        if(inside(x,y,left+12,top+33,center()-2,top+53)){favoritesTab=false;libraryScroll.reset();renderedLibrary=List.of();return true;}
-        if(inside(x,y,center()+2,top+33,right-12,top+53)){favoritesTab=true;libraryScroll.reset();renderedLibrary=List.of();return true;}
+        int a=left+12,b=a+(right-left-24)/3,c=a+2*(right-left-24)/3;
+        if(y>=top+33&&y<top+53&&x>=a&&x<right-12){
+            playlistsTab=x>=c;favoritesTab=x>=b&&x<c;playlistId="";playlistPending=null;deleteArmed="";
+            libraryScroll.reset();playlistScroll.reset();renderedLibrary=List.of();renderedPlaylists=List.of();syncPlaylistInput();return true;
+        }
+        if(playlistsTab)return clickPlaylists(x,y);
+        if(y<top+63||y>=bottom-26)return true;
         for(int i=0;i<renderedLibrary.size();i++){
             Track t=renderedLibrary.get(i);int row=top+63+i*30;
             if(inside(x,y,right-32,row+3,right-13,row+25)){library.toggleFavorite(t);renderedLibrary=List.of();return true;}
             if(inside(x,y,left+12,row,right-33,row+28)){playTrack(t.id(),t.title());return true;}
+        }
+        return true;
+    }
+    private boolean playlistOverview(){return libraryTab&&playlistsTab&&playlistId.isEmpty();}
+    private void syncPlaylistInput(){
+        if(playlistName!=null){playlistName.visible=playlistOverview();if(!playlistName.visible){playlistName.setFocused(false);setFocused(null);}}
+    }
+    private void resetPlaylistRows(){playlistScroll.reset();renderedPlaylists=List.of();renderedLibrary=List.of();deleteArmed="";syncPlaylistInput();}
+    private int playlistSlots(){return Math.max(0,(bottom-top-109)/30);}
+    private int playlistTotal(){return playlistId.isEmpty()?library.view().playlists().size():library.playlist(playlistId).map(p->p.tracks().size()).orElse(0);}
+    private void openPlaylist(String id){
+        if(playlistPending!=null){
+            playlistNotice=library.addToPlaylist(id,playlistPending)?"Track added":"Already saved or playlist full";
+            playlistPending=null;
+        }else playlistNotice="";
+        playlistId=id;resetPlaylistRows();
+    }
+    private void createPlaylist(){
+        if(playlistName==null)return;
+        var id=library.createPlaylist(playlistName.getValue());
+        if(id.isEmpty()){playlistNotice="Use a unique name (1–48 characters)";return;}
+        playlistName.setValue("");openPlaylist(id.get());
+    }
+    private void drawPlaylists(GuiGraphicsExtractor g,int mx,int my){
+        var v=library.view();int y=top+55;
+        var p=library.playlist(playlistId).orElse(null);
+        if(p==null&&!playlistId.isEmpty()){playlistId="";resetPlaylistRows();}
+        syncPlaylistInput();
+        if(p==null){
+            panel(g,left+12,y,right-77,y+23,0xff3b334e,0xff211e31);
+            button(g,right-70,y,right-12,y+23,"Create",mx,my,v.ready());
+        }else{
+            button(g,left+12,y,left+46,y+22,"Back",mx,my,true);
+            g.text(font,trim(p.name(),Math.max(8,right-left-165)),left+52,y+7,0xfff0e1ff,true);
+            button(g,right-108,y,right-64,y+22,"+ Song",mx,my,playback.view().snapshot()!=null);
+            button(g,right-60,y,right-12,y+22,deleteArmed.equals(p.id())?"Confirm":"Delete",mx,my,true);
+        }
+        int slots=playlistSlots(),total=playlistTotal(),topRow=top+83;
+        playlistScroll.animate(total,slots,scrollDt);int first=playlistScroll.visualFirst();playlistPixel=playlistScroll.pixelOffset(30);
+        int end=Math.min(total,first+slots+(playlistPixel>0?1:0));
+        renderedPlaylists=p==null?List.copyOf(v.playlists().subList(first,end)):List.of();
+        renderedLibrary=p==null?List.of():List.copyOf(p.tracks().subList(first,end));
+        if(slots>0){
+            g.enableScissor(left+10,topRow,right-10,bottom-26);
+            for(int i=0;i<end-first;i++){
+                int row=topRow+i*30-playlistPixel;boolean hover=my>=topRow&&my<bottom-26&&inside(mx,my,left+12,row,right-12,row+28);
+                panel(g,left+12,row,right-12,row+28,hover?0xff65507a:0xff3a304e,0xff211a30);
+                if(p==null){
+                    var item=renderedPlaylists.get(i);g.text(font,"♫",left+19,row+10,accent,true);
+                    g.text(font,trim(item.name(),right-left-106),left+39,row+4,0xfffaf0ff,true);
+                    g.text(font,item.tracks().size()+" tracks",left+39,row+16,0xffbaa9ce,false);
+                    g.text(font,playlistPending==null?"Open":"Add",right-45,row+10,accent,true);
+                }else{
+                    Track t=renderedLibrary.get(i);
+                    String art=t.artworkUrl().isBlank()?"https://i.ytimg.com/vi/"+t.id()+"/hqdefault.jpg":t.artworkUrl();
+                    if(!artwork.draw(g,art,left+16,row+4,20))g.text(font,"♪",left+22,row+10,0xffe7d4ff,true);
+                    g.text(font,trim(t.title(),Math.max(10,right-left-112)),left+43,row+4,0xfffaf0ff,false);
+                    g.text(font,trim(t.artist(),Math.max(10,right-left-112)),left+43,row+16,0xffbaa9ce,false);
+                    g.text(font,"Play",right-61,row+10,accent,true);
+                    button(g,right-32,row+3,right-13,row+25,"×",mx,my,true);
+                }
+            }
+            g.disableScissor();
+        }
+        scrollBar(g,playlistScroll,total,slots,topRow,bottom-26);
+        String status=!v.ready()?"Library unavailable":v.writeFailed()?"Save unavailable":playlistPending!=null?"Select playlist for "+playlistPending.title():!playlistNotice.isEmpty()?playlistNotice:total==0?(p==null?"Create your first playlist":"+ Song adds the current track"):total+(p==null?" playlists":" tracks")+" • Local";
+        g.text(font,trim(status,right-left-28),left+14,bottom-19,0xffcfbcdf,false);
+    }
+    private boolean clickPlaylists(double x,double y){
+        var p=library.playlist(playlistId).orElse(null);
+        if(p==null){
+            if(inside(x,y,right-70,top+55,right-12,top+78)){createPlaylist();return true;}
+            if(inside(x,y,left+12,top+55,right-77,top+78))return false;
+        }else{
+            if(inside(x,y,left+12,top+55,left+46,top+77)){playlistId="";playlistNotice="";resetPlaylistRows();return true;}
+            if(inside(x,y,right-108,top+55,right-64,top+77)){
+                var s=playback.view().snapshot();playlistNotice=s!=null&&s.track()!=null&&library.addToPlaylist(p.id(),s.track())?"Track added":"No track, duplicate or playlist full";
+                renderedLibrary=List.of();deleteArmed="";return true;
+            }
+            if(inside(x,y,right-60,top+55,right-12,top+77)){
+                if(deleteArmed.equals(p.id())){library.deletePlaylist(p.id());playlistId="";playlistNotice="Playlist deleted";resetPlaylistRows();}else deleteArmed=p.id();return true;
+            }
+        }
+        if(y<top+83||y>=bottom-26)return true;
+        if(p==null){
+            for(int i=0;i<renderedPlaylists.size();i++){int row=top+83+i*30-playlistPixel;if(inside(x,y,left+12,row,right-12,row+28)){openPlaylist(renderedPlaylists.get(i).id());return true;}}
+        }else{
+            for(int i=0;i<renderedLibrary.size();i++){
+                int row=top+83+i*30-playlistPixel;Track t=renderedLibrary.get(i);
+                if(inside(x,y,right-32,row+3,right-13,row+25)){library.removeFromPlaylist(p.id(),t);renderedLibrary=List.of();deleteArmed="";return true;}
+                if(inside(x,y,left+12,row,right-33,row+28)){playTrack(t.id(),t.title());return true;}
+            }
         }
         return true;
     }
@@ -453,16 +562,16 @@ public final class SearchScreen extends Screen {
     private io.github.katsuraz.shatsu.core.ScrollList activeScroll(){
         if(audioTab)return null;
         if(lyricsTab)return !lyricAppearance&&lyrics.view().state()==io.github.katsuraz.shatsu.lyrics.LyricsService.State.PLAIN?plainScroll:null;
-        if(libraryTab)return libraryScroll;if(queueTab)return queueScroll;if(nowPlaying)return null;return searchScroll;
+        if(libraryTab)return playlistsTab?playlistScroll:libraryScroll;if(queueTab)return queueScroll;if(nowPlaying)return null;return searchScroll;
     }
     private int scrollTotal(){
         if(lyricsTab)return lyrics.view().plain().size();
-        if(libraryTab)return libraryTracks(library.view()).size();
+        if(libraryTab)return playlistsTab?playlistTotal():libraryTracks(library.view()).size();
         if(queueTab)return upcoming(playback.view().snapshot()).size();
         return searchTotal();
     }
-    private int scrollVisible(){return lyricsTab?Math.max(0,(bottom-top-100)/17):libraryTab||queueTab?queueSlots():pageSize;}
-    private int scrollTop(){return lyricsTab?top+64:libraryTab||queueTab?top+63:rowsY;}
+    private int scrollVisible(){return lyricsTab?Math.max(0,(bottom-top-100)/17):libraryTab&&playlistsTab?playlistSlots():libraryTab||queueTab?queueSlots():pageSize;}
+    private int scrollTop(){return lyricsTab?top+64:libraryTab&&playlistsTab?top+83:libraryTab||queueTab?top+63:rowsY;}
     private int scrollBottom(){return lyricsTab?bottom-32:libraryTab||queueTab?bottom-26:bottom-67;}
     private void scrollBar(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.ScrollList s,int total,int visible,int y,int end){
         if(visible<=0||total<=visible||end-y<10)return;
@@ -476,13 +585,13 @@ public final class SearchScreen extends Screen {
         if(s==null||h<=0||visible<=0||total<=visible)return;
         int thumb=Math.min(h,Math.max(12,h*visible/total));
         s.seek((y-scrollTop()-thumb/2.0)/Math.max(1,h-thumb),total,visible);
-        renderedQueue=List.of();renderedLibrary=List.of();renderedSearchStart=-1;
+        renderedQueue=List.of();renderedLibrary=List.of();renderedPlaylists=List.of();renderedSearchStart=-1;
     }
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
         var s=activeScroll();
         if(s!=null&&scrollVisible()>0&&inside(x,y,left,scrollTop(),right,scrollBottom())){
             s.wheel(vertical,scrollTotal(),scrollVisible());
-            renderedQueue=List.of();renderedLibrary=List.of();renderedSearchStart=-1;return true;
+            renderedQueue=List.of();renderedLibrary=List.of();renderedPlaylists=List.of();renderedSearchStart=-1;return true;
         }
         return super.mouseScrolled(x,y,horizontal,vertical);
     }
@@ -517,8 +626,8 @@ public final class SearchScreen extends Screen {
         }
         int tx=wide?left+19+cover+16:left+13;
         int ty=wide?contentTop+8:contentTop+(cover>=20?cover+5:2);
-        int tw=Math.max(8,right-tx-13-(ty<top+51?45:0));
-        if(snap!=null&&snap.track()!=null&&right-left>=180)button(g,right-51,top+32,right-12,top+51,library.isFavorite(snap.track())?"Saved":"Save",mx,my,library.view().ready());
+        int tw=Math.max(8,right-tx-13-(ty<top+51?83:0));
+        if(snap!=null&&snap.track()!=null&&right-left>=180){button(g,right-51,top+32,right-12,top+51,library.isFavorite(snap.track())?"Saved":"Save",mx,my,library.view().ready());button(g,right-88,top+32,right-55,top+51,"Add",mx,my,library.view().ready());}
         String title=snap!=null&&snap.track()!=null?snap.track().title():selected.isEmpty()?"Nothing playing":"Opening selected song…";
         String artist=snap!=null&&snap.track()!=null?snap.track().artist():"";
         if(ty+10<seekY())g.text(font,trim(title,tw),tx,ty,0xfffaf1ff,true);
@@ -585,6 +694,7 @@ public final class SearchScreen extends Screen {
         if(inside(x,y,left+12,bottom-28,left+80,bottom-10)){protection.setEnabled(!protection.view().enabled());return true;}
         var view=playback.view();var snap=view.snapshot();
         if(snap==null||snap.track()==null)return false;
+        if(right-left>=180&&inside(x,y,right-88,top+32,right-55,top+51)){setTab(true);nowPlaying=false;libraryTab=true;playlistsTab=true;playlistId="";playlistPending=snap.track();playlistNotice="";resetPlaylistRows();return true;}
         if(right-left>=180&&inside(x,y,right-51,top+32,right-12,top+51)){library.toggleFavorite(snap.track());return true;}
         int vx=volumeLeft(),vr=volumeRight(),vy=volumeY();
         if(vr>vx&&snap.capabilities().contains(Capability.VOLUME)&&inside(x,y,vx-4,vy-7,vr+5,vy+9)){
@@ -629,6 +739,7 @@ public final class SearchScreen extends Screen {
         g.text(font,text,(x+r-font.width(text))/2,(y+b-8)/2,enabled?0xfffcf4ff:0xff898092,false);
     }
     @Override public boolean keyPressed(KeyEvent event){
+        if(playlistOverview()&&event.isConfirmation()&&playlistName!=null&&playlistName.isFocused()){createPlaylist();return true;}
         if(!nowPlaying&&!queueTab&&!libraryTab&&!lyricsTab&&!audioTab&&event.isConfirmation()){submit();return true;}
         return super.keyPressed(event);
     }
@@ -641,13 +752,13 @@ public final class SearchScreen extends Screen {
         if(inside(x,y,tab,top+5,tab+step-3,top+24)){setTab(false);query.setValue("");queryChanged("");return true;}
         if(inside(x,y,tab+step,top+5,tab+step*2-3,top+24)){setTab(true);return true;}
         if(inside(x,y,tab+step*2,top+5,tab+step*3-3,top+24)){setTab(true);nowPlaying=false;queueTab=true;queueScroll.reset();return true;}
-        if(inside(x,y,tab+step*3,top+5,tab+step*4-3,top+24)){setTab(true);nowPlaying=false;libraryTab=true;libraryScroll.reset();renderedLibrary=List.of();return true;}
+        if(inside(x,y,tab+step*3,top+5,tab+step*4-3,top+24)){setTab(true);nowPlaying=false;libraryTab=true;playlistsTab=false;libraryScroll.reset();renderedLibrary=List.of();syncPlaylistInput();return true;}
         if(inside(x,y,tab+step*4,top+5,tab+step*5-3,top+24)){setTab(true);nowPlaying=false;lyricsTab=true;lyricAppearance=false;plainScroll.reset();return true;}
         if(inside(x,y,tab+step*5,top+5,tab+step*6-3,top+24)){setTab(true);nowPlaying=false;audioTab=true;return true;}
         if(audioTab)return clickAudio(x,y);
         if(scrollAt(x,y)){draggingScroll=true;seekScroll(y);return true;}
         if(lyricsTab)return clickLyrics(x,y);
-        if(libraryTab)return clickLibrary(x,y);
+        if(libraryTab){if(clickLibrary(x,y))return true;return super.mouseClicked(e,doubled);}
         if(queueTab)return clickQueue(x,y);
         if(nowPlaying)return clickPlaying(x,y);
         if(inside(x,y,right-70,top+30,right-12,top+53)){submit();return true;}
