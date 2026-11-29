@@ -12,7 +12,11 @@ public final class LyricStudio {
     public static final String[] MOTIONS={"Still","Float","Parallax","Pulse"};
     public static final String[] FRAGMENTS={"Both sides","Left","Right","Surround"};
     public static final String[] COLORS={"Active line","Upcoming","Passed","Word highlight","Fragments","Shadow","Glow","Gradient end"};
-    private static final List<Integer> DEFAULTS=List.of(0xffe9e2f5,0xffb8a5d0,0xff82758f,0xffb9e5a3,0xffc3b1e5,0xff111019,0xffb89be6,0xff82c5ee);
+    private static final List<Integer> DEFAULTS=List.of(0xfff1edf7,0xffd2c8e1,0xffb5a9c6,0xffb9e5a3,0xffc3b1e5,0xff111019,0xffb89be6,0xff82c5ee);
+    public static final String[] PALETTE_NAMES={"Default","Ice","Rose","Golden","Mint","Monochrome"};
+    private static final int[] PALETTE_ACCENTS={0xffb9e5a3,0xffa9dbff,0xffffadd3,0xffffd48b,0xffa1edc9,0xffffffff};
+    public static int paletteAccent(int i){return PALETTE_ACCENTS[clamp(i,0,5)];}
+    public void palette(int n){if(n==0){resetColors();return;}int c=paletteAccent(n);colors[0]=0xfff5f2fa;colors[1]=0xffd4d0df;colors[2]=0xffb8b1c5;colors[3]=c;colors[4]=c;colors[5]=0xff111019;colors[6]=c;colors[7]=n==5?0xffbababa:0xffe0c7ff;customPalette=true;}
     public record Preferences(int festival,Integer decorOpacity,Integer decorSize,Integer decorSpeed,boolean hideLights,boolean hideObjects,boolean hideFestiveParticles,int layout,int highlight,int anchor,int motion,int placement,Integer spacing,Integer overlayOpacity,Integer fragmentOpacity,Integer fragmentSize,Integer fragmentCount,int font,boolean independentFont,boolean hideFragments,boolean hideSeparator,boolean noShadow,boolean noGlow,List<Integer> colors,boolean customPalette){}
     private int festival,decorOpacity=85,decorSize=65,decorSpeed=50,layout,highlight,anchor,motion=1,placement,spacing=17,overlayOpacity=100,fragmentOpacity=18,fragmentSize=60,fragmentCount=3,font;
     private boolean hideLights,hideObjects,hideFestiveParticles,independentFont,hideFragments,hideSeparator,noShadow,noGlow,customPalette;
