@@ -158,5 +158,7 @@ tasks.register('bundleMenuFonts') {
         }
     }
 }
-sourceSets.main.resources.srcDir(fontAssets)
+// Register the task itself as a resource source, preserving its producer dependency for all consumers.
+sourceSets.main.resources.srcDir(tasks.named('bundleMenuFonts'))
 tasks.named('processResources') { dependsOn tasks.named('bundleMenuFonts') }
+tasks.named('sourcesJar') { dependsOn tasks.named('bundleMenuFonts') }
