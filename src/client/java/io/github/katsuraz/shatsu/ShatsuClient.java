@@ -30,14 +30,15 @@ public final class ShatsuClient implements ClientModInitializer {
         var protection=new io.github.katsuraz.shatsu.browser.AdProtection();
         Minecraft mc=Minecraft.getInstance();
         YoutubeMusicSearch search=new YoutubeMusicSearch(()->new McefTransport(mc::execute));
+        var discovery=new io.github.katsuraz.shatsu.search.DiscoveryService(new YoutubeMusicSearch(()->new McefTransport(mc::execute)));
         ClientTickEvents.END_CLIENT_TICK.register(game->{
             var snapshot=playback.view().snapshot();library.observe(snapshot);lyrics.observe(snapshot);
             while(open.consumeClick()){
                 if(game.gui.screen() instanceof SearchScreen s)s.onClose();
-                else game.gui.setScreen(new SearchScreen(game.gui.screen(),search,playback,protection,library,lyrics));
+                else game.gui.setScreen(new SearchScreen(game.gui.screen(),search,playback,protection,library,lyrics,discovery));
             }
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(game->{search.close();playback.close();library.close();lyrics.close();});
+        ClientLifecycleEvents.CLIENT_STOPPING.register(game->{search.close();playback.close();library.close();lyrics.close();discovery.close();});
         LOGGER.info("Shatsu native search preview initialized; press F8 or change Open Shatsu Music in Controls. MCEF present: {}",McefTransport.available());
     }
 }

@@ -94,3 +94,10 @@ tasks.register('scrollSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.core.ScrollSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('scrollSelfTest') }
+
+tasks.register('discoverySelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.search.DiscoverySelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('discoverySelfTest') }

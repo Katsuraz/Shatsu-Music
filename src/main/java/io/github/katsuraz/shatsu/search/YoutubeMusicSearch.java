@@ -13,16 +13,16 @@ import java.util.function.Supplier;
 public final class YoutubeMusicSearch implements MusicSearch {
     static final String SCRIPT = """
         (()=>{
-          if(document.readyState==='loading'||!location.pathname.startsWith('/search'))return null;
+          if(document.readyState==='loading'||!(location.pathname==='/search'||location.pathname==='/'||location.pathname==='/browse'))return null;
           const rows=[...document.querySelectorAll('ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer,ytmusic-card-shelf-renderer')];
           const results=[];
           for(const r of rows.slice(0,100)){
             const a=r.querySelector('a[href*="watch?v="]');
             const titleNode=r.querySelector('.title,yt-formatted-string.title,#title');
             const data=r.data||r.__data?.data||{};
-            const id=data.playlistItemData?.videoId||data.navigationEndpoint?.watchEndpoint?.videoId||
+            const id=data.playlistItemData?.videoId||data.navigationEndpoint?.watchEndpoint?.videoId||data.onTap?.watchEndpoint?.videoId||
                 (a?new URL(a.href,location.href).searchParams.get('v'):null);
-            const title=(titleNode?.textContent||a?.textContent||'').trim();
+            const title=(titleNode?.textContent||a?.textContent||data.title?.runs?.map(x=>x.text).join('')||'').trim();
             if(!id||!title||!(/^[A-Za-z0-9_-]{11}$/).test(id))continue;
             const sub=r.querySelector('.subtitle,.secondary-flex-columns');
             const flex=r.querySelectorAll('.flex-column');
@@ -53,9 +53,13 @@ public final class YoutubeMusicSearch implements MusicSearch {
         return "https://music.youtube.com/search?q="+URLEncoder.encode(q,StandardCharsets.UTF_8);
     }
     @Override public synchronized CompletionStage<List<Hit>> search(String query){
-        if(closed||active!=null)return CompletableFuture.failedFuture(new IllegalStateException("search unavailable or already running"));
         String destination;
         try{destination=url(query);}catch(RuntimeException e){return CompletableFuture.failedFuture(e);}
+        return start(destination);
+    }
+    public synchronized CompletionStage<List<Hit>> home(){return start("https://music.youtube.com/");}
+    private CompletionStage<List<Hit>> start(String destination){
+        if(closed||active!=null)return CompletableFuture.failedFuture(new IllegalStateException("search unavailable or already running"));
         CompletableFuture<List<Hit>> result=new CompletableFuture<>();
         active=result;
         try{worker.execute(()->run(destination,result));}

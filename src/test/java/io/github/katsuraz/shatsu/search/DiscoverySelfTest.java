@@ -1,0 +1,21 @@
+package io.github.katsuraz.shatsu.search;
+import com.google.gson.*;
+import java.util.*;
+import io.github.katsuraz.shatsu.library.MusicLibrary;
+import static io.github.katsuraz.shatsu.core.PlaybackModel.*;
+import static io.github.katsuraz.shatsu.search.MusicSearch.*;
+public final class DiscoverySelfTest {
+    public static void main(String[] args){
+        var ranked=DiscoveryService.rank("la",List.of("Ella","Laufey","laufey","Lana Del Rey","Jazz"),8);
+        if(!ranked.equals(List.of("Laufey","Lana Del Rey","Ella")))throw new AssertionError("rank");
+        var suggestions=DiscoveryService.parsePredictions(JsonParser.parseString("[\"la\",[\"laufey\",\"la\",\"lana del rey\",\"laufey\",5]]"),"la");
+        if(!suggestions.equals(List.of("laufey","lana del rey")))throw new AssertionError("parse");
+        if(!DiscoveryService.parsePredictions(JsonParser.parseString("[\"old\",[\"x\"]]"),"new").isEmpty())throw new AssertionError("stale");
+        var t=new Track("youtube_music","aaaaaaaaaaa","A","Artist",1000);
+        var h=new Hit("youtube_music","bbbbbbbbbbb",Kind.TRACK,"B","Artist",1000,"");
+        var v=new MusicLibrary.View(true,false,List.of(new MusicLibrary.Entry(t,0)),List.of(t));
+        var list=DiscoveryService.recommendations(List.of(new QueueEntry("a",t)),List.of(h,h),v,"aaaaaaaaaaa");
+        if(!list.equals(List.of(h)))throw new AssertionError("exclude current and duplicates");
+        System.out.println("Shatsu discovery self-test passed");
+    }
+}
