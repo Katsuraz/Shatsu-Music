@@ -65,13 +65,11 @@ public final class PlaylistSequence {
     public boolean adopt(Snapshot s){
         if(active)return !finishing;
         if(s==null||!valid(s.track())||s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED&&s.status()!=Status.BUFFERING)return false;
-        var list=new ArrayList<Track>();list.add(s.track());Set<String> seen=new HashSet<>();seen.add(s.track().id());
-        boolean after=false;
-        for(var row:s.queue()){
-            if(!after){after=row.queueEntryId().equals(s.currentQueueEntryId());continue;}
-            Track t=row.track();if(valid(t)&&seen.add(t.id())&&list.size()<199)list.add(t);
-        }
-        original=List.copyOf(list);order=original;name="Local queue";index=0;active=true;confirmed=true;finishing=false;opening=null;
+        var list=new ArrayList<Track>();Set<String> seen=new HashSet<>();seen.add(s.track().id());
+        boolean matched=s.queue().stream().anyMatch(row->row.queueEntryId().equals(s.currentQueueEntryId()));int current=0;
+        if(matched)for(var row:s.queue()){if(row.queueEntryId().equals(s.currentQueueEntryId())){current=list.size();list.add(s.track());continue;}Track t=row.track();if(valid(t)&&seen.add(t.id())&&list.size()<198)list.add(t);}
+        else list.add(s.track());
+        original=List.copyOf(list);order=original;name="Local queue";index=current;active=true;confirmed=true;finishing=false;opening=null;
         generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();status="Local queue";
         if(shuffle)reorder();
         return true;

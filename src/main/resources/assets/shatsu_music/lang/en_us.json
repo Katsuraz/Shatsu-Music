@@ -1,10 +1,8 @@
 {
   "key.categories.shatsu_music.music": "Shatsu Music",
   "key.shatsu_music.open_player": "Open Shatsu Music",
-  "key.shatsu_music.toggle_lyrics": "Toggle Shatsu Lyrics HUD",
   "key.shatsu_music.mini_player": "Toggle Shatsu Mini Player",
   "key.shatsu_music.play_pause": "Shatsu Play / Pause",
   "key.shatsu_music.next_track": "Shatsu Next Track",
-  "key.shatsu_music.previous_track": "Shatsu Previous Track",
-  "key.shatsu_music.toggle_spatial": "Toggle Shatsu Spatial Lyrics"
+  "key.shatsu_music.previous_track": "Shatsu Previous Track"
 }

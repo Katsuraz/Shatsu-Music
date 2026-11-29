@@ -71,6 +71,9 @@ public final class CoreSelfTest {
         check(!c.observe(s(g,9,B,"b2",Status.PAUSED,0,1,"b2",pause.id())),"old session rejected");
         check(c.observe(s(g2,0,A,"a2",Status.PAUSED,0,2,"",0)),"new session accepted");
         check(!c.observe(s(g2,1,A,"a2",Status.PAUSED,0,1,"",0)),"stale queue rejected");
+        Ticket pausedNext=c.submit(Command.simple(Capability.NEXT)).orElseThrow();
+        c.observe(s(g2,1,B,"b3",Status.PAUSED,0,2,"b1",pausedNext.id()));
+        check(c.view().result().outcome()==CONFIRMED,"paused skip confirmed");
         System.out.println("Shatsu core self-test: " + checks + " assertions passed");
     }
 }
