@@ -36,7 +36,7 @@ public final class SkyLyrics {
         int i=LrcLyrics.active(l.lines(),pos);
         if(i<0||l.lines().get(i).text().isBlank()){frame=null;return;}
         String line=trim(l.lines().get(i).text(),260),prefix=LrcLyrics.prefix(line,l.lines(),i,pos);
-        String next=i+1<l.lines().size()?trim(l.lines().get(i+1).text(),260):"";
+        String next=display.nextLine()&&i+1<l.lines().size()?trim(l.lines().get(i+1).text(),260):"";
         frame=new Frame(line,prefix,next,display.color(),display.scale(),display.elevation());
     }
     public void submit(LevelRenderContext context){

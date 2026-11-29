@@ -24,6 +24,12 @@ public final class LyricsSelfTest {
         var timed=Lyricsfile.parse(yaml,"Test","Artist",10000);
         if(!LrcLyrics.hasWordSync(timed)||!LrcLyrics.prefix("one two",timed,0,2000).equals("one ")||!LrcLyrics.prefix("one two",timed,0,2500).equals("one two"))throw new AssertionError("real word timing");
         if(!Lyricsfile.parse(yaml,"Wrong","Artist",10000).isEmpty()||!Lyricsfile.parse(yaml.replace("1.0","2.0"),"Test","Artist",10000).isEmpty())throw new AssertionError("strict identity/version");
+        var sw=LrcLyrics.sweep("one two",timed,0,1750);
+        if(!sw.completed().isEmpty()||!sw.current().equals("one ")||Math.abs(sw.fraction()-.5)>.001)throw new AssertionError("word sweep");
+        if(!LyricsService.artistMatches("A feat. B","A & B")||LyricsService.artistMatches("A","A & B"))throw new AssertionError("artist credit");
+        if(!LyricsService.cleanTitle("Song (Live)").equals("Song (Live)"))throw new AssertionError("version retained");
+        var display=new LyricDisplay();display.toggleMiniPlayer();display.toggleGlow();display.toggleNextLine();var restored=new LyricDisplay();restored.restore(display.preferences());
+        if(!restored.miniPlayer()||restored.glow()||restored.nextLine())throw new AssertionError("appearance persistence");
         System.out.println("Shatsu lyrics self-test passed");
     }
 }

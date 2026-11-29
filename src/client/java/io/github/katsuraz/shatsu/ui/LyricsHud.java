@@ -35,13 +35,11 @@ public final class LyricsHud {
         int center=g.guiWidth()/2,y=Math.max(16,(int)(g.guiHeight()*display.elevation()))+(int)Math.round((1-ease)*4);
         int alpha=Math.max(30,(int)(255*ease));
         int x=center-mc.font.width(line)/2;
-        String prefix=LrcLyrics.prefix(line,l.lines(),active,position);
         int fade=Math.min(110,alpha/2);
         int half=Math.min(g.guiWidth()/2-4,Math.max(35,mc.font.width(line)/2+13));
-        g.fillGradient(center-half,y-5,center+half,y+14,(fade<<24)|0x1b132b,0x001b132b);
-        g.text(mc.font,line,x,y,(alpha<<24)|0xe8dff7,true);
-        if(!prefix.isEmpty())g.text(mc.font,prefix,x,y,(alpha<<24)|display.color(),true);
-        if(active+1<l.lines().size()){
+        if(display.glow())g.fillGradient(center-half,y-5,center+half,y+14,(fade<<24)|0x1b132b,0x001b132b);
+        KaraokeText.draw(g,mc.font,line,x,y,(alpha<<24)|0xe8dff7,(alpha<<24)|display.color(),display.glow(),l.lines(),active,position);
+        if(display.nextLine()&&active+1<l.lines().size()){
             String next=trim(l.lines().get(active+1).text(),Math.max(10,g.guiWidth()-32));
             if(!next.isBlank())g.text(mc.font,next,center-mc.font.width(next)/2,y+14,0xaab9a9d0,true);
         }

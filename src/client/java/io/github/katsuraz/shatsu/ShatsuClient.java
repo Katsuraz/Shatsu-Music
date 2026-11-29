@@ -25,6 +25,10 @@ public final class ShatsuClient implements ClientModInitializer {
         KeyMapping open=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.open_player",
             InputConstants.Type.KEYBOARD,65,category));
         KeyMapping hudToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.toggle_lyrics",InputConstants.Type.KEYBOARD,64,category));
+        KeyMapping miniToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.mini_player",InputConstants.Type.KEYBOARD,66,category));
+        KeyMapping playPause=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.play_pause",InputConstants.Type.KEYBOARD,67,category));
+        KeyMapping nextTrack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.next_track",InputConstants.Type.KEYBOARD,69,category));
+        KeyMapping previousTrack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.previous_track",InputConstants.Type.KEYBOARD,0,category));
         ProviderSession playback=new ProviderSession();
         var lyricDisplay=new io.github.katsuraz.shatsu.lyrics.LyricDisplay();
         var acoustics=new io.github.katsuraz.shatsu.audio.AcousticProfile();
@@ -34,6 +38,8 @@ public final class ShatsuClient implements ClientModInitializer {
         var protection=new io.github.katsuraz.shatsu.browser.AdProtection();
         Minecraft mc=Minecraft.getInstance();
         var hud=new io.github.katsuraz.shatsu.ui.LyricsHud(mc,playback,lyrics,lyricDisplay);
+        var mini=new io.github.katsuraz.shatsu.ui.MiniPlayerHud(mc,playback,lyricDisplay);
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"mini_player"),mini::extract);
         var sky=new io.github.katsuraz.shatsu.ui.SkyLyrics(mc,playback,lyrics,lyricDisplay);
         var shader=new io.github.katsuraz.shatsu.ui.ShaderStatus();
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(sky::submit);
@@ -48,6 +54,10 @@ public final class ShatsuClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(game->{
             sleep.tick(playback,sequence);sequence.tick();var snapshot=playback.view().snapshot();library.observe(snapshot);lyrics.observe(snapshot);
             while(hudToggle.consumeClick())lyricDisplay.toggle();
+            while(miniToggle.consumeClick())lyricDisplay.toggleMiniPlayer();
+            while(playPause.consumeClick()){if(snapshot!=null)playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(snapshot.status()==io.github.katsuraz.shatsu.core.PlaybackModel.Status.PLAYING?io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PAUSE:io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PLAY));}
+            while(nextTrack.consumeClick()){if(sequence.view().active())sequence.next();else playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(io.github.katsuraz.shatsu.core.PlaybackModel.Capability.NEXT));}
+            while(previousTrack.consumeClick()){if(sequence.view().active())sequence.previous();else playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PREVIOUS));}
             lyricDisplay.shaderActive(shader.active());sky.update();
             if(acoustics.preset()!=io.github.katsuraz.shatsu.audio.AcousticProfile.Preset.OFF&&game.player!=null&&game.level!=null){
                 var env=game.player.isUnderWater()?io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.UNDERWATER:game.level.canSeeSky(game.player.blockPosition().above())?io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN:io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.SHELTERED;

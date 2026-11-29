@@ -7,6 +7,13 @@ public final class LyricDisplay {
     private static final String[] NAMES={"Lavender","Ice","White","Amber","Mint"};
     private volatile boolean enabled=true,shaderActive,shaderFallback=true;
     private volatile Mode mode=Mode.HUD;
+    private volatile boolean miniPlayer,glow=true,hideNext;
+    public boolean miniPlayer(){return miniPlayer;}
+    public void toggleMiniPlayer(){miniPlayer=!miniPlayer;}
+    public boolean glow(){return glow;}
+    public void toggleGlow(){glow=!glow;}
+    public boolean nextLine(){return !hideNext;}
+    public void toggleNextLine(){hideNext=!hideNext;}
     private volatile int offset,color,size=1,height=1;
     public boolean enabled(){return enabled;}
     public void toggle(){enabled=!enabled;}
@@ -32,7 +39,9 @@ public final class LyricDisplay {
     public String heightName(){return switch(height){case 0->"Low";case 2->"High";default->"Mid";};}
     public double elevation(){return switch(height){case 0->.12;case 2->.36;default->.24;};}
     public void cycleHeight(){height=(height+1)%3;}
-    public record Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback){}
-    public Preferences preferences(){return new Preferences(enabled,mode,offset,color,size,height,shaderFallback);}
-    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();}
+    public record Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback,boolean miniPlayer,boolean noGlow,boolean hideNext){
+        public Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback){this(enabled,mode,offset,color,size,height,shaderFallback,false,false,false);}
+    }
+    public Preferences preferences(){return new Preferences(enabled,mode,offset,color,size,height,shaderFallback,miniPlayer,!glow,hideNext);}
+    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();miniPlayer=p.miniPlayer();glow=!p.noGlow();hideNext=p.hideNext();}
 }

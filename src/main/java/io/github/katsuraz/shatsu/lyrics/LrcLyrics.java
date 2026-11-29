@@ -31,6 +31,33 @@ public final class LrcLyrics {
         lines.sort(Comparator.comparingLong(Line::atMs));
         return List.copyOf(lines);
     }
+    public record Sweep(String completed,String current,double fraction){}
+    /** Continuous visual interpolation. Exact starts/ends when supplied; otherwise estimate within line. */
+    public static Sweep sweep(String visible,List<Line> lines,int index,long position){
+        if(index<0||index>=lines.size()||visible.isEmpty())return new Sweep("","",0);
+        Line line=lines.get(index);
+        long end=index+1<lines.size()?lines.get(index+1).atMs():line.atMs()+4000;
+        end=Math.max(line.atMs()+1,end);
+        if(position<line.atMs())return new Sweep("","",0);
+        if(line.words().isEmpty()){
+            double f=Math.max(0,Math.min(1,(position-line.atMs())/(double)Math.min(12000,end-line.atMs())));
+            return new Sweep("",visible,f);
+        }
+        StringBuilder done=new StringBuilder();
+        for(int i=0;i<line.words().size();i++){
+            Word w=line.words().get(i);long finish=w.endMs()>w.atMs()?w.endMs():i+1<line.words().size()?line.words().get(i+1).atMs():end;
+            if(position<w.atMs())return new Sweep(clipPrefix(done.toString(),visible),"",0);
+            if(position>=finish){done.append(w.text());continue;}
+            String prefix=clipPrefix(done.toString(),visible);
+            String part=clipPrefix(w.text(),visible.substring(prefix.length()));
+            return new Sweep(prefix,part,Math.max(0,Math.min(1,(position-w.atMs())/(double)Math.max(1,finish-w.atMs()))));
+        }
+        return new Sweep(clipPrefix(done.toString(),visible),"",0);
+    }
+    private static String clipPrefix(String source,String visible){
+        int n=0,limit=Math.min(source.length(),visible.length());while(n<limit&&source.charAt(n)==visible.charAt(n))n++;
+        if(n>0&&Character.isHighSurrogate(visible.charAt(n-1)))n--;return visible.substring(0,n);
+    }
     public static boolean hasWordSync(List<Line> lines){return lines.stream().anyMatch(line->!line.words().isEmpty());}
     public static String prefix(String visible,List<Line> lines,int index,long position){
         if(index<0||index>=lines.size())return "";
