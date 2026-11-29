@@ -3,7 +3,7 @@ public final class MenuMotionSelfTest {
     private static void check(boolean ok){if(!ok)throw new AssertionError("menu motion");}
     public static void main(String[] args){
         var m=new MenuMotion();
-        m.frame(0,.016,true);check(m.indicator()==0);
+        m.frame(0,.016,true);check(m.indicator()==0);check(m.opening()<1&&m.opening()>0);
         m.frame(3,.016,true);check(m.indicator()>0&&m.indicator()<3&&m.reveal()>0&&m.slide()>0);
         float h=m.hover("button",true);check(h>0&&h<1);
         m.frame(3,.016,true);check(m.hover("button",false)<h);
@@ -18,6 +18,10 @@ public final class MenuMotionSelfTest {
         m.frame(1,.016,true);check(m.cover("a",false)<first);
         m.frame(1,.016,true);check(m.cover("a",true)==first);
         m.frame(1,.016,false);m.section("lyrics");check(m.reveal()==0&&m.cover("b",true)==0);
+        for(int w:new int[]{180,230,320,540}){var c=PlayerLayout.controls(0,w,100);check(c.previous().right()<=c.play().x()&&c.play().right()<=c.next().x());check(c.shuffle().right()<=c.previous().x()&&c.next().right()<=c.repeat().x());}
+        check(PlayerLayout.bodyBottom(300,0,true)==254&&PlayerLayout.bodyBottom(200,0,true)==200);
+        check(PlayerLayout.rowShift(1,3,2)==-30&&PlayerLayout.rowShift(3,1,2)==30&&PlayerLayout.rowShift(1,3,4)==0);
+        check(m.progress("a",.5,true)==.5f&&m.progress("b",.2,false)==.2f);
         System.out.println("MenuMotionSelfTest passed");
     }
 }

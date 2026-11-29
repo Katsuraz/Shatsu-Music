@@ -10,6 +10,7 @@ public final class PlaylistSequenceSelfTest {
         var clock=new AtomicLong(1);
         var q=new PlaylistSequence(snapshot::get,t->{selected.add(t);snapshot.set(null);return CompletableFuture.completedFuture(null);},pauses::incrementAndGet,clock::get,new Random(1));
         q.start("Mix",List.of(a,b),0);
+        if(q.canNext()||q.canPrevious())throw new AssertionError("no skip during unconfirmed selection");
         snapshot.set(s(1,1,a,Status.PLAYING,9500));q.tick();snapshot.set(s(1,2,a,Status.ENDED,10000));q.tick();
         if(!selected.equals(List.of(a,b)))throw new AssertionError("advance");
         q.tick();if(selected.size()!=2)throw new AssertionError("no repeated transition");

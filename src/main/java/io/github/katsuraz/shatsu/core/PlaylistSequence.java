@@ -94,8 +94,8 @@ public final class PlaylistSequence {
         // Manual order becomes the new baseline, so subsequent shuffle toggles preserve it.
         original=order;return true;
     }
-    public boolean canNext(){return active&&!finishing&&(index+1<order.size()||repeat==Repeat.ALL);}
-    public boolean canPrevious(){return active&&!finishing&&(index>0||repeat==Repeat.ALL);}
+    public boolean canNext(){return active&&confirmed&&!finishing&&(index+1<order.size()||repeat==Repeat.ALL&&order.size()>1);}
+    public boolean canPrevious(){return active&&confirmed&&!finishing&&(index>0||repeat==Repeat.ALL&&order.size()>1);}
     public boolean next(){if(!canNext())return false;advance(false);return true;}
     public boolean previous(){if(!canPrevious())return false;open(index>0?index-1:order.size()-1);return true;}
     public boolean jump(int target){if(!active||finishing||target<0||target>=order.size())return false;open(target);return true;}

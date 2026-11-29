@@ -9,15 +9,18 @@ public final class MenuMotion {
     private String section="",track="";
     private float coverReveal;
     private boolean coverReady;
-    private float indicator, reveal, seek, slide;
+    private float indicator, reveal, seek, slide, opening=1, progress;
+    private String progressKey="";
+    public float opening(){return opening;}
+    public float progress(String key,double value,boolean direct){float target=(float)Math.max(0,Math.min(1,Double.isFinite(value)?value:0));if(!key.equals(progressKey)||direct||Math.abs(target-progress)>.1f){progressKey=key;progress=target;}else progress=approach(progress,target,dt,22,animated);return progress;}
     public float slide(){return slide;}
     private double dt;
     private boolean animated;
     public void frame(int nextPage,double seconds,boolean animate){
         dt=Double.isFinite(seconds)?Math.max(0,Math.min(.12,seconds)):0;
-        animated=animate;
+        animated=animate;opening=approach(opening,0,dt,11,animated);
         if(page!=nextPage){
-            if(page<0){indicator=nextPage;slide=0;}else slide=nextPage>page?24:-24;
+            if(page<0){indicator=nextPage;slide=18;}else slide=nextPage>page?32:-32;
             page=nextPage;reveal=1;hover.clear();seek=0;
         }
         indicator=approach(indicator,page,dt,16,animated);
