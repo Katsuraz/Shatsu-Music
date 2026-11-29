@@ -72,7 +72,7 @@ public final class BrowserAcoustics {
             const set=(p,v)=>{p.cancelScheduledValues(ctx.currentTime);p.setTargetAtTime(v,ctx.currentTime,.045);};
             const cutoff=hf=>Math.min(ctx.sampleRate*.48,250+19750*Math.pow(Math.max(0,Math.min(1,hf)),2.2));
             const wet=Array.from({length:4},(_,i)=>Math.min(strength>=3?.9:.48,Math.max(0,values[i]*gains[i]*strength)));
-            const total=Math.hypot(...wet),cap=compatible?.32:strength>=3?1:.55,scale=total>cap?cap/total:1;
+            const total=Math.hypot(...wet),cap=compatible?.55:strength>=3?1:.55,scale=total>cap?cap/total:1;
             set(r.dryFilter.frequency,cutoff(1-(1-values[8])*(strength>=3?1:.8)));set(r.dry.gain,compatible?0:values[9]*(1-Math.min(.18,total*.15)));
             for(let i=0;i<4;i++){set(r.channels[i].filter.frequency,cutoff(values[4+i]));set(r.channels[i].gain.gain,wet[i]*scale);}
             set(r.master.gain,el.volume);

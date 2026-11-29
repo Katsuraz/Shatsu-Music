@@ -9,12 +9,13 @@ public final class SettingsSelfTest {
         Path dir=Files.createTempDirectory("shatsu-settings"),file=dir.resolve("settings.json");
         try{
             d.cycleMode();d.cycleColor();d.adjust(300);
-            var saved=new SettingsStore.Settings(1,d.preferences(),false,false,AcousticProfile.Preset.BALANCED);
+            var saved=new SettingsStore.Settings(1,d.preferences(),false,false,AcousticProfile.Preset.BALANCED,true);
             try(var s=new SettingsStore(file)){if(!s.load(defaults).equals(defaults))throw new AssertionError("defaults");s.observe(saved);}
             try(var s=new SettingsStore(file)){if(!s.load(defaults).equals(saved))throw new AssertionError("roundtrip");}
             Files.writeString(file,"invalid");
             try(var s=new SettingsStore(file)){if(!s.load(defaults).equals(defaults))throw new AssertionError("invalid");s.observe(saved);}
             if(!Files.readString(file).equals("invalid"))throw new AssertionError("preserve original");
+            if(a.mediaCompatibility()||defaults.mediaCompatible())throw new AssertionError("full effects default");
             a.set(AcousticProfile.Preset.IMMERSIVE);a.environment(AcousticProfile.Environment.SHELTERED);
             if(a.mix().wet()<=0||a.mix().cutoff()>=20000)throw new AssertionError("sheltered");
             a.environment(AcousticProfile.Environment.UNDERWATER);if(a.mix().cutoff()>=7000)throw new AssertionError("water");
@@ -23,6 +24,7 @@ public final class SettingsSelfTest {
             a.physics(v,g);v[0]=9;if(a.physics()==null||a.physics().coefficients()[0]!=.1f)throw new AssertionError("immutable physics");
             a.set(AcousticProfile.Preset.IMMERSIVE);
             if(!io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a).contains("3.2"))throw new AssertionError("immersive strength");
+            a.worldActive(true);if(!io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a).endsWith(",3.2,false);"))throw new AssertionError("full route");a.toggleRoute();if(!io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a).endsWith(",3.2,true);"))throw new AssertionError("lyrics-safe route");
             a.clearPhysics("missing");if(a.physics()!=null)throw new AssertionError("dry fallback");
             System.out.println("Shatsu settings and acoustics self-test passed");
         }finally{Files.deleteIfExists(file);Files.deleteIfExists(dir);}

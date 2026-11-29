@@ -15,6 +15,7 @@ public final class AcousticUpdates implements AutoCloseable {
     private long lastPulse;
     private AcousticProfile.Environment lastEnvironment;
     private AcousticProfile.Preset lastPreset;
+    private boolean lastCompatibility;
     public AcousticUpdates(BrowserTransport browser,AcousticProfile profile){this.browser=browser;this.profile=profile;}
     public void start(){suspended=false;clock.scheduleWithFixedDelay(this::pulse,0,200,TimeUnit.MILLISECONDS);}
     public void suspend(){suspended=true;epoch++;}
@@ -23,10 +24,10 @@ public final class AcousticUpdates implements AutoCloseable {
         if(closed||suspended)return;
         boolean enabled=profile.effectivePhysics()!=null;
         if(!enabled&&!cleanup)return;
-        long now=System.nanoTime();boolean changed=lastEnvironment!=profile.environment()||lastPreset!=profile.preset();
+        long now=System.nanoTime();boolean changed=lastEnvironment!=profile.environment()||lastPreset!=profile.preset()||lastCompatibility!=profile.mediaCompatibility();
         if(enabled&&!changed&&profile.routeStatus().endsWith("routed")&&now-lastPulse<350_000_000L)return;
         if(!inFlight.compareAndSet(false,true))return;
-        lastPulse=now;lastEnvironment=profile.environment();lastPreset=profile.preset();
+        lastPulse=now;lastEnvironment=profile.environment();lastPreset=profile.preset();lastCompatibility=profile.mediaCompatibility();
         long token=epoch;
         try{
             browser.evaluateAudio(BrowserAcoustics.expression(profile)).toCompletableFuture().orTimeout(3,TimeUnit.SECONDS).whenComplete((value,error)->{

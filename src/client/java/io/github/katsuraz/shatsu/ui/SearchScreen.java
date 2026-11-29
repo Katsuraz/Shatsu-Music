@@ -781,15 +781,16 @@ public final class SearchScreen extends Screen {
         g.text(font,"Preset",left+19,y+5,0xffeee4ff,true);
         g.text(font,trim(acoustics.status(),Math.max(8,right-left-130)),left+19,y+19,0xffc1addb,false);
         button(g,right-100,y+6,right-17,y+29,acoustics.preset().name(),mx,my,true);
-        if(y+55<bottom-9)g.text(font,"Environment: "+acoustics.environment().name(),left+15,y+45,0xffd8c6e9,false);
-        if(y+70<bottom-9)g.text(font,trim(acoustics.sourceStatus(),right-left-28),left+15,y+59,0xffbca8d2,false);
+        if(y+55<bottom-9){g.text(font,"Audio route",left+15,y+45,0xffd8c6e9,false);button(g,right-107,y+39,right-17,y+56,acoustics.routeName(),mx,my,true);}
+        if(y+70<bottom-9)g.text(font,trim(acoustics.environment().name()+" • "+acoustics.sourceStatus(),right-left-28),left+15,y+59,0xffbca8d2,false);
         if(y+85<bottom-9)g.text(font,trim(acoustics.routeStatus(),right-left-28),left+15,y+73,0xffbca8d2,false);
-        if(y+100<bottom-9)g.text(font,trim("Requires Fabric SPR 1.5.4+26.3",right-left-28),left+15,y+87,0xffbca8d2,false);
+        if(y+100<bottom-9)g.text(font,trim(acoustics.mediaCompatibility()?"Reverb only • native audio":"Full filtering • lyrics may be affected",right-left-28),left+15,y+87,0xffbca8d2,false);
     }
     private boolean clickAudio(double x,double y){
         if(inside(x,y,right-78,top+31,right-12,top+47)){diagnostics=!diagnostics;return true;}
         if(diagnostics)return true;
         if(inside(x,y,right-100,top+74,right-17,top+97))acoustics.cycle();
+        else if(top+123<bottom-9&&inside(x,y,right-107,top+107,right-17,top+124))acoustics.toggleRoute();
         return true;
     }
     private void drawLyricAppearance(GuiGraphicsExtractor g,int mx,int my){

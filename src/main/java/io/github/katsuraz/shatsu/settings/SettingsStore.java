@@ -9,7 +9,9 @@ import java.util.concurrent.*;
 import java.io.*;
 
 public final class SettingsStore implements AutoCloseable {
-    public record Settings(int version,LyricDisplay.Preferences lyrics,boolean filter,boolean predictions,AcousticProfile.Preset audio){}
+    public record Settings(int version,LyricDisplay.Preferences lyrics,boolean filter,boolean predictions,AcousticProfile.Preset audio,boolean mediaCompatible){
+        public Settings(int version,LyricDisplay.Preferences lyrics,boolean filter,boolean predictions,AcousticProfile.Preset audio){this(version,lyrics,filter,predictions,audio,false);}
+    }
     private static final Gson GSON=new GsonBuilder().setPrettyPrinting().create();
     private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("Shatsu");
     private final Path path;

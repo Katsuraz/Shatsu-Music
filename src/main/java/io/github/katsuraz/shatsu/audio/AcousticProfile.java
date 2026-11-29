@@ -9,6 +9,8 @@ public final class AcousticProfile {
     private volatile boolean worldActive,mediaCompatibility;
     public void mediaCompatibility(boolean value){mediaCompatibility=value;}
     public boolean mediaCompatibility(){return mediaCompatibility;}
+    public String routeName(){return mediaCompatibility?"Lyrics-safe":"Full effects";}
+    public void toggleRoute(){mediaCompatibility=!mediaCompatibility;}
     public void worldActive(boolean value){worldActive=value;}
     public boolean worldActive(){return worldActive;}
     /** Environment estimate, explicitly distinct from measured SPR coefficients. */
