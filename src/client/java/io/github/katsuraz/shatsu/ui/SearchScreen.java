@@ -362,14 +362,6 @@ public final class SearchScreen extends Screen {
             g.text(font,"Play",right-61,row+10,accent,true);
             button(g,right-32,row+3,right-13,row+25,library.isFavorite(t)?"★":"☆",mx,my,v.ready());
         }
-        if(queueDrag>=0&&queueDragValid()){
-            queueLift=io.github.katsuraz.shatsu.core.MenuMotion.approach(queueLift,1,scrollDt,22,lyricDisplay.animate());
-            var t=local.order().get(queueDrag);int yy=(int)Math.round(queuePointer-queueGrab);yy=Math.max(top+63,Math.min(bottom-54,yy));
-            int inset=Math.round(3*queueLift);panel(g,left+9-inset,yy-2,right-9+inset,yy+30,0x99100918,0x99100918);panel(g,left+12-inset,yy,right-12+inset,yy+28,mixColor(0xff3a304e,accent,.5f),0xff282036);
-            if(!lyricDisplay.rowArtwork()||!artwork.draw(g,t.artworkUrl(),left+16-inset,yy+4,20))g.text(font,"♪",left+22,yy+10,0xffe7d4ff,true);
-            g.text(font,trim(t.title(),Math.max(10,right-left-95)),left+43,yy+4,0xffffffff,true);g.text(font,trim(t.artist(),Math.max(10,right-left-95)),left+43,yy+16,0xffd4c3e5,false);g.text(font,"≡",right-30,yy+10,accent,true);
-        }else queueLift=0;
-        if(queueOffsets.size()>220)queueOffsets.clear();
         g.disableScissor();
         int py=bottom-23;
         scrollBar(g,libraryScroll,tracks.size(),slots,top+63,bottom-26);
@@ -579,6 +571,14 @@ public final class SearchScreen extends Screen {
                 g.text(font,can?"Play":"—",right-32,y+10,can?accent:0xff91829e,false);
             }
         }
+        if(queueDrag>=0&&queueDragValid()){
+            queueLift=io.github.katsuraz.shatsu.core.MenuMotion.approach(queueLift,1,scrollDt,22,lyricDisplay.animate());
+            var t=local.order().get(queueDrag);int yy=(int)Math.round(queuePointer-queueGrab);yy=Math.max(top+63,Math.min(bottom-54,yy));
+            int inset=Math.round(3*queueLift);panel(g,left+9-inset,yy-2,right-9+inset,yy+30,0x99100918,0x99100918);panel(g,left+12-inset,yy,right-12+inset,yy+28,mixColor(0xff3a304e,accent,.5f),0xff282036);
+            if(!lyricDisplay.rowArtwork()||!artwork.draw(g,t.artworkUrl(),left+16-inset,yy+4,20))g.text(font,"♪",left+22,yy+10,0xffe7d4ff,true);
+            g.text(font,trim(t.title(),Math.max(10,right-left-95)),left+43,yy+4,0xffffffff,true);g.text(font,trim(t.artist(),Math.max(10,right-left-95)),left+43,yy+16,0xffd4c3e5,false);g.text(font,"≡",right-30,yy+10,accent,true);
+        }else queueLift=0;
+        if(queueOffsets.size()>220)queueOffsets.clear();
         g.disableScissor();
         int py=bottom-23;
         scrollBar(g,queueScroll,upcoming.size(),slots,top+63,bottom-26);
