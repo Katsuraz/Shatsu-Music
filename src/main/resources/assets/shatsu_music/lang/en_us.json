@@ -1,4 +1,5 @@
 {
   "key.categories.shatsu_music.music": "Shatsu Music",
-  "key.shatsu_music.open_player": "Open Shatsu Music"
+  "key.shatsu_music.open_player": "Open Shatsu Music",
+  "key.shatsu_music.toggle_lyrics": "Toggle Shatsu Lyrics HUD"
 }

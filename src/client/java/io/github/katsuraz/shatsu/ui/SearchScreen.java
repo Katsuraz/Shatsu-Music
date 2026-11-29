@@ -30,7 +30,10 @@ public final class SearchScreen extends Screen {
     private List<Hit> renderedHits=List.of();
     private final io.github.katsuraz.shatsu.lyrics.LyricsService lyrics;
     private boolean lyricsTab;
-    private int lyricOffset;
+    private final io.github.katsuraz.shatsu.lyrics.LyricDisplay lyricDisplay;
+    private double scrollDt;
+    private int searchPixel,libraryPixel,queuePixel;
+    private int renderedSearchSlots;
     private final io.github.katsuraz.shatsu.core.ScrollList plainScroll=new io.github.katsuraz.shatsu.core.ScrollList();
     private final io.github.katsuraz.shatsu.core.ScrollList searchScroll=new io.github.katsuraz.shatsu.core.ScrollList(),queueScroll=new io.github.katsuraz.shatsu.core.ScrollList(),libraryScroll=new io.github.katsuraz.shatsu.core.ScrollList();
     private boolean draggingScroll;
@@ -56,8 +59,8 @@ public final class SearchScreen extends Screen {
     private boolean searching,removed;
     private final boolean mcefPresent=McefTransport.available();
     private int left, right, top, bottom, rowsY, pageSize;
-    public SearchScreen(Screen parent,MusicSearch search,ProviderSession playback,AdProtection protection,MusicLibrary library,io.github.katsuraz.shatsu.lyrics.LyricsService lyrics,io.github.katsuraz.shatsu.search.DiscoveryService discovery){
-        super(Component.literal("Shatsu • Music search"));this.parent=parent;this.search=search;this.playback=playback;this.protection=protection;this.library=library;this.lyrics=lyrics;this.discovery=discovery;this.nowPlaying=false;
+    public SearchScreen(Screen parent,MusicSearch search,ProviderSession playback,AdProtection protection,MusicLibrary library,io.github.katsuraz.shatsu.lyrics.LyricsService lyrics,io.github.katsuraz.shatsu.search.DiscoveryService discovery,io.github.katsuraz.shatsu.lyrics.LyricDisplay lyricDisplay){
+        super(Component.literal("Shatsu • Music search"));this.parent=parent;this.search=search;this.playback=playback;this.protection=protection;this.library=library;this.lyrics=lyrics;this.discovery=discovery;this.lyricDisplay=lyricDisplay;this.nowPlaying=false;
     }
     @Override protected void init(){
         if(artwork==null)artwork=new ArtworkTextures(minecraft);
@@ -134,7 +137,8 @@ public final class SearchScreen extends Screen {
             if("youtube_music".equals(snap.track().providerId())&&id.matches("[A-Za-z0-9_-]{11}"))art="https://i.ytimg.com/vi/"+id+"/hqdefault.jpg";
         }
         long now=System.nanoTime();
-        float blend=(float)(1-Math.exp(-Math.min(0.15,Math.max(0,(now-lastFrame)/1e9))*7));
+        scrollDt=Math.min(.12,Math.max(0,(now-lastFrame)/1e9));
+        float blend=(float)(1-Math.exp(-scrollDt*7));
         lastFrame=now;
         artwork.request(art);
         accent=io.github.katsuraz.shatsu.artwork.Artwork.mix(accent,artwork.accent(art),blend);
@@ -170,19 +174,22 @@ public final class SearchScreen extends Screen {
         else if(!homeMode())button(g,right-58,top+55,right-12,top+69,"Home",mx,my,true);
         else g.text(font,"YouTube + local",right-12-font.width("YouTube + local"),top+59,0xffa79ab8,false);
         int total=predicting?suggestions.size():hits.size();
-        renderedSearchStart=searchScroll.clamp(total,pageSize);
+        searchScroll.animate(total,pageSize,scrollDt);
+        renderedSearchStart=searchScroll.visualFirst();searchPixel=searchScroll.pixelOffset(32);
+        renderedSearchSlots=pageSize+(searchPixel>0?1:0);
         renderedHits=hits;renderedPredictions=predicting?suggestions:List.of();
         if(total==0){
             String empty=homeMode()?(discovery.home().loading()?"Loading recommendations…":"Search to discover music"):predicting?"Keep typing, or press Enter":searching?"Searching…":"No results";
             g.text(font,trim(empty,right-left-28),left+15,rowsY+4,0xffc7b8db,false);
         }
         if(pageSize>0){
-            for(int slot=0;slot<pageSize;slot++){
+            g.enableScissor(left+10,rowsY,right-10,bottom-67);
+            for(int slot=0;slot<renderedSearchSlots;slot++){
                 int idx=renderedSearchStart+slot;if(idx>=total)break;
-                int y=rowsY+slot*32;
-                if(y+29>bottom-67)break;
+                int y=rowsY+slot*32-searchPixel;
+                if(y>=bottom-67)break;
                 if(predicting){
-                    boolean hover=inside(mx,my,left+12,y,right-12,y+29);
+                    boolean hover=my>=rowsY&&my<bottom-67&&inside(mx,my,left+12,y,right-12,y+29);
                     panel(g,left+12,y,right-12,y+29,hover?0xff594365:0xff342c45,0xff201c2d);
                     g.text(font,"⌕",left+19,y+11,accent,false);
                     g.text(font,trim(suggestions.get(idx),right-left-67),left+35,y+10,0xfffaf5ff,false);
@@ -201,6 +208,7 @@ public final class SearchScreen extends Screen {
                 g.text(font,time,right-56-font.width(time),y+11,0xffc5bbd6,false);
                 g.text(font,"Play",right-43,y+11,accent,true);
             }
+            g.disableScissor();
         }
         int pager=bottom-64;
         scrollBar(g,searchScroll,total,pageSize,rowsY,bottom-67);
@@ -254,14 +262,16 @@ public final class SearchScreen extends Screen {
         button(g,cx+2,y,right-12,y+20,"Favorites",mx,my,favoritesTab);
         var tracks=libraryTracks(v);
         int slots=queueSlots();
-        int from=libraryScroll.clamp(tracks.size(),slots),end=Math.min(tracks.size(),from+slots);
+        libraryScroll.animate(tracks.size(),slots,scrollDt);int from=libraryScroll.visualFirst();libraryPixel=libraryScroll.pixelOffset(30);
+        int end=Math.min(tracks.size(),from+slots+(libraryPixel>0?1:0));
         renderedLibrary=List.copyOf(tracks.subList(from,end));
         if(!v.ready()||tracks.isEmpty()){
             String label=!v.ready()?(v.writeFailed()?"Library unavailable; saved file preserved":"Loading local library…"):(favoritesTab?"Save a song in Now Playing":"Played songs appear here");
             g.text(font,trim(label,right-left-28),left+14,top+65,0xffd8c7e9,false);
         }
+        g.enableScissor(left+10,top+63,right-10,bottom-26);
         for(int i=0;i<renderedLibrary.size();i++){
-            Track t=renderedLibrary.get(i);int row=top+63+i*30;
+            Track t=renderedLibrary.get(i);int row=top+63+i*30-libraryPixel;
             boolean hover=inside(mx,my,left+12,row,right-12,row+28);
             panel(g,left+12,row,right-12,row+28,hover?0xff65507a:0xff3a304e,0xff211a30);
             String art=t.artworkUrl().isBlank()?"https://i.ytimg.com/vi/"+t.id()+"/hqdefault.jpg":t.artworkUrl();
@@ -272,6 +282,7 @@ public final class SearchScreen extends Screen {
             g.text(font,"Play",right-61,row+10,accent,true);
             button(g,right-32,row+3,right-13,row+25,library.isFavorite(t)?"★":"☆",mx,my,v.ready());
         }
+        g.disableScissor();
         int py=bottom-23;
         scrollBar(g,libraryScroll,tracks.size(),slots,top+63,bottom-26);
         String status=v.writeFailed()?"Save unavailable":tracks.size()+" tracks • Scroll";
@@ -301,15 +312,17 @@ public final class SearchScreen extends Screen {
         var s=view.snapshot();var upcoming=upcoming(s);
         renderedQueueGeneration=s==null?-1:s.generation();renderedQueueRevision=s==null?-1:s.queueRevision();
         int slots=queueSlots();
-        int start=queueScroll.clamp(upcoming.size(),slots),end=Math.min(upcoming.size(),start+slots);
+        queueScroll.animate(upcoming.size(),slots,scrollDt);int start=queueScroll.visualFirst();queuePixel=queueScroll.pixelOffset(30);
+        int end=Math.min(upcoming.size(),start+slots+(queuePixel>0?1:0));
         renderedQueue=List.copyOf(upcoming.subList(start,end));
         g.text(font,"UP NEXT",left+14,top+36,0xffe5cbff,true);
         String count=upcoming.size()+" tracks";g.text(font,count,right-13-font.width(count),top+36,0xffb9a4ce,false);
         if(s!=null&&s.track()!=null)g.text(font,trim("Now: "+s.track().title(),right-left-28),left+14,top+49,0xffc5b2d8,false);
         if(upcoming.isEmpty())g.text(font,trim(s!=null&&!s.currentQueueEntryId().isEmpty()?"No upcoming songs":"Waiting for YouTube Music queue…",right-left-28),left+14,top+65,0xffe2d3ef,false);
         boolean ready=view.result().outcome()!=PlaybackCoordinator.Outcome.PENDING;
+        g.enableScissor(left+10,top+63,right-10,bottom-26);
         for(int i=0;i<renderedQueue.size();i++){
-            var e=renderedQueue.get(i);var t=e.track();int y=top+63+i*30;
+            var e=renderedQueue.get(i);var t=e.track();int y=top+63+i*30-queuePixel;
             boolean can=ready&&queueClickable(s,e),hover=can&&inside(mx,my,left+12,y,right-12,y+28);
             panel(g,left+12,y,right-12,y+28,hover?0xff65507a:0xff3a304e,0xff211a30);
             if(!artwork.draw(g,t.artworkUrl(),left+16,y+4,20))g.text(font,"♪",left+22,y+10,0xffe7d4ff,true);
@@ -319,6 +332,7 @@ public final class SearchScreen extends Screen {
             String len=time(t.durationMs());g.text(font,len,right-44-font.width(len),y+10,0xffd1c0df,false);
             g.text(font,can?"Play":"—",right-36,y+10,can?accent:0xff91829e,false);
         }
+        g.disableScissor();
         int py=bottom-23;
         scrollBar(g,queueScroll,upcoming.size(),slots,top+63,bottom-26);
         String status=view.result().outcome()==PlaybackCoordinator.Outcome.PENDING?"Switching…":
@@ -330,21 +344,23 @@ public final class SearchScreen extends Screen {
         var view=playback.view();var s=view.snapshot();int slots=queueSlots();
         if(s==null||slots==0)return true;
         if(s.generation()!=renderedQueueGeneration||s.queueRevision()!=renderedQueueRevision||view.result().outcome()==PlaybackCoordinator.Outcome.PENDING)return true;
-        for(int i=0;i<renderedQueue.size();i++){int row=top+63+i*30;var e=renderedQueue.get(i);
+        if(y<top+63||y>=bottom-26)return true;
+        for(int i=0;i<renderedQueue.size();i++){int row=top+63+i*30-queuePixel;var e=renderedQueue.get(i);
             if(inside(x,y,left+12,row,right-12,row+28)){if(queueClickable(s,e))playback.command(Command.select(e.queueEntryId(),renderedQueueRevision));return true;}
         }
         return true;
     }
     private void drawLyrics(GuiGraphicsExtractor g,int mx,int my,PlaybackCoordinator.View view){
         var s=view.snapshot();var l=lyrics.view();int cx=center();
-        g.text(font,trim(s==null||s.track()==null?"LYRICS":s.track().title(),right-left-28),left+14,top+36,0xffefe0ff,true);
+        g.text(font,trim(s==null||s.track()==null?"LYRICS":s.track().title(),right-left-90),left+14,top+36,0xffefe0ff,true);
+        button(g,right-70,top+31,right-12,top+46,lyricDisplay.enabled()?"HUD ON":"HUD OFF",mx,my,true);
         boolean same=s!=null&&s.track()!=null&&l.trackKey().equals(io.github.katsuraz.shatsu.lyrics.LyricsService.key(s.track()));
         String status=!same?"Waiting for music":switch(l.state()){
             case SYNCED->io.github.katsuraz.shatsu.lyrics.LrcLyrics.hasWordSync(l.lines())?"LRCLIB • Word sync (where available)":"LRCLIB • Estimated karaoke";case PLAIN->"LRCLIB • Unsynchronized";case LOADING->"Finding matching lyrics…";case INSTRUMENTAL->"Instrumental track";case NOT_FOUND->"No matching lyrics";case ERROR->"Lyrics service unavailable";default->"Waiting for music";};
         g.text(font,trim(status,right-left-28),left+14,top+49,0xffc1a9d8,false);
         int count=Math.max(0,(bottom-top-100)/17),start=top+64;
         if(same&&l.state()==io.github.katsuraz.shatsu.lyrics.LyricsService.State.SYNCED&&count>0){
-            int active=io.github.katsuraz.shatsu.lyrics.LrcLyrics.active(l.lines(),Math.max(0,view.estimatedPositionMs()+lyricOffset));
+            int active=io.github.katsuraz.shatsu.lyrics.LrcLyrics.active(l.lines(),Math.max(0,view.estimatedPositionMs()+lyricDisplay.offset()));
             int from=Math.max(0,Math.min(Math.max(0,l.lines().size()-count),active-count/2));
             for(int i=0;i<count&&from+i<l.lines().size();i++){
                 int idx=from+i,y=start+i*17;String line=trim(l.lines().get(idx).text(),right-left-30);
@@ -352,32 +368,35 @@ public final class SearchScreen extends Screen {
                 int tx=cx-font.width(line)/2;
                 g.text(font,line,tx,y,idx==active?0xffd9c7ef:0xffa594bd,idx==active);
                 if(idx==active){
-                    long pos=Math.max(0,view.estimatedPositionMs()+lyricOffset);
+                    long pos=Math.max(0,view.estimatedPositionMs()+lyricDisplay.offset());
                     String sung=io.github.katsuraz.shatsu.lyrics.LrcLyrics.prefix(line,l.lines(),idx,pos);
                     if(!sung.isEmpty())g.text(font,sung,tx,y,accent,true);
                 }
             }
         }else if(same&&l.state()==io.github.katsuraz.shatsu.lyrics.LyricsService.State.PLAIN&&count>0){
-            int from=plainScroll.clamp(l.plain().size(),count);
+            plainScroll.animate(l.plain().size(),count,scrollDt);int from=plainScroll.visualFirst(),pixel=plainScroll.pixelOffset(17);
             scrollBar(g,plainScroll,l.plain().size(),count,start,bottom-32);
-            for(int i=0;i<count&&from+i<l.plain().size();i++){
+            g.enableScissor(left+10,start,right-10,bottom-32);
+            for(int i=0;i<count+(pixel>0?1:0)&&from+i<l.plain().size();i++){
                 String line=trim(l.plain().get(from+i),right-left-30);
-                g.text(font,line,cx-font.width(line)/2,start+i*17,0xffe0d1ef,false);
+                g.text(font,line,cx-font.width(line)/2,start+i*17-pixel,0xffe0d1ef,false);
             }
+            g.disableScissor();
         }
         int y=bottom-27;
         boolean plain=same&&l.state()==io.github.katsuraz.shatsu.lyrics.LyricsService.State.PLAIN;
         if(!plain){button(g,left+12,y,left+45,y+18,"-0.1",mx,my,true);
         button(g,left+49,y,left+82,y+18,"+0.1",mx,my,true);}
-        String offset=plain?"Scroll lyrics":String.format(java.util.Locale.ROOT,"%+.1fs",lyricOffset/1000.0);
+        String offset=plain?"Scroll lyrics":String.format(java.util.Locale.ROOT,"%+.1fs",lyricDisplay.offset()/1000.0);
         g.text(font,offset,cx-font.width(offset)/2,y+5,0xffd9c4eb,false);
         button(g,right-60,y,right-12,y+18,"Retry",mx,my,true);
     }
     private boolean clickLyrics(double x,double y){
+        if(inside(x,y,right-70,top+31,right-12,top+46)){lyricDisplay.toggle();return true;}
         int row=bottom-27;
         boolean plain=lyrics.view().state()==io.github.katsuraz.shatsu.lyrics.LyricsService.State.PLAIN;
-        if(!plain&&inside(x,y,left+12,row,left+45,row+18)){lyricOffset=Math.max(-10000,lyricOffset-100);return true;}
-        if(!plain&&inside(x,y,left+49,row,left+82,row+18)){lyricOffset=Math.min(10000,lyricOffset+100);return true;}
+        if(!plain&&inside(x,y,left+12,row,left+45,row+18)){lyricDisplay.adjust(-100);return true;}
+        if(!plain&&inside(x,y,left+49,row,left+82,row+18)){lyricDisplay.adjust(100);return true;}
         if(inside(x,y,right-60,row,right-12,row+18)){lyrics.retry();return true;}
         return true;
     }
@@ -396,7 +415,7 @@ public final class SearchScreen extends Screen {
     private int scrollBottom(){return lyricsTab?bottom-32:libraryTab||queueTab?bottom-26:bottom-67;}
     private void scrollBar(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.ScrollList s,int total,int visible,int y,int end){
         if(visible<=0||total<=visible||end-y<10)return;
-        int h=end-y,thumb=Math.min(h,Math.max(12,h*visible/total)),offset=(h-thumb)*s.first()/Math.max(1,s.max(total,visible));
+        int h=end-y,thumb=Math.min(h,Math.max(12,h*visible/total)),offset=(int)Math.round((h-thumb)*s.visual()/Math.max(1,s.max(total,visible)));
         g.fill(right-8,y,right-5,end,0x605b496e);
         g.fill(right-9,y+offset,right-4,y+offset+thumb,accent);
     }
@@ -581,10 +600,10 @@ public final class SearchScreen extends Screen {
         if(inside(x,y,right-70,top+30,right-12,top+53)){submit();return true;}
         if(predictionMode()&&inside(x,y,right-82,top+55,right-12,top+69)){discovery.setOnline(!discovery.online());queryChanged(query.getValue());return true;}
         if(!homeMode()&&!predictionMode()&&inside(x,y,right-58,top+55,right-12,top+69)){query.setValue("");queryChanged("");return true;}
-        if(pageSize>0){
-            for(int slot=0;slot<pageSize;slot++){
-                int idx=renderedSearchStart+slot;int row=rowsY+slot*32;
-                if(renderedSearchStart>=0&&idx>=0&&row+29<=bottom-67&&inside(x,y,left+12,row,right-12,row+29)){
+        if(pageSize>0&&y>=rowsY&&y<bottom-67){
+            for(int slot=0;slot<renderedSearchSlots;slot++){
+                int idx=renderedSearchStart+slot;int row=rowsY+slot*32-searchPixel;
+                if(renderedSearchStart>=0&&idx>=0&&inside(x,y,left+12,row,right-12,row+29)){
                     if(predictionMode()&&idx<renderedPredictions.size()){query.setValue(renderedPredictions.get(idx));submit();return true;}
                     if(!predictionMode()&&idx<renderedHits.size()){play(renderedHits.get(idx));return true;}
                 }
