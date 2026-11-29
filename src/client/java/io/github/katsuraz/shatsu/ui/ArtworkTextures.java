@@ -18,7 +18,7 @@ final class ArtworkTextures implements AutoCloseable {
     private final ThreadPoolExecutor workers=new ThreadPoolExecutor(2,2,0,TimeUnit.MILLISECONDS,
         new ArrayBlockingQueue<>(24),r->{Thread t=new Thread(r,"Shatsu artwork");t.setDaemon(true);return t;});
     private record Entry(Identifier id,int accent){}
-    private final LinkedHashMap<String,Entry> entries=new LinkedHashMap<>();
+    private final LinkedHashMap<String,Entry> entries=new LinkedHashMap<>(64,.75f,true);
     private final Set<String> pending=new HashSet<>(),failed=new HashSet<>();
     private boolean closed;
     private long generation;
@@ -26,7 +26,7 @@ final class ArtworkTextures implements AutoCloseable {
     void request(String raw){
         String url=Artwork.allowed(raw);
         if(closed||url.isEmpty()||entries.containsKey(url)||pending.contains(url)||failed.contains(url)
-            ||entries.size()+pending.size()>=64||pending.size()>=24)return;
+            ||pending.size()>=24)return;
         long epoch=generation;pending.add(url);
         try{workers.execute(()->{
             Artwork.Image image=null;
@@ -49,7 +49,7 @@ final class ArtworkTextures implements AutoCloseable {
             texture=new DynamicTexture(()->"Shatsu artwork",nativeImage);
             nativeImage=null; // ownership transferred to texture
             mc.getTextureManager().register(id,texture);
-            entries.put(url,new Entry(id,image.accent()));
+            entries.put(url,new Entry(id,image.accent()));while(entries.size()>64){var first=entries.entrySet().iterator().next();mc.getTextureManager().release(first.getValue().id());entries.remove(first.getKey());}
         }catch(RuntimeException|LinkageError e){
             if(texture!=null)texture.close();else if(nativeImage!=null)nativeImage.close();
             if(failed.size()<128)failed.add(url);

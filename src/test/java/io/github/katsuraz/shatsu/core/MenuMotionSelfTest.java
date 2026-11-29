@@ -22,6 +22,7 @@ public final class MenuMotionSelfTest {
         check(PlayerLayout.bodyBottom(300,0,true)==254&&PlayerLayout.bodyBottom(200,0,true)==200);
         check(PlayerLayout.rowShift(1,3,2)==-30&&PlayerLayout.rowShift(3,1,2)==30&&PlayerLayout.rowShift(1,3,4)==0);
         check(m.progress("a",.5,true)==.5f&&m.progress("b",.2,false)==.2f);
+        var t=new PageTransition();t.start(100,1,1000,true);check(t.frame(100,320,true).incoming()==320);var middle=t.frame(600,320,true);check(middle.outgoing()==-160&&middle.incoming()==160&&middle.active());check(!t.frame(1100,320,true).active());t.start(1200,-1,1000,true);check(t.frame(1700,320,true).outgoing()==160);check(!t.frame(1800,320,false).active());
         System.out.println("MenuMotionSelfTest passed");
     }
 }

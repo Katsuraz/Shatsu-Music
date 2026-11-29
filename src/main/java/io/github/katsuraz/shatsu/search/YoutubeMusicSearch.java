@@ -16,13 +16,16 @@ public final class YoutubeMusicSearch implements MusicSearch {
           if(document.readyState==='loading'||!(location.pathname==='/search'||location.pathname==='/'||location.pathname.startsWith('/browse/')||location.pathname==='/playlist'||location.pathname==='/explore'||location.pathname==='/history'||location.pathname.startsWith('/library')))return null;
           const rows=[...document.querySelectorAll('ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer,ytmusic-card-shelf-renderer,ytmusic-multi-row-list-item-renderer')];
           const results=[];
+          const thumbnail=d=>{const a=d?.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails||d?.thumbnailRenderer?.musicThumbnailRenderer?.thumbnail?.thumbnails||d?.thumbnail?.thumbnails||[];return [...a].reverse().find(x=>typeof x.url==='string'&&x.url.startsWith('https://'))?.url||''};
+          const runText=x=>x?.simpleText||x?.runs?.map(y=>y.text).join('')||'';
+          const browseKind=id=>/^UC[A-Za-z0-9_-]{22}$/.test(id||'')?'ARTIST':/^MPREb_[A-Za-z0-9_-]{3,100}$/.test(id||'')?'ALBUM':/^VL[A-Za-z0-9_-]{10,120}$/.test(id||'')?'PLAYLIST':'';
           for(const r of rows.slice(0,100)){
             const a=r.querySelector('a[href*="watch?v="]');
             const titleNode=r.querySelector('.title,yt-formatted-string.title,#title');
             const data=r.data||r.__data?.data||{};
             let id=data.playlistItemData?.videoId||data.navigationEndpoint?.watchEndpoint?.videoId||data.onTap?.watchEndpoint?.videoId||
                 (a?new URL(a.href,location.href).searchParams.get('v'):null);
-            const title=(titleNode?.textContent||a?.textContent||data.title?.runs?.map(x=>x.text).join('')||'').trim();
+            const title=(runText(data.title)||runText(data.flexColumns?.[0]?.musicResponsiveListItemFlexColumnRenderer?.text)||titleNode?.textContent||a?.textContent||'').trim();
             if(!title)continue;
             const sub=r.querySelector('.subtitle,.secondary-flex-columns');
             const flex=r.querySelectorAll('.flex-column');
@@ -31,8 +34,10 @@ public final class YoutubeMusicSearch implements MusicSearch {
             const time=parts.find(s=>/^[0-9]{1,3}:[0-9]{2}(:[0-9]{2})?$/.test(s));
             const duration=time?time.split(':').reduce((n,s)=>n*60+Number(s),0)*1000:-1;
             const artist=parts.find(s=>! /^(song|video|music video|[0-9]{1,3}:[0-9]{2}(:[0-9]{2})?)$/i.test(s))||'';
-            const artwork=r.querySelector('img')?.currentSrc||r.querySelector('img')?.src||data.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails?.at(-1)?.url||'';
+            const artwork=thumbnail(data)||[...r.querySelectorAll('img')].map(x=>x.currentSrc||x.src).find(x=>x?.startsWith('https://'))||'';
             for(const col of data.flexColumns||[])for(const run of col.musicResponsiveListItemFlexColumnRenderer?.text?.runs||[]){const aid=run?.navigationEndpoint?.browseEndpoint?.browseId;const name=(run?.text||'').trim();if(/^UC[A-Za-z0-9_-]{22}$/.test(aid||'')&&name)results.push({id:aid,title:name,artist:'Artist',duration:-1,artwork:'',kind:'ARTIST'});}
+            const directBrowse=data.navigationEndpoint?.browseEndpoint?.browseId||data.onTap?.browseEndpoint?.browseId||data.title?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId||data.flexColumns?.[0]?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId;
+            if(browseKind(directBrowse)){results.push({id:directBrowse,title,artist,duration:-1,artwork,kind:browseKind(directBrowse)});continue;}
             if(!id||!(/^[A-Za-z0-9_-]{11}$/).test(id)||data.navigationEndpoint?.watchPlaylistEndpoint||data.onTap?.watchPlaylistEndpoint){
               const browse=data.navigationEndpoint?.browseEndpoint||data.onTap?.browseEndpoint||data.title?.runs?.[0]?.navigationEndpoint?.browseEndpoint;
               let bid=browse?.browseId||data.flexColumns?.[0]?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId;
@@ -49,6 +54,25 @@ public final class YoutubeMusicSearch implements MusicSearch {
             }
             results.push({id,title,artist,duration,artwork,kind:parts.some(s=>/^(video|music video)$/i.test(s))?'VIDEO':'TRACK'});
           }
+          if(true){
+            const seen=new WeakSet(),stack=[window.ytInitialData,...[...document.querySelectorAll('ytmusic-browse-response,ytmusic-section-list-renderer,ytmusic-carousel-shelf-renderer,ytmusic-shelf-renderer')].slice(0,40).map(x=>x.data||x.__data?.data)];
+            let budget=16000;
+            while(stack.length&&budget-->0&&results.length<220){
+              const x=stack.pop();if(!x||typeof x!=='object'||seen.has(x))continue;seen.add(x);
+              for(const k of ['musicTwoRowItemRenderer','musicResponsiveListItemRenderer','musicMultiRowListItemRenderer']){
+                const d=x[k];if(!d)continue;
+                const runs=d.flexColumns?.[0]?.musicResponsiveListItemFlexColumnRenderer?.text?.runs||d.title?.runs||[];
+                const endpoint=d.navigationEndpoint||d.onTap||runs[0]?.navigationEndpoint||{};
+                let id=endpoint.browseEndpoint?.browseId||runs[0]?.navigationEndpoint?.browseEndpoint?.browseId||'';
+                if(!id&&endpoint.watchPlaylistEndpoint?.playlistId)id='VL'+endpoint.watchPlaylistEndpoint.playlistId;
+                let kind=browseKind(id);if(!kind){id=d.playlistItemData?.videoId||endpoint.watchEndpoint?.videoId||runs[0]?.navigationEndpoint?.watchEndpoint?.videoId||'';if(/^[A-Za-z0-9_-]{11}$/.test(id))kind='TRACK';}
+                const title=runText(d.title)||runText(d.flexColumns?.[0]?.musicResponsiveListItemFlexColumnRenderer?.text);
+                const artist=runText(d.subtitle)||runText(d.flexColumns?.[1]?.musicResponsiveListItemFlexColumnRenderer?.text);
+                if(kind&&title)results.push({id,title,artist,duration:-1,artwork:thumbnail(d),kind});
+              }
+              for(const [k,value] of Object.entries(x))if(value&&typeof value==='object'&&!/account|auth|credential|token|tracking|responseContext/i.test(k))stack.push(value);
+            }
+          }
           // An empty array is accepted only after a visible explicit empty-results state.
           const empty=[...document.querySelectorAll('ytmusic-message-renderer')].some(n=>/no results|couldn.t find|no playlists|no songs|nothing here|no history|no albums|no artists/i.test(n.textContent||''));
           return results.length?results:(empty?[]:null);
@@ -59,8 +83,8 @@ public final class YoutubeMusicSearch implements MusicSearch {
         for(const r of rows.slice(0,100)){
           const shelf=r.closest('ytmusic-carousel-shelf-renderer,ytmusic-shelf-renderer,ytmusic-playlist-shelf-renderer');
           const heading=shelf?.querySelector('ytmusic-carousel-shelf-basic-header-renderer #title,ytmusic-shelf-renderer > #header #title,h2,#header .title');
-          if(!heading||!(/trending|viral/i).test(heading.textContent||''))continue;
-        """).replace("return results.length?results:(empty?[]:null);","return results.length?results:(empty||rows.length?[]:null);");
+          if(!heading||!(/trending|viral|急上昇|トレンド|热门|熱門/i).test(heading.textContent||''))continue;
+        """).replace("if(true){","if(false){");
     private final Supplier<BrowserTransport> factory;
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
         Thread t=new Thread(r,"Shatsu catalog search");t.setDaemon(true);return t;
@@ -143,7 +167,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
     static List<Hit> parse(JsonElement value){
         Map<String,Hit> hits=new LinkedHashMap<>();
         for(JsonElement row:value.getAsJsonArray()){
-            if(hits.size()>=100)break;
+            if(hits.size()>=100&&!row.isJsonObject())continue;
             try{
                 JsonObject o=row.getAsJsonObject();
                 String id=o.get("id").getAsString();
@@ -156,7 +180,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
                 if(duration < -1 || duration > 86400000)duration=-1;
                 String art=safeArtwork(o.get("artwork").getAsString());
                 Kind kind=browse?Kind.valueOf(type):"VIDEO".equals(type)?Kind.VIDEO:Kind.TRACK;
-                hits.putIfAbsent(id,new Hit("youtube_music",id,kind,title,artist,duration,art));
+                if(hits.size()>=100&&!hits.containsKey(id))continue;var hit=new Hit("youtube_music",id,kind,title,artist,duration,art);hits.merge(id,hit,(a,b)->a.artworkUrl().isBlank()&&!b.artworkUrl().isBlank()?b:a);
             }catch(RuntimeException ignored){}
         }
         return List.copyOf(hits.values());

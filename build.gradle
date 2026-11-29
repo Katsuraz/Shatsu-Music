@@ -138,3 +138,25 @@ tasks.named('check') { dependsOn tasks.named('playlistSequenceSelfTest') }
     mainClass = 'io.github.katsuraz.shatsu.core.MenuMotionSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('menuMotionSelfTest') }
+
+def fontAssets=layout.buildDirectory.dir('generated/shatsu-fonts')
+def fontFiles=[["dm_sans","dmsans","DMSans%5Bopsz%2Cwght%5D.ttf","c672f98060af9b2c85fca704ebd5ad9a8717c1df","4430b85ac62998e2edb914360f9ebdfe43f4deaa"],["space_grotesk","spacegrotesk","SpaceGrotesk%5Bwght%5D.ttf","a1b2e6c26093066510a31147e7aec9abdc8d6c5e","cb512b9af44ff61e75e1aad387b7424cdfab36a3"],["libre_baskerville","librebaskerville","LibreBaskerville%5Bwght%5D.ttf","eae4eba83203138da3a3a7603b598b7ebc5a5238","92b1e6ca1cfa6f9dfe4ec67468596606fc334c4f"]]
+tasks.register('bundleMenuFonts') {
+    outputs.dir(fontAssets)
+    doLast {
+        def root=fontAssets.get().asFile
+        fontFiles.each { item ->
+            [[item[2],item[3],"assets/shatsu_music/font/${item[0]}.ttf"],["OFL.txt",item[4],"assets/shatsu_music/licenses/${item[0]}.txt"]].each { f ->
+                def url=new URI("https://raw.githubusercontent.com/google/fonts/5026800714d07231937d92eb4cceabf06e05d74e/ofl/${item[1]}/${f[0]}").toURL()
+                def conn=url.openConnection();conn.connectTimeout=15000;conn.readTimeout=15000
+                byte[] bytes=conn.inputStream.withCloseable { it.readNBytes(2_000_001) }
+                if(bytes.length>2_000_000)throw new GradleException('Font file too large')
+                def md=java.security.MessageDigest.getInstance('SHA-1');md.update(("blob "+bytes.length).getBytes('UTF-8'));md.update((byte)0);md.update(bytes)
+                if(md.digest().encodeHex().toString()!=f[1])throw new GradleException('Font digest mismatch: '+f[0])
+                def out=new File(root,f[2]);out.parentFile.mkdirs();out.bytes=bytes
+            }
+        }
+    }
+}
+sourceSets.main.resources.srcDir(fontAssets)
+tasks.named('processResources') { dependsOn tasks.named('bundleMenuFonts') }

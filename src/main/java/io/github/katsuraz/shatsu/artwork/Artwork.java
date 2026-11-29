@@ -23,7 +23,7 @@ public final class Artwork {
             URI u=URI.create(value);String host=u.getHost();
             if("https".equals(u.getScheme())&&u.getUserInfo()==null&&u.getFragment()==null&&
                (u.getPort()==-1||u.getPort()==443)&&host!=null&&
-               (host.equals("i.ytimg.com")||host.matches("lh[0-9]+[.]googleusercontent[.]com")))return value;
+               (host.matches("i[0-9]*[.]ytimg[.]com")||host.matches("lh[0-9]+[.]googleusercontent[.]com")||host.equals("yt3.ggpht.com")||host.equals("yt3.googleusercontent.com")))return value;
         }catch(RuntimeException ignored){}
         return "";
     }

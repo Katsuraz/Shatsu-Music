@@ -1,0 +1,18 @@
+{
+  "providers": [
+    {
+      "type": "ttf",
+      "file": "shatsu_music:space_grotesk.ttf",
+      "shift": [
+        0,
+        0
+      ],
+      "size": 9,
+      "oversample": 2
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

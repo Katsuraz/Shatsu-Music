@@ -35,20 +35,20 @@ public final class AccountProfile {
           try{const value=window.ytcfg?.get?.('LOGGED_IN');if(typeof value==='boolean')logged=value;}catch(e){}
           const avatar=first('ytmusic-settings-button #avatar-btn,ytmusic-settings-button-renderer #avatar-btn,ytmusic-nav-bar #avatar-btn,ytmusic-nav-bar button#avatar,ytmusic-nav-bar tp-yt-paper-icon-button#avatar,ytmusic-settings-button #avatar,ytmusic-settings-button-renderer #avatar,button#avatar-btn,#avatar-btn');
           const avatarImg=avatar?.querySelector('img')||(avatar?.tagName==='IMG'?avatar:null)||first('ytmusic-settings-button img,ytmusic-settings-button-renderer img,ytmusic-nav-bar #avatar img');
-          const header=first('ytmusic-active-account-header-renderer,yt-active-account-header-renderer,ytmusic-account-item-renderer[selected],ytmusic-multi-page-menu-renderer #account-header');
+          const header=first('ytmusic-active-account-header-renderer,yt-active-account-header-renderer,ytmusic-account-header-renderer,ytmusic-account-item-renderer[selected],ytmusic-multi-page-menu-renderer #account-header,yt-multi-page-menu-renderer #account-header');
           const n=header?.querySelector('#account-name,#channel-title,#name,yt-formatted-string#account-name')||first('ytmusic-active-account-header-renderer #account-name,yt-active-account-header-renderer #account-name,ytmusic-multi-page-menu-renderer #account-name,yt-multi-page-menu-renderer #account-name');
-          const name=visible(n)?(n.textContent||'').trim():'';
+          const data=header?.data||header?.__data?.data||{};const active=data.activeAccountHeaderRenderer||data;const name=(visible(n)?n.textContent:active.accountName?.simpleText||active.accountName?.runs?.map(x=>x.text).join('')||active.channelTitle?.runs?.map(x=>x.text).join('')||'').trim();
           const sign=[...document.querySelectorAll('ytmusic-nav-bar a,ytmusic-nav-bar button,ytmusic-settings-button a,ytmusic-settings-button-renderer a')].find(x=>visible(x)&&(/sign in/i.test(x.innerText||x.getAttribute('aria-label')||'')||/accounts[.]google[.]com/.test(x.href||'')));
           if(logged===false||sign&&logged!==true)return {state:'GUEST',name:'',avatar:''};
           if(logged===true||header&&name||avatar&&avatarImg&&/googleusercontent[.]com/.test(avatarImg.currentSrc||avatarImg.src||'')){
-            const img=header?.querySelector('img')||avatarImg;
-            return {state:'SIGNED_IN',name,avatar:img?.currentSrc||img?.src||''};
+            const img=header?.querySelector('img')||avatarImg;const button=document.querySelector('ytmusic-settings-button,ytmusic-settings-button-renderer');const bd=button?.data||button?.__data?.data||{};const thumbs=active.accountPhoto?.thumbnails||bd.avatar?.thumbnails||bd.thumbnail?.thumbnails||[];const image=[...thumbs].reverse().map(x=>x.url).find(x=>typeof x==='string'&&x.startsWith('https://'))||img?.currentSrc||img?.src||'';
+            return {state:'SIGNED_IN',name,avatar:image};
           }
           return null;
         })()
         """;
     // Only used in a disposable, hidden profile browser. Never open menus on the playback page.
-    public static final String DETAIL_SCRIPT="(async()=>{let first=("+SCRIPT+");if(first?.state==='GUEST'||first?.name)return first;const a=[...document.querySelectorAll('ytmusic-settings-button #avatar-btn,ytmusic-settings-button-renderer #avatar-btn,ytmusic-nav-bar #avatar-btn,ytmusic-nav-bar button#avatar,ytmusic-settings-button #avatar,ytmusic-settings-button-renderer #avatar,ytmusic-settings-button,ytmusic-settings-button-renderer')].find(x=>x.getClientRects().length);if(!a)return first;try{a.click();for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,350));const next=("+SCRIPT+");if(next?.name||next?.state==='GUEST')return next;if(next)first=next;}return first;}catch(e){return first;}})()";
+    public static final String DETAIL_SCRIPT="(async()=>{let first=("+SCRIPT+");if(first?.state==='GUEST'||first?.name&&first?.avatar)return first;const a=[...document.querySelectorAll('ytmusic-settings-button #avatar-btn,ytmusic-settings-button-renderer #avatar-btn,ytmusic-nav-bar #avatar-btn,ytmusic-nav-bar button#avatar,ytmusic-settings-button #avatar,ytmusic-settings-button-renderer #avatar,ytmusic-settings-button,ytmusic-settings-button-renderer')].find(x=>x.getClientRects().length);if(!a)return first;try{if(!window.__shatsuAccountMenuOpened){window.__shatsuAccountMenuOpened=true;a.click();}for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,350));const next=("+SCRIPT+");if(next?.name&&next?.avatar||next?.state==='GUEST')return next;if(next)first=next;}return first;}catch(e){return first;}})()";
     public static void observe(JsonElement raw){observe(Source.CATALOG,raw,epoch());}
     public static synchronized boolean observe(Source source,JsonElement raw,long expectedEpoch){
         if(expectedEpoch!=epoch)return false;

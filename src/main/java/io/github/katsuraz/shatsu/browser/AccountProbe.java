@@ -29,7 +29,7 @@ public final class AccountProbe implements AutoCloseable {
                 synchronized(this){if(closed||token!=serial)return;}
                 try{
                     var raw=b.evaluate(AccountProfile.DETAIL_SCRIPT).toCompletableFuture().get(4,TimeUnit.SECONDS);
-                    synchronized(this){if(closed||token!=serial)return;if(AccountProfile.observe(AccountProfile.Source.CATALOG,raw,epoch))return;}
+                    synchronized(this){if(closed||token!=serial)return;if(AccountProfile.observe(AccountProfile.Source.CATALOG,raw,epoch)){var p=AccountProfile.source(AccountProfile.Source.CATALOG);if(p.state()==AccountProfile.State.GUEST||!p.name().isBlank()&&!p.avatar().isBlank())return;}}
                 }catch(ExecutionException|TimeoutException ignored){}
                 Thread.sleep(700);
             }
