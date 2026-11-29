@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "io.github.katsuraz.shatsu.audio",
+  "package": "io.github.katsuraz.shatsu.audio.mixin",
   "plugin": "io.github.katsuraz.shatsu.audio.PhysicsMixinGate",
   "compatibilityLevel": "JAVA_21",
   "client": [

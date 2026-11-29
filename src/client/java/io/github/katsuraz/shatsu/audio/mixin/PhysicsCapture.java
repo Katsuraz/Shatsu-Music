@@ -1,4 +1,5 @@
-package io.github.katsuraz.shatsu.audio;
+package io.github.katsuraz.shatsu.audio.mixin;
+import io.github.katsuraz.shatsu.audio.PhysicsSampler;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
