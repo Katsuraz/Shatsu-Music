@@ -1109,6 +1109,14 @@ public final class SearchScreen extends Screen {
         rounded(g,p.x(),p.y(),p.right(),p.bottom(),4,c);if(selected)rounded(g,p.x()+3,p.bottom()-3,p.right()-3,p.bottom()-1,1,accent);
         String name=trim(label,p.width()-6);text(g,font,name,p.x()+(p.width()-textWidth(name))/2,(p.y()+p.bottom()-9)/2,selected?0xffffffff:0xffd1c9dd,false);tip(label,p.x(),p.y(),p.right(),p.bottom(),mx,my);
     }
+    private void studioSubtab(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.PlayerLayout.Rect p,String label,boolean selected,int mx,int my){
+        boolean hover=p.contains(mx,my);
+        String name=trim(label,p.width()-8);int tw=textWidth(name),cx=p.x()+p.width()/2;
+        if(hover&&!selected)rounded(g,p.x()+2,p.y()+1,p.right()-2,p.bottom()-1,3,mixColor(menuBackground(),accent,.11f));
+        text(g,font,name,cx-tw/2,(p.y()+p.bottom()-9)/2,selected?accent:0xffada5b9,false);
+        if(selected){int half=Math.max(4,Math.min(tw/2,17));rounded(g,cx-half,p.bottom()-2,cx+half,p.bottom(),1,accent);}
+        tip(label,p.x(),p.y(),p.right(),p.bottom(),mx,my);
+    }
     private void drawAudio(GuiGraphicsExtractor g,int mx,int my){
         var l=audioStudio();int x=l.left(),r=l.right(),y=l.top(),bg=mixColor(menuBackground(),0xff1c1c24,.7f);
         text(g,font,diagnostics?"Audio diagnostics":"Immersive audio",x,y+4,0xfff4edf8,true);
@@ -1187,7 +1195,7 @@ public final class SearchScreen extends Screen {
     private void drawLyricAppearance(GuiGraphicsExtractor g,int mx,int my){
         var s=studio();int y=s.contentTop(),total=styleTotal(),slots=styleSlots();styleScroll.animate(total,slots,scrollDt);int first=styleScroll.clamp(total,slots);
         for(int k=0;k<SETTINGS_CATEGORIES.length;k++)studioChoice(g,s.tab(k),SETTINGS_CATEGORIES[k],settingsCategory()==k,mx,my);
-        int[] pages=SETTINGS_PAGES[settingsCategory()];for(int k=0;k<pages.length;k++)studioChoice(g,s.tab(5+k),STYLE_TABS[pages[k]],styleTab==pages[k],mx,my);
+        int[] pages=SETTINGS_PAGES[settingsCategory()];fill(g,s.left(),s.tabsTop()+17,s.right(),s.tabsTop()+18,0x30000000|(accent&0xffffff));for(int k=0;k<pages.length;k++)studioSubtab(g,s.tab(5+k),STYLE_TABS[pages[k]],styleTab==pages[k],mx,my);
         drawStudioPreview(g,s);if(searchingSettings()&&total==0)text(g,font,"No matching settings",s.left()+5,y+5,0xffd8cce6,false);
         if(styleTab==0&&!searchingSettings()){
             for(int row=0;row<slots&&first+row<total;row++)for(int k=0;k<presetCols();k++){

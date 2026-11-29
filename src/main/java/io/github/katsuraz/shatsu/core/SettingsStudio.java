@@ -5,7 +5,7 @@ public final class SettingsStudio {
     private SettingsStudio(){}
     public record Appearance(int left,int right,int previewLeft,int previewRight,int tabsTop,int columns,int contentTop,int contentBottom,int rowStep,int themeStep){
         public boolean preview(){return previewRight>previewLeft;}
-        public PlayerLayout.Rect tab(int n){int x=left+(n%columns)*(right-left)/columns,r=left+(n%columns+1)*(right-left)/columns-3,y=tabsTop+(n/columns)*18;return new PlayerLayout.Rect(x,y,r,y+16);}
+        public PlayerLayout.Rect tab(int n){boolean nested=n>=columns;int inset=nested?8:0,l=left+inset,w=right-left-inset*2;int x=l+(n%columns)*w/columns,r=l+(n%columns+1)*w/columns-3,y=tabsTop+(n/columns)*18+(nested?1:0);return new PlayerLayout.Rect(x,y,r,y+(nested?15:16));}
         public int themeCols(){return right-left>=380?4:right-left>=240?3:2;}
         public PlayerLayout.Rect theme(int column,int row){int count=themeCols();return new PlayerLayout.Rect(left+column*(right-left)/count,contentTop+row*themeStep,left+(column+1)*(right-left)/count-4,contentTop+(row+1)*themeStep-4);}
         public PlayerLayout.Rect row(int row){return new PlayerLayout.Rect(left,contentTop+row*rowStep,right,contentTop+(row+1)*rowStep-3);}
