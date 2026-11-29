@@ -3,6 +3,9 @@ package io.github.katsuraz.shatsu.core;
 /** Shared draw/hit geometry in GUI pixels. The dock reserves space only on roomy secondary pages. */
 public final class PlayerLayout {
     private PlayerLayout(){}
+    public static int menuWidth(int width,int size){return Math.max(1,Math.min(900,Math.min(width-12,Math.max(230,(int)(width*menuFraction(size))))));}
+    public static int menuHeight(int height,int size){return Math.max(1,Math.min(540,Math.min(height-10,Math.max(188,(int)(height*menuFraction(size))))));}
+    private static double menuFraction(int size){return size==1?.68:size==2?.90:.79;}
     public record Rect(int x,int y,int right,int bottom){
         public int width(){return right-x;}
         public boolean contains(double px,double py){return px>=x&&px<right&&py>=y&&py<bottom;}

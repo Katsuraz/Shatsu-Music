@@ -1,0 +1,28 @@
+package io.github.katsuraz.shatsu.lyrics;
+import io.github.katsuraz.shatsu.artwork.AlbumPalette;
+import io.github.katsuraz.shatsu.artwork.Artwork;
+/** Transient shared menu/HUD appearance. Client thread only. */
+public final class MenuLook {
+    private AlbumPalette target;
+    private int bg=0xff201c2b,end=bg,accent=0xffb89be6;
+    private long last;
+    public void update(LyricDisplay d,String art,AlbumPalette palette,int artworkAccent,long now){
+        var p=d.atmosphere();
+        double dt=last==0?0:Math.min(.12,Math.max(0,(now-last)/1e9));last=now;
+        float blend=!d.animate()||dt==0?1:(float)(1-Math.exp(-d.animationDelta(dt)*7));
+        if(!p.albumTheme()||art==null||art.isBlank())target=null;
+        else if(palette!=null){if(target==null){bg=d.themeBackground();end=bg;}target=palette;}
+        if(target==null){bg=d.themeBackground();end=p.gradientEnd();}else{bg=Artwork.mix(bg,target.background(),blend);end=Artwork.mix(end,target.end(),blend);}
+        accent=Artwork.mix(accent,target==null?d.themeAccent(artworkAccent):target.accent(),blend);
+    }
+    public boolean album(){return target!=null;}
+    public AlbumPalette palette(){return target;}
+    public int background(){return bg;}public int end(){return end;}public int accent(){return accent;}
+    public int text(LyricDisplay d,int color){var p=d.atmosphere();if(album())return AlbumPalette.ink(color,accent,bg,end);return p.adaptiveColor()?Atmosphere.contrast(p.textColor()!=0?p.textColor():Artwork.mix(color,accent,.35f),bg):p.textColor()!=0?p.textColor():color;}
+    public int lyric(LyricDisplay d,int slot,int opacity){
+        int color=switch(slot){case 0->text(d,0xfff6effb);case 1->text(d,0xffd5cbdc);case 2->text(d,0xffb6adc1);case 3,6->accent;case 5->0xff101016;case 7->album()||d.atmosphere().gradient()?end:accent;default->text(d,0xffc2b7ce);};
+        if(slot==0||slot==1||slot==2||slot==3||slot==7)color=LyricsFit.readable(color,bg,slot==0||slot==3?4.5:3);
+        return (Math.max(0,Math.min(100,opacity))*255/100<<24)|(color&0xffffff);
+    }
+    public int opacity(LyricDisplay d){return d.surface()==0||d.matte()?255:Math.round(255*(1-d.atmosphere().transparency()/100f));}
+}
