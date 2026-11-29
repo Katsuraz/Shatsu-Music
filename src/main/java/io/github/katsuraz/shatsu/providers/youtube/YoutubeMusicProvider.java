@@ -24,7 +24,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
           const next=document.querySelector('ytmusic-player-bar .next-button,ytmusic-player-bar [aria-label="Next song"]');
           const previous=document.querySelector('ytmusic-player-bar .previous-button,ytmusic-player-bar [aria-label="Previous song"]');
           """+YoutubeQueue.READ+"""
-          const q=readQueue(id);
+          let q=null;try{q=readQueue(id)}catch(e){}
           return {queue:q?{entries:q.entries,active:q.active,signature:q.signature}:null,id,playerId:data.video_id||'',urlId:new URL(location.href).searchParams.get('v')||'',title:m?.title||data.title||'',artist:m?.artist||data.author||'',
             artwork:m?.artwork?.slice(-1)?.[0]?.src||'',
             duration:Number.isFinite(v.duration)?Math.round(v.duration*1000):-1,
