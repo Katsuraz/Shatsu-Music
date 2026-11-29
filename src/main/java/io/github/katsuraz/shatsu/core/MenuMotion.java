@@ -21,13 +21,13 @@ public final class MenuMotion {
         animated=animate;opening=approach(opening,0,dt,11,animated);
         if(page!=nextPage){
             if(page<0){indicator=nextPage;slide=18;}else slide=nextPage>page?32:-32;
-            page=nextPage;reveal=1;hover.clear();seek=0;
+            page=nextPage;reveal=1;seek=0;
         }
         indicator=approach(indicator,page,dt,16,animated);
         reveal=approach(reveal,0,dt,13,animated);slide=approach(slide,0,dt,15,animated);if(Math.abs(slide)<.5f)slide=0;
     }
     public void section(String key){
-        if(!section.equals(key)){if(!section.isEmpty()&&slide==0)slide=animated?16:0;section=key;reveal=animated?1:0;hover.clear();}
+        if(!section.equals(key)){if(!section.isEmpty()&&slide==0)slide=animated?16:0;section=key;reveal=animated?1:0;}
     }
     public float cover(String key,boolean ready){
         if(!track.equals(key)||ready&&!coverReady){coverReveal=1;track=key;}

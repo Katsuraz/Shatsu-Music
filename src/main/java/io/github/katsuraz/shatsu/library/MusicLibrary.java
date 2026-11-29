@@ -78,6 +78,14 @@ public final class MusicLibrary implements AutoCloseable {
         if(!ready||closed||name.isEmpty()||playlists.size()>=MAX_PLAYLISTS||playlists.values().stream().anyMatch(p->p.name().equalsIgnoreCase(name)))return Optional.empty();
         String id=UUID.randomUUID().toString();playlists.put(id,new Playlist(id,name,List.of()));changed();return Optional.of(id);
     }
+    public record BulkAdd(int added,int skipped){}
+    public synchronized BulkAdd addAlbumToPlaylist(String id,List<Track> values){
+        Playlist p=playlists.get(id);if(!ready||closed||p==null)return new BulkAdd(0,values.size());
+        var tracks=new ArrayList<>(p.tracks());var keys=new java.util.HashSet<String>();for(Track t:tracks)keys.add(key(t));
+        int room=Math.min(MAX_PLAYLIST_TRACKS-tracks.size(),MAX_TOTAL_PLAYLIST_TRACKS-playlists.values().stream().mapToInt(x->x.tracks().size()).sum()),added=0;
+        for(Track value:values){if(added>=room)break;Track t=clean(value);if(t!=null&&keys.add(key(t))){tracks.add(t);added++;}}
+        if(added>0){playlists.put(id,new Playlist(id,p.name(),tracks));changed();}return new BulkAdd(added,values.size()-added);
+    }
     public synchronized boolean addToPlaylist(String id,Track value){
         Playlist p=playlists.get(id);Track t=clean(value);
         if(!ready||closed||p==null||t==null||p.tracks().size()>=MAX_PLAYLIST_TRACKS||

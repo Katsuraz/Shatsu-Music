@@ -32,6 +32,7 @@ public final class MenuMotionSelfTest {
         check(!t.frame(600_000_000,320,true).active());
         check(!t.navigate(3,"playlists",610_000_000,300_000_000,true,true)&&!t.active());
         check(!t.navigate(4,"style",620_000_000,300_000_000,false,true)&&!t.active());
+        for(int w:new int[]{340,480,650,900}){var cols=HomeLayout.columns(0,w,56,240);check(cols.library().right()<cols.feed().x());check(cols.feed().width()>100);if(cols.playing()!=null)check(cols.feed().right()<cols.playing().x());}m.frame(0,.016,true);float before=m.hover("nav:Home",true);m.section("artists");check(m.hover("nav:Home",true)>before);
         System.out.println("MenuMotionSelfTest passed");
     }
 }
