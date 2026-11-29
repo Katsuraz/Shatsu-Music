@@ -89,7 +89,7 @@ public final class LyricsService implements AutoCloseable {
     public View view(){return view;}
     public static String key(Track t){return t==null?"":t.providerId()+":"+t.id();}
     public synchronized void observe(Snapshot s){
-        if(closed||pins!=null&&!pins.ready())return;
+        if(closed||pins!=null&&!pins.loaded())return;
         Track t=s==null?null:s.track();String id=key(t);
         if(id.isEmpty()){if(!requested.isEmpty()){requested="";generation++;if(pending!=null)pending.cancel(true);view=new View("",State.IDLE,List.of(),List.of());}return;}
         if(s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED||t.title().isBlank()||t.artist().isBlank()||t.durationMs()<=0)return;
