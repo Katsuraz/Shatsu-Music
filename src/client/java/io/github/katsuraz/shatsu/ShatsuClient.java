@@ -52,16 +52,18 @@ public final class ShatsuClient implements ClientModInitializer {
         var settings=new io.github.katsuraz.shatsu.settings.SettingsStore(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/settings.json"));
         var saved=settings.load(new io.github.katsuraz.shatsu.settings.SettingsStore.Settings(1,lyricDisplay.preferences(),protection.view().enabled(),discovery.online(),acoustics.preset(),acoustics.mediaCompatibility()));
         lyricDisplay.restore(saved.lyrics());protection.setEnabled(saved.filter());discovery.setOnline(saved.predictions());acoustics.set(saved.audio());acoustics.mediaCompatibility(saved.mediaCompatible());
+        long launch=System.nanoTime();boolean[] startupHandled={false};
         ClientTickEvents.END_CLIENT_TICK.register(game->{
+            long now=System.nanoTime();var prefs=lyricDisplay.atmosphere();if(!startupHandled[0]){var observed=playback.view().snapshot();if(sequence.view().active()||observed!=null&&observed.track()!=null||game.gui.screen() instanceof io.github.katsuraz.shatsu.ui.BrowserWindow||game.gui.screen() instanceof SearchScreen)startupHandled[0]=true;else if(!prefs.startup())startupHandled[0]=true;else if(queueMemory.loaded()&&now-launch>=3_000_000_000L&&(!prefs.worldOnly()||game.level!=null)&&McefTransport.available()){startupHandled[0]=true;queueMemory.restore(sequence,stats,now,prefs.resumePosition());}}
+            queueMemory.tickVolume(playback,now);
             sleep.tick(playback,sequence);sequence.applySelectionModes();sequence.tick();var snapshot=playback.view().snapshot();queueMemory.observe(sequence,snapshot,System.nanoTime());library.observe(snapshot);lyrics.observe(snapshot);stats.observe(snapshot,System.nanoTime());stats.tickResume(playback,System.nanoTime());
             if(game.gui.screen() instanceof io.github.katsuraz.shatsu.ui.BrowserWindow){
-                // Do not let rebound music hotkeys consume browser typing or change screens.
-                if(game.gui.screen() instanceof SearchScreen screen&&screen.typingMusicText()){while(shuffle.consumeClick()){}while(repeat.consumeClick()){}while(autoplay.consumeClick()){}}
+                while(miniToggle.consumeClick()){}while(playPause.consumeClick()){}while(nextTrack.consumeClick()){}while(previousTrack.consumeClick()){}while(open.consumeClick()){}while(shuffle.consumeClick()){}while(repeat.consumeClick()){}while(autoplay.consumeClick()){}
+            }
+            if(game.gui.screen() instanceof SearchScreen screen&&screen.typingMusicText()){while(shuffle.consumeClick()){}while(repeat.consumeClick()){}while(autoplay.consumeClick()){}}
             while(shuffle.consumeClick()){if(snapshot==null||snapshot.track()==null||sequence.adopt(snapshot))sequence.toggleShuffle();}
             while(repeat.consumeClick()){if(snapshot==null||snapshot.track()==null||sequence.adopt(snapshot))sequence.cycleRepeat();}
             while(autoplay.consumeClick()){sequence.toggleAutoplay();}
-            while(miniToggle.consumeClick()){}while(playPause.consumeClick()){}while(nextTrack.consumeClick()){}while(previousTrack.consumeClick()){}while(open.consumeClick()){}while(shuffle.consumeClick()){}while(repeat.consumeClick()){}while(autoplay.consumeClick()){}
-            }
             while(miniToggle.consumeClick())lyricDisplay.toggleMiniPlayer();
             while(playPause.consumeClick()){if(snapshot!=null)playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(snapshot.status()==io.github.katsuraz.shatsu.core.PlaybackModel.Status.PLAYING?io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PAUSE:io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PLAY));}
             while(nextTrack.consumeClick()){io.github.katsuraz.shatsu.core.TrackNavigation.move(playback,sequence,true);}

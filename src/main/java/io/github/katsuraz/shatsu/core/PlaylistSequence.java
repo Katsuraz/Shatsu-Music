@@ -8,10 +8,11 @@ import static io.github.katsuraz.shatsu.core.PlaybackModel.*;
 public final class PlaylistSequence {
     public enum Repeat { OFF, ALL, ONE }
     public record View(String name,List<Track> order,int index,boolean active,boolean shuffle,Repeat repeat,String status){}
-    public record Saved(String name,List<Track> order,int index,boolean shuffle,Repeat repeat,long position){
+    public record Saved(String name,List<Track> order,int index,boolean shuffle,Repeat repeat,long position,Integer volume){
+        public Saved(String name,List<Track> order,int index,boolean shuffle,Repeat repeat,long position){this(name,order,index,shuffle,repeat,position,null);}
         public Saved{order=List.copyOf(order);}
         public static boolean valid(Saved s){
-            return s!=null&&s.name()!=null&&s.name().length()<=300&&s.order()!=null&&s.order().size()<=200&&s.repeat()!=null&&s.position()>=0&&s.position()<=86400000&&
+            return s!=null&&s.name()!=null&&s.name().length()<=300&&s.order()!=null&&s.order().size()<=200&&s.repeat()!=null&&s.position()>=0&&s.position()<=86400000&&(s.volume()==null||s.volume()>=0&&s.volume()<=100)&&
                 (s.order().isEmpty()?s.index()==-1:s.index()>=0&&s.index()<s.order().size())&&
                 s.order().stream().allMatch(t->PlaylistSequence.valid(t)&&t.title().length()<=300&&t.artist().length()<=300&&t.artworkUrl().length()<=2048)&&
                 s.order().stream().map(Track::id).distinct().count()==s.order().size();

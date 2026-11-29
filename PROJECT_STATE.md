@@ -239,3 +239,6 @@ Independent implementation; no copied ARR code or third-party binaries in Git. M
 
 ## Alpha.49 — Appearance & Audio Studio (pre-beta UI refinement)
 - Alpha.48 CI passed 46305142064. Replaced flat settings with six focused appearance tabs, 30 illustrated theme cards, adaptive live theme mockup, grouped descriptive rows, precise draggable RGB sliders, direct font choice on wide controls, genuine toggle switches and auto-saved preferences. Audio uses direct five-preset selection, two explicit routes, environmental status and real/estimated reverb coefficients with distinct labels, diagnostic page retained. Shared SettingsStudio geometry and tests for small/wide GUI sizes, slider clamp and preference round-trip. No new equalizer/DSP, no changes to AcousticProfile, BrowserAcoustics, playback, or Kangetsu. Live preview is a drawn mockup, not captured actual game UI; audio visualization is coefficients, not a spectrum or level meter. CI and runtime GUI verification pending.
+
+## Alpha.50 — Atmosphere
+- Alpha.49 passed CI 46305959607. Startup restore (opt-in, once per launch), world-only and position options, confirmed volume restore. Twelve pinned OFL font families plus existing four, new persisted Atmosphere preferences, HSV and surface helpers. Corrected mode shortcut routing. UI follows in same alpha. No audio-engine or Kangetsu changes.
