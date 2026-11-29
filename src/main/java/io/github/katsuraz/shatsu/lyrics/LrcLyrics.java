@@ -27,6 +27,19 @@ public final class LrcLyrics {
         lines.sort(Comparator.comparingLong(Line::atMs));
         return List.copyOf(lines);
     }
+    /** Estimated word progress only; never claim provider-supplied word timestamps. */
+    public static String estimatedPrefix(String text,List<Line> lines,int index,long position){
+        if(text.isBlank()||index<0||index>=lines.size())return "";
+        long start=lines.get(index).atMs(),end=index+1<lines.size()?lines.get(index+1).atMs():start+4000;
+        double progress=Math.max(0,Math.min(1,(position-start)/(double)Math.max(1,Math.min(12000,end-start))));
+        var iterator=java.text.BreakIterator.getWordInstance(Locale.ROOT);iterator.setText(text);
+        List<Integer> ends=new ArrayList<>();
+        int previous=iterator.first();
+        for(int next=iterator.next();next!=java.text.BreakIterator.DONE;previous=next,next=iterator.next())
+            if(text.substring(previous,next).codePoints().anyMatch(Character::isLetterOrDigit))ends.add(next);
+        int count=(int)Math.floor(progress*ends.size());
+        return count==0?"":count>=ends.size()?text:text.substring(0,ends.get(count-1));
+    }
     public static int active(List<Line> lines,long position){
         int low=0,high=lines.size();while(low<high){int mid=(low+high)>>>1;if(lines.get(mid).atMs()<=position)low=mid+1;else high=mid;}
         return low-1;

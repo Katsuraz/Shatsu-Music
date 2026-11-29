@@ -40,27 +40,53 @@ public final class LyricsService implements AutoCloseable {
     private static String enc(String s){return URLEncoder.encode(s,StandardCharsets.UTF_8);}
     private static String norm(String s){return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT).replaceAll("\\s+"," ");}
     private static View empty(Track t,State s){return new View(key(t),s,List.of(),List.of());}
+    static String cleanTitle(String s){return s.replaceAll("(?i)\\s*[\\[(](?:official (?:music )?video|official audio|lyrics?|lyric video|visualizer)[\\])]\\s*$","").strip();}
+    static String cleanArtist(String s){return s.replaceAll("(?i)\\s*-\\s*topic$","").strip();}
     private static View fetch(Track t)throws Exception{
-        String uri="https://lrclib.net/api/get?track_name="+enc(t.title())+"&artist_name="+enc(t.artist())+"&duration="+Math.round(t.durationMs()/1000.0);
-        HttpURLConnection connection=(HttpURLConnection)URI.create(uri).toURL().openConnection();
+        String title=cleanTitle(t.title()),artist=cleanArtist(t.artist());
+        if(title.isBlank()||artist.isBlank())return empty(t,State.NOT_FOUND);
+        String query="track_name="+enc(title)+"&artist_name="+enc(artist);
+        JsonElement exact=request("/api/get?"+query+"&duration="+Math.round(t.durationMs()/1000.0));
+        if(exact!=null&&exact.isJsonObject()){
+            View match=match(t,exact.getAsJsonObject());if(match!=null)return match;
+        }
+        if(Thread.currentThread().isInterrupted())throw new InterruptedException();
+        JsonElement search=request("/api/search?"+query);
+        if(search==null||!search.isJsonArray())return empty(t,State.NOT_FOUND);
+        View best=null;double distance=Double.POSITIVE_INFINITY;
+        int limit=0;
+        for(JsonElement candidate:search.getAsJsonArray()){
+            if(++limit>30)break;
+            try{
+                JsonObject o=candidate.getAsJsonObject();View result=match(t,o);if(result==null)continue;
+                double delta=Math.abs(o.get("duration").getAsDouble()*1000-t.durationMs());
+                if(best==null||result.state()==State.SYNCED&&best.state()!=State.SYNCED||result.state()==best.state()&&delta<distance){best=result;distance=delta;}
+            }catch(RuntimeException ignored){}
+        }
+        return best==null?empty(t,State.NOT_FOUND):best;
+    }
+    private static View match(Track t,JsonObject o){
+        if(!norm(cleanTitle(str(o,"trackName"))).equals(norm(cleanTitle(t.title())))||
+           !norm(cleanArtist(str(o,"artistName"))).equals(norm(cleanArtist(t.artist())))||
+           Math.abs(o.get("duration").getAsDouble()*1000-t.durationMs())>2500)return null;
+        if(o.has("instrumental")&&o.get("instrumental").getAsBoolean())return empty(t,State.INSTRUMENTAL);
+        var lines=LrcLyrics.parse(str(o,"syncedLyrics"));
+        if(!lines.isEmpty())return new View(key(t),State.SYNCED,lines,List.of());
+        String plain=str(o,"plainLyrics");
+        if(!plain.isBlank())return new View(key(t),State.PLAIN,List.of(),plain.lines().limit(1000).map(x->x.substring(0,Math.min(600,x.length()))).toList());
+        return null;
+    }
+    private static JsonElement request(String path)throws Exception{
+        HttpURLConnection connection=(HttpURLConnection)URI.create("https://lrclib.net"+path).toURL().openConnection();
         connection.setInstanceFollowRedirects(false);connection.setConnectTimeout(4000);connection.setReadTimeout(5000);
-        connection.setRequestProperty("User-Agent","ShatsuMusic/0.1.0-alpha.7 (Minecraft lyrics client)");
+        connection.setRequestProperty("User-Agent","ShatsuMusic/0.1.0-alpha.8 (Minecraft lyrics client)");
         try{
             int status=connection.getResponseCode();
-            if(status==404)return empty(t,State.NOT_FOUND);
-            if(status!=200)return empty(t,State.ERROR);
-            byte[] bytes;try(InputStream in=connection.getInputStream()){bytes=in.readNBytes(512001);}
-            if(bytes.length>512000)return empty(t,State.ERROR);
-            JsonObject o=JsonParser.parseString(new String(bytes,StandardCharsets.UTF_8)).getAsJsonObject();
-            if(!norm(o.get("trackName").getAsString()).equals(norm(t.title()))||
-               !norm(o.get("artistName").getAsString()).equals(norm(t.artist()))||
-               Math.abs(o.get("duration").getAsDouble()*1000-t.durationMs())>2500)return empty(t,State.NOT_FOUND);
-            if(o.has("instrumental")&&o.get("instrumental").getAsBoolean())return empty(t,State.INSTRUMENTAL);
-            var lines=LrcLyrics.parse(str(o,"syncedLyrics"));
-            if(!lines.isEmpty())return new View(key(t),State.SYNCED,lines,List.of());
-            String plain=str(o,"plainLyrics");
-            if(!plain.isBlank())return new View(key(t),State.PLAIN,List.of(),plain.lines().limit(1000).map(x->x.substring(0,Math.min(600,x.length()))).toList());
-            return empty(t,State.NOT_FOUND);
+            if(status==404)return null;
+            if(status!=200)throw new IOException("lyrics service response");
+            byte[] bytes;try(InputStream in=connection.getInputStream()){bytes=in.readNBytes(2000001);}
+            if(bytes.length>2000000)throw new IOException("lyrics response too large");
+            return JsonParser.parseString(new String(bytes,StandardCharsets.UTF_8));
         }finally{connection.disconnect();}
     }
     private static String str(JsonObject o,String key){return o.has(key)&&!o.get(key).isJsonNull()?o.get(key).getAsString():"";}
