@@ -23,6 +23,12 @@ public final class SkyLyrics {
     private boolean failed;
     private float headingX=0,headingZ=-1;
     private boolean anchored;
+    private volatile CameraFrame projectedCamera;
+    private record CameraFrame(Matrix4f view,Matrix4f projection,long at,float hx,float hz){}
+    private static Matrix4f cameraProjection(Object camera){
+        for(String name:new String[]{"projectionMatrix","projection"})try{Object value=camera.getClass().getField(name).get(camera);if(value instanceof Matrix4f m&&m.isFinite())return new Matrix4f(m);}catch(ReflectiveOperationException|RuntimeException ignored){}
+        return null;
+    }
     private long lineChanged;
     private String lastLine="",previousLine="",lastTrack="";
     private record Frame(String line,String prefix,String next,int color,float scale,double elevation){}
@@ -45,7 +51,7 @@ public final class SkyLyrics {
     }
     public void submit(LevelRenderContext context){
         Frame f=frame;
-        if(!display.spatial().enabled())return;
+        if(!display.spatial().enabled()){projectedCamera=null;anchored=false;return;}
         var camera=context.levelState().cameraRenderState;
         if(camera==null||camera.viewRotationMatrix==null)return;
         // Only the inverse rotation is used: camera-relative coordinates avoid precision loss.
@@ -53,10 +59,12 @@ public final class SkyLyrics {
         Vector3f forward=inverse.transformDirection(new Vector3f(0,0,-1));
         if(!forward.isFinite())return;
         display.skyCamera(Math.atan2(forward.y,Math.hypot(forward.x,forward.z)));
-        if(f==null||failed||!display.sky()){anchored=false;return;}
         float length=(float)Math.hypot(forward.x,forward.z);
         var sp=display.spatial();
         if(length>.08f&&(!sp.headingLocked()||!anchored)){headingX=forward.x/length;headingZ=forward.z/length;anchored=true;}
+        if(f==null){projectedCamera=null;anchored=false;return;}
+        if(display.fallback()){projectedCamera=new CameraFrame(new Matrix4f(camera.viewRotationMatrix),cameraProjection(camera),System.nanoTime(),headingX,headingZ);return;}
+        projectedCamera=null;if(failed||!display.sky())return;
         double phase=(System.nanoTime()-lineChanged)/1e9;
         boolean animate=display.animate()&&sp.motion()!=1&&sp.visualMotion()!=1;
         double progress=animate?SpatialDesign.ease(phase*2.7,sp.curve()):1;
@@ -128,18 +136,61 @@ public final class SkyLyrics {
         queue.submitText(pose,x,y,Component.literal(text).getVisualOrderText(),shadow,through?Font.DisplayMode.SEE_THROUGH:Font.DisplayMode.NORMAL,0x00f000f0,color,0,0);
     }
     private float aligned(String text,int align){return align==1?0:align==2?-mc.font.width(text):-mc.font.width(text)/2f;}
-    /** Separate projected fallback, never replaces the regular lyric HUD. */
+    /** Post-world projection keeps lyrics independent of shader lighting and exposure. */
     public void extractFallback(net.minecraft.client.gui.GuiGraphicsExtractor g,net.minecraft.client.DeltaTracker delta){
-        Frame f=frame;var sp=display.spatial();if(f==null||!display.fallback()||mc.player==null||mc.gui.screen()!=null||mc.gui.hud.isHidden())return;
-        int y=display.projectedSpatialY(g.guiHeight());if(y<0)return;
-        // Keep the regular HUD and projected lyrics in separate vertical bands.
-        if(display.hud()&&Math.abs(y-display.projectedY(g.guiHeight()))<58)y=display.projectedY(g.guiHeight())+60;
-        if(y+32>=g.guiHeight())return;
-        int center=Math.max(10,Math.min(g.guiWidth()-10,(int)(g.guiWidth()*(.5+sp.lateral()))));
-        String line=trim(f.line(),Math.max(10,Math.min(sp.width(),g.guiWidth()-24)));int x=center+(int)aligned(line,sp.alignment());x=Math.max(4,Math.min(g.guiWidth()-mc.font.width(line)-4,x));
-        int a=sp.alpha()<<24;g.text(mc.font,line,x,y,a|0xeee6fb,sp.shadow());
-        if(!f.prefix().isEmpty())g.text(mc.font,trim(f.prefix(),mc.font.width(line)),x,y,a|f.color(),false);
-        if(!f.next().isBlank()){String n=trim(f.next(),Math.max(10,g.guiWidth()-24));int nx=Math.max(4,Math.min(g.guiWidth()-mc.font.width(n)-4,center+(int)aligned(n,sp.alignment())));g.text(mc.font,n,nx,y+(int)sp.spacing(),a|0xb4a3c8,sp.shadow());}
+        Frame f=frame;var sp=display.spatial();var cam=projectedCamera;
+        if(f==null||cam==null||!display.fallback()||System.nanoTime()-cam.at()>750_000_000L||mc.player==null||mc.gui.screen()!=null||mc.gui.hud.isHidden())return;
+        int width=g.guiWidth(),height=g.guiHeight();if(width<32||height<40)return;
+        Matrix4f projection=cam.projection();
+        if(projection==null)projection=new Matrix4f().perspective((float)Math.toRadians(70),width/(float)height,.05f,1024f);
+        double phase=Math.max(0,(System.nanoTime()-lineChanged)/1e9);
+        boolean animate=display.animate()&&sp.motion()!=1&&sp.visualMotion()!=1;
+        double progress=animate?SpatialDesign.ease(phase*2.7,sp.curve()):1;
+        int p=sp.placement(),layout=sp.layout();
+        boolean distributed=p==2||p==3||p==4||p==9;
+        var parts=distributed||layout!=0?SpatialDesign.words(f.line(),display.lightweight()?6:12):java.util.List.of(f.line());
+        int prefixLen=f.prefix().length(),consumed=0;
+        for(int k=0;k<parts.size();k++){
+            String word=parts.get(k);int n=word.length(),litLength=Math.min(n,Math.max(0,prefixLen-consumed));consumed+=n+1;
+            var pt=SpatialDesign.point(p,k,parts.size(),animate?phase:0,lastLine.hashCode());
+            double u=parts.size()<=1?0:k/(double)(parts.size()-1)-.5;
+            double a=sp.heading()+pt.angle()*sp.spread(),hx=cam.hx()*Math.cos(a)-cam.hz()*Math.sin(a),hz=cam.hx()*Math.sin(a)+cam.hz()*Math.cos(a);
+            double distance=sp.distance()*pt.distance(),lateral=sp.lateral()+(distributed?0:layout==1||layout==2?u*.55*sp.spread():layout==3?Math.sin(k*2.4)*.23:layout==5?(k%3-1)*.2:0);
+            double elevation=f.elevation()+pt.elevation()+(layout==4?(k-(parts.size()-1)/2.0)*-.055:layout==5?-(k/3)*.09:layout==3?Math.cos(k*2.7)*.14:0);
+            if(p==5)elevation=-.12;if(p==11&&mc.player.isUnderWater())elevation=-.04;
+            var eye=cam.view().transformDirection(new Vector3f((float)((hx-hz*lateral)*distance),(float)(distance*elevation),(float)((hz+hx*lateral)*distance)));
+            var clip=projection.transform(new org.joml.Vector4f(eye.x,eye.y,eye.z,1));
+            if(!clip.isFinite()||clip.w<=.05f)continue;
+            double nx=clip.x/clip.w,ny=clip.y/clip.w;
+            if(Math.abs(nx)>1.3||Math.abs(ny)>1.3)continue;
+            int motion=sp.visualMotion();double age=animate?phase:0,intensity=sp.intensity();double dx=0,dy=0,opacity=1,zoom=1;
+            if(animate)switch(motion){case 0->dy=(1-progress)*5*intensity;case 2->dy=Math.sin(age*2)*3*intensity;case 4->dy=-(1-progress)*18*intensity;case 5->dy=(1-progress)*18*intensity;case 7->opacity=progress;case 8->zoom=.55+.45*progress;case 9,15->dy=Math.sin(age*4+k*.8)*4*intensity;case 10->dy=-Math.abs(Math.sin(age*5+k*.45))*6*intensity;case 11->dx=Math.sin(age*29+k)*2*intensity;case 12->zoom=1+Math.sin(age*4)*.07*intensity;case 13->dx=Math.sin(age*2+k*.3)*5*intensity;case 14->dx=Math.sin(age*39+k)*1.7*intensity;case 16->zoom=.4+.6*progress;}
+            if(animate&&motion==6&&progress*parts.size()<k)continue;
+            if(animate&&motion==3){int count=Math.min(n,(int)Math.ceil(n*progress));if(count>0&&count<n&&Character.isHighSurrogate(word.charAt(count-1)))count--;if(count<=0)continue;word=word.substring(0,count);litLength=Math.min(litLength,count);}
+            if(sp.type()==4)word=word.toUpperCase(java.util.Locale.ROOT);
+            float scale=(float)Math.max(.55,Math.min(2.5,.075*f.scale()*height*Math.abs(projection.m11())/(2*clip.w)*zoom*(p==8?1.7:1)));
+            int cx=(int)Math.round(width*(.5+.5*nx)),cy=(int)Math.round(height*(.5-.5*ny));
+            cy+=(int)Math.round(dy*scale);cx+=(int)Math.round(dx*scale);
+            int aColor=Math.max(8,(int)(sp.alpha()*opacity))<<24;
+            int color=switch(sp.colorMode()){case 1->SpatialDesign.blend(f.color(),0xffedf5,u+.5);case 2->SpatialDesign.rainbow(age*.12+k*.13);case 3->SpatialDesign.palette(lastLine);case 4->SpatialDesign.palette(lastTrack);default->f.color();};
+            var pose=g.pose();pose.pushMatrix();
+            try{
+                pose.translate(cx,cy);pose.scale(scale,scale);
+                if(layout==2)pose.rotate((float)(Math.sin(k*2.2)*.16));
+                int x=(int)aligned(word,sp.alignment());
+                drawProjected(g,word,x,0,aColor|(sp.karaoke()?0xeee6fb:color),sp,color);
+                if(sp.karaoke()&&litLength>0)g.text(mc.font,word.substring(0,Math.min(word.length(),litLength)),x,0,aColor|color,false);
+                if(k==0&&!distributed&&parts.size()==1&&!f.next().isBlank())g.text(mc.font,f.next(),(int)aligned(f.next(),sp.alignment()),(int)sp.spacing(),aColor|0xb4a3c8,sp.shadow());
+                if(k==0&&!distributed&&parts.size()==1&&animate&&progress<.9&&!previousLine.isBlank()&&sp.exit()!=0)g.text(mc.font,previousLine,(int)aligned(previousLine,sp.alignment())+(sp.exit()==1?(int)(progress*18):0),-(int)sp.spacing()+(int)(progress*(sp.exit()==3?14:-14)),((int)(150*(1-progress))<<24)|0xb4a3c8,sp.shadow());
+            }finally{pose.popMatrix();}
+        }
+    }
+    private void drawProjected(net.minecraft.client.gui.GuiGraphicsExtractor g,String word,int x,int y,int color,SpatialSettings sp,int accent){
+        int effect=display.lightweight()?0:sp.effect();int a=Math.min(90,color>>>24)<<24;
+        if(effect==1||effect==2||effect==3){int edge=effect==2?0x18121f:accent;g.text(mc.font,word,x-1,y,a|edge,false);g.text(mc.font,word,x+1,y,a|(effect==3?0x66dfff:edge),false);}
+        if(effect==4){g.text(mc.font,"·",x-5,y-2,a|accent,false);g.text(mc.font,"·",x+mc.font.width(word)+2,y+3,a|accent,false);}
+        var c=Component.literal(word);int type=sp.type();if(type>=1&&type<=3)c.withStyle(style->style.withBold(type==1||type==3).withItalic(type==2||type==3));
+        g.text(mc.font,c,x,y,color,sp.shadow());
     }
     private String trim(String text,int width){
         return mc.font.width(text)<=width?text:mc.font.plainSubstrByWidth(text,Math.max(0,width-mc.font.width("…")))+"…";

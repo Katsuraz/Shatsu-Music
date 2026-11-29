@@ -35,7 +35,7 @@ public final class SpatialSettings {
     public String value(int i){return switch(i){
         case 0->enabled?"ON":"OFF";case 1->Math.round(distance())+" blocks";case 2->new String[]{"XS","Small","Medium","Large","XL"}[size];
         case 3->new String[]{"Lowest","Low","Mid","High","Highest"}[height];case 4->new String[]{"Far left","Left","Center","Right","Far right"}[side];
-        case 5->fixed()?"Fixed heading":"Follow view";case 6->fallback()?"Projected":"World render";case 7->through()?"See through":"Occluded";
+        case 5->fixed()?"Fixed heading":"Follow view";case 6->fallback()?"Shader safe":"World render";case 7->through()?"See through":"Occluded";
         case 8->new String[]{"Lavender","Ice","White","Amber","Mint"}[color];case 9->Math.round(alpha()*100/255f)+"%";case 10->shadow()?"ON":"OFF";
         case 11->new String[]{"Slide","Static","Float"}[motion];case 12->new String[]{"Compact","Normal","Wide"}[spacing];case 13->new String[]{"Normal","Narrow","Wide"}[width];
         case 14->next()?"ON":"OFF";case 15->karaoke()?"ON":"OFF";case 16->new String[]{"Center","Left","Right"}[align];
