@@ -1,0 +1,25 @@
+package io.github.katsuraz.shatsu.settings;
+import io.github.katsuraz.shatsu.lyrics.LyricDisplay;
+import io.github.katsuraz.shatsu.audio.AcousticProfile;
+import java.nio.file.*;
+public final class SettingsSelfTest {
+    public static void main(String[] args)throws Exception{
+        var d=new LyricDisplay();var a=new AcousticProfile();
+        var defaults=new SettingsStore.Settings(1,d.preferences(),true,true,a.preset());
+        Path dir=Files.createTempDirectory("shatsu-settings"),file=dir.resolve("settings.json");
+        try{
+            d.cycleMode();d.cycleColor();d.adjust(300);
+            var saved=new SettingsStore.Settings(1,d.preferences(),false,false,AcousticProfile.Preset.BALANCED);
+            try(var s=new SettingsStore(file)){if(!s.load(defaults).equals(defaults))throw new AssertionError("defaults");s.observe(saved);}
+            try(var s=new SettingsStore(file)){if(!s.load(defaults).equals(saved))throw new AssertionError("roundtrip");}
+            Files.writeString(file,"invalid");
+            try(var s=new SettingsStore(file)){if(!s.load(defaults).equals(defaults))throw new AssertionError("invalid");s.observe(saved);}
+            if(!Files.readString(file).equals("invalid"))throw new AssertionError("preserve original");
+            a.set(AcousticProfile.Preset.IMMERSIVE);a.environment(AcousticProfile.Environment.SHELTERED);
+            if(a.mix().wet()<=0||a.mix().cutoff()>=20000)throw new AssertionError("sheltered");
+            a.environment(AcousticProfile.Environment.UNDERWATER);if(a.mix().cutoff()>=7000)throw new AssertionError("water");
+            a.set(AcousticProfile.Preset.OFF);if(a.mix().wet()!=0||a.mix().cutoff()!=20000)throw new AssertionError("off");
+            System.out.println("Shatsu settings and acoustics self-test passed");
+        }finally{Files.deleteIfExists(file);Files.deleteIfExists(dir);}
+    }
+}

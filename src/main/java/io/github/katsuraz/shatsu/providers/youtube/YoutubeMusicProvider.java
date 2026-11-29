@@ -34,6 +34,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
         })()
         """;
     private final BrowserTransport browser;
+    private final io.github.katsuraz.shatsu.audio.AcousticProfile acoustics;
     private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r,"Shatsu YouTube provider"); t.setDaemon(true); return t;
     });
@@ -59,7 +60,9 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
     private long deadline;
     private int failures;
     private ScheduledFuture<?> polling;
-    public YoutubeMusicProvider(BrowserTransport browser,String videoId) {
+    public YoutubeMusicProvider(BrowserTransport browser,String videoId){this(browser,videoId,new io.github.katsuraz.shatsu.audio.AcousticProfile());}
+    public YoutubeMusicProvider(BrowserTransport browser,String videoId,io.github.katsuraz.shatsu.audio.AcousticProfile acoustics) {
+        this.acoustics=Objects.requireNonNull(acoustics);
         this.browser=Objects.requireNonNull(browser);
         if (videoId != null && !videoId.matches("[A-Za-z0-9_-]{11}")) throw new IllegalArgumentException("invalid video id");
         requestedId=videoId;
@@ -113,7 +116,8 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
         if(closed)return;
         if(awaiting!=null && System.nanoTime()-deadline>=0){LOG.warn("Shatsu command {} not confirmed",awaiting.command().type());awaiting=null;before=null;}
         try{
-            JsonElement value=eval(OBSERVE);
+            String observation=OBSERVE.replace("let q=null;",io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(acoustics)+" let q=null;").replace("return {queue:q?","return {acousticStatus,queue:q?");
+            JsonElement value=eval(observation);
             failures=0;
             if(closed)return;
             if(value==null||value.isJsonNull()){
@@ -123,6 +127,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
                 return;
             }
             JsonObject o=value.getAsJsonObject();
+            if(o.has("acousticStatus"))acoustics.status(o.get("acousticStatus").getAsString());
             String id=o.get("id").getAsString();
             if(!id.matches("[A-Za-z0-9_-]{11}"))return;
             if(awaitingSelectedDocument){

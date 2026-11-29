@@ -117,3 +117,10 @@ tasks.register('displaySelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.lyrics.DisplaySelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('displaySelfTest') }
+
+tasks.register('settingsSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.settings.SettingsSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('settingsSelfTest') }
