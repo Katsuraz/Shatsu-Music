@@ -102,10 +102,10 @@ public final class SearchScreen extends Screen {
     private record FeedRow(String heading,List<Hit> hits){}
     private void drawHomeSections(GuiGraphicsExtractor g,int fx,int fr,int start,int end,int mx,int my,List<Hit> ranked){
         int available=end-start,columns=fr-fx>=245?3:fr-fx>=142?2:1;
-        boolean tile=available>=76&&fr-fx>=142;int rowHeight=tile?Math.min(100,Math.max(76,(fr-fx)/columns+24)):54;
-        var rows=new java.util.ArrayList<FeedRow>();for(var section:discovery.homeSections(ranked,library.view())){
-            var hits=section.items();for(int i=0;i<hits.size();i+=columns)rows.add(new FeedRow(i==0?section.label():section.label()+" • more",hits.subList(i,Math.min(hits.size(),i+columns))));
-        }
+        boolean tile=available>=76&&fr-fx>=142;int rowHeight=tile?Math.min(available,Math.min(100,Math.max(76,(fr-fx)/columns+24))):Math.max(44,Math.min(54,available));if(!tile)columns=fr-fx>=190?2:1;
+        var rows=new java.util.ArrayList<FeedRow>();var sections=discovery.homeSections(ranked,library.view());
+        // First row of every section comes before additional rows, keeping discovery varied.
+        for(int offset=0;offset<12;offset+=columns)for(var section:sections){var hits=section.items();if(offset<hits.size())rows.add(new FeedRow(offset==0?section.label():section.label()+" • more",hits.subList(offset,Math.min(hits.size(),offset+columns))));}
         feedCount=rows.size();feedSlots=Math.max(0,available/rowHeight);if(feedSlots==0&&available>=54){tile=false;rowHeight=54;feedSlots=1;}
         feedScroll.animate(feedCount,feedSlots,scrollDt);int first=feedScroll.visualFirst(),cw=(fr-fx)/columns;
         if(rows.isEmpty()){text(g,font,trim(discovery.publicLoading(shelf)?"Loading your music…":"Play a song or explore music",fr-fx),fx,start+4,0xffc4b7d1,false);return;}
