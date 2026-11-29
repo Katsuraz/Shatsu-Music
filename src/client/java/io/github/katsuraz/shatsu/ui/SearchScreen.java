@@ -109,23 +109,30 @@ public final class SearchScreen extends Screen {
     }
     private record FeedRow(String heading,List<Hit> hits){}
     private void drawHomeSections(GuiGraphicsExtractor g,int fx,int fr,int start,int end,int mx,int my,List<Hit> ranked){
-        int available=end-start,columns=fr-fx>=245?3:fr-fx>=142?2:1;
-        boolean tile=available>=76&&fr-fx>=142;int rowHeight=tile?Math.min(available,Math.min(100,Math.max(76,(fr-fx)/columns+24))):Math.max(44,Math.min(54,available));if(!tile)columns=fr-fx>=190?2:1;
+        int available=Math.max(0,end-start),columns=fr-fx>=190?2:1;
+        int rowHeight=50;
         var rows=new java.util.ArrayList<FeedRow>();var sections=discovery.homeSections(ranked,library.view());
-        // First row of every section comes before additional rows, keeping discovery varied.
-        for(int offset=0;offset<12;offset+=columns)for(var section:sections){var hits=section.items();if(offset<hits.size())rows.add(new FeedRow(offset==0?section.label():section.label()+" • more",hits.subList(offset,Math.min(hits.size(),offset+columns))));}
-        feedCount=rows.size();feedSlots=Math.max(0,available/rowHeight);if(feedSlots==0&&available>=54){tile=false;rowHeight=54;feedSlots=1;}
+        // Give recommendations the first two compact rows before rotating through other sections.
+        for(int offset=0;offset<12;offset+=columns)for(int sectionIndex=0;sectionIndex<sections.size();sectionIndex++){
+            var section=sections.get(sectionIndex);var hits=section.items();
+            if(sectionIndex==0&&offset==0&&section.label().equals("Recommended for you")){
+                for(int k=0;k<Math.min(hits.size(),2*columns);k+=columns)rows.add(new FeedRow(k==0?section.label():"",hits.subList(k,Math.min(hits.size(),k+columns))));
+            }else if(!(sectionIndex==0&&offset==columns&&section.label().equals("Recommended for you"))&&offset<hits.size()){
+                rows.add(new FeedRow(offset==0?section.label():section.label()+" • more",hits.subList(offset,Math.min(hits.size(),offset+columns))));
+            }
+        }
+        feedCount=rows.size();feedSlots=available/rowHeight;
+        if(feedSlots==0&&available>=37){rowHeight=available;feedSlots=1;}
         feedScroll.animate(feedCount,feedSlots,scrollDt);int first=feedScroll.visualFirst(),cw=(fr-fx)/columns;
         if(rows.isEmpty()){text(g,font,trim(discovery.publicLoading(shelf)?"Loading your music…":"Play a song or explore music",fr-fx),fx,start+4,0xffc4b7d1,false);return;}
-        for(int row=0;row<feedSlots&&row+first<rows.size();row++){var line=rows.get(row+first);int y=start+row*rowHeight;
-            text(g,font,trim(line.heading(),fr-fx),fx,y+2,0xfff7f1fb,true);
-            for(int i=0;i<line.hits().size();i++){Hit h=line.hits().get(i);int x=fx+i*cw,r=x+cw-4,t=y+15,b=y+rowHeight-4;float entry=motion.hover("home-entry:"+h.id(),true);
-                if(tile){boolean hover=inside(mx,my,x,t,r,b);if(hover)panel(g,x,t,r,b,mixColor(menuBackground(),accent,.24f),mixColor(menuBackground(),accent,.16f));
-                    int size=Math.min(cw-12,Math.max(20,b-t-25)),ax=x+(r-x-size)/2;String url=hitCover(h);artwork.requestCover(url);if(!cover(g,url,ax,t+2,size)){panel(g,ax,t+2,ax+size,t+2+size,mixColor(menuBackground(),accent,.22f),menuBackground());text(g,font,"♪",ax+size/2-3,t+size/2-2,accent,true);}
-                    if(lyricDisplay.animate()&&entry<.98f){int alpha=(int)((1-entry)*140);fill(g,ax,t+2,ax+size,t+2+size,(alpha<<24)|(menuBackground()&0xffffff));}text(g,font,trim(h.title(),r-x-8),x+4,t+size+5,0xfff6effb,true);text(g,font,trim(catalog(h)?h.kind().name():h.artist(),r-x-8),x+4,t+size+16,0xffb9adc8,false);
-                    trackArea(x,t,r,b,asTrack(h));tip(h.title()+" • "+h.artist(),x,t,r,b,mx,my);
-                }else homeCard(g,h,x,t,r,b,mx,my);
-                action(x,t,r,b,()->play(h));
+        for(int row=0;row<feedSlots&&row+first<rows.size();row++){
+            var line=rows.get(row+first);int y=start+row*rowHeight;
+            int labelHeight=line.heading().isEmpty()||rowHeight<48?0:12;
+            if(labelHeight>0)text(g,font,trim(line.heading(),fr-fx),fx,y+1,0xfff7f1fb,true);
+            for(int i=0;i<line.hits().size();i++){
+                Hit h=line.hits().get(i);int x=fx+i*cw,r=x+cw-3,t=y+labelHeight,b=Math.min(end,t+Math.min(37,rowHeight-labelHeight-2));
+                if(b-t<30)continue;
+                homeCard(g,h,x,t,r,b,mx,my);action(x,t,r,b,()->play(h));
             }
         }
     }
