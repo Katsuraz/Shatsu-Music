@@ -43,6 +43,7 @@ public final class SettingsStore implements AutoCloseable {
         try{
             Files.createDirectories(path.getParent());tmp=Files.createTempFile(path.getParent(),"settings-", ".tmp");
             Files.writeString(tmp,GSON.toJson(value),StandardCharsets.UTF_8);
+            if(Files.isRegularFile(path)){try{Path backup=path.resolveSibling("settings.backup.json");Files.copy(path,backup,StandardCopyOption.REPLACE_EXISTING);}catch(IOException ignored){}}
             try{Files.move(tmp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
             catch(AtomicMoveNotSupportedException e){Files.move(tmp,path,StandardCopyOption.REPLACE_EXISTING);}
             synchronized(this){last=value;}

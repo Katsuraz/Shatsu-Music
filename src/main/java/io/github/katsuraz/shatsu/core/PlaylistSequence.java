@@ -33,7 +33,11 @@ public final class PlaylistSequence {
     private List<Track> original=List.of(),order=List.of();
     private String name="",status="";
     private int index=-1;
-    private boolean active,shuffle,confirmed,finishing,autoplay;
+    private boolean active,shuffle,confirmed,finishing,autoplay,smartShuffle;
+    private final ArrayDeque<String> recent=new ArrayDeque<>();
+    public void smartShuffle(boolean enabled){smartShuffle=enabled;}
+    public void observeRecent(Snapshot s){if(s==null||s.track()==null||s.status()!=Status.PLAYING)return;String id=s.track().id();if(id.equals(recent.peekLast()))return;recent.remove(id);recent.addLast(id);while(recent.size()>32)recent.removeFirst();}
+    private void shuffleTracks(List<Track> tracks){Collections.shuffle(tracks,random);if(smartShuffle)tracks.sort(Comparator.comparingInt(t->recent.contains(t.id())?1:0));}
     private int consecutiveFailures;
     private String pendingAdoption="";private long adoptionDeadline;
     public void armAdoption(String id){pendingAdoption=id;adoptionDeadline=clock.getAsLong()+45_000_000_000L;}
@@ -45,7 +49,7 @@ public final class PlaylistSequence {
     public boolean autoplay(){return autoplay;}
     public void toggleAutoplay(){autoplay=!autoplay;}
     public void recommendations(Supplier<List<Track>> source){recommendations=Objects.requireNonNull(source);}
-    private boolean extend(){if(!autoplay||order.isEmpty())return false;var seen=new HashSet<String>();for(Track t:order)seen.add(t.id());var added=new ArrayList<Track>();for(Track t:recommendations.get()){if(valid(t)&&seen.add(t.id()))added.add(t);if(added.size()>=12)break;}if(added.isEmpty())return false;var tail=new ArrayList<>(order.subList(Math.max(0,index-80),order.size()));int retainedIndex=index-Math.max(0,index-80);for(Track t:added){if(tail.size()>=200)break;tail.add(t);}if(tail.size()<=retainedIndex+1)return false;order=List.copyOf(tail);original=order;index=retainedIndex;return true;}
+    private boolean extend(){if(!autoplay||order.isEmpty())return false;var seen=new HashSet<String>();for(Track t:order)seen.add(t.id());var added=new ArrayList<Track>();var recommended=new ArrayList<>(recommendations.get());if(smartShuffle)recommended.sort(Comparator.comparingInt(t->t!=null&&recent.contains(t.id())?1:0));for(Track t:recommended){if(valid(t)&&seen.add(t.id()))added.add(t);if(added.size()>=12)break;}if(added.isEmpty())return false;var tail=new ArrayList<>(order.subList(Math.max(0,index-80),order.size()));int retainedIndex=index-Math.max(0,index-80);for(Track t:added){if(tail.size()>=200)break;tail.add(t);}if(tail.size()<=retainedIndex+1)return false;order=List.copyOf(tail);original=order;index=retainedIndex;return true;}
     private Repeat repeat=Repeat.OFF;
     private long request,deadline,generation=-1,sequence=-1,position,duration;
     private boolean retried;
@@ -61,13 +65,13 @@ public final class PlaylistSequence {
     public void start(String name,List<Track> tracks,int first){
         if(first<0||first>=tracks.size()||tracks.size()>200||tracks.stream().anyMatch(t->!valid(t))||tracks.stream().map(Track::id).distinct().count()!=tracks.size())return;
         cancel();this.name=name;original=List.copyOf(tracks);order=original;index=first;active=true;
-        if(shuffle){var shuffled=new ArrayList<>(original);Track chosen=shuffled.remove(first);Collections.shuffle(shuffled,random);shuffled.addFirst(chosen);order=List.copyOf(shuffled);index=0;}open(index);
+        if(shuffle){var shuffled=new ArrayList<>(original);Track chosen=shuffled.remove(first);shuffleTracks(shuffled);shuffled.addFirst(chosen);order=List.copyOf(shuffled);index=0;}open(index);
     }
     private void reorder(){
         if(!active||index<0)return;
         var prefix=new ArrayList<>(order.subList(0,index+1));
         var remaining=new ArrayList<>(order.subList(index+1,order.size()));
-        if(shuffle)Collections.shuffle(remaining,random);
+        if(shuffle)shuffleTracks(remaining);
         else remaining.sort(Comparator.comparingInt(original::indexOf));
         prefix.addAll(remaining);order=List.copyOf(prefix);
     }
@@ -123,7 +127,7 @@ public final class PlaylistSequence {
         if(automatic&&repeat==Repeat.ONE){open(index);return;}
         if(index+1<order.size()){open(index+1);return;}
         if(repeat==Repeat.ALL){
-            if(shuffle){var list=new ArrayList<>(original);Collections.shuffle(list,random);
+            if(shuffle){var list=new ArrayList<>(original);shuffleTracks(list);
                 if(list.size()>1&&list.getFirst().equals(order.get(index)))Collections.swap(list,0,1);
                 order=List.copyOf(list);}
             open(0);return;
