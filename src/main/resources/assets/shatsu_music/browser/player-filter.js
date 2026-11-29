@@ -4,6 +4,8 @@
   if (window !== window.top || location.origin !== "https://music.youtube.com") return;
   if (Object.prototype.hasOwnProperty.call(window,"__shatsuPlayerFilter")) return;
   let removed = 0;
+  const late = documentReady();
+  function documentReady(){return typeof document!=="undefined" && document.readyState!=="loading";}
   const adFields = new Set(["playerAds","adPlacements","adSlots"]);
   const wrappers = new Set(["playerResponse","player","response","endpoint","watchEndpoint",
     "unserializedPrefetchData","playerResponseData"]);
@@ -13,43 +15,34 @@
   const originalStringify = JSON.stringify;
   const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
   Object.defineProperty(window,"__shatsuPlayerFilter", {
-    configurable:false, enumerable:false, get:()=>Object.freeze({version:1,removed})
+    configurable:false, enumerable:false, get:()=>Object.freeze({version:1,removed,late})
   });
   function filter(value,deep=false) {
-    const seen = new WeakSet(), stack = [[value,0]];
-    let budget=deep?12000:96;
-    while(stack.length && budget-- > 0) {
-      const [node,depth]=stack.pop();
-      if (!node || typeof node !== "object" || depth>(deep?16:6) || seen.has(node)) continue;
+    const seen = new WeakSet();
+    let budget=deep?16000:128, stringBudget=8000000;
+    function walk(node,depth) {
+      if(!node||typeof node!=="object"||depth>(deep?18:7)||budget--<=0||seen.has(node))return;
       seen.add(node);
-      if (!Array.isArray(node) &&
-        ["videoDetails","playabilityStatus","streamingData","playerConfig"].some(k=>own(node,k))) {
-        for (const key of adFields) {
-          if(own(node,key)) try { if(delete node[key]) removed++; } catch {}
-        }
+      if(!Array.isArray(node)&&["videoDetails","playabilityStatus","streamingData","playerConfig"].some(k=>own(node,k))) {
+        for(const key of adFields)if(own(node,key))try{if(delete node[key])removed++;}catch{}
       }
-      const keys = deep?Object.keys(node):wrappers;
-      let count=0;
-      for (const key of keys) {
-        if (++count>12000 || stack.length>=12000) break;
-        if (protectedFields.has(key)||!own(node,key)) continue;
-        let child;try {child=node[key]} catch {continue}
-        if(child && typeof child==="object") stack.push([child,depth+1]);
-        else if(wrappers.has(key) && typeof child==="string" && child.length<=4000000 &&
-          /^\s*[\[{]/.test(child)) {
-          try {
-            // Give nested serialized containers their own strictly bounded shallow pass.
-            const decoded=originalParse(child), before=removed;
-            if(decoded && typeof decoded==="object" && !Array.isArray(decoded) &&
-              ["videoDetails","playabilityStatus","streamingData","playerConfig"].some(k=>own(decoded,k))) {
-              for(const ad of adFields)if(own(decoded,ad)&&delete decoded[ad])removed++;
-            }
+      const keys=deep?Object.keys(node):wrappers;
+      for(const key of keys){
+        if(budget--<=0)break;
+        if(protectedFields.has(key)||!own(node,key))continue;
+        let child;try{child=node[key]}catch{continue}
+        if(child&&typeof child==="object")walk(child,depth+1);
+        else if(wrappers.has(key)&&typeof child==="string"&&child.length<=stringBudget&&/^\s*[\[{]/.test(child)){
+          stringBudget-=child.length;
+          try{
+            const decoded=originalParse(child),before=removed;
+            walk(decoded,depth+1);
             if(removed!==before)node[key]=originalStringify(decoded);
-          } catch {}
+          }catch{}
         }
       }
     }
-    return value;
+    walk(value,0);return value;
   }
   function isPlayerEndpoint(url) {
     try {
@@ -59,7 +52,7 @@
     } catch {return false}
   }
   function filteredText(text) {
-    if(typeof text!=="string"||text.length>4000000)return text;
+    if(typeof text!=="string"||text.length>8000000)return text;
     try {
       const before=removed, result=filter(originalParse(text),true);
       return removed===before?text:originalStringify(result);
@@ -68,7 +61,7 @@
   // Conservative pass for inline serialized player objects. Preserve explicit reviver behavior.
   JSON.parse=function(...args){
     const value=Reflect.apply(originalParse,this,args);
-    if(args.length<2 && typeof args[0]==="string" && args[0].length<=4000000)return filter(value);
+    if(args.length<2 && typeof args[0]==="string" && args[0].length<=8000000)return filter(value);
     return value;
   };
   if(typeof Response!=="undefined"){
@@ -94,7 +87,7 @@
   }
   for(const key of ["ytInitialPlayerResponse","ytInitialData"])try{
     const d=Object.getOwnPropertyDescriptor(window,key);
-    if(d&&(!d.configurable||d.get||d.set))continue;
+    if(d&&(!d.configurable||d.get||d.set)){filter(window[key],true);continue;}
     let value=filter(window[key],true);
     Object.defineProperty(window,key,{configurable:true,enumerable:d?.enumerable??true,
       get(){return value},set(next){value=filter(next,true)}});

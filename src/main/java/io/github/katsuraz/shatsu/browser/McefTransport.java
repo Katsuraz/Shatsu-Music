@@ -18,6 +18,8 @@ public final class McefTransport implements BrowserTransport {
     private boolean opening;
     private final AdProtection protection;
     private long filterToken;
+    private String filterSource="";
+    private long lastLiveInjection;
     private Object eventClient,eventListener;
     private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("Shatsu");
     public McefTransport(Executor clientExecutor) { this(clientExecutor,null); }
@@ -123,6 +125,7 @@ public final class McefTransport implements BrowserTransport {
             if(resource==null)throw new IllegalStateException("missing player filter");
             String source=new String(resource.readNBytes(65537),java.nio.charset.StandardCharsets.UTF_8);
             if(source.length()>65536)throw new IllegalStateException("oversized player filter");
+            filterSource=source;
             JsonObject params=new JsonObject();params.addProperty("source",source);
             @SuppressWarnings("unchecked")
             CompletableFuture<String> installed=(CompletableFuture<String>)invoke(d,dev,"executeDevToolsMethod",
@@ -185,8 +188,13 @@ public final class McefTransport implements BrowserTransport {
                 // Wrap even fixed scripts: execution is denied outside the trusted top-level page.
                 JsonObject params = new JsonObject();
                 boolean report=protection!=null&&protection.view().scriptRegistered();
+                boolean repair=report&&!protection.view().scriptRunning()&&!filterSource.isBlank()&&
+                    (lastLiveInjection==0||System.nanoTime()-lastLiveInjection>=2_000_000_000L);
+                if(repair)lastLiveInjection=System.nanoTime();
                 String expression="(()=>{if(window!==window.top||location.origin!=='https://music.youtube.com')return null;return ("+script+");})()";
-                if(report)expression="(async()=>{if(window!==window.top||location.origin!=='https://music.youtube.com')return {payload:null,filter:null};const payload=await ("+script+");return {payload:payload??null,filter:window.__shatsuPlayerFilter??null};})()";
+                if(report)expression="(async()=>{if(window!==window.top||location.origin!=='https://music.youtube.com')return {payload:null,filter:null};"+
+                    (repair?"if(!window.__shatsuPlayerFilter){try{"+filterSource+"; }catch(e){}}":"")+
+                    "const payload=await ("+script+");return {payload:payload??null,filter:window.__shatsuPlayerFilter??null};})()";
                 params.addProperty("expression",expression);
                 params.addProperty("returnByValue",true);
                 params.addProperty("awaitPromise",true);
@@ -208,7 +216,8 @@ public final class McefTransport implements BrowserTransport {
                             long previous=protection.view().removedFields();
                             protection.observeScript(filterToken,packet.get("filter"));
                             var status=protection.view();
-                            if(status.scriptRunning()&&!wasRunning)LOG.info("Shatsu document-start filter verified executing in playback page");
+                            if(status.scriptRunning()&&!wasRunning)LOG.info("Shatsu player filter verified executing in playback page (late={})",status.late());
+                            if(repair&&!status.scriptRunning())LOG.debug("Shatsu live filter marker absent after guarded probe");
                             if(status.removedFields()>previous)LOG.info("Shatsu player-response ad fields removed in current document: {}",status.removedFields());
                             payload=packet.has("payload")?packet.get("payload"):JsonNull.INSTANCE;
                         }

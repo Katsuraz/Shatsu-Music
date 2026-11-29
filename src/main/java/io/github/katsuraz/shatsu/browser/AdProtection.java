@@ -7,7 +7,7 @@ import java.util.Objects;
 /** Narrow, browser-local network rules. No media, auth, consent or general API hosts are blocked. */
 public final class AdProtection {
     public enum State { IDLE, DISABLED, INSTALLING, ACTIVE, UNAVAILABLE }
-    public record View(boolean enabled, boolean sessionEnabled, State state, long inspectorBlocks, boolean scriptRegistered, boolean scriptRunning, long removedFields) {}
+    public record View(boolean enabled, boolean sessionEnabled, State state, long inspectorBlocks, boolean scriptRegistered, boolean scriptRunning, long removedFields, boolean late) {}
     // Chromium URL wildcard syntax; exact ad-serving origins only.
     private static final List<String> PATTERNS=List.of(
         "*://googleads.g.doubleclick.net/*",
@@ -19,12 +19,12 @@ public final class AdProtection {
     );
     private boolean enabled=true,sessionEnabled;
     private long serial,blocks,removedFields;
-    private boolean scriptRegistered,scriptRunning;
+    private boolean scriptRegistered,scriptRunning,late;
     private State state=State.IDLE;
-    public synchronized View view(){return new View(enabled,sessionEnabled,state,blocks,scriptRegistered,scriptRunning,removedFields);}
+    public synchronized View view(){return new View(enabled,sessionEnabled,state,blocks,scriptRegistered,scriptRunning,removedFields,late);}
     public synchronized void setEnabled(boolean value){enabled=value;}
     public synchronized long begin(){
-        sessionEnabled=enabled;blocks=0;removedFields=0;scriptRegistered=false;scriptRunning=false;state=enabled?State.INSTALLING:State.DISABLED;return ++serial;
+        sessionEnabled=enabled;blocks=0;removedFields=0;scriptRegistered=false;scriptRunning=false;late=false;state=enabled?State.INSTALLING:State.DISABLED;return ++serial;
     }
     public synchronized boolean requested(long token){return serial==token&&sessionEnabled;}
     public synchronized void update(long token,State next){if(serial==token)state=Objects.requireNonNull(next);}
@@ -38,16 +38,16 @@ public final class AdProtection {
     public synchronized void scriptRegistered(long token,boolean value){if(serial==token&&sessionEnabled)scriptRegistered=value;}
     public synchronized void observeScript(long token,JsonElement value){
         if(serial!=token||state!=State.ACTIVE||!scriptRegistered)return;
-        scriptRunning=false;removedFields=0;
+        scriptRunning=false;late=false;removedFields=0;
         try{
             JsonObject o=value.getAsJsonObject();
             if(o.get("version").getAsInt()!=1)return;
             long n=o.get("removed").getAsLong();
             if(n<0||n>1000000)return;
-            scriptRunning=true;removedFields=n;
+            scriptRunning=true;removedFields=n;late=o.has("late")&&o.get("late").getAsBoolean();
         }catch(RuntimeException ignored){}
     }
-    public synchronized void end(long token){if(serial==token){state=State.IDLE;sessionEnabled=false;blocks=0;removedFields=0;scriptRegistered=false;scriptRunning=false;}}
+    public synchronized void end(long token){if(serial==token){state=State.IDLE;sessionEnabled=false;blocks=0;removedFields=0;scriptRegistered=false;scriptRunning=false;late=false;}}
     public static String parameters(){
         JsonObject params=new JsonObject();JsonArray urls=new JsonArray();
         PATTERNS.forEach(urls::add);params.add("urls",urls);return params.toString();

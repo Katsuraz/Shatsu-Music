@@ -219,7 +219,7 @@ public final class SearchScreen extends Screen {
             case INSTALLING -> "Installing…";
             case DISABLED -> "Disabled for this song";
             case UNAVAILABLE -> "Unavailable • unfiltered";
-            case ACTIVE -> filter.scriptRunning()?"Fields "+filter.removedFields()+" • Net "+filter.inspectorBlocks():"Filter registered • awaiting page";
+            case ACTIVE -> filter.scriptRunning()?(filter.late()?"Live ":"Early ")+filter.removedFields()+" • Net "+filter.inspectorBlocks():"Filter registered • awaiting page";
         };
         if(filter.state()!=AdProtection.State.IDLE&&filter.enabled()!=filter.sessionEnabled())filterStatus="Change applies next song";
         g.text(font,trim(filterStatus,Math.max(8,right-left-105)),left+86,bottom-23,0xffcbb9dc,false);
