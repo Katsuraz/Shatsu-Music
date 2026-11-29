@@ -46,7 +46,7 @@ public final class SearchScreen extends Screen {
     private final io.github.katsuraz.shatsu.search.DiscoveryService discovery;
     private String submittedQuery="";
     private io.github.katsuraz.shatsu.search.DiscoveryService.Shelf shelf=io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.FOR_YOU;
-    private static final String[] SHELF_LABELS={"For you","Artists","Playlists","Hits","Explore","Albums"};
+    private static final String[] SHELF_LABELS={"For you","Artists","Playlists","Hits","Trending","Albums"};
     private int homeRowsY(){return rowsY+(homeMode()?19:0);}
     private int homeSlots(){return Math.max(0,(bottom-67-homeRowsY())/32);}
     private int shelfLeft(int n){return left+12+n*(right-left-24)/SHELF_LABELS.length;}
@@ -264,7 +264,7 @@ public final class SearchScreen extends Screen {
         button(g,right-70,top+30,right-12,top+53,searching?"Wait…":"Search",mx,my,!searching);
         boolean predicting=predictionMode();
         var suggestions=predicting?suggestions():List.<String>of();var hits=predicting?List.<Hit>of():displayedHits();
-        String heading=homeMode()?(shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.TRENDING?"EXPLORE • YT MUSIC":shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.HITS?"HITS • YT CHARTS":SHELF_LABELS[shelf.ordinal()].toUpperCase(java.util.Locale.ROOT)):predicting?"SUGGESTED SEARCHES":!browseId.isEmpty()?trim(browseTitle,right-left-145):"TRACKS / ALBUMS / ARTISTS";
+        String heading=homeMode()?(shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.TRENDING?"TRENDING • YT MUSIC":shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.HITS?"HITS • YT CHARTS":SHELF_LABELS[shelf.ordinal()].toUpperCase(java.util.Locale.ROOT)):predicting?"SUGGESTED SEARCHES":!browseId.isEmpty()?trim(browseTitle,right-left-145):"TRACKS / ALBUMS / ARTISTS";
         g.text(font,heading,left+15,top+59,0xffc9aaff,false);
         if(predicting)button(g,right-82,top+55,right-12,top+69,discovery.online()?"Online ON":"Online OFF",mx,my,true);
         else if(!homeMode()){button(g,right-58,top+55,right-12,top+69,browseId.isEmpty()?"Home":"Back",mx,my,true);if(!browseId.isEmpty()&&right-left>=270)button(g,right-118,top+55,right-62,top+69,"Play all",mx,my,!searching&&!results.isEmpty());}
@@ -278,7 +278,7 @@ public final class SearchScreen extends Screen {
         renderedSearchSlots=slots+(searchPixel>0?1:0);
         renderedHits=hits;renderedPredictions=predicting?suggestions:List.of();
         if(total==0){
-            String empty=homeMode()?(discovery.home().loading()||discovery.charts().loading()||discovery.explore().loading()?"Loading music…":shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.HITS?"Charts unavailable • try later":shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.TRENDING?"Explore unavailable • try later":"No items in this category • search for more"):predicting?"Keep typing, or press Enter":searching?"Searching…":"No results";
+            String empty=homeMode()?(discovery.home().loading()||discovery.charts().loading()||discovery.explore().loading()?"Loading music…":shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.HITS?"Charts unavailable • try later":shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.TRENDING?"No verified trending shelf • try later":"No items in this category • search for more"):predicting?"Keep typing, or press Enter":searching?"Searching…":"No results";
             g.text(font,trim(empty,right-left-28),left+15,startY+4,0xffc7b8db,false);
         }
         if(slots>0){

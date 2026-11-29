@@ -53,6 +53,13 @@ public final class YoutubeMusicSearch implements MusicSearch {
           return results.length?results:(empty?[]:null);
         })()
         """;
+    // Only rows under provider-labelled trending shelves qualify; never relabel arbitrary Explore rows.
+    static final String TRENDING_SCRIPT=SCRIPT.replace("for(const r of rows.slice(0,100)){","""
+        for(const r of rows.slice(0,100)){
+          const shelf=r.closest('ytmusic-carousel-shelf-renderer,ytmusic-shelf-renderer,ytmusic-playlist-shelf-renderer');
+          const heading=shelf?.querySelector('ytmusic-carousel-shelf-basic-header-renderer #title,ytmusic-shelf-renderer > #header #title,h2,#header .title');
+          if(!heading||!(/trending|viral/i).test(heading.textContent||''))continue;
+        """).replace("return results.length?results:(empty?[]:null);","return results.length?results:(empty||rows.length?[]:null);");
     private final Supplier<BrowserTransport> factory;
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
         Thread t=new Thread(r,"Shatsu catalog search");t.setDaemon(true);return t;
@@ -104,7 +111,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
             long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(15);
             while(System.nanoTime()<deadline && !result.isCancelled()){
                 try {
-                    JsonElement value=b.evaluate(SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);
+                    JsonElement value=b.evaluate(url.equals("https://music.youtube.com/explore")?TRENDING_SCRIPT:SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);
                     if(value!=null&&value.isJsonArray()){
                         List<Hit> parsed=parse(value);
                         if(!parsed.isEmpty()||value.getAsJsonArray().isEmpty()){hits=parsed;try{io.github.katsuraz.shatsu.browser.AccountProfile.observe(b.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT).toCompletableFuture().get(2,TimeUnit.SECONDS));}catch(Exception ignored){}break;}
