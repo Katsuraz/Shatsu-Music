@@ -40,11 +40,12 @@ public final class ShatsuClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"lyrics"),hud::extract);
         YoutubeMusicSearch search=new YoutubeMusicSearch(()->new McefTransport(mc::execute));
         var discovery=new io.github.katsuraz.shatsu.search.DiscoveryService(new YoutubeMusicSearch(()->new McefTransport(mc::execute)));
+        var sequence=new io.github.katsuraz.shatsu.core.PlaylistSequence(playback,t->playback.selectTrack("youtube_music",t.id(),()->new io.github.katsuraz.shatsu.providers.youtube.YoutubeMusicProvider(new McefTransport(mc::execute,protection),t.id(),acoustics)));
         var settings=new io.github.katsuraz.shatsu.settings.SettingsStore(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/settings.json"));
         var saved=settings.load(new io.github.katsuraz.shatsu.settings.SettingsStore.Settings(1,lyricDisplay.preferences(),protection.view().enabled(),discovery.online(),acoustics.preset()));
         lyricDisplay.restore(saved.lyrics());protection.setEnabled(saved.filter());discovery.setOnline(saved.predictions());acoustics.set(saved.audio());
         ClientTickEvents.END_CLIENT_TICK.register(game->{
-            var snapshot=playback.view().snapshot();library.observe(snapshot);lyrics.observe(snapshot);
+            sequence.tick();var snapshot=playback.view().snapshot();library.observe(snapshot);lyrics.observe(snapshot);
             while(hudToggle.consumeClick())lyricDisplay.toggle();
             lyricDisplay.shaderActive(shader.active());sky.update();
             if(acoustics.preset()!=io.github.katsuraz.shatsu.audio.AcousticProfile.Preset.OFF&&game.player!=null&&game.level!=null){
@@ -55,7 +56,7 @@ public final class ShatsuClient implements ClientModInitializer {
             settings.observe(new io.github.katsuraz.shatsu.settings.SettingsStore.Settings(1,lyricDisplay.preferences(),protection.view().enabled(),discovery.online(),acoustics.preset()));
             while(open.consumeClick()){
                 if(game.gui.screen() instanceof SearchScreen s)s.onClose();
-                else game.gui.setScreen(new SearchScreen(game.gui.screen(),search,playback,protection,library,lyrics,discovery,lyricDisplay,acoustics));
+                else game.gui.setScreen(new SearchScreen(game.gui.screen(),search,playback,protection,library,lyrics,discovery,lyricDisplay,acoustics,sequence));
             }
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(game->{search.close();playback.close();library.close();lyrics.close();discovery.close();settings.observe(new io.github.katsuraz.shatsu.settings.SettingsStore.Settings(1,lyricDisplay.preferences(),protection.view().enabled(),discovery.online(),acoustics.preset()));settings.close();});
