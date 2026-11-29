@@ -126,7 +126,7 @@ public final class DiscoveryService implements AutoCloseable {
         return List.copyOf(out.values());
     }
     public static List<Track> mixTracks(List<Hit> hits,String firstId,int limit){
-        var tracks=new LinkedHashMap<String,Track>();for(Hit h:hits){if(h==null||!h.provider().equals("youtube_music")||!h.id().matches("[A-Za-z0-9_-]{11}")||h.title().isBlank()||h.kind()==Kind.ARTIST||h.kind()==Kind.ALBUM||h.id().equals(firstId))continue;tracks.putIfAbsent(h.id(),new Track(h.provider(),h.id(),h.title(),h.artist(),h.durationMs(),h.artworkUrl()));if(tracks.size()>=Math.max(1,Math.min(40,limit)))break;}return List.copyOf(tracks.values());}
+        var tracks=new LinkedHashMap<String,Track>();for(Hit h:hits){if(h==null||!h.provider().equals("youtube_music")||!h.id().matches("[A-Za-z0-9_-]{11}")||h.title().isBlank()||h.kind()==Kind.ARTIST||h.kind()==Kind.ALBUM||h.kind()==Kind.PLAYLIST||h.id().equals(firstId))continue;tracks.putIfAbsent(h.id(),new Track(h.provider(),h.id(),h.title(),h.artist(),h.durationMs(),h.artworkUrl()));if(tracks.size()>=Math.max(1,Math.min(40,limit)))break;}return List.copyOf(tracks.values());}
     private static String artistKey(String artist){return java.text.Normalizer.normalize(artist,java.text.Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT);}
     private static Hit hit(Track t){
         if(t==null||t.title().isBlank())return null;

@@ -66,10 +66,17 @@ public final class LyricDisplay {
         int y=(int)Math.round(height*.5-height*.5*Math.tan(angle)/Math.tan(Math.toRadians(35)));
         return y>=12&&y<height-30?y:-1;
     }
-    public void cycleTheme(){theme=(theme+1)%5;}
-    public String themeName(){return new String[]{"Artwork","Midnight","Sage","Rose","Ocean"}[theme];}
-    public int themeAccent(int artwork){return switch(theme){case 1->0xffb89be6;case 2->0xff9bc5a1;case 3->0xffe5a2bf;case 4->0xff84c5ed;default->artwork;};}
-    public int themeBackground(){return switch(theme){case 1->0xff25223c;case 2->0xff253c32;case 3->0xff402b38;case 4->0xff223848;default->0xff322941;};}
+    private static final String[] THEMES={"Artwork","Midnight","Sage","Rose","Ocean","Graphite","Emerald","AMOLED","Sunset","Lavender","Sandstone","Frost","Crimson","Mono"};
+    private static final int[] ACCENTS={0,0xffb89be6,0xff9bc5a1,0xffe5a2bf,0xff84c5ed,0xffb9bac3,0xff35dc85,0xffa8d3b6,0xfff6a669,0xffc6adff,0xffe4c696,0xffa9e6f4,0xffed809a,0xffe1e1e1};
+    private static final int[] BACKGROUNDS={0xff322941,0xff25223c,0xff253c32,0xff402b38,0xff223848,0xff23252a,0xff142a20,0xff08090b,0xff423025,0xff342b49,0xff383128,0xff263740,0xff40242c,0xff262626};
+    public static int themeCount(){return THEMES.length;}
+    public void cycleTheme(){theme=(theme+1)%THEMES.length;}
+    public String themeName(){return THEMES[theme];}
+    public int themeAccent(int artwork){return theme==0?artwork:ACCENTS[theme];}
+    public int themeBackground(){return BACKGROUNDS[theme];}
+    public void applyDisplayPreset(int index){theme=Math.floorMod(index,THEMES.length);menuFinish=theme==5||theme==6||theme==7||theme==13?1:0;motion=theme==7||theme==13?1:2;performance=theme==7?1:0;miniOpacity=theme==7?2:0;artSize=theme==8||theme==9?2:0;}
+    public void nextDisplayPreset(){applyDisplayPreset(theme+1);}
+    public int rowSurface(int original){return theme>=5?0xff000000|(io.github.katsuraz.shatsu.artwork.Artwork.mix(themeBackground(),themeAccent(0xffb89be6),.10f)&0xffffff):original;}
     public boolean miniPlayer(){return miniPlayer;}
     public void toggleMiniPlayer(){miniPlayer=!miniPlayer;}
     public boolean glow(){return glow&&!lightweight();}
@@ -109,5 +116,5 @@ public final class LyricDisplay {
         public Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback){this(enabled,mode,offset,color,size,height,shaderFallback,false,false,false,0,0,0,0,0,0,0,0,0,0,0,0,null,0);}
     }
     public Preferences preferences(){return new Preferences(enabled,mode,offset,color,size,height,shaderFallback,miniPlayer,!glow,hideNext,theme,performance,miniCorner,miniSize,miniOpacity,menuFinish,motion,miniArt,lyricArt,artSize,distance,skyAnchor,spatial.preferences(),hudHeader);}
-    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();miniPlayer=p.miniPlayer();glow=!p.noGlow();hideNext=p.hideNext();theme=Math.max(0,Math.min(4,p.theme()));performance=Math.max(0,Math.min(2,p.performance()));miniCorner=Math.max(0,Math.min(3,p.miniCorner()));miniSize=Math.max(0,Math.min(2,p.miniSize()));miniOpacity=Math.max(0,Math.min(2,p.miniOpacity()));menuFinish=Math.max(0,Math.min(1,p.menuFinish()));motion=Math.max(0,Math.min(2,p.motion()));miniArt=Math.max(0,Math.min(2,p.miniArt()));lyricArt=Math.max(0,Math.min(2,p.lyricArt()));artSize=Math.max(0,Math.min(2,p.artSize()));distance=Math.max(0,Math.min(2,p.distance()));skyAnchor=Math.max(0,Math.min(1,p.skyAnchor()));hudHeader=Math.max(0,Math.min(3,p.hudHeader()));if(p.spatial()!=null)spatial.restore(p.spatial());else spatial.migrate(p.enabled()&&p.mode()==Mode.SKY,p.color(),p.size(),p.height(),p.distance(),p.skyAnchor(),p.shaderFallback());}
+    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();miniPlayer=p.miniPlayer();glow=!p.noGlow();hideNext=p.hideNext();theme=Math.max(0,Math.min(THEMES.length-1,p.theme()));performance=Math.max(0,Math.min(2,p.performance()));miniCorner=Math.max(0,Math.min(3,p.miniCorner()));miniSize=Math.max(0,Math.min(2,p.miniSize()));miniOpacity=Math.max(0,Math.min(2,p.miniOpacity()));menuFinish=Math.max(0,Math.min(1,p.menuFinish()));motion=Math.max(0,Math.min(2,p.motion()));miniArt=Math.max(0,Math.min(2,p.miniArt()));lyricArt=Math.max(0,Math.min(2,p.lyricArt()));artSize=Math.max(0,Math.min(2,p.artSize()));distance=Math.max(0,Math.min(2,p.distance()));skyAnchor=Math.max(0,Math.min(1,p.skyAnchor()));hudHeader=Math.max(0,Math.min(3,p.hudHeader()));if(p.spatial()!=null)spatial.restore(p.spatial());else spatial.migrate(p.enabled()&&p.mode()==Mode.SKY,p.color(),p.size(),p.height(),p.distance(),p.skyAnchor(),p.shaderFallback());}
 }

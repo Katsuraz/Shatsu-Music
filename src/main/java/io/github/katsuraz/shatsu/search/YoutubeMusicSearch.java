@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 public final class YoutubeMusicSearch implements MusicSearch {
     static final String SCRIPT = """
         (()=>{
-          if(document.readyState==='loading'||!(location.pathname==='/search'||location.pathname==='/'||location.pathname.startsWith('/browse/')))return null;
+          if(document.readyState==='loading'||!(location.pathname==='/search'||location.pathname==='/'||location.pathname.startsWith('/browse/')||location.pathname==='/playlist'))return null;
           const rows=[...document.querySelectorAll('ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer,ytmusic-card-shelf-renderer')];
           const results=[];
           for(const r of rows.slice(0,100)){
@@ -35,12 +35,15 @@ public final class YoutubeMusicSearch implements MusicSearch {
             if(!id||!(/^[A-Za-z0-9_-]{11}$/).test(id)){
               const browse=data.navigationEndpoint?.browseEndpoint||data.onTap?.browseEndpoint||data.title?.runs?.[0]?.navigationEndpoint?.browseEndpoint;
               let bid=browse?.browseId;
+              const playlist=data.navigationEndpoint?.watchPlaylistEndpoint?.playlistId||data.onTap?.watchPlaylistEndpoint?.playlistId;
+              if(!bid&&typeof playlist==='string'&&/^[A-Za-z0-9_-]{10,120}$/.test(playlist))bid='VL'+playlist;
               if(!bid){
-                const link=r.querySelector('a[href*="/browse/"]');
-                try{const u=new URL(link?.href||'',location.href);if(u.origin===location.origin)bid=u.pathname.split('/browse/')[1];}catch(e){}
+                const link=r.querySelector('a[href*="/browse/"],a[href*="/playlist?list="]');
+                try{const u=new URL(link?.href||'',location.href);if(u.origin===location.origin)bid=u.pathname==='/playlist'?'VL'+(u.searchParams.get('list')||''):u.pathname.split('/browse/')[1];}catch(e){}
               }
               if(typeof bid==='string'&&/^UC[A-Za-z0-9_-]{22}$/.test(bid)){results.push({id:bid,title,artist,duration:-1,artwork,kind:'ARTIST'});continue;}
               if(typeof bid==='string'&&/^MPREb_[A-Za-z0-9_-]{3,100}$/.test(bid)){results.push({id:bid,title,artist,duration:-1,artwork,kind:'ALBUM'});continue;}
+              if(typeof bid==='string'&&/^VL[A-Za-z0-9_-]{10,120}$/.test(bid)){results.push({id:bid,title,artist,duration:-1,artwork,kind:'PLAYLIST'});continue;}
               continue;
             }
             results.push({id,title,artist,duration,artwork,kind:parts.some(s=>/^(video|music video)$/i.test(s))?'VIDEO':'TRACK'});
@@ -71,10 +74,10 @@ public final class YoutubeMusicSearch implements MusicSearch {
         return start(destination);
     }
     public synchronized CompletionStage<List<Hit>> home(){return start("https://music.youtube.com/");}
-    static boolean browseId(String id){return id!=null&&(id.matches("UC[A-Za-z0-9_-]{22}")||id.matches("MPREb_[A-Za-z0-9_-]{3,100}"));}
+    static boolean browseId(String id){return id!=null&&(id.matches("UC[A-Za-z0-9_-]{22}")||id.matches("MPREb_[A-Za-z0-9_-]{3,100}")||id.matches("VL[A-Za-z0-9_-]{10,120}"));}
     @Override public synchronized CompletionStage<List<Hit>> browse(String id){
         if(!browseId(id))return CompletableFuture.failedFuture(new IllegalArgumentException("Invalid browse id"));
-        return start("https://music.youtube.com/browse/"+id);
+        return start(id.startsWith("VL")?"https://music.youtube.com/playlist?list="+id.substring(2):"https://music.youtube.com/browse/"+id);
     }
     private CompletionStage<List<Hit>> start(String destination){
         if(closed)return CompletableFuture.failedFuture(new IllegalStateException("search unavailable"));
@@ -127,8 +130,8 @@ public final class YoutubeMusicSearch implements MusicSearch {
             try{
                 JsonObject o=row.getAsJsonObject();
                 String id=o.get("id").getAsString();
-                String type=o.get("kind").getAsString();boolean browse="ARTIST".equals(type)||"ALBUM".equals(type);
-                if(browse?!browseId(id)||"ARTIST".equals(type)!=id.startsWith("UC"):!id.matches("[A-Za-z0-9_-]{11}"))continue;
+                String type=o.get("kind").getAsString();boolean browse="ARTIST".equals(type)||"ALBUM".equals(type)||"PLAYLIST".equals(type);
+                if(browse?(!browseId(id)||("ARTIST".equals(type)!=id.startsWith("UC"))||("PLAYLIST".equals(type)!=id.startsWith("VL"))):!id.matches("[A-Za-z0-9_-]{11}"))continue;
                 String title=limit(o.get("title").getAsString());
                 if(title.isBlank())continue;
                 String artist=limit(o.get("artist").getAsString());

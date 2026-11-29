@@ -21,6 +21,7 @@ public final class DisplaySelfTest {
         if(Math.abs(Math.abs(a2-a0)-Math.PI)>.001)throw new AssertionError("full circle opposite side");
         if(!SpatialDesign.immersive(2)||SpatialDesign.immersive(0))throw new AssertionError("heading mode");
         sp.cycle(30);sp.cycle(31);var copy=new SpatialSettings();copy.restore(sp.preferences());if(copy.coverage()!=240||copy.sceneContext()!=1)throw new AssertionError("scene settings");
+        for(int i=0;i<LyricDisplay.themeCount();i++){d.applyDisplayPreset(i);var round=new LyricDisplay();round.restore(d.preferences());if(!round.themeName().equals(d.themeName())||round.themeBackground()!=d.themeBackground())throw new AssertionError("display preset");}
         System.out.println("Shatsu display self-test passed");
     }
 }
