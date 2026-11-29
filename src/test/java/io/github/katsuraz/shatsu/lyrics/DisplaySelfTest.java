@@ -24,6 +24,6 @@ public final class DisplaySelfTest {
         for(int i=0;i<LyricDisplay.themeCount();i++){d.applyDisplayPreset(i);var round=new LyricDisplay();round.restore(d.preferences());if(!round.themeName().equals(d.themeName())||round.themeBackground()!=d.themeBackground())throw new AssertionError("display preset");}
         d.applyDisplayPreset(29);d.cycleAccent();d.cycleBackground();d.editColor(false,1,1);d.editColor(true,2,1);d.cycleDensity();d.cycleArtworkVisibility();d.cyclePanelOpacity();var custom=new LyricDisplay();custom.restore(d.preferences());if(!custom.preferences().equals(d.preferences())||custom.themeAccent(0)!=d.themeAccent(0)||custom.themeBackground()!=d.themeBackground())throw new AssertionError("custom theme roundtrip");
         d.toggleLibraryPanel();d.togglePlayingPanel();var panels=new LyricDisplay();panels.restore(d.preferences());if(!panels.libraryCollapsed()||!panels.playingCollapsed())throw new AssertionError("panel preferences");panels.applyDisplayPreset(1);if(!panels.libraryCollapsed()||!panels.playingCollapsed())throw new AssertionError("theme should preserve layout");
-        System.out.println("Shatsu display self-test passed");
+        d.setColorChannel(false,0,247);d.setColorChannel(true,2,11);d.selectFont(2);var studio=new LyricDisplay();studio.restore(d.preferences());if(studio.colorChannel(false,0)!=247||studio.colorChannel(true,2)!=11||studio.fontChoice()!=2)throw new AssertionError("studio precise color and font");System.out.println("Shatsu display self-test passed");
     }
 }

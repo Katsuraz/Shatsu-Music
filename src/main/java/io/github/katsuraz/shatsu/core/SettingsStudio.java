@@ -1,0 +1,28 @@
+package io.github.katsuraz.shatsu.core;
+
+/** Shared settings geometry: responsive, bounded, and identical for rendering and pointer input. */
+public final class SettingsStudio {
+    private SettingsStudio(){}
+    public record Appearance(int left,int right,int previewLeft,int previewRight,int tabsTop,int columns,int contentTop,int contentBottom,int rowStep,int themeStep){
+        public boolean preview(){return previewRight>previewLeft;}
+        public PlayerLayout.Rect tab(int n){int x=left+(n%columns)*(right-left)/columns,r=left+(n%columns+1)*(right-left)/columns-3,y=tabsTop+(n/columns)*18;return new PlayerLayout.Rect(x,y,r,y+16);}
+        public int themeCols(){return right-left>=380?4:right-left>=240?3:2;}
+        public PlayerLayout.Rect theme(int column,int row){int count=themeCols();return new PlayerLayout.Rect(left+column*(right-left)/count,contentTop+row*themeStep,left+(column+1)*(right-left)/count-4,contentTop+(row+1)*themeStep-4);}
+        public PlayerLayout.Rect row(int row){return new PlayerLayout.Rect(left,contentTop+row*rowStep,right,contentTop+(row+1)*rowStep-3);}
+        public PlayerLayout.Rect control(int row){var p=row(row);int w=Math.min(150,Math.max(82,p.width()*44/100));return new PlayerLayout.Rect(p.right()-w-5,p.y()+3,p.right()-5,p.bottom()-3);}
+        public PlayerLayout.Rect slider(int row){var c=control(row);return new PlayerLayout.Rect(c.x()+2,c.y(),c.right()-25,c.bottom());}
+    }
+    public static Appearance appearance(int l,int r,int t,int b){int w=r-l,outer=Math.min(720,w-28),x=(l+r-outer)/2,end=x+outer;
+        boolean preview=outer>=450&&b-t>=230;int pr=preview?end:0,pl=preview?end-Math.min(180,outer/3):0,content=preview?pl-8:end;
+        int cols=content-x>=340?6:3,tab=t+50,start=tab+(6+cols-1)/cols*18+4,stop=b-25;
+        int space=stop-start,step=space>=100?34:25,theme=space>=128?66:space>=58?54:42;
+        return new Appearance(x,content,pl,pr,tab,cols,start,stop,step,theme);}
+    public record Audio(int left,int right,int top,int bottom,boolean wide){
+        public PlayerLayout.Rect diagnostics(){return new PlayerLayout.Rect(right-70,top,right,top+17);}
+        public PlayerLayout.Rect preset(int i){int x=left+i*(right-left)/5,r=left+(i+1)*(right-left)/5-3;return new PlayerLayout.Rect(x,top+36,r,top+62);}
+        public PlayerLayout.Rect route(int i){int mid=(left+right)/2;return new PlayerLayout.Rect(i==0?left:mid+2,top+82,i==0?mid-2:right,top+104);}
+        public PlayerLayout.Rect environment(){return new PlayerLayout.Rect(left,top+112,right,bottom);}
+    }
+    public static Audio audio(int l,int r,int t,int b){int w=Math.min(560,r-l-28),x=(l+r-w)/2;return new Audio(x,x+w,t+34,b-8,w>=380);}
+    public static int channel(double x,int l,int r){return (int)Math.round(255*Math.max(0,Math.min(1,(x-l)/Math.max(1.0,r-l))));}
+}
