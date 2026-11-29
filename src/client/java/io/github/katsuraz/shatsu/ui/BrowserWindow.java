@@ -1,0 +1,115 @@
+package io.github.katsuraz.shatsu.ui;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.*;
+import net.minecraft.network.chat.Component;
+import java.lang.reflect.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
+
+/** Optional isolated MCEF browser. Uses native browser input, never reads account credentials/cookies. */
+final class BrowserWindow extends Screen {
+    private final Screen parent;
+    private final Consumer<String> play;
+    private Object browser,cef;
+    private boolean closed,down,focus,failed;
+    private int left,top,right,bottom,pxW,pxH;
+    private String status="Opening YouTube Music…";
+    private Method texture,focusMethod,move,click,release,wheel,key,up,typed,close;
+    BrowserWindow(Screen parent,Consumer<String> play){super(Component.literal("Shatsu • YouTube Music"));this.parent=parent;this.play=play;}
+    @Override protected void init(){
+        int w=Math.min(740,width-16),h=Math.min(460,height-16);
+        left=(width-w)/2;top=(height-h)/2;right=left+w;bottom=top+h;
+        pxW=Math.max(1,(w-12)*2);pxH=Math.max(1,(h-58)*2);
+        if(browser!=null){try{call(browser,"resize",pxW,pxH);}catch(Exception e){fail();}return;}
+        if(closed||failed)return;
+        try{
+            Class<?> api=Class.forName("net.dimaskama.mcef.api.MCEFApi");
+            ((CompletableFuture<?>)api.getMethod("getInstanceFuture").invoke(null)).whenComplete((instance,error)->minecraft.execute(()->{
+                if(closed)return;
+                if(error!=null){fail();return;}
+                try{
+                    Class<?> b=Class.forName("net.dimaskama.mcef.api.MCEFBrowser");
+                    browser=api.getMethod("createBrowser",String.class,boolean.class).invoke(instance,"https://music.youtube.com/",false);
+                    cef=b.getMethod("getCefBrowser").invoke(browser);b.getMethod("resize",int.class,int.class).invoke(browser,pxW,pxH);
+                    texture=b.getMethod("getTextureView");focusMethod=b.getMethod("setFocus",boolean.class);
+                    move=b.getMethod("onMouseMoved",int.class,int.class);click=b.getMethod("onMouseClicked",MouseButtonEvent.class,boolean.class);release=b.getMethod("onMouseReleased",MouseButtonEvent.class);
+                    wheel=b.getMethod("onMouseScrolled",int.class,int.class,double.class);key=b.getMethod("onKeyPressed",KeyEvent.class);up=b.getMethod("onKeyReleased",KeyEvent.class);typed=b.getMethod("onCharTyped",CharacterEvent.class);close=b.getMethod("close");
+                    status="Browse • select a song, then Play in Shatsu";
+                }catch(Exception|LinkageError e){fail();}
+            }));
+        }catch(Exception|LinkageError e){fail();}
+    }
+    private void fail(){failed=true;status="Browser unavailable • return to Shatsu";dispose();}
+    private void dispose(){Object b=browser;browser=null;cef=null;if(b!=null)try{if(close!=null)close.invoke(b);else call(b,"close");}catch(Exception ignored){}}
+    private static boolean match(Class<?>[] types,Object[] args){
+        if(types.length!=args.length)return false;
+        for(int i=0;i<args.length;i++){
+            var t=types[i];if(t.isPrimitive())t=t==int.class?Integer.class:t==boolean.class?Boolean.class:t==float.class?Float.class:t==double.class?Double.class:t;
+            if(args[i]==null?types[i].isPrimitive():!t.isInstance(args[i]))return false;
+        }return true;
+    }
+    private static Object call(Object o,String name,Object... args)throws Exception{
+        Class<?> type=o instanceof Class<?> c?c:o.getClass();
+        for(Method m:type.getMethods())if(m.getName().equals(name)&&match(m.getParameterTypes(),args)){m.trySetAccessible();return m.invoke(o instanceof Class<?>?null:o,args);}
+        throw new NoSuchMethodException(name);
+    }
+    private static Object field(Object o,String name)throws Exception{Field f=o.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(o);}
+    private static Object constant(String type,String name)throws Exception{return Class.forName(type).getField(name).get(null);}
+    private static Object make(String name,Object... args)throws Exception{
+        for(Constructor<?> c:Class.forName(name).getConstructors())if(match(c.getParameterTypes(),args))return c.newInstance(args);
+        throw new NoSuchMethodException(name);
+    }
+    private boolean in(double x,double y){return x>=left+6&&x<right-6&&y>=top+30&&y<bottom-28;}
+    private int x(double x){return (int)Math.max(0,Math.min(pxW-1,(x-left-6)*2));}
+    private int y(double y){return (int)Math.max(0,Math.min(pxH-1,(y-top-30)*2));}
+    private MouseButtonEvent translated(MouseButtonEvent e){return new MouseButtonEvent(x(e.x()),y(e.y()),e.buttonInfo());}
+    private void send(Method m,Object... args){if(browser!=null&&m!=null)try{m.invoke(browser,args);}catch(Exception e){fail();}}
+    private void nav(String name){if(cef!=null)try{call(cef,name);}catch(Exception e){status="Navigation unavailable";}}
+    @Override public void extractBackground(GuiGraphicsExtractor g,int x,int y,float p){}
+    @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float p){
+        g.fillGradient(left,top,right,bottom,0xff30263f,0xff15101e);
+        button(g,left+6,top+5,left+34,"‹");button(g,left+38,top+5,left+66,"›");button(g,left+70,top+5,left+112,"Reload");
+        button(g,right-124,top+5,right-34,"Play in Shatsu");button(g,right-30,top+5,right-6,"×");
+        if(browser!=null&&!failed){
+            try{
+                Object view=texture.invoke(browser);
+                if(view!=null){
+                    Object pipeline=constant("net.minecraft.client.renderer.RenderPipelines","GUI_TEXTURED");
+                    Object sampler=call(call(Class.forName("com.mojang.blaze3d.systems.RenderSystem"),"getSamplerCache"),"getClampToEdge",constant("com.mojang.renderpearl.api.textures.FilterMode","LINEAR"));
+                    Object setup=call(Class.forName("net.minecraft.client.gui.render.TextureSetup"),"singleTexture",view,sampler);
+                    Object pose=make("org.joml.Matrix3x2f",call(g,"pose"));
+                    Object scissor=call(field(g,"scissorStack"),"peek");
+                    Object render=make("net.minecraft.client.renderer.state.gui.BlitRenderState",pipeline,setup,pose,left+6,top+30,right-6,bottom-28,0f,1f,0f,1f,-1,scissor);
+                    call(field(g,"guiRenderState"),"addGuiElement",render);
+                    if(in(mx,my)||down)send(move,x(mx),y(my));
+                }
+            }catch(Exception|LinkageError e){fail();}
+        }
+        g.text(font,font.plainSubstrByWidth(status,Math.max(10,right-left-20)),left+9,bottom-17,0xffdac8ed,false);
+    }
+    private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){g.fillGradient(x,y,r,y+20,0xff66507d,0xff3a2d4f);g.text(font,s,(x+r-font.width(s))/2,y+6,0xfff5eaff,false);}
+    @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){
+        if(e.y()>=top+5&&e.y()<top+25&&e.button()==1){
+            if(e.x()>=right-30&&e.x()<right-6){onClose();return true;}
+            if(e.x()>=right-124&&e.x()<right-34){
+                try{String id=io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId(String.valueOf(call(cef,"getURL")));if(id.isEmpty()){status="Open a song watch page first";return true;}onClose();play.accept(id);}
+                catch(Exception ex){status="No playable video URL";}return true;
+            }
+            if(e.x()>=left+6&&e.x()<left+34){nav("goBack");return true;}
+            if(e.x()>=left+38&&e.x()<left+66){nav("goForward");return true;}
+            if(e.x()>=left+70&&e.x()<left+112){nav("reload");return true;}
+        }
+        if(in(e.x(),e.y())&&browser!=null){focus=true;down=true;send(focusMethod,true);send(move,x(e.x()),y(e.y()));send(click,translated(e),doubled);return true;}return false;
+    }
+    @Override public boolean mouseReleased(MouseButtonEvent e){if(down){down=false;send(release,translated(e));return true;}return false;}
+    @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){if(down){send(move,x(e.x()),y(e.y()));return true;}return false;}
+    @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){if(in(x,y)){send(wheel,x(x),y(y),vertical);return true;}return false;}
+    @Override public boolean keyPressed(KeyEvent e){if(e.isEscape()){onClose();return true;}if(focus){send(key,e);return true;}return super.keyPressed(e);}
+    @Override public boolean keyReleased(KeyEvent e){if(focus){send(up,e);return true;}return super.keyReleased(e);}
+    @Override public boolean charTyped(CharacterEvent e){if(focus){send(typed,e);return true;}return super.charTyped(e);}
+    @Override public boolean isPauseScreen(){return false;}
+    @Override public void onClose(){minecraft.gui.setScreen(parent);}
+    @Override public void removed(){closed=true;dispose();}
+}

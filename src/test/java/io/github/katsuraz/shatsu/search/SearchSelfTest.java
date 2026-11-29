@@ -38,6 +38,10 @@ public final class SearchSelfTest {
             var result=search.search("Song").toCompletableFuture().get(3,TimeUnit.SECONDS);
             check(result.size()==2);check(fake.destination.endsWith("q=Song"));check(fake.evaluations==1);check(fake.closed);
         }
+        check(io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId("https://music.youtube.com/watch?v=abcdefghijk").equals("abcdefghijk"));
+        check(io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId("https://youtu.be/abcdefghijk").equals("abcdefghijk"));
+        check(io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId("https://music.youtube.com.evil.test/watch?v=abcdefghijk").isEmpty());
+        check(io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId("https://music.youtube.com/watch?v=abcdefghijk&v=12345678901").isEmpty());
         System.out.println("Shatsu search self-test: "+count+" assertions passed");
     }
 }

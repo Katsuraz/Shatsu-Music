@@ -24,6 +24,8 @@ public final class SearchScreen extends Screen {
     private final ProviderSession playback;
     private final io.github.katsuraz.shatsu.core.PlaylistSequence sequence;
     private final io.github.katsuraz.shatsu.core.SleepTimer sleep;
+    private final io.github.katsuraz.shatsu.core.ListeningStats stats;
+    private boolean statsPage;
     private int queueDrag=-1,queueDrop=-1,queueDragIndex=-1;
     private List<Track> queueDragOrder=List.of();
     private boolean seeking;
@@ -84,8 +86,8 @@ public final class SearchScreen extends Screen {
     private boolean searching,removed;
     private final boolean mcefPresent=McefTransport.available();
     private int left, right, top, bottom, rowsY, pageSize;
-    public SearchScreen(Screen parent,MusicSearch search,ProviderSession playback,AdProtection protection,MusicLibrary library,io.github.katsuraz.shatsu.lyrics.LyricsService lyrics,io.github.katsuraz.shatsu.search.DiscoveryService discovery,io.github.katsuraz.shatsu.lyrics.LyricDisplay lyricDisplay,io.github.katsuraz.shatsu.audio.AcousticProfile acoustics,io.github.katsuraz.shatsu.core.PlaylistSequence sequence,io.github.katsuraz.shatsu.core.SleepTimer sleep){
-        super(Component.literal("Shatsu • Music search"));this.parent=parent;this.search=search;this.playback=playback;this.protection=protection;this.library=library;this.lyrics=lyrics;this.discovery=discovery;this.lyricDisplay=lyricDisplay;this.acoustics=acoustics;this.sequence=sequence;this.sleep=sleep;this.nowPlaying=false;
+    public SearchScreen(Screen parent,MusicSearch search,ProviderSession playback,AdProtection protection,MusicLibrary library,io.github.katsuraz.shatsu.lyrics.LyricsService lyrics,io.github.katsuraz.shatsu.search.DiscoveryService discovery,io.github.katsuraz.shatsu.lyrics.LyricDisplay lyricDisplay,io.github.katsuraz.shatsu.audio.AcousticProfile acoustics,io.github.katsuraz.shatsu.core.PlaylistSequence sequence,io.github.katsuraz.shatsu.core.SleepTimer sleep,io.github.katsuraz.shatsu.core.ListeningStats stats){
+        super(Component.literal("Shatsu • Music search"));this.parent=parent;this.search=search;this.playback=playback;this.protection=protection;this.library=library;this.lyrics=lyrics;this.discovery=discovery;this.lyricDisplay=lyricDisplay;this.acoustics=acoustics;this.sequence=sequence;this.sleep=sleep;this.stats=stats;this.nowPlaying=false;
     }
     @Override protected void init(){
         if(artwork==null)artwork=new ArtworkTextures(minecraft);
@@ -133,6 +135,7 @@ public final class SearchScreen extends Screen {
         if(searching)return;
         if(!usable()){notice="Install MCEF Modern for Fabric 26.3 to search.";return;}
         String q=query.getValue().strip();
+        String direct=io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId(q);if(!direct.isEmpty()){playTrack(direct,"YouTube link");return;}
         if(q.isEmpty()){notice="Type a song or artist first.";return;}
         submittedQuery=q;discovery.recordQuery(q);discovery.cancelPredictions();
         searching=true;notice="Searching YouTube Music…";searchScroll.reset();renderedSearchStart=-1;renderedHits=List.of();renderedPredictions=List.of();results=List.of();artwork.clear();
@@ -162,7 +165,7 @@ public final class SearchScreen extends Screen {
     }
     private void playTrack(String id,String title){
         if(!usable()||!id.matches("[A-Za-z0-9_-]{11}"))return;
-        sequence.cancel();selected=id;selectedAt=System.nanoTime();long request=++selectionSerial;notice="Opening "+title+"…";
+        stats.cancelResume();sequence.cancel();selected=id;selectedAt=System.nanoTime();long request=++selectionSerial;notice="Opening "+title+"…";
         LOG.info("Selected YouTube Music track {}",id);
         setTab(true);
         playback.selectTrack("youtube_music",id,()->new YoutubeMusicProvider(new McefTransport(minecraft::execute,protection),id,acoustics))
@@ -218,7 +221,7 @@ public final class SearchScreen extends Screen {
         g.text(font,heading,left+15,top+59,0xffc9aaff,false);
         if(predicting)button(g,right-82,top+55,right-12,top+69,discovery.online()?"Online ON":"Online OFF",mx,my,true);
         else if(!homeMode())button(g,right-58,top+55,right-12,top+69,"Home",mx,my,true);
-        else g.text(font,"YouTube + local",right-12-font.width("YouTube + local"),top+59,0xffa79ab8,false);
+        else {button(g,right-74,top+55,right-12,top+69,"Browser",mx,my,usable());if(stats.view().resume()!=null&&right-left>=265)button(g,right-144,top+55,right-78,top+69,"Resume",mx,my,true);}
         int total=predicting?suggestions.size():hits.size();
         searchScroll.animate(total,pageSize,scrollDt);
         renderedSearchStart=searchScroll.visualFirst();searchPixel=searchScroll.pixelOffset(32);
@@ -345,7 +348,10 @@ public final class SearchScreen extends Screen {
     }
     private boolean clickLibrary(double x,double y){
         if(libraryTools){
-            if(inside(x,y,left+12,bottom-24,left+60,bottom-7)){libraryTools=false;syncPlaylistInput();}
+            if(inside(x,y,right-75,top+31,right-12,top+48)){statsPage=!statsPage;return true;}
+            if(statsPage&&inside(x,y,right-105,bottom-24,right-12,bottom-7)){resumeLast();return true;}
+            if(inside(x,y,left+12,bottom-24,left+60,bottom-7)){libraryTools=false;statsPage=false;syncPlaylistInput();}
+            else if(statsPage)return true;
             else if(inside(x,y,left+14,top+65,right-14,top+87))library.exportLibrary();
             else if(inside(x,y,left+14,top+99,right-14,top+121))library.importLibrary();
             return true;
@@ -366,13 +372,31 @@ public final class SearchScreen extends Screen {
         return true;
     }
     private void drawLibraryTools(GuiGraphicsExtractor g,int mx,int my){
-        g.text(font,"LIBRARY BACKUP",left+14,top+36,0xffefe0ff,true);
+        g.text(font,statsPage?"LISTENING STATS":"LIBRARY BACKUP",left+14,top+36,0xffefe0ff,true);
+        button(g,right-75,top+31,right-12,top+48,statsPage?"Backup":"Stats",mx,my,true);
+        if(statsPage){drawStats(g,mx,my);return;}
         g.text(font,trim("config/shatsu_music/",right-left-28),left+14,top+49,0xffbaa9ce,false);
         button(g,left+14,top+65,right-14,top+87,"Export to library-export.json",mx,my,library.view().ready());
         button(g,left+14,top+99,right-14,top+121,"Merge library-import.json",mx,my,library.view().ready());
         if(top+145<bottom-25)g.text(font,trim("Import preserves existing entries.",right-left-28),left+14,top+133,0xffbaa9ce,false);
         if(top+160<bottom-25)g.text(font,trim(library.transferStatus(),right-left-28),left+14,top+148,0xffe5cbff,false);
         button(g,left+12,bottom-24,left+60,bottom-7,"Back",mx,my,true);
+    }
+    private void drawStats(GuiGraphicsExtractor g,int mx,int my){
+        var data=stats.view();
+        g.text(font,"Estimated listening: "+(data.playedMillis()/60000)+" min",left+14,top+52,0xffe5cbff,true);
+        g.text(font,"Confirmed plays: "+data.plays(),left+14,top+66,0xffd5c4e7,false);
+        var ranked=data.artists().entrySet().stream().sorted(java.util.Map.Entry.<String,Long>comparingByValue().reversed()).limit(5).toList();
+        for(int i=0;i<ranked.size()&&top+84+i*19<bottom-52;i++){
+            var a=ranked.get(i);g.text(font,trim(a.getKey(),right-left-98),left+14,top+84+i*19,0xffe5cbff,false);
+            String time=a.getValue()/60000+" min";g.text(font,time,right-14-font.width(time),top+84+i*19,0xffd5c4e7,false);
+        }
+        button(g,left+12,bottom-24,left+60,bottom-7,"Back",mx,my,true);
+        button(g,right-105,bottom-24,right-12,bottom-7,"Resume last",mx,my,stats.view().resume()!=null);
+    }
+    private void resumeLast(){
+        var r=stats.view().resume();if(r==null||!usable())return;
+        playTrack(r.track().id(),r.track().title());stats.armResume(r,System.nanoTime());
     }
     private boolean playlistOverview(){return libraryTab&&!libraryTools&&playlistsTab&&playlistId.isEmpty();}
     private void syncPlaylistInput(){
@@ -778,7 +802,7 @@ public final class SearchScreen extends Screen {
         String artist=snap!=null&&snap.track()!=null?snap.track().artist():"";
         if(ty+10<seekY())g.text(font,trim(title,tw),tx,ty,0xfffaf1ff,true);
         if(ty+22<seekY())g.text(font,trim(artist.isBlank()?"YouTube Music":artist,tw),tx,ty+12,0xffc8b8d9,false);
-        if(wide&&ty+35<seekY())g.text(font,trim(sequence.view().active()?sequence.view().name()+" • "+(sequence.view().index()+1)+"/"+sequence.view().order().size():snap==null?notice:snap.status().name(),tw),tx,ty+26,accent,false);
+        if(wide&&ty+35<seekY())g.text(font,trim(!stats.resumeStatus().isEmpty()?stats.resumeStatus():sequence.view().active()?sequence.view().name()+" • "+(sequence.view().index()+1)+"/"+sequence.view().order().size():snap==null?notice:snap.status().name(),tw),tx,ty+26,accent,false);
         if(!upcoming(snap).isEmpty()&&ty+48<seekY())g.text(font,trim("Up next: "+upcoming(snap).get(0).track().title(),tw),tx,ty+39,0xffc6b3dc,false);
         long duration=snap==null||snap.track()==null?-1:snap.track().durationMs();
         long position=seeking&&snap!=null&&snap.track()!=null&&snap.generation()==seekGeneration&&snap.track().id().equals(seekId)?seekPreview:view.estimatedPositionMs();
@@ -916,6 +940,10 @@ public final class SearchScreen extends Screen {
         if(queueTab)return clickQueue(x,y);
         if(nowPlaying)return clickPlaying(x,y);
         if(inside(x,y,right-70,top+30,right-12,top+53)){submit();return true;}
+        if(homeMode()&&inside(x,y,right-74,top+55,right-12,top+69)&&usable()){
+            stats.cancelResume();sequence.cancel();playback.disconnect();minecraft.gui.setScreen(new BrowserWindow(this,id->playTrack(id,"YouTube Music")));return true;
+        }
+        if(homeMode()&&right-left>=265&&inside(x,y,right-144,top+55,right-78,top+69)){resumeLast();return true;}
         if(predictionMode()&&inside(x,y,right-82,top+55,right-12,top+69)){discovery.setOnline(!discovery.online());queryChanged(query.getValue());return true;}
         if(!homeMode()&&!predictionMode()&&inside(x,y,right-58,top+55,right-12,top+69)){query.setValue("");queryChanged("");return true;}
         if(pageSize>0&&y>=rowsY&&y<bottom-67){
