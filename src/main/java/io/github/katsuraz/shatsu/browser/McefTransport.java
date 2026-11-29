@@ -16,6 +16,7 @@ public final class McefTransport implements BrowserTransport {
     private volatile boolean closed;
     private volatile Object browser;
     private boolean opening;
+    private volatile long navigationEpoch;
     private final AdProtection protection;
     private long filterToken;
     private String filterSource="";
@@ -174,6 +175,28 @@ public final class McefTransport implements BrowserTransport {
             result.complete(null);
         }catch(Exception | LinkageError e){dispose(browser);browser=null;result.completeExceptionally(new IllegalStateException("browser recovery failed"));}
     }
+    @Override public boolean canNavigate(){
+        if(closed||browser==null||protection==null)return false;
+        var f=protection.view();
+        return f.enabled()==f.sessionEnabled()&&
+            (f.enabled()?f.state()==AdProtection.State.ACTIVE&&f.scriptRunning():f.state()==AdProtection.State.DISABLED);
+    }
+    @Override public CompletionStage<Void> navigate(String url){
+        CompletableFuture<Void> result=new CompletableFuture<>();
+        client.execute(()->{
+            try{
+                if(!allowed(url)||!canNavigate())throw new IllegalStateException("browser reuse unavailable");
+                Object cef=invoke(api("net.dimaskama.mcef.api.MCEFBrowser"),browser,"getCefBrowser",new Class<?>[0]);
+                navigationEpoch++;
+                protection.newDocument(filterToken);
+                lastLiveInjection=0;
+                invoke(api("org.cef.browser.CefBrowser"),cef,"loadURL",new Class<?>[]{String.class},url);
+                LOG.info("Shatsu reused playback browser; existing document-start registration retained");
+                result.complete(null);
+            }catch(Exception|LinkageError e){result.completeExceptionally(new IllegalStateException("reuse navigation failed",e));}
+        });
+        return result;
+    }
     @Override public CompletionStage<JsonElement> evaluate(String script) {return evaluate(script,false);}
     @Override public CompletionStage<JsonElement> evaluate(String script,boolean userGesture) {
         CompletableFuture<JsonElement> result = new CompletableFuture<>();
@@ -199,10 +222,11 @@ public final class McefTransport implements BrowserTransport {
                 params.addProperty("returnByValue",true);
                 params.addProperty("awaitPromise",true);
                 if(userGesture)params.addProperty("userGesture",true);
+                long epoch=navigationEpoch;
                 CompletionStage<?> response = (CompletionStage<?>) invoke(api("org.cef.browser.CefDevToolsClient"),dev,
                     "executeDevToolsMethod",new Class<?>[]{String.class,String.class},"Runtime.evaluate",params.toString());
                 response.whenComplete((value,error) -> {
-                    if (closed || error != null) { result.completeExceptionally(new IllegalStateException("DevTools response unavailable")); return; }
+                    if (closed || epoch!=navigationEpoch || error != null) { result.completeExceptionally(new IllegalStateException("DevTools response unavailable")); return; }
                     try {
                         String json = (String)value;
                         if (json.length() > 262144) throw new IllegalArgumentException("response too large");

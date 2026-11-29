@@ -11,16 +11,37 @@ public final class ProviderSession implements AutoCloseable {
     private final PlaybackCoordinator coordinator = new PlaybackCoordinator();
     private MusicProvider active;
     private boolean closed;
+    private long revision;
     public synchronized CompletionStage<Void> connect(MusicProvider provider) {
         Objects.requireNonNull(provider);
         if(closed)return CompletableFuture.failedFuture(new IllegalStateException("session closed"));
         if(active==provider)return CompletableFuture.failedFuture(new IllegalStateException("provider already selected"));
+        revision++;
         MusicProvider old=active;
         long generation=coordinator.beginSession(provider.id());
         active=provider;
         if(old!=null)old.close();
         try{return provider.connect(generation,coordinator::observe);}
         catch(RuntimeException e){return CompletableFuture.failedFuture(e);}
+    }
+    public synchronized CompletionStage<Void> selectTrack(String providerId,String trackId,java.util.function.Supplier<MusicProvider> factory){
+        Objects.requireNonNull(factory);
+        if(closed)return CompletableFuture.failedFuture(new IllegalStateException("session closed"));
+        if(active instanceof TrackSelectingProvider reusable&&providerId.equals(active.id())&&reusable.canSelectTrack(trackId)){
+            long request=++revision,generation=coordinator.beginSession(providerId);
+            CompletionStage<Void> navigating;
+            try{navigating=reusable.selectTrack(trackId,generation,coordinator::observe);}
+            catch(RuntimeException e){navigating=CompletableFuture.failedFuture(e);}
+            return navigating.handle((v,e)->{
+                synchronized(this){
+                    if(closed||revision!=request||active!=reusable)
+                        return CompletableFuture.<Void>failedFuture(new IllegalStateException("selection superseded"));
+                    if(e==null)return CompletableFuture.<Void>completedFuture(null);
+                    return connect(factory.get());
+                }
+            }).thenCompose(stage->stage);
+        }
+        return connect(factory.get());
     }
     public synchronized Optional<Ticket> command(Command command) {
         if(active==null||closed)return Optional.empty();
@@ -33,7 +54,7 @@ public final class ProviderSession implements AutoCloseable {
     }
     public PlaybackCoordinator.View view(){return coordinator.view();}
     @Override public synchronized void close(){
-        closed=true;
+        closed=true;revision++;
         coordinator.beginSession("closed");
         MusicProvider old=active;active=null;if(old!=null)old.close();
     }

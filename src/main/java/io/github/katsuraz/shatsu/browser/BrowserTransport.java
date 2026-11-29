@@ -6,6 +6,8 @@ import com.google.gson.JsonElement;
 /** Asynchronous, single-browser transport. No credentials or page contents are logged. */
 public interface BrowserTransport extends AutoCloseable {
     CompletionStage<Void> open(String url);
+    default boolean canNavigate(){return false;}
+    default CompletionStage<Void> navigate(String url){return java.util.concurrent.CompletableFuture.failedFuture(new UnsupportedOperationException("navigation unavailable"));}
     CompletionStage<JsonElement> evaluate(String trustedScript);
     default CompletionStage<JsonElement> evaluate(String trustedScript,boolean userGesture){return evaluate(trustedScript);}
     @Override void close();

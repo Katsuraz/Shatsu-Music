@@ -72,7 +72,7 @@ public final class SearchScreen extends Screen {
         selected=hit.id();selectedAt=System.nanoTime();long request=++selectionSerial;notice="Opening "+hit.title()+"…";
         LOG.info("Selected YouTube Music track {}",hit.id());
         setTab(true);
-        playback.connect(new YoutubeMusicProvider(new McefTransport(minecraft::execute,protection),hit.id()))
+        playback.selectTrack("youtube_music",hit.id(),()->new YoutubeMusicProvider(new McefTransport(minecraft::execute,protection),hit.id()))
             .whenComplete((v,e)->minecraft.execute(()->{
                 if(removed||request!=selectionSerial)return;
                 if(e!=null)notice="Browser could not open the selected track.";

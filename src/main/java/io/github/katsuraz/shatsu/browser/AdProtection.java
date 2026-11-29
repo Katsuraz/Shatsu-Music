@@ -47,6 +47,7 @@ public final class AdProtection {
             scriptRunning=true;removedFields=n;late=o.has("late")&&o.get("late").getAsBoolean();
         }catch(RuntimeException ignored){}
     }
+    public synchronized void newDocument(long token){if(serial==token){scriptRunning=false;late=false;removedFields=0;}}
     public synchronized void end(long token){if(serial==token){state=State.IDLE;sessionEnabled=false;blocks=0;removedFields=0;scriptRegistered=false;scriptRunning=false;late=false;}}
     public static String parameters(){
         JsonObject params=new JsonObject();JsonArray urls=new JsonArray();

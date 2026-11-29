@@ -2,7 +2,7 @@ package io.github.katsuraz.shatsu.providers.youtube;
 
 import com.google.gson.*;
 import io.github.katsuraz.shatsu.browser.BrowserTransport;
-import io.github.katsuraz.shatsu.core.MusicProvider;
+import io.github.katsuraz.shatsu.core.TrackSelectingProvider;
 import static io.github.katsuraz.shatsu.core.PlaybackModel.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -13,7 +13,7 @@ import java.util.function.Consumer;
  * A single bounded worker owns observations/commands; no blocking on the client thread.
  * Queue editing, sign-in UI and filtering are intentionally absent in this checkpoint.
  */
-public final class YoutubeMusicProvider implements MusicProvider {
+public final class YoutubeMusicProvider implements TrackSelectingProvider {
     static final String OBSERVE = """
         (()=>{
           const p=document.querySelector('#movie_player'), v=document.querySelector('video');
@@ -23,7 +23,7 @@ public final class YoutubeMusicProvider implements MusicProvider {
           if(!id||!(/^[A-Za-z0-9_-]{11}$/).test(id))return null;
           const next=document.querySelector('ytmusic-player-bar .next-button,ytmusic-player-bar [aria-label="Next song"]');
           const previous=document.querySelector('ytmusic-player-bar .previous-button,ytmusic-player-bar [aria-label="Previous song"]');
-          return {id,title:m?.title||data.title||'',artist:m?.artist||data.author||'',
+          return {id,playerId:data.video_id||'',urlId:new URL(location.href).searchParams.get('v')||'',title:m?.title||data.title||'',artist:m?.artist||data.author||'',
             artwork:m?.artwork?.slice(-1)?.[0]?.src||'',
             duration:Number.isFinite(v.duration)?Math.round(v.duration*1000):-1,
             position:Math.max(0,Math.round(v.currentTime*1000)),volume:Math.round(v.volume*100),
@@ -36,7 +36,10 @@ public final class YoutubeMusicProvider implements MusicProvider {
         Thread t = new Thread(r,"Shatsu YouTube provider"); t.setDaemon(true); return t;
     });
     private final String url;
-    private final String requestedId;
+    private String requestedId;
+    private volatile boolean reusable;
+    private boolean awaitingSelectedDocument;
+    private volatile String observedPlayingId="";
     private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("Shatsu");
     private long openedAt,lastStartAttempt;
     private int startAttempts;
@@ -75,6 +78,29 @@ public final class YoutubeMusicProvider implements MusicProvider {
         });
         return ready;
     }
+    @Override public boolean canSelectTrack(String trackId){
+        return !closed&&reusable&&trackId!=null&&trackId.matches("[A-Za-z0-9_-]{11}")&&
+            !trackId.equals(observedPlayingId)&&browser.canNavigate();
+    }
+    @Override public synchronized CompletionStage<Void> selectTrack(String trackId,long generation,Consumer<Snapshot> observer){
+        if(!canSelectTrack(trackId)||generation<=0)return CompletableFuture.failedFuture(new IllegalStateException("reuse unavailable"));
+        reusable=false;
+        CompletableFuture<Void> ready=new CompletableFuture<>();
+        try{worker.execute(()->{
+            try{
+                if(closed)throw new IllegalStateException("closed");
+                this.generation=generation;this.observer=Objects.requireNonNull(observer);
+                requestedId=trackId;awaitingSelectedDocument=true;latest=null;awaiting=null;before=null;
+                previousId="";observedPlayingId="";sequence=0;occurrence=0;startAttempts=0;
+                startConfirmed=false;reportedTimeout=false;failures=0;lastStartAttempt=0;
+                openedAt=System.nanoTime();
+                browser.navigate("https://music.youtube.com/watch?v="+trackId).toCompletableFuture().get(5,TimeUnit.SECONDS);
+                LOG.info("Requested new track in retained playback browser {}",trackId);
+                ready.complete(null);
+            }catch(Exception e){ready.completeExceptionally(new IllegalStateException("track navigation failed",e));}
+        });}catch(RejectedExecutionException e){ready.completeExceptionally(e);}
+        return ready;
+    }
     private JsonElement eval(String script) throws Exception {
         return browser.evaluate(script).toCompletableFuture().get(3,TimeUnit.SECONDS);
     }
@@ -94,6 +120,11 @@ public final class YoutubeMusicProvider implements MusicProvider {
             JsonObject o=value.getAsJsonObject();
             String id=o.get("id").getAsString();
             if(!id.matches("[A-Za-z0-9_-]{11}"))return;
+            if(awaitingSelectedDocument){
+                // Never publish the old player while a retained browser is navigating.
+                if(!requestedId.equals(id)||!requestedId.equals(o.get("playerId").getAsString())||!requestedId.equals(o.get("urlId").getAsString()))return;
+                awaitingSelectedDocument=false;
+            }
             if(!id.equals(previousId)){occurrence++;previousId=id;LOG.info("Observed media track {}",id);}
             Track track=new Track(id(),id,limit(o.get("title").getAsString()),limit(o.get("artist").getAsString()),o.get("duration").getAsLong(),io.github.katsuraz.shatsu.artwork.Artwork.allowed(o.has("artwork")?o.get("artwork").getAsString():""));
             Status status=Status.valueOf(o.get("status").getAsString());
@@ -126,14 +157,14 @@ public final class YoutubeMusicProvider implements MusicProvider {
                 evidence=awaiting.id();awaiting=null;before=null;
             }
             latest=new Snapshot(generation,++sequence,track,Long.toString(occurrence),status,position,volume,0,List.of(),"",caps,evidence);
-            if(!closed)observer.accept(latest);
+            if(!closed){observer.accept(latest);if(status==Status.PLAYING){observedPlayingId=id;reusable=true;}}
         }catch(Exception e){
             // Stop producing DevTools traffic after repeated failures; caller must reconnect explicitly.
             failures++;
             if(failures==1||failures==5)LOG.warn("Playback observation failed ({}): {}",failures,e.getClass().getSimpleName());
             if(failures>=10&&System.nanoTime()-openedAt>45_000_000_000L){
                 LOG.warn("Playback observation stopped after repeated failures; select a track to reconnect");
-                ScheduledFuture<?> p=polling;if(p!=null)p.cancel(false);
+                reusable=false;ScheduledFuture<?> p=polling;if(p!=null)p.cancel(false);
             }
         }
     }
@@ -176,5 +207,5 @@ public final class YoutubeMusicProvider implements MusicProvider {
         });}catch(RejectedExecutionException e){result.completeExceptionally(e);}
         return result;
     }
-    @Override public synchronized void close(){closed=true;worker.shutdownNow();browser.close();}
+    @Override public synchronized void close(){closed=true;reusable=false;worker.shutdownNow();browser.close();}
 }

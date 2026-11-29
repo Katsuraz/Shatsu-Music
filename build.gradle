@@ -59,3 +59,10 @@ tasks.register('filterSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.browser.AdProtectionSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('filterSelfTest') }
+
+tasks.register('reuseSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.ReuseSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('reuseSelfTest') }
