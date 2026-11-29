@@ -19,10 +19,11 @@ public final class VolumeSlider {
     }
     public void begin(long gen,int value){
         if(generation!=gen)cancel();
+        if(!dragging&&ticket==0)sent=-1;
         generation=gen;dragging=true;desired=Math.max(0,Math.min(100,value));
     }
     public void drag(int value){if(dragging)desired=Math.max(0,Math.min(100,value));}
-    public void release(){dragging=false;}
+    public void release(){dragging=false;if(ticket==0&&desired==sent)desired=-1;}
     public void cancel(){dragging=false;desired=-1;sent=-1;generation=-1;ticket=0;lastSend=0;}
     public void update(ProviderSession session,long now){
         var view=session.view();var s=view.snapshot();
