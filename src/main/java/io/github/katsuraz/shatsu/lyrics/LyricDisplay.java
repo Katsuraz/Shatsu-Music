@@ -28,10 +28,10 @@ public final class LyricDisplay {
     public boolean fixedHeading(){return skyAnchor==1;}
     public String anchorName(){return fixedHeading()?"Fixed heading":"Follow view";}
     public void cycleAnchor(){skyAnchor=1-skyAnchor;}
-    public String miniCornerName(){return switch(miniCorner){case 1->"Top right";case 2->"Bottom left";case 3->"Bottom right";default->"Top left";};}
-    public void cycleMiniCorner(){miniCorner=(miniCorner+1)%4;}
-    public int miniX(int width,int box){return Math.max(4,(miniCorner&1)==1?width-box-8:8);}
-    public int miniY(int height,int box){return Math.max(4,miniCorner>=2?height-box-46:8);}
+    public String miniCornerName(){if(extras.customMini())return "Custom";return switch(miniCorner){case 1->"Top right";case 2->"Bottom left";case 3->"Bottom right";default->"Top left";};}
+    public void cycleMiniCorner(){extras.resetMini();miniCorner=(miniCorner+1)%4;}
+    public int miniX(int width,int box){if(extras.customMini())return extras.miniX(width,box);return Math.max(4,(miniCorner&1)==1?width-box-8:8);}
+    public int miniY(int height,int box){if(extras.customMini())return extras.miniY(height,box);return Math.max(4,miniCorner>=2?height-box-46:8);}
     public String miniSizeName(){return switch(miniSize){case 1->"Compact";case 2->"Wide";default->"Normal";};}
     public void cycleMiniSize(){miniSize=(miniSize+1)%3;}
     public int miniWidth(int width){return Math.max(64,Math.min(switch(miniSize){case 1->116;case 2->204;default->158;},width/2-10));}
