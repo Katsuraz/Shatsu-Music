@@ -198,8 +198,8 @@ public final class SearchScreen extends Screen {
         accent=io.github.katsuraz.shatsu.artwork.Artwork.mix(accent,lyricDisplay.themeAccent(artwork.accent(art)),blend);
         // No full-screen tint or blur. Only the floating glass panel is drawn.
         panel(g,left-2,top-1,right+2,bottom+3,0x33302a44,0x44080710);
-        panel(g,left,top,right,bottom,tint(lyricDisplay.themeBackground(),.20f),0xff100e19);
-        g.fill(left+12,top+27,right-12,top+28,0x36e9d6ff);
+        panel(g,left,top,right,bottom,tint(lyricDisplay.themeBackground(),.13f),mixColor(lyricDisplay.themeBackground(),0xff101016,.55f));
+        g.fill(left+12,top+27,right-12,top+28,0x40000000|(accent&0xffffff));
         if(!selected.isEmpty()&&snap!=null&&snap.track()!=null&&selected.equals(snap.track().id())){
             if(snap.status()==Status.PLAYING)notice="Playing";
             else if(snap.status()==Status.PAUSED)notice="Paused • press Play to resume";
@@ -306,10 +306,11 @@ public final class SearchScreen extends Screen {
     private int navStep(){return Math.min(58,Math.max(8,(right-30-navStart())/6));}
     private void navButton(GuiGraphicsExtractor g,int x,int w,String label,int mx,int my,boolean active){
         boolean hover=inside(mx,my,x,top+5,x+w-3,top+24);
-        panel(g,x,top+5,x+w-3,top+24,active?tint(0xff8b6aa9,.55f):hover?0xff60506e:0xff40364f,active?0xff65477d:0xff252031);
-        if(active&&w>12)g.fill(x+5,top+22,x+w-8,top+23,accent);
+        int base=lyricDisplay.themeBackground();
+        if(active||hover)panel(g,x,top+5,x+w-3,top+24,mixColor(base,accent,active?.35f:.18f),mixColor(base,accent,active?.16f:.07f));
+        if(active&&w>12)g.fill(x+5,top+22,x+w-8,top+24,accent);
         String name=trim(label,Math.max(3,w-7));
-        g.text(font,name,x+(w-3-font.width(name))/2,top+11,active?0xffffffff:0xffd5c4e7,false);
+        g.text(font,name,x+(w-3-font.width(name))/2,top+11,active?0xffffffff:hover?0xfff2f0f6:0xffb6b4c0,false);
     }
     private List<Track> libraryTracks(MusicLibrary.View v){
         return favoritesTab?v.favorites().reversed():v.history().stream().map(MusicLibrary.Entry::track).toList();
@@ -954,13 +955,15 @@ public final class SearchScreen extends Screen {
         g.fillGradient(r-3,y+3,r,b-3,hi,lo);
         g.fill(x+1,y+1,x+3,y+3,hi);g.fill(r-3,y+1,r-1,y+3,hi);
         g.fill(x+1,b-3,x+3,b-1,lo);g.fill(r-3,b-3,r-1,b-1,lo);
-        g.fill(x+5,y+1,r-5,y+2,0x65ffffff);
-        g.fillGradient(x+4,y+2,r-4,y+Math.max(3,(b-y)/3),0x18ffffff,0x00ffffff);
-        g.fill(x+5,b-2,r-5,b-1,0x24d5baff);
+        g.fill(x+5,y+1,r-5,y+2,0x26ffffff);
+        g.fillGradient(x+4,y+2,r-4,y+Math.max(3,(b-y)/3),0x0bffffff,0x00ffffff);
+        g.fill(x+5,b-2,r-5,b-1,0x18000000|(accent&0xffffff));
     }
+    private static int mixColor(int a,int b,float t){return 0xff000000|(io.github.katsuraz.shatsu.artwork.Artwork.mix(a,b,t)&0xffffff);}
     private void button(GuiGraphicsExtractor g,int x,int y,int r,int b,String text,int mx,int my,boolean enabled){
         boolean hover=enabled&&inside(mx,my,x,y,r,b);
-        panel(g,x,y,r,b,enabled?(hover?tint(0xffb293db,.5f):tint(0xff78609e,.4f)):0xff413a4e,enabled?(hover?tint(0xff67458e,.25f):tint(0xff51366e,.25f)):0xff292431);
+        int base=lyricDisplay.themeBackground();
+        panel(g,x,y,r,b,mixColor(base,accent,enabled?(hover?.43f:.24f):.08f),mixColor(base,accent,enabled?(hover?.22f:.12f):.03f));
         String label=trim(text,Math.max(2,r-x-6));
         g.text(font,label,(x+r-font.width(label))/2,(y+b-8)/2,enabled?0xfffcf4ff:0xff898092,false);
     }
