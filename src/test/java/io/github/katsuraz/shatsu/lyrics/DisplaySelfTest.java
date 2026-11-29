@@ -10,6 +10,8 @@ public final class DisplaySelfTest {
         int color=d.color();d.cycleColor();if(color==d.color())throw new AssertionError("color");
         d.adjust(20000);if(d.offset()!=10000)throw new AssertionError("offset");
         d.reset();if(d.offset()!=0)throw new AssertionError("reset");
+        d.cycleMiniArt();d.cycleLyricArt();d.cycleArtSize();d.cycleDistance();d.cycleAnchor();
+        var restored=new LyricDisplay();restored.restore(d.preferences());if(restored.miniArt()!=1||restored.lyricArt()!=1||restored.artPixels()!=20||restored.skyDistance()!=16||!restored.fixedHeading())throw new AssertionError("new appearance persistence");
         System.out.println("Shatsu display self-test passed");
     }
 }

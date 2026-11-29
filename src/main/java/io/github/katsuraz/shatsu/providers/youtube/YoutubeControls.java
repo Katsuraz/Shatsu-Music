@@ -10,12 +10,12 @@ final class YoutubeControls {
           const bar=document.querySelector('ytmusic-player-bar');
           if(!bar)return null;
           const selectors=direction==='next'?
-            ['.next-button','[aria-label="Next song"]','[aria-label="Next"]','[title="Next"]']:
-            ['.previous-button','.prev-button','[aria-label="Previous song"]','[aria-label="Previous"]','[title="Previous"]'];
+            ['.next-button','#next-button','[aria-label="Next song"]','[aria-label="Next"]','[title="Next"]']:
+            ['.previous-button','.prev-button','#previous-button','#prev-button','[aria-label="Previous song"]','[aria-label="Previous"]','[title="Previous"]'];
           for(const selector of selectors){
             const root=bar.querySelector(selector);
             if(!root)continue;
-            const button=root.querySelector('button')||root;
+            const button=root.shadowRoot?.querySelector('button')||root.querySelector('button')||root;
             if(root.disabled||button.disabled||root.hasAttribute('disabled')||button.hasAttribute('disabled')||
                root.getAttribute('aria-disabled')==='true'||button.getAttribute('aria-disabled')==='true')continue;
             return button;
@@ -30,15 +30,20 @@ final class YoutubeControls {
           return null;
         }
         function canMove(direction){
-          if(buttonFor(direction))return true;
           const q=playerList(),delta=direction==='next'?1:-1;
-          return !!(q&&q.index+delta>=0&&q.index+delta<q.list.length&&typeof player[direction==='next'?'nextVideo':'previousVideo']==='function');
+          const method=direction==='next'?'nextVideo':'previousVideo';
+          return !!(buttonFor(direction)||q&&q.index+delta>=0&&q.index+delta<q.list.length&&(typeof player.playVideoAt==='function'||typeof player[method]==='function')||direction==='previous'&&media&&media.currentTime>=4);
         }
         function move(direction){
+          const q=playerList(),delta=direction==='next'?1:-1,method=direction==='next'?'nextVideo':'previousVideo';
+          if(q&&q.index+delta>=0&&q.index+delta<q.list.length){
+            try{if(typeof player.playVideoAt==='function'){player.playVideoAt(q.index+delta);return true;}
+              if(typeof player[method]==='function'){player[method]();return true;}}catch(e){}
+          }
           const button=buttonFor(direction);
           if(button){button.click();return true;}
-          if(!canMove(direction))return false;
-          player[direction==='next'?'nextVideo':'previousVideo']();return true;
+          if(direction==='previous'&&media&&media.currentTime>=4){media.currentTime=0;return true;}
+          return false;
         }
         function getVolume(){
           try{

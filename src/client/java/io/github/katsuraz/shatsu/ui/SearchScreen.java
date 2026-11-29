@@ -731,8 +731,8 @@ public final class SearchScreen extends Screen {
     private void drawLyricAppearance(GuiGraphicsExtractor g,int mx,int my){
         g.text(font,"LYRIC APPEARANCE",left+14,top+50,0xffc6b0e2,true);
         int y=top+65,step=21;
-        String[] labels={"Display","Highlight","Sky size","Height","Shader fallback","Glow","Next lyric","Mini player","Theme","Performance","Mini position","Mini size","Mini opacity","Menu finish","Motion"};
-        String[] values={lyricDisplay.mode().name(),lyricDisplay.colorName(),lyricDisplay.sizeName(),lyricDisplay.heightName(),lyricDisplay.shaderFallback()?"ON":"OFF",lyricDisplay.glowConfigured()?"ON":"OFF",lyricDisplay.nextLine()?"ON":"OFF",lyricDisplay.miniPlayer()?"ON":"OFF",lyricDisplay.themeName(),lyricDisplay.performanceName(),lyricDisplay.miniCornerName(),lyricDisplay.miniSizeName(),lyricDisplay.miniOpacityName(),lyricDisplay.finishName(),lyricDisplay.motionName()};
+        String[] labels={"Display","Highlight","Sky size","Height","Shader fallback","Glow","Next lyric","Mini player","Theme","Performance","Mini position","Mini size","Mini opacity","Menu finish","Motion","Mini artwork","Lyric artwork","Artwork size","Sky distance","Sky anchor"};
+        String[] values={lyricDisplay.mode().name(),lyricDisplay.colorName(),lyricDisplay.sizeName(),lyricDisplay.heightName(),lyricDisplay.shaderFallback()?"ON":"OFF",lyricDisplay.glowConfigured()?"ON":"OFF",lyricDisplay.nextLine()?"ON":"OFF",lyricDisplay.miniPlayer()?"ON":"OFF",lyricDisplay.themeName(),lyricDisplay.performanceName(),lyricDisplay.miniCornerName(),lyricDisplay.miniSizeName(),lyricDisplay.miniOpacityName(),lyricDisplay.finishName(),lyricDisplay.motionName(),lyricDisplay.miniArtName(),lyricDisplay.lyricArtName(),lyricDisplay.artSizeName(),lyricDisplay.distanceName(),lyricDisplay.anchorName()};
         int slots=Math.min(labels.length,Math.max(0,(bottom-31-y)/step));
         int first=styleScroll.clamp(labels.length,slots);
         for(int slot=0;slot<slots&&first+slot<labels.length;slot++){
@@ -747,10 +747,10 @@ public final class SearchScreen extends Screen {
     }
     private boolean clickLyricAppearance(double x,double y){
         if(inside(x,y,left+12,bottom-25,left+60,bottom-9)){lyricAppearance=false;return true;}
-        int start=top+65,slots=Math.min(15,Math.max(0,(bottom-31-start)/21)),first=styleScroll.clamp(15,slots);
-        for(int slot=0;slot<slots&&first+slot<15;slot++){
+        int start=top+65,slots=Math.min(20,Math.max(0,(bottom-31-start)/21)),first=styleScroll.clamp(20,slots);
+        for(int slot=0;slot<slots&&first+slot<20;slot++){
             int i=first+slot,row=start+slot*21;if(!inside(x,y,right-92,row,right-12,row+18))continue;
-            switch(i){case 0->lyricDisplay.cycleMode();case 1->lyricDisplay.cycleColor();case 2->lyricDisplay.cycleSize();case 3->lyricDisplay.cycleHeight();case 4->lyricDisplay.toggleShaderFallback();case 5->lyricDisplay.toggleGlow();case 6->lyricDisplay.toggleNextLine();case 7->lyricDisplay.toggleMiniPlayer();case 8->lyricDisplay.cycleTheme();case 9->lyricDisplay.cyclePerformance();case 10->lyricDisplay.cycleMiniCorner();case 11->lyricDisplay.cycleMiniSize();case 12->lyricDisplay.cycleMiniOpacity();case 13->lyricDisplay.cycleFinish();case 14->lyricDisplay.cycleMotion();}
+            switch(i){case 0->lyricDisplay.cycleMode();case 1->lyricDisplay.cycleColor();case 2->lyricDisplay.cycleSize();case 3->lyricDisplay.cycleHeight();case 4->lyricDisplay.toggleShaderFallback();case 5->lyricDisplay.toggleGlow();case 6->lyricDisplay.toggleNextLine();case 7->lyricDisplay.toggleMiniPlayer();case 8->lyricDisplay.cycleTheme();case 9->lyricDisplay.cyclePerformance();case 10->lyricDisplay.cycleMiniCorner();case 11->lyricDisplay.cycleMiniSize();case 12->lyricDisplay.cycleMiniOpacity();case 13->lyricDisplay.cycleFinish();case 14->lyricDisplay.cycleMotion();case 15->lyricDisplay.cycleMiniArt();case 16->lyricDisplay.cycleLyricArt();case 17->lyricDisplay.cycleArtSize();case 18->lyricDisplay.cycleDistance();case 19->lyricDisplay.cycleAnchor();}
             return true;
         }
         return true;
@@ -763,7 +763,7 @@ public final class SearchScreen extends Screen {
         if(libraryTab)return libraryTools?null:playlistsTab?playlistScroll:libraryScroll;if(queueTab)return queueScroll;if(nowPlaying)return null;return searchScroll;
     }
     private int scrollTotal(){
-        if(lyricsTab)return lyricAppearance?15:versionPicker?lyrics.versions().entries().size():lyrics.view().plain().size();
+        if(lyricsTab)return lyricAppearance?20:versionPicker?lyrics.versions().entries().size():lyrics.view().plain().size();
         if(libraryTab)return playlistsTab?playlistTotal():libraryTracks(library.view()).size();
         if(queueTab)return upcoming(playback.view().snapshot()).size();
         return searchTotal();
@@ -1022,7 +1022,7 @@ public final class SearchScreen extends Screen {
         if(nowPlaying)return clickPlaying(x,y);
         if(inside(x,y,right-70,top+30,right-12,top+53)){submit();return true;}
         if(homeMode()&&inside(x,y,right-74,top+55,right-12,top+69)&&usable()){
-            queueMemory.capture(sequence);stats.cancelResume();sequence.cancel();playback.disconnect();minecraft.gui.setScreen(new BrowserWindow(this,id->playTrack(id,"YouTube Music")));return true;
+            queueMemory.capture(sequence);stats.cancelResume();sequence.cancel();playback.disconnect();minecraft.gui.setScreen(new BrowserWindow(this,id->playTrack(id,"YouTube Music"),protection));return true;
         }
         if(homeMode()&&right-left>=265&&inside(x,y,right-144,top+55,right-78,top+69)){resumeLast();return true;}
         if(predictionMode()&&inside(x,y,right-82,top+55,right-12,top+69)){discovery.setOnline(!discovery.online());queryChanged(query.getValue());return true;}

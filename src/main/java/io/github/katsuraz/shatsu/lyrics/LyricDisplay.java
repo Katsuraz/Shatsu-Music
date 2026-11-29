@@ -8,7 +8,23 @@ public final class LyricDisplay {
     private volatile boolean enabled=true,shaderActive,shaderFallback=true;
     private volatile Mode mode=Mode.HUD;
     private volatile boolean miniPlayer,glow=true,hideNext,skyFailed;
-    private volatile int theme,performance,miniCorner,miniSize,miniOpacity,menuFinish,motion;
+    private volatile int theme,performance,miniCorner,miniSize,miniOpacity,menuFinish,motion,miniArt,lyricArt,artSize,distance,skyAnchor;
+    public String miniArtName(){return sideName(miniArt);}
+    public String lyricArtName(){return sideName(lyricArt);}
+    private static String sideName(int n){return n==1?"Left":n==2?"Right":"Off";}
+    public int miniArt(){return miniArt;}
+    public int lyricArt(){return lyricArt;}
+    public void cycleMiniArt(){miniArt=(miniArt+1)%3;}
+    public void cycleLyricArt(){lyricArt=(lyricArt+1)%3;}
+    public int artPixels(){return artSize==1?20:artSize==2?36:28;}
+    public String artSizeName(){return artSize==1?"Small":artSize==2?"Large":"Medium";}
+    public void cycleArtSize(){artSize=(artSize+1)%3;}
+    public float skyDistance(){return distance==1?16:distance==2?48:28;}
+    public String distanceName(){return distance==1?"Near":distance==2?"Far":"Medium";}
+    public void cycleDistance(){distance=(distance+1)%3;}
+    public boolean fixedHeading(){return skyAnchor==1;}
+    public String anchorName(){return fixedHeading()?"Fixed heading":"Follow view";}
+    public void cycleAnchor(){skyAnchor=1-skyAnchor;}
     public String miniCornerName(){return switch(miniCorner){case 1->"Top right";case 2->"Bottom left";case 3->"Bottom right";default->"Top left";};}
     public void cycleMiniCorner(){miniCorner=(miniCorner+1)%4;}
     public int miniX(int width,int box){return Math.max(4,(miniCorner&1)==1?width-box-8:8);}
@@ -79,9 +95,9 @@ public final class LyricDisplay {
     public String heightName(){return switch(height){case 0->"Low";case 2->"High";default->"Mid";};}
     public double elevation(){return switch(height){case 0->.12;case 2->.36;default->.24;};}
     public void cycleHeight(){height=(height+1)%3;}
-    public record Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback,boolean miniPlayer,boolean noGlow,boolean hideNext,int theme,int performance,int miniCorner,int miniSize,int miniOpacity,int menuFinish,int motion){
-        public Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback){this(enabled,mode,offset,color,size,height,shaderFallback,false,false,false,0,0,0,0,0,0,0);}
+    public record Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback,boolean miniPlayer,boolean noGlow,boolean hideNext,int theme,int performance,int miniCorner,int miniSize,int miniOpacity,int menuFinish,int motion,int miniArt,int lyricArt,int artSize,int distance,int skyAnchor){
+        public Preferences(boolean enabled,Mode mode,int offset,int color,int size,int height,boolean shaderFallback){this(enabled,mode,offset,color,size,height,shaderFallback,false,false,false,0,0,0,0,0,0,0,0,0,0,0,0);}
     }
-    public Preferences preferences(){return new Preferences(enabled,mode,offset,color,size,height,shaderFallback,miniPlayer,!glow,hideNext,theme,performance,miniCorner,miniSize,miniOpacity,menuFinish,motion);}
-    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();miniPlayer=p.miniPlayer();glow=!p.noGlow();hideNext=p.hideNext();theme=Math.max(0,Math.min(4,p.theme()));performance=Math.max(0,Math.min(2,p.performance()));miniCorner=Math.max(0,Math.min(3,p.miniCorner()));miniSize=Math.max(0,Math.min(2,p.miniSize()));miniOpacity=Math.max(0,Math.min(2,p.miniOpacity()));menuFinish=Math.max(0,Math.min(1,p.menuFinish()));motion=Math.max(0,Math.min(2,p.motion()));}
+    public Preferences preferences(){return new Preferences(enabled,mode,offset,color,size,height,shaderFallback,miniPlayer,!glow,hideNext,theme,performance,miniCorner,miniSize,miniOpacity,menuFinish,motion,miniArt,lyricArt,artSize,distance,skyAnchor);}
+    public void restore(Preferences p){if(p==null)return;enabled=p.enabled();mode=p.mode()==null?Mode.HUD:p.mode();offset=Math.max(-10000,Math.min(10000,p.offset()));color=Math.max(0,Math.min(COLORS.length-1,p.color()));size=Math.max(0,Math.min(2,p.size()));height=Math.max(0,Math.min(2,p.height()));shaderFallback=p.shaderFallback();miniPlayer=p.miniPlayer();glow=!p.noGlow();hideNext=p.hideNext();theme=Math.max(0,Math.min(4,p.theme()));performance=Math.max(0,Math.min(2,p.performance()));miniCorner=Math.max(0,Math.min(3,p.miniCorner()));miniSize=Math.max(0,Math.min(2,p.miniSize()));miniOpacity=Math.max(0,Math.min(2,p.miniOpacity()));menuFinish=Math.max(0,Math.min(1,p.menuFinish()));motion=Math.max(0,Math.min(2,p.motion()));miniArt=Math.max(0,Math.min(2,p.miniArt()));lyricArt=Math.max(0,Math.min(2,p.lyricArt()));artSize=Math.max(0,Math.min(2,p.artSize()));distance=Math.max(0,Math.min(2,p.distance()));skyAnchor=Math.max(0,Math.min(1,p.skyAnchor()));}
 }

@@ -17,12 +17,15 @@ public final class BrowserWindow extends Screen {
     private Method textFocus;
     private final Screen parent;
     private final Consumer<String> play;
+    private final io.github.katsuraz.shatsu.browser.AdProtection protection;
+    private io.github.katsuraz.shatsu.browser.McefTransport transport;
+    private long lastProbe;
     private Object browser,cef;
     private boolean closed,down,focus,failed,opening;
     private int left,top,right,bottom,pxW,pxH;
     private String status="Opening YouTube Music…";
     private Method texture,focusMethod,move,click,release,wheel,key,up,typed,close;
-    BrowserWindow(Screen parent,Consumer<String> play){super(Component.literal("Shatsu • YouTube Music"));this.parent=parent;this.play=play;}
+    BrowserWindow(Screen parent,Consumer<String> play,io.github.katsuraz.shatsu.browser.AdProtection protection){super(Component.literal("Shatsu • YouTube Music"));this.parent=parent;this.play=play;this.protection=protection;}
     @Override protected void init(){
         int w=Math.min(740,width-16),h=Math.min(460,height-16);
         left=(width-w)/2;top=(height-h)/2;right=left+w;bottom=top+h;
@@ -30,13 +33,13 @@ public final class BrowserWindow extends Screen {
         if(browser!=null){try{call(browser,"resize",pxW,pxH);lastMouseX=lastMouseY=-1;if(focus)pageFocus(true);}catch(Exception e){fail();}return;}
         if(closed||failed||opening)return;opening=true;
         try{
-            Class<?> api=Class.forName("net.dimaskama.mcef.api.MCEFApi");
-            ((CompletableFuture<?>)api.getMethod("getInstanceFuture").invoke(null)).whenComplete((instance,error)->minecraft.execute(()->{
+            transport=new io.github.katsuraz.shatsu.browser.McefTransport(minecraft::execute,protection);
+            transport.open("https://music.youtube.com/").whenComplete((ignored,error)->minecraft.execute(()->{
                 opening=false;if(closed)return;
                 if(error!=null){fail();return;}
                 try{
                     Class<?> b=Class.forName("net.dimaskama.mcef.api.MCEFBrowser");
-                    browser=api.getMethod("createBrowser",String.class,boolean.class).invoke(instance,"https://music.youtube.com/",false);
+                    browser=transport.browserHandle();if(browser==null)throw new IllegalStateException("browser unavailable");
                     cef=b.getMethod("getCefBrowser").invoke(browser);b.getMethod("resize",int.class,int.class).invoke(browser,pxW,pxH);
                     texture=b.getMethod("getTextureView");focusMethod=b.getMethod("setFocus",boolean.class);
                     move=b.getMethod("onMouseMoved",int.class,int.class);click=b.getMethod("onMouseClicked",MouseButtonEvent.class,boolean.class);release=b.getMethod("onMouseReleased",MouseButtonEvent.class);
@@ -47,7 +50,8 @@ public final class BrowserWindow extends Screen {
         }catch(Exception|LinkageError e){fail();}
     }
     private void fail(){opening=false;failed=true;status="Browser unavailable • return to Shatsu";pageFocus(false);dispose();}
-    private void dispose(){Object b=browser;browser=null;cef=null;if(b!=null)try{if(close!=null)close.invoke(b);else call(b,"close");}catch(Exception ignored){}}
+    private void dispose(){browser=null;cef=null;var t=transport;transport=null;if(t!=null)t.close();}
+    @Override public void tick(){super.tick();long now=System.nanoTime();if(browser!=null&&transport!=null&&now-lastProbe>=2_000_000_000L){lastProbe=now;transport.evaluate("true").exceptionally(e->null);}}
     private static boolean match(Class<?>[] types,Object[] args){
         if(types.length!=args.length)return false;
         for(int i=0;i<args.length;i++){
@@ -121,7 +125,8 @@ public final class BrowserWindow extends Screen {
                 }
             }catch(Exception|LinkageError e){fail();}
         }
-        g.text(font,font.plainSubstrByWidth(status,Math.max(10,right-left-20)),left+9,bottom-17,0xffdac8ed,false);
+        var f=protection.view();String flag=!f.enabled()?"Filter OFF":f.scriptRunning()?"Filter active":f.state()==io.github.katsuraz.shatsu.browser.AdProtection.State.UNAVAILABLE?"Filter unavailable":"Filter pending";
+        g.text(font,font.plainSubstrByWidth(flag+" • "+status,Math.max(10,right-left-20)),left+9,bottom-17,0xffdac8ed,false);
     }
     private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){g.fillGradient(x,y,r,y+20,0xff66507d,0xff3a2d4f);g.text(font,s,(x+r-font.width(s))/2,y+6,0xfff5eaff,false);}
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){

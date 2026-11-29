@@ -188,8 +188,8 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
             case PAUSE -> s==Status.PAUSED;
             case VOLUME -> vol==c.value();
             case SEEK -> same && Math.abs(pos-c.value())<=2500;
-            case NEXT -> !same&&s==Status.PLAYING;
-            case PREVIOUS -> s==Status.PLAYING&&(!same||before.positionMs()>=4000&&pos<=2500&&before.positionMs()-pos>=3000);
+            case NEXT -> !same&&(s==Status.PLAYING||s==Status.PAUSED);
+            case PREVIOUS -> (s==Status.PLAYING||s==Status.PAUSED)&&(!same||before!=null&&before.positionMs()>=4000&&pos<=2500&&before.positionMs()-pos>=3000);
             case SELECT_QUEUE -> s==Status.PLAYING&&c.queueEntryId().equals(queue.current())&&before!=null&&before.queue().stream().anyMatch(e->e.queueEntryId().equals(c.queueEntryId())&&e.track().id().equals(t.id()));
         };
     }

@@ -14,12 +14,14 @@ public final class LyricsHud {
     private final LyricsService lyrics;
     private final LyricDisplay display;
     private int lastLine=-2;
+    private final HudCover cover;
     private long changed;
     private Object source;
     private String outgoing="",current="";
     public LyricsHud(Minecraft mc,ProviderSession playback,LyricsService lyrics,LyricDisplay display){
-        this.mc=mc;this.playback=playback;this.lyrics=lyrics;this.display=display;
+        this.mc=mc;this.playback=playback;this.lyrics=lyrics;this.display=display;this.cover=new HudCover(mc);
     }
+    public void close(){cover.close();}
     public void extract(GuiGraphicsExtractor g,DeltaTracker delta){
         if(!display.hud()||mc.player==null||mc.gui.screen()!=null||mc.gui.hud.isHidden()){source=null;outgoing="";return;}
         var v=playback.view();var s=v.snapshot();var l=lyrics.view();
@@ -28,7 +30,9 @@ public final class LyricsHud {
         long position=Math.max(0,v.estimatedPositionMs()+display.offset());
         int active=LrcLyrics.active(l.lines(),position);
         if(active<0){source=null;outgoing="";return;}
-        String line=trim(l.lines().get(active).text(),Math.max(10,g.guiWidth()-32));
+        int side=display.lyricArt(),art=display.artPixels(),reserve=side==0?0:art+8;
+        if(g.guiWidth()<110||g.guiHeight()<65){side=0;reserve=0;}
+        String line=trim(l.lines().get(active).text(),Math.max(10,g.guiWidth()-32-reserve));
         if(line.isBlank()){source=null;outgoing="";return;}
         long now=System.nanoTime();
         if(source!=l||active!=lastLine){
@@ -37,7 +41,10 @@ public final class LyricsHud {
         }
         double ease=display.animate()?1-Math.pow(1-Math.max(0,Math.min(1,(now-changed)/(double)display.transitionNanos())),3):1;
         int projected=display.projectedY(g.guiHeight());if(projected<0)return;
-        int center=g.guiWidth()/2,y=projected+(int)Math.round((1-ease)*4);
+        String next=display.nextLine()&&active+1<l.lines().size()?trim(l.lines().get(active+1).text(),Math.max(10,g.guiWidth()-32-reserve)):"";
+        int center=g.guiWidth()/2+(side==1?reserve/2:side==2?-reserve/2:0),y=projected+(int)Math.round((1-ease)*4);
+        int textWidth=Math.max(mc.font.width(line),mc.font.width(next));
+        if(side!=0){int ax=side==1?center-textWidth/2-art-6:center+textWidth/2+6;cover.draw(g,s.track(),ax,Math.max(1,y+(next.isBlank()?9:22)/2-art/2),art,display.animate(),display.themeBackground());}
         int alpha=Math.max(8,(int)(255*ease));
         int background=display.themeBackground()&0xffffff;
         int muted=io.github.katsuraz.shatsu.artwork.Artwork.mix(0xffd4d0dc,0xff000000|display.color(),.25f)&0xffffff;
@@ -48,7 +55,6 @@ public final class LyricsHud {
         if(display.glow())g.fillGradient(center-half,y-5,center+half,y+14,(fade<<24)|background,background);
         KaraokeText.draw(g,mc.font,line,x,y,(alpha<<24)|0xf4f2f7,(alpha<<24)|display.color(),display.glow(),l.lines(),active,position);
         if(display.nextLine()&&active+1<l.lines().size()){
-            String next=trim(l.lines().get(active+1).text(),Math.max(10,g.guiWidth()-32));
             if(!next.isBlank()&&alpha>=16)g.text(mc.font,next,center-mc.font.width(next)/2,y+14,(Math.min(160,alpha*160/255)<<24)|muted,true);
         }
     }

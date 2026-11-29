@@ -25,6 +25,8 @@ public final class McefTransport implements BrowserTransport {
     private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("Shatsu");
     public McefTransport(Executor clientExecutor) { this(clientExecutor,null); }
     public McefTransport(Executor clientExecutor,AdProtection protection) { client = Objects.requireNonNull(clientExecutor);this.protection=protection; }
+    /** Borrowed only by the owning client screen after open completes. Transport owns disposal. */
+    public Object browserHandle(){return closed?null:browser;}
     public static boolean available() {
         try { Class.forName("net.dimaskama.mcef.api.MCEFApi", false, McefTransport.class.getClassLoader()); return true; }
         catch (ClassNotFoundException | LinkageError e) { return false; }
