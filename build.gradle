@@ -37,3 +37,10 @@ tasks.named('check') { dependsOn tasks.named('coreSelfTest') }
 
 // CoreSelfTest runs via JavaExec, not a framework-discovered test runner.
 tasks.named('test') { failOnNoDiscoveredTests = false }
+
+tasks.register('searchSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.search.SearchSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('searchSelfTest') }

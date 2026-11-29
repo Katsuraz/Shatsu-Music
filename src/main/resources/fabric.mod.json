@@ -3,7 +3,7 @@
   "id": "shatsu_music",
   "version": "${version}",
   "name": "Shatsu — Immersive Music & Lyrics",
-  "description": "Client-side music and synchronized lyrics project. Early foundation build.",
+  "description": "Experimental native music search and playback foundation for Minecraft.",
   "environment": "client",
   "entrypoints": {
     "client": [
@@ -19,5 +19,8 @@
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "mcef-modern": "*"
   }
 }

@@ -1,0 +1,42 @@
+package io.github.katsuraz.shatsu.search;
+
+import com.google.gson.*;
+import io.github.katsuraz.shatsu.browser.BrowserTransport;
+import java.util.concurrent.*;
+import java.util.List;
+
+public final class SearchSelfTest {
+    static int count;
+    static void check(boolean b){if(!b)throw new AssertionError("search assertion "+(count+1));count++;}
+    public static void main(String[] args)throws Exception{
+        String url=YoutubeMusicSearch.url("Laufey & café");
+        check(url.equals("https://music.youtube.com/search?q=Laufey+%26+caf%C3%A9"));
+        check(!YoutubeMusicSearch.url("a#b").contains("#"));
+        try{YoutubeMusicSearch.url("  ");throw new AssertionError();}catch(IllegalArgumentException ok){count++;}
+        check(YoutubeMusicSearch.safeArtwork("https://i.ytimg.com/vi/a/default.jpg").length()>0);
+        check(YoutubeMusicSearch.safeArtwork("https://lh3.googleusercontent.com/a").length()>0);
+        check(YoutubeMusicSearch.safeArtwork("https://i.ytimg.com.evil.example/a").isEmpty());
+        check(YoutubeMusicSearch.safeArtwork("https://i.ytimg.com@evil.example/a").isEmpty());
+        JsonArray data=new JsonArray();
+        for(String id:List.of("abcdefghijk","abcdefghijk","invalid","12345678901")){
+            JsonObject o=new JsonObject();o.addProperty("id",id);o.addProperty("title","Song "+id);
+            o.addProperty("artist","Artist");o.addProperty("duration",123000);
+            o.addProperty("artwork","https://i.ytimg.com/a");o.addProperty("kind","TRACK");data.add(o);
+        }
+        check(YoutubeMusicSearch.parse(data).size()==2);
+        check(YoutubeMusicSearch.parse(data).getFirst().durationMs()==123000);
+        check(YoutubeMusicSearch.parse(data).getFirst().provider().equals("youtube_music"));
+        class Fake implements BrowserTransport{
+            volatile boolean closed;String destination;int evaluations;
+            public CompletionStage<Void> open(String u){destination=u;return CompletableFuture.completedFuture(null);}
+            public CompletionStage<JsonElement> evaluate(String s){evaluations++;return CompletableFuture.completedFuture(data);}
+            public void close(){closed=true;}
+        }
+        Fake fake=new Fake();
+        try(YoutubeMusicSearch search=new YoutubeMusicSearch(()->fake)){
+            var result=search.search("Song").toCompletableFuture().get(3,TimeUnit.SECONDS);
+            check(result.size()==2);check(fake.destination.endsWith("q=Song"));check(fake.evaluations==1);check(fake.closed);
+        }
+        System.out.println("Shatsu search self-test: "+count+" assertions passed");
+    }
+}

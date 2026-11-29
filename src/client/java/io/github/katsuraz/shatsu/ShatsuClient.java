@@ -1,16 +1,38 @@
 package io.github.katsuraz.shatsu;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.katsuraz.shatsu.browser.McefTransport;
+import io.github.katsuraz.shatsu.core.ProviderSession;
+import io.github.katsuraz.shatsu.search.YoutubeMusicSearch;
+import io.github.katsuraz.shatsu.ui.SearchScreen;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Phase 1 entrypoint. No playback or browser features are initialized yet. */
 public final class ShatsuClient implements ClientModInitializer {
-    public static final String MOD_ID = "shatsu_music";
-    private static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-
-    @Override
-    public void onInitializeClient() {
-        LOGGER.info("Shatsu foundation initialized; music providers are not implemented yet.");
+    public static final String MOD_ID="shatsu_music";
+    private static final Logger LOGGER=LoggerFactory.getLogger(MOD_ID);
+    @Override public void onInitializeClient(){
+        KeyMapping.Category category=KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID,"music"));
+        // Unbound by default: avoids conflicts with modpacks. Assign in Controls.
+        KeyMapping open=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.open",
+            InputConstants.Type.KEYBOARD,-1,category));
+        ProviderSession playback=new ProviderSession();
+        Minecraft mc=Minecraft.getInstance();
+        YoutubeMusicSearch search=new YoutubeMusicSearch(()->new McefTransport(mc::execute));
+        ClientTickEvents.END_CLIENT_TICK.register(game->{
+            while(open.consumeClick()){
+                if(game.gui.screen() instanceof SearchScreen s)s.onClose();
+                else game.gui.setScreen(new SearchScreen(game.gui.screen(),search,playback));
+            }
+        });
+        ClientLifecycleEvents.CLIENT_STOPPING.register(game->{search.close();playback.close();});
+        LOGGER.info("Shatsu native search preview initialized; assign Open Shatsu in Controls. MCEF present: {}",McefTransport.available());
     }
 }

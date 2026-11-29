@@ -1,0 +1,133 @@
+package io.github.katsuraz.shatsu.search;
+
+import com.google.gson.*;
+import io.github.katsuraz.shatsu.browser.BrowserTransport;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.Supplier;
+
+/** Search uses an isolated, short-lived browser; it never navigates the playback browser. */
+public final class YoutubeMusicSearch implements MusicSearch {
+    static final String SCRIPT = """
+        (()=>{
+          if(document.readyState==='loading'||!location.pathname.startsWith('/search'))return null;
+          const rows=[...document.querySelectorAll('ytmusic-responsive-list-item-renderer,ytmusic-two-row-item-renderer,ytmusic-card-shelf-renderer')];
+          const results=[];
+          for(const r of rows.slice(0,100)){
+            const a=r.querySelector('a[href*="watch?v="]');
+            const titleNode=r.querySelector('.title,yt-formatted-string.title,#title');
+            const data=r.data||r.__data?.data||{};
+            const id=data.playlistItemData?.videoId||data.navigationEndpoint?.watchEndpoint?.videoId||
+                (a?new URL(a.href,location.href).searchParams.get('v'):null);
+            const title=(titleNode?.textContent||a?.textContent||'').trim();
+            if(!id||!title||!(/^[A-Za-z0-9_-]{11}$/).test(id))continue;
+            const sub=r.querySelector('.subtitle,.secondary-flex-columns');
+            const flex=r.querySelectorAll('.flex-column');
+            const detail=(sub?.textContent||flex[1]?.textContent||'').trim();
+            const parts=detail.split(/[•·]/).map(s=>s.trim()).filter(Boolean);
+            const time=parts.find(s=>/^\d{1,3}:\d{2}(:\d{2})?$/.test(s));
+            const duration=time?time.split(':').reduce((n,s)=>n*60+Number(s),0)*1000:-1;
+            const artist=parts.find(s=>! /^(song|video|music video|\d{1,3}:\d{2}(:\d{2})?)$/i.test(s))||'';
+            const artwork=r.querySelector('img')?.currentSrc||r.querySelector('img')?.src||'';
+            results.push({id,title,artist,duration,artwork,kind:parts.some(s=>/^video|music video$/i.test(s))?'VIDEO':'TRACK'});
+          }
+          // An empty array is accepted only after a visible explicit empty-results state.
+          const empty=[...document.querySelectorAll('ytmusic-message-renderer')].some(n=>/no results|couldn.t find/i.test(n.textContent||''));
+          return results.length?results:(empty?[]:null);
+        })()
+        """;
+    private final Supplier<BrowserTransport> factory;
+    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
+        Thread t=new Thread(r,"Shatsu catalog search");t.setDaemon(true);return t;
+    });
+    private boolean closed;
+    private CompletableFuture<List<Hit>> active;
+    private BrowserTransport browser;
+    public YoutubeMusicSearch(Supplier<BrowserTransport> factory){this.factory=Objects.requireNonNull(factory);}
+    static String url(String query){
+        String q=Objects.requireNonNull(query).strip();
+        if(q.isEmpty()||q.length()>120)throw new IllegalArgumentException("enter 1–120 characters");
+        return "https://music.youtube.com/search?q="+URLEncoder.encode(q,StandardCharsets.UTF_8);
+    }
+    @Override public synchronized CompletionStage<List<Hit>> search(String query){
+        if(closed||active!=null)return CompletableFuture.failedFuture(new IllegalStateException("search unavailable or already running"));
+        String destination;
+        try{destination=url(query);}catch(RuntimeException e){return CompletableFuture.failedFuture(e);}
+        CompletableFuture<List<Hit>> result=new CompletableFuture<>();
+        active=result;
+        try{worker.execute(()->run(destination,result));}
+        catch(RejectedExecutionException e){active=null;result.completeExceptionally(e);}
+        return result;
+    }
+    private void run(String url,CompletableFuture<List<Hit>> result){
+        BrowserTransport b=null;
+        List<Hit> hits=null;
+        Exception error=null;
+        try{
+            synchronized(this){
+                if(closed)throw new IllegalStateException("closed");
+                b=factory.get();browser=b;
+            }
+            b.open(url).toCompletableFuture().get(25,TimeUnit.SECONDS);
+            long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(15);
+            while(System.nanoTime()<deadline && !result.isCancelled()){
+                JsonElement value=b.evaluate(SCRIPT).toCompletableFuture().get(3,TimeUnit.SECONDS);
+                if(value!=null&&value.isJsonArray()){
+                    hits=parse(value);break;
+                }
+                Thread.sleep(650);
+            }
+            if(hits==null)throw new TimeoutException("search results unavailable; retry");
+        }catch(Exception e){error=e;}
+        finally{
+            synchronized(this){
+                if(browser==b)browser=null;
+                active=null;
+            }
+            if(b!=null)try{b.close();}catch(RuntimeException ignored){}
+        }
+        if(error!=null)result.completeExceptionally(error);else result.complete(hits);
+    }
+    static List<Hit> parse(JsonElement value){
+        Map<String,Hit> hits=new LinkedHashMap<>();
+        for(JsonElement row:value.getAsJsonArray()){
+            if(hits.size()>=50)break;
+            try{
+                JsonObject o=row.getAsJsonObject();
+                String id=o.get("id").getAsString();
+                if(!id.matches("[A-Za-z0-9_-]{11}"))continue;
+                String title=limit(o.get("title").getAsString());
+                if(title.isBlank())continue;
+                String artist=limit(o.get("artist").getAsString());
+                long duration=o.get("duration").getAsLong();
+                if(duration < -1 || duration > 86400000)duration=-1;
+                String art=safeArtwork(o.get("artwork").getAsString());
+                Kind kind="VIDEO".equals(o.get("kind").getAsString())?Kind.VIDEO:Kind.TRACK;
+                hits.putIfAbsent(id,new Hit("youtube_music",id,kind,title,artist,duration,art));
+            }catch(RuntimeException ignored){}
+        }
+        return List.copyOf(hits.values());
+    }
+    private static String limit(String s){
+        s=s.replaceAll("[\\p{Cntrl}]"," ").strip();
+        return s.length()>300?s.substring(0,300):s;
+    }
+    static String safeArtwork(String s){
+        try{
+            URI u=URI.create(s);String host=u.getHost();
+            if("https".equals(u.getScheme()) && u.getUserInfo()==null &&
+               (u.getPort()==-1||u.getPort()==443) && host!=null &&
+               (host.equals("i.ytimg.com")||host.matches("lh[0-9]+\\.googleusercontent\\.com")))return s;
+        }catch(RuntimeException ignored){}
+        return "";
+    }
+    @Override public synchronized void close(){
+        closed=true;
+        if(active!=null)active.cancel(false);
+        worker.shutdownNow();
+        if(browser!=null)browser.close();
+    }
+}

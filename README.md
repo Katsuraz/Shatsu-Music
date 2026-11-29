@@ -2,7 +2,9 @@
 
 An independently developed client-side music and synchronized lyrics mod for Minecraft Fabric, targeting 26.3 and Java 25.
 
-**Status: planning / early development. No working release yet.**
+**Status: experimental native search preview; live playback not yet verified.**
+
+Install matching MCEF Modern and bind Open Shatsu Music in Controls. See [native search design and limitations](docs/NATIVE_SEARCH.md).
 
 ## Goals
 - YouTube Music playback via an embedded browser; verified playback commands and queue.
