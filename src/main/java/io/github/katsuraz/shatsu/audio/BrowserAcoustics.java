@@ -14,7 +14,7 @@ public final class BrowserAcoustics {
             s.release=()=>{
               const r=s.route;s.route=null;if(!r)return;
               try{r.master.gain.value=0;}catch(e){}
-              if(r.owns&&!r.compatible){try{r.el.muted=r.originalMute;}catch(e){}}
+              if(r.owns&&!r.compatible){try{if(Math.abs(r.el.volume-r.nativeVolume)<.00001)r.el.volume=r.userVolume;}catch(e){}}
               for(const n of r.nodes)try{n.disconnect()}catch(e){}
               for(const t of r.stream.getTracks())try{t.stop()}catch(e){}
             };
@@ -23,10 +23,13 @@ public final class BrowserAcoustics {
           }
           const el=document.querySelector('#movie_player video')||document.querySelector('video');
           if(!enabled||!el||el.paused||el.ended||document.querySelector('.ad-showing,.ad-interrupting')){
-            s.release();return enabled?'waiting':'off';
+            s.release();if(el?.paused&&!document.querySelector('.ad-showing,.ad-interrupting'))try{if(navigator.mediaSession)navigator.mediaSession.playbackState=el.ended?'none':'paused';}catch(e){}return enabled?'waiting':'off';
           }
           if(s.route&&(s.route.el!==el||s.route.compatible!==compatible))s.release();
           const now=performance.now();
+          const player=document.querySelector('#movie_player');
+          const trackId=player?.getVideoData?.()?.video_id||new URL(location.href).searchParams.get('v')||'';
+          if(s.route&&s.route.trackId!==trackId)s.release();
           try{
             if(!s.route){
               if(now<s.retry)return 'waiting';
@@ -54,7 +57,7 @@ public final class BrowserAcoustics {
                   }
                   convolver.buffer=impulse;source.connect(filter);filter.connect(convolver);convolver.connect(gain);gain.connect(master);return {filter,gain};
                 });
-                s.route={el,stream,nodes,meter,dryFilter,dry,master,channels,compatible,samples:new Float32Array(meter.fftSize),born:now,lastSignal:0,owns:false,originalMute:el.muted};
+                s.route={el,stream,nodes,meter,dryFilter,dry,master,channels,compatible,trackId,userVolume:el.volume,nativeVolume:el.volume,samples:new Float32Array(meter.fftSize),born:now,lastSignal:0,owns:false};
               }catch(e){for(const n of nodes)try{n.disconnect()}catch(_){}stream.getTracks().forEach(t=>t.stop());throw e;}
               return 'checking';
             }
@@ -67,15 +70,26 @@ public final class BrowserAcoustics {
             if(!r.owns){
               if(!r.lastSignal){if(now-r.born>3500){s.release();s.retry=now+6000;}return 'checking';}
               if(el.muted){s.release();return 'dry';}
-              r.originalMute=el.muted;r.owns=true;if(!compatible)el.muted=true;
-            }else if((compatible?el.muted:!el.muted)||now-r.lastSignal>4500){s.release();s.retry=now+3000;return 'dry';}
+              r.userVolume=el.volume;r.nativeVolume=compatible?r.userVolume:r.userVolume*.06;
+              r.owns=true;if(!compatible)el.volume=r.nativeVolume;
+            }else if(el.muted||now-r.lastSignal>4500||!compatible&&Math.abs(el.volume-r.nativeVolume)>.00001){s.release();s.retry=now+800;return 'dry';}
             const set=(p,v)=>{p.cancelScheduledValues(ctx.currentTime);p.setTargetAtTime(v,ctx.currentTime,.045);};
             const cutoff=hf=>Math.min(ctx.sampleRate*.48,250+19750*Math.pow(Math.max(0,Math.min(1,hf)),2.2));
             const wet=Array.from({length:4},(_,i)=>Math.min(strength>=3?.9:.48,Math.max(0,values[i]*gains[i]*strength)));
             const total=Math.hypot(...wet),cap=compatible?.55:strength>=3?1:.55,scale=total>cap?cap/total:1;
             set(r.dryFilter.frequency,cutoff(1-(1-values[8])*(strength>=3?1:.8)));set(r.dry.gain,compatible?0:values[9]*(1-Math.min(.18,total*.15)));
             for(let i=0;i<4;i++){set(r.channels[i].filter.frequency,cutoff(values[4+i]));set(r.channels[i].gain.gain,wet[i]*scale);}
-            set(r.master.gain,el.volume);
+            // Preserve a genuinely playing, unmuted media element and its OS metadata.
+            // CaptureStream is specified to be independent of element volume.
+            // Native dry bleed is only 6%; compensate the processed dry gain for it.
+            set(r.master.gain,compatible?el.volume:r.userVolume*.94);
+            try{
+              const ms=navigator.mediaSession;
+              if(ms&&trackId&&Number.isFinite(el.duration)&&el.duration>0&&Number.isFinite(el.currentTime)){
+                ms.playbackState=el.paused?'paused':'playing';
+                ms.setPositionState({duration:el.duration,position:Math.min(el.duration,Math.max(0,el.currentTime)),playbackRate:el.playbackRate||1});
+              }
+            }catch(e){}
             return compatible?'compatible':'active';
           }catch(e){s.release();s.retry=now+5000;return 'error';}
         }

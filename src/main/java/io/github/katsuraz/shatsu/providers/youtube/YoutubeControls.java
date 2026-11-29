@@ -47,13 +47,15 @@ final class YoutubeControls {
           return false;
         }
         function getVolume(){
+          const route=window.__shatsuAcousticRoute?.route;
+          if(route?.owns&&!route.compatible&&route.el===media&&!media.muted&&Math.abs(media.volume-route.nativeVolume)<.00001)return Math.round(route.userVolume*100);
           try{
             if(typeof player?.getVolume==='function'){
               const value=player.getVolume();
-              if(Number.isFinite(value))return player.isMuted?.()&&!window.__shatsuAcousticRoute?.route?.owns?0:Math.round(Math.max(0,Math.min(100,value)));
+              if(Number.isFinite(value))return player.isMuted?.()?0:Math.round(Math.max(0,Math.min(100,value)));
             }
           }catch(e){}
-          return media?media.muted&&!window.__shatsuAcousticRoute?.route?.owns?0:Math.round(media.volume*100):-1;
+          return media?media.muted?0:Math.round(media.volume*100):-1;
         }
         function setVolume(value){
           window.__shatsuAcousticRoute?.release?.();

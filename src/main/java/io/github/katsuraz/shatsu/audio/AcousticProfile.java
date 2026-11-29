@@ -9,7 +9,7 @@ public final class AcousticProfile {
     private volatile boolean worldActive,mediaCompatibility;
     public void mediaCompatibility(boolean value){mediaCompatibility=value;}
     public boolean mediaCompatibility(){return mediaCompatibility;}
-    public String routeName(){return mediaCompatibility?"Lyrics-safe":"Full effects";}
+    public String routeName(){return mediaCompatibility?"Reverb only":"Full + media";}
     public void toggleRoute(){mediaCompatibility=!mediaCompatibility;}
     public void worldActive(boolean value){worldActive=value;}
     public boolean worldActive(){return worldActive;}
@@ -41,7 +41,7 @@ public final class AcousticProfile {
     public Environment environment(){return environment;}
     public void environment(Environment value){environment=value==null?Environment.OPEN:value;}
     public String status(){return status;}
-    public void status(String value){status=switch(value){case "active"->physics!=null?"Sound Physics routed":"Estimated acoustics routed";case "compatible"->"Media-safe reverb • native audio preserved";case "checking"->"Checking captured audio";case "dry"->"Dry audio";case "waiting"->"Waiting for audio";case "unsupported"->"Unsupported media • original audio";case "error"->"Effects unavailable • reselect song";default->"Off • original audio";};}
+    public void status(String value){status=switch(value){case "active"->physics!=null?"Sound Physics routed":"Full estimated acoustics routed";case "compatible"->"Media-safe reverb • native audio preserved";case "checking"->"Checking captured audio";case "dry"->"Dry audio";case "waiting"->"Waiting for audio";case "unsupported"->"Unsupported media • original audio";case "error"->"Effects unavailable • reselect song";default->"Off • original audio";};}
     public Mix mix(){
         double strength=switch(preset){case OFF->0;case SUBTLE->.35;case BALANCED->.65;case IMMERSIVE->.85;case CINEMATIC->1;};
         return switch(environment){

@@ -24,7 +24,8 @@ public final class SettingsSelfTest {
             a.physics(v,g);v[0]=9;if(a.physics()==null||a.physics().coefficients()[0]!=.1f)throw new AssertionError("immutable physics");
             a.set(AcousticProfile.Preset.IMMERSIVE);
             if(!io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a).contains("3.2"))throw new AssertionError("immersive strength");
-            a.worldActive(true);if(!io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a).endsWith(",3.2,false);"))throw new AssertionError("full route");a.toggleRoute();if(!io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a).endsWith(",3.2,true);"))throw new AssertionError("lyrics-safe route");
+            a.worldActive(true);if(!io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a).endsWith(",3.2,false);"))throw new AssertionError("full route");
+            String route=io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a);if(route.contains("el.muted=true")||!route.contains("r.userVolume*.06")||!route.contains("ms.setPositionState")||!route.contains("r.el.volume=r.userVolume"))throw new AssertionError("native media preservation contract");a.toggleRoute();if(!io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a).endsWith(",3.2,true);"))throw new AssertionError("lyrics-safe route");
             a.clearPhysics("missing");if(a.physics()!=null)throw new AssertionError("dry fallback");
             System.out.println("Shatsu settings and acoustics self-test passed");
         }finally{Files.deleteIfExists(file);Files.deleteIfExists(dir);}

@@ -784,7 +784,7 @@ public final class SearchScreen extends Screen {
         if(y+55<bottom-9){g.text(font,"Audio route",left+15,y+45,0xffd8c6e9,false);button(g,right-107,y+39,right-17,y+56,acoustics.routeName(),mx,my,true);}
         if(y+70<bottom-9)g.text(font,trim(acoustics.environment().name()+" • "+acoustics.sourceStatus(),right-left-28),left+15,y+59,0xffbca8d2,false);
         if(y+85<bottom-9)g.text(font,trim(acoustics.routeStatus(),right-left-28),left+15,y+73,0xffbca8d2,false);
-        if(y+100<bottom-9)g.text(font,trim(acoustics.mediaCompatibility()?"Reverb only • native audio":"Full filtering • lyrics may be affected",right-left-28),left+15,y+87,0xffbca8d2,false);
+        if(y+100<bottom-9)g.text(font,trim(acoustics.mediaCompatibility()?"Reverb only • native audio":"Full filtering • unmuted media session",right-left-28),left+15,y+87,0xffbca8d2,false);
     }
     private boolean clickAudio(double x,double y){
         if(inside(x,y,right-78,top+31,right-12,top+47)){diagnostics=!diagnostics;return true;}
