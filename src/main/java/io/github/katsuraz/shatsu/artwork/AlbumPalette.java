@@ -6,12 +6,12 @@ import java.awt.Color;
 public record AlbumPalette(int background,int end,int accent) {
     public static AlbumPalette extract(int[] pixels){
         long[] weights=new long[24], reds=new long[24], greens=new long[24], blues=new long[24];
-        long r=0,g=0,b=0,n=0;
+        long r=0,g=0,b=0,n=0;float[] h=new float[3];
         for(int c:pixels){
             if((c>>>24)<180)continue;
             int rr=c>>16&255,gg=c>>8&255,bb=c&255;
             r+=rr;g+=gg;b+=bb;n++;
-            float[] h=Color.RGBtoHSB(rr,gg,bb,null);
+            Color.RGBtoHSB(rr,gg,bb,h);
             if(h[1]<.15f||h[2]<.10f)continue;
             int i=Math.min(23,(int)(h[0]*24)),w=1+Math.round(100*h[1]*h[2]);
             weights[i]+=w;reds[i]+=(long)rr*w;greens[i]+=(long)gg*w;blues[i]+=(long)bb*w;
@@ -34,5 +34,6 @@ public record AlbumPalette(int background,int end,int accent) {
     }
     public static double contrast(int a,int b){double x=luma(a),y=luma(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
     private static double luma(int c){return .2126*linear(c>>16&255)+.7152*linear(c>>8&255)+.0722*linear(c&255);}
-    private static double linear(int n){double x=n/255.;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);}
+    private static final double[] LINEAR=linearTable();private static double[] linearTable(){double[] values=new double[256];for(int i=0;i<256;i++){double x=i/255.;values[i]=x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);}return values;}
+    private static double linear(int n){return LINEAR[n];}
 }

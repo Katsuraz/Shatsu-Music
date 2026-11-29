@@ -45,7 +45,8 @@ public final class SearchScreen extends Screen {
     private boolean cover(GuiGraphicsExtractor g,String url,int x,int y,int size){boolean drawn=artwork.draw(g,url,x,y,size);if(drawn)remember(o->artwork.draw(o,url,x,y,size));return drawn;}
     private boolean coverTransition(GuiGraphicsExtractor g,String url,int x,int y,int size){if(!lyricDisplay.animate()||displayedArt.isBlank())return cover(g,url,x,y,size);if(!previousArt.isBlank()&&artBlend<1){String old=previousArt,newArt=displayedArt;int alpha=(int)(255*artBlend);boolean ok=artwork.draw(g,old,x,y,size);boolean fresh=artwork.draw(g,newArt,x,y,size,ok?alpha:255);if(ok||fresh)remember(o->{artwork.draw(o,old,x,y,size);artwork.draw(o,newArt,x,y,size,alpha);});return ok||fresh;}return cover(g,displayedArt,x,y,size);}
     private Component styled(String s){return MenuTypography.component(s,lyricDisplay.effectiveFont());}
-    private int textWidth(String s){return font.width(styled(s));}
+    private final java.util.LinkedHashMap<String,Integer> widthCache=new java.util.LinkedHashMap<>(128,.75f,true);private int measuredFont=-1;
+    private int textWidth(String s){int current=lyricDisplay.effectiveFont();if(current!=measuredFont){widthCache.clear();measuredFont=current;}Integer cached=widthCache.get(s);if(cached!=null)return cached;int width=font.width(styled(s));if(widthCache.size()>=512)widthCache.remove(widthCache.keySet().iterator().next());widthCache.put(s,width);return width;}
     private void text(GuiGraphicsExtractor g,net.minecraft.client.gui.Font f,String s,int x,int y,int color,boolean shadow){var value=styled(s);var p=lyricDisplay.atmosphere();int actual=lyricDisplay.menuLook().text(lyricDisplay,color);boolean sh=shadow||p.shadow()>0;final int ink=actual;if(p.shadow()>=2){int shade=p.shadow()==2?0x99000000:0x60000000|(accent&0xffffff);g.text(f,value,x-1,y+1,shade,false);g.text(f,value,x+1,y+1,shade,false);}g.text(f,value,x,y,ink,sh);remember(o->o.text(f,value,x,y,ink,sh));}
     private void karaoke(GuiGraphicsExtractor g,net.minecraft.client.gui.Font f,String line,int x,int y,int base,int hi,boolean glow,List<io.github.katsuraz.shatsu.lyrics.LrcLyrics.Line> lines,int index,long position){KaraokeText.draw(g,f,line,x,y,base,hi,glow,lines,index,position);remember(o->KaraokeText.draw(o,f,line,x,y,base,hi,glow,lines,index,position));}
     private void snapshotWidgets(){if(query!=null&&query.visible&&!cleanChrome()){int x=left+16,y=top+37;String s=query.getValue();var c=styled(trim(s.isBlank()?"Search songs or artists…":s,Math.max(8,right-left-108)));remember(o->o.text(font,c,x,y,0xffded3ea,false));}if(playlistName!=null&&playlistName.visible){int x=left+16,y=top+62;String s=playlistName.getValue();var c=styled(trim(s.isBlank()?"New playlist name…":s,Math.max(8,right-left-108)));remember(o->o.text(font,c,x,y,0xffded3ea,false));}}
@@ -325,7 +326,7 @@ public final class SearchScreen extends Screen {
     }
     private void resizeMenu(){clearWidgets();layoutChanged();init();}
     @Override protected void init(){
-        resetTransition();if(artwork==null)artwork=new ArtworkTextures(minecraft);
+        resetTransition();widthCache.clear();trimCache.clear();if(artwork==null)artwork=new ArtworkTextures(minecraft);
         removed=false;if(usable()){discovery.checkAccount();if(refreshAfterBrowser){refreshAfterBrowser=false;refreshAccount();}else discovery.refreshHome();}
         String old=query==null?"":query.getValue();
         int panelWidth=io.github.katsuraz.shatsu.core.PlayerLayout.menuWidth(width,lyricDisplay.atmosphere().menuSize());
@@ -458,12 +459,13 @@ public final class SearchScreen extends Screen {
         button(g,right-27,top+5,right-8,top+24,"×",mx,my,true);}
         String key=switch(page){case 0->browseId.isEmpty()?(query.getValue().isBlank()?"home:"+shelf.name():"search"):"browse:"+browseId;case 3->libraryTools?(statsPage?"stats":"tools"):playlistsTab?"playlist:"+playlistId:favoritesTab?"favorites":"history";case 4->lyricAppearance?"style:"+styleTab:versionPicker?"versions":"lyrics";case 5->diagnostics?"diagnostics":"audio";default->"playing";};
         // Only top-level navigation slides the entire page. Nested content stays in place.
-        if(transition.navigate(page,key,now,lyricDisplay.pageTransitionNanos(),lyricDisplay.animate(),!lastPage.isEmpty()))outgoing=lastPage;
-        int span=Math.max(1,right-left-6);var shift=transition.frame(now,span,lyricDisplay.animate());pageSlide=shift.incoming();
+        boolean capturePages=lyricDisplay.animate()&&!lyricDisplay.extras().budget().reduced();
+        if(transition.navigate(page,key,now,lyricDisplay.pageTransitionNanos(),capturePages,!lastPage.isEmpty()))outgoing=lastPage;
+        int span=Math.max(1,right-left-6);var shift=transition.frame(now,span,capturePages);pageSlide=shift.incoming();
         g.enableScissor(left+3,top+29,right-3,bottom-3);var pagePose=g.pose();
         if(shift.active()){pagePose.pushMatrix();pagePose.translate(shift.outgoing(),0);try{for(var command:outgoing)command.accept(g);}finally{pagePose.popMatrix();}}
         else outgoing=List.of();
-        pagePose.pushMatrix();pagePose.translate(pageSlide,0);capture=new java.util.ArrayList<>(256);mx-=pageSlide;
+        pagePose.pushMatrix();pagePose.translate(pageSlide,0);capture=capturePages?new java.util.ArrayList<>(256):null;mx-=pageSlide;
         try{
         if(audioTab){drawAudio(g,mx,my);super.extractRenderState(g,mx,my,partial);return;}
         if(lyricsTab){drawLyrics(g,mx,my,view);super.extractRenderState(g,mx,my,partial);return;}
@@ -529,7 +531,7 @@ public final class SearchScreen extends Screen {
         }
         if(snap!=null&&snap.track()!=null&&!predicting&&!homeMode())text(g,font,trim(notice,Math.max(12,right-left-32)),left+15,top+69,0xffb7a2d1,false);
         if(!cleanChrome())super.extractRenderState(g,mx,my,partial);
-        }finally{snapshotWidgets();lastPage=List.copyOf(capture);capture=null;pagePose.popMatrix();g.disableScissor();
+        }finally{if(capture!=null){snapshotWidgets();lastPage=List.copyOf(capture);}else lastPage=List.of();capture=null;pagePose.popMatrix();g.disableScissor();
             // Submenu reveal is a light, local tint that fades out; no translated content or input lock.
             float reveal=transition.submenuReveal(now,lyricDisplay.animate());if(reveal>.01f){int start=lyricAppearance?studio().contentTop():top+32;int end=Math.min(bottom-5,start+14);if(end>start)g.fillGradient(left+8,start,right-8,end,((int)(55*reveal)<<24)|(accent&0xffffff),0);}
             if(desktopHome()&&festiveReserve()>0)FestiveArt.strip(g,left+10,right-10,panelBottom-51-festiveReserve(),panelBottom-51,festival(),ls(),atmosphereTime,lyricDisplay.animate());if(dockVisible())drawDock(g,mx+pageSlide,my,view,art);popup(g,mx+pageSlide,my);if(pickerOpen)drawColorPicker(g,mx+pageSlide,my,partial);else if(choiceItem>=0)drawChoice(g,mx+pageSlide,my);else drawTip(g,mx+pageSlide,my,now);}
@@ -971,7 +973,7 @@ public final class SearchScreen extends Screen {
         return true;
     }
     private Component lyricComponent(String value){return MenuTypography.component(value,lyricDisplay.effectiveFont());}
-    private int lyricWidth(String value){return font.width(lyricComponent(value));}
+    private int lyricWidth(String value){return textWidth(value);}
     private String lyricTrim(String value,int width){if(width<=0)return "";if(lyricWidth(value)<=width)return value;int low=0,high=value.codePointCount(0,value.length());while(low<high){int mid=(low+high+1)/2;String out=value.substring(0,value.offsetByCodePoints(0,mid))+"…";if(lyricWidth(out)<=width)low=mid;else high=mid-1;}return low==0?"":value.substring(0,value.offsetByCodePoints(0,low))+"…";}
     private int lyricInk(int index,int alpha){return lyricDisplay.menuLook().lyric(lyricDisplay,index,alpha);}
     private void lyricText(GuiGraphicsExtractor g,String value,int x,int y,int ink,boolean shadow){
@@ -1449,7 +1451,7 @@ public final class SearchScreen extends Screen {
     private String trim(String s,int w){
         if(w<=0)return "";
         String key=lyricDisplay.effectiveFont()+":"+w+"\u0000"+s;String cached=trimCache.get(key);if(cached!=null)return cached;
-        String result=s;if(textWidth(s)>w){int limit=Math.max(0,w-textWidth("…")),end=s.length();while(end>0&&textWidth(s.substring(0,end))>limit)end=s.offsetByCodePoints(end,-1);result=s.substring(0,end)+"…";}
+        String result=s;if(textWidth(s)>w){int limit=Math.max(0,w-textWidth("…")),low=0,high=s.codePointCount(0,s.length());while(low<high){int mid=(low+high+1)/2;if(textWidth(s.substring(0,s.offsetByCodePoints(0,mid)))<=limit)low=mid;else high=mid-1;}result=s.substring(0,s.offsetByCodePoints(0,low))+"…";}
         if(trimCache.size()>=512)trimCache.remove(trimCache.keySet().iterator().next());
         trimCache.put(key,result);return result;
     }

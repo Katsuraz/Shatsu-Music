@@ -94,7 +94,7 @@ public final class Artwork {
     }
     public static int mix(int a,int b,float t){
         t=Math.max(0,Math.min(1,t));int result=0xff000000;
-        for(int shift:new int[]{0,8,16})result|=Math.round(((a>>>shift)&255)*(1-t)+((b>>>shift)&255)*t)<<shift;
+        for(int shift=0;shift<=16;shift+=8)result|=Math.round(((a>>>shift)&255)*(1-t)+((b>>>shift)&255)*t)<<shift;
         return result;
     }
 }

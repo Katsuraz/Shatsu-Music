@@ -88,6 +88,8 @@ public final class LyricsService implements AutoCloseable {
     private void rememberCache(String id,View v){cache.put(id,v);cacheMetadata.put(id,requestedMetadata);cacheExpiry.put(id,v.state()==State.NOT_FOUND?System.nanoTime()+120_000_000_000L:Long.MAX_VALUE);while(cache.size()>64){String key=cache.keySet().iterator().next();cache.remove(key);cacheMetadata.remove(key);cacheExpiry.remove(key);}}
     private void evict(String id){cache.remove(id);cacheMetadata.remove(id);cacheExpiry.remove(id);}
     private volatile View view=new View("",State.IDLE,List.of(),List.of());
+    private Track lastMetadataTrack;private String lastMetadataValue="";
+    private String metadata(Track t){if(t.equals(lastMetadataTrack))return lastMetadataValue;lastMetadataTrack=t;return lastMetadataValue=norm(cleanTitle(t.title()))+"|"+artistKey(t.artist())+"|"+Math.round(t.durationMs()/1000.0);}
     private String requested="",requestedMetadata="";private long generation,retryAt;private int errors;private boolean closed;private Future<?> pending;
     public View view(){return view;}
     public static String key(Track t){return t==null?"":t.providerId()+":"+t.id();}
@@ -96,7 +98,7 @@ public final class LyricsService implements AutoCloseable {
         Track t=s==null?null:s.track();String id=key(t);
         if(id.isEmpty()){if(!requested.isEmpty()){requested="";generation++;if(pending!=null)pending.cancel(true);view=new View("",State.IDLE,List.of(),List.of());}return;}
         if(s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED||t.title().isBlank()||t.artist().isBlank()||t.durationMs()<=0)return;
-        String metadata=norm(cleanTitle(t.title()))+"|"+artistKey(t.artist())+"|"+Math.round(t.durationMs()/1000.0);
+        String metadata=metadata(t);
         if(id.equals(requested)&&metadata.equals(requestedMetadata)){
             if(view.state()==State.NOT_FOUND){if(System.nanoTime()<cacheExpiry.getOrDefault(id,Long.MAX_VALUE))return;evict(id);}else if(view.state()!=State.ERROR||System.nanoTime()<retryAt||errors>=5)return;
         }else{errors=0;if(id.equals(requested))evict(id);}
@@ -153,21 +155,24 @@ public final class LyricsService implements AutoCloseable {
         if(Thread.currentThread().isInterrupted())throw new InterruptedException();
         JsonElement search;
         try{search=request("/api/search?"+query);}catch(Exception e){if(exactMatch!=null)return exactMatch;throw e;}
-        if((search==null||!search.isJsonArray()||search.getAsJsonArray().isEmpty()||java.util.stream.StreamSupport.stream(search.getAsJsonArray().spliterator(),false).noneMatch(e->{try{return match(t,e.getAsJsonObject())!=null;}catch(RuntimeException ex){return false;}}))&&exactMatch==null){
-            search=request("/api/search?q="+enc(title+" "+artist));
-        }
-        if(search==null||!search.isJsonArray())return exactMatch==null?empty(t,State.NOT_FOUND):exactMatch;
-        View best=exactMatch;double distance=exactMatch==null?Double.POSITIVE_INFINITY:Math.abs(exact.getAsJsonObject().get("duration").getAsDouble()*1000-t.durationMs());
+        Candidate best=exactMatch==null?null:new Candidate(exactMatch,Math.abs(exact.getAsJsonObject().get("duration").getAsDouble()*1000-t.durationMs()));
+        best=bestCandidate(t,search,best);
+        if(best==null&&!Thread.currentThread().isInterrupted())best=bestCandidate(t,request("/api/search?q="+enc(title+" "+artist)),null);
+        return best==null?empty(t,State.NOT_FOUND):best.view();
+    }
+    private record Candidate(View view,double distance){}
+    private static Candidate bestCandidate(Track t,JsonElement search,Candidate best){
+        if(search==null||!search.isJsonArray())return best;
         int limit=0;
         for(JsonElement candidate:search.getAsJsonArray()){
-            if(++limit>30)break;
+            if(++limit>30||Thread.currentThread().isInterrupted())break;
             try{
                 JsonObject o=candidate.getAsJsonObject();View result=match(t,o);if(result==null)continue;
                 double delta=Math.abs(o.get("duration").getAsDouble()*1000-t.durationMs());
-                if(best==null||rank(result)>rank(best)||rank(result)==rank(best)&&delta<distance){best=result;distance=delta;}
+                if(best==null||rank(result)>rank(best.view())||rank(result)==rank(best.view())&&delta<best.distance())best=new Candidate(result,delta);
             }catch(RuntimeException ignored){}
         }
-        return best==null?empty(t,State.NOT_FOUND):best;
+        return best;
     }
     private static int rank(View v){return v.state()==State.SYNCED?(LrcLyrics.hasWordSync(v.lines())?3:2):v.state()==State.PLAIN?1:0;}
     private static View match(Track t,JsonObject o){
@@ -187,7 +192,7 @@ public final class LyricsService implements AutoCloseable {
     private static JsonElement request(String path)throws Exception{
         HttpURLConnection connection=(HttpURLConnection)URI.create("https://lrclib.net"+path).toURL().openConnection();
         connection.setInstanceFollowRedirects(false);connection.setConnectTimeout(4000);connection.setReadTimeout(5000);
-        connection.setRequestProperty("User-Agent","ShatsuMusic/0.1.0-alpha.18 (Minecraft lyrics client)");
+        connection.setRequestProperty("User-Agent","ShatsuMusic/0.1.0-beta.1 (Minecraft lyrics client)");
         try{
             int status=connection.getResponseCode();
             if(status==404)return null;
