@@ -116,7 +116,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
         if(closed)return;
         if(awaiting!=null && System.nanoTime()-deadline>=0){LOG.warn("Shatsu command {} not confirmed",awaiting.command().type());awaiting=null;before=null;}
         try{
-            String observation=OBSERVE.replace("let q=null;",io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(acoustics)+" let q=null;").replace("return {queue:q?","return {acousticStatus,queue:q?");
+            String observation=OBSERVE.replace("const p=player,v=media;", "const p=player,v=media;"+io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(acoustics)).replace("return {queue:q?","return {acousticStatus,queue:q?");
             JsonElement value=eval(observation);
             failures=0;
             if(closed)return;

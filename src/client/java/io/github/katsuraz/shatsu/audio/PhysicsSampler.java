@@ -1,0 +1,51 @@
+package io.github.katsuraz.shatsu.audio;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
+import java.lang.reflect.*;
+import java.util.*;
+
+public final class PhysicsSampler {
+    private static final int PROBE=-190276134;
+    private static final ThreadLocal<float[]> OUT=new ThreadLocal<>();
+    private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("Shatsu");
+    private Method evaluator,configGet;
+    private Object enabled;
+    private Method[] gains;
+    private Field gain;
+    private long next;
+    private boolean failed;
+    private String previous="";
+    public static boolean owns(int id){return id==PROBE&&OUT.get()!=null;}
+    public static void capture(float[] values){float[] dest=OUT.get();if(dest!=null&&values.length==10)System.arraycopy(values,0,dest,0,10);}
+    public void update(Minecraft mc,AcousticProfile profile,boolean playing){
+        if(profile.preset()==AcousticProfile.Preset.OFF||!playing||mc.player==null||mc.level==null){profile.clearPhysics("Waiting for playback/world");next=0;return;}
+        if(!PhysicsMixinGate.compatible()){profile.clearPhysics("Requires SPR 1.5.4+26.3 (no old Kangetsu Lyrics)");return;}
+        long now=System.nanoTime();if(failed||now<next)return;
+        next=now+400_000_000L;
+        try{
+            if(evaluator==null){
+                Class<?> type=Class.forName("com.sonicether.soundphysics.SoundPhysics");
+                Method ready=type.getDeclaredMethod("shatsu$probeReady");ready.setAccessible(true);
+                if(!Boolean.TRUE.equals(ready.invoke(null)))throw new IllegalStateException("probe missing");
+                evaluator=type.getDeclaredMethod("evaluateEnvironment",int.class,double.class,double.class,double.class,SoundSource.class,Identifier.class,float.class);
+                evaluator.setAccessible(true);
+                Object config=Class.forName("com.sonicether.soundphysics.SoundPhysicsMod").getField("CONFIG").get(null);
+                enabled=config.getClass().getField("enabled").get(config);configGet=enabled.getClass().getMethod("get");
+                Class<?> params=Class.forName("com.sonicether.soundphysics.config.ReverbParams");
+                gain=params.getField("gain");gains=new Method[4];for(int i=0;i<4;i++)gains[i]=params.getMethod("getReverb"+i);
+            }
+            if(!Boolean.TRUE.equals(configGet.invoke(enabled))){profile.clearPhysics("Sound Physics disabled");return;}
+            var eye=mc.player.getEyePosition();float[] result=new float[10];Arrays.fill(result,Float.NaN);
+            OUT.set(result);
+            try{evaluator.invoke(null,PROBE,eye.x+.12,eye.y,eye.z,SoundSource.MASTER,Identifier.fromNamespaceAndPath("shatsu_music","browser_audio"),1f);}
+            finally{OUT.remove();}
+            for(float f:result)if(!Float.isFinite(f)){profile.clearPhysics("Waiting for Sound Physics");return;}
+            float[] weights=new float[4];for(int i=0;i<4;i++)weights[i]=gain.getFloat(gains[i].invoke(null));
+            profile.physics(result,weights);
+            if(!previous.equals("live")){LOG.info("Shatsu Sound Physics probe live; coefficients captured");previous="live";}
+        }catch(ReflectiveOperationException|RuntimeException|LinkageError e){
+            failed=true;profile.clearPhysics("Sound Physics bridge unavailable");LOG.warn("Shatsu Sound Physics probe unavailable",e);
+        }finally{next=System.nanoTime()+Math.max(400_000_000L,Math.min(2_000_000_000L,(System.nanoTime()-now)*45));}
+    }
+}

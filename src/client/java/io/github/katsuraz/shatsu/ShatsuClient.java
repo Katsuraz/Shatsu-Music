@@ -28,6 +28,7 @@ public final class ShatsuClient implements ClientModInitializer {
         ProviderSession playback=new ProviderSession();
         var lyricDisplay=new io.github.katsuraz.shatsu.lyrics.LyricDisplay();
         var acoustics=new io.github.katsuraz.shatsu.audio.AcousticProfile();
+        var physics=new io.github.katsuraz.shatsu.audio.PhysicsSampler();
         var lyrics=new io.github.katsuraz.shatsu.lyrics.LyricsService();
         var library=new io.github.katsuraz.shatsu.library.MusicLibrary(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/library.json"));
         var protection=new io.github.katsuraz.shatsu.browser.AdProtection();
@@ -50,6 +51,7 @@ public final class ShatsuClient implements ClientModInitializer {
                 var env=game.player.isUnderWater()?io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.UNDERWATER:game.level.canSeeSky(game.player.blockPosition().above())?io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN:io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.SHELTERED;
                 acoustics.environment(env);
             }else acoustics.environment(io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN);
+            physics.update(game,acoustics,snapshot!=null&&snapshot.status()==io.github.katsuraz.shatsu.core.PlaybackModel.Status.PLAYING);
             settings.observe(new io.github.katsuraz.shatsu.settings.SettingsStore.Settings(1,lyricDisplay.preferences(),protection.view().enabled(),discovery.online(),acoustics.preset()));
             while(open.consumeClick()){
                 if(game.gui.screen() instanceof SearchScreen s)s.onClose();

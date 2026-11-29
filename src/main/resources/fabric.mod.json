@@ -21,6 +21,13 @@
     "fabric-api": "*"
   },
   "suggests": {
-    "mcef-modern": "*"
-  }
+    "mcef-modern": "*",
+    "sound_physics_remastered": "1.5.4+26.3"
+  },
+  "mixins": [
+    {
+      "config": "shatsu_music.physics.mixins.json",
+      "environment": "client"
+    }
+  ]
 }

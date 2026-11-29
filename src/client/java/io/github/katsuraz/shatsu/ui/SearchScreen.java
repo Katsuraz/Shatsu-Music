@@ -519,16 +519,16 @@ public final class SearchScreen extends Screen {
     }
     private void drawAudio(GuiGraphicsExtractor g,int mx,int my){
         g.text(font,"IMMERSIVE AUDIO",left+14,top+36,0xffefe0ff,true);
-        g.text(font,"Experimental browser acoustics",left+14,top+50,0xffbda7d4,false);
+        g.text(font,"Sound Physics Remastered bridge",left+14,top+50,0xffbda7d4,false);
         int y=top+68;
         panel(g,left+12,y,right-12,y+36,0xff4e3d63,0xff271d38);
         g.text(font,"Preset",left+19,y+5,0xffeee4ff,true);
         g.text(font,trim(acoustics.status(),Math.max(8,right-left-130)),left+19,y+19,0xffc1addb,false);
         button(g,right-100,y+6,right-17,y+29,acoustics.preset().name(),mx,my,true);
         if(y+55<bottom-9)g.text(font,"Environment: "+acoustics.environment().name(),left+15,y+45,0xffd8c6e9,false);
-        if(y+70<bottom-9)g.text(font,trim("Automatic low-pass and reverb",right-left-28),left+15,y+59,0xffbca8d2,false);
-        if(y+85<bottom-9)g.text(font,trim("Not direct Sound Physics integration",right-left-28),left+15,y+73,0xffbca8d2,false);
-        if(y+100<bottom-9)g.text(font,trim("If audio fails: OFF, then reselect song",right-left-28),left+15,y+87,0xffbca8d2,false);
+        if(y+70<bottom-9)g.text(font,trim(acoustics.physicsStatus(),right-left-28),left+15,y+59,0xffbca8d2,false);
+        if(y+85<bottom-9)g.text(font,trim("Four-band environmental reverb",right-left-28),left+15,y+73,0xffbca8d2,false);
+        if(y+100<bottom-9)g.text(font,trim("Requires Fabric SPR 1.5.4+26.3",right-left-28),left+15,y+87,0xffbca8d2,false);
     }
     private boolean clickAudio(double x,double y){
         if(inside(x,y,right-100,top+74,right-17,top+97))acoustics.cycle();

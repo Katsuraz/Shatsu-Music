@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "io.github.katsuraz.shatsu.audio",
+  "plugin": "io.github.katsuraz.shatsu.audio.PhysicsMixinGate",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "PhysicsCapture"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -4,6 +4,19 @@ public final class AcousticProfile {
     public enum Preset { OFF, SUBTLE, BALANCED, IMMERSIVE, CINEMATIC }
     public enum Environment { OPEN, SHELTERED, UNDERWATER }
     public record Mix(double cutoff,double wet){}
+    public record Physics(float[] coefficients,float[] gains){public Physics{coefficients=coefficients.clone();gains=gains.clone();}public float[] coefficients(){return coefficients.clone();}public float[] gains(){return gains.clone();}}
+    private volatile Physics physics;
+    private volatile String physicsStatus="Waiting for Sound Physics";
+    public Physics physics(){return physics;}
+    public String physicsStatus(){return physicsStatus;}
+    public void clearPhysics(String reason){physics=null;physicsStatus=reason;}
+    public void physics(float[] values,float[] gains){
+        if(values.length!=10||gains.length!=4){clearPhysics("Invalid probe");return;}
+        float[] a=values.clone(),b=gains.clone();
+        for(int i=0;i<a.length;i++){if(!Float.isFinite(a[i])){clearPhysics("Invalid probe");return;}a[i]=Math.max(0,Math.min(1,a[i]));}
+        for(int i=0;i<b.length;i++){if(!Float.isFinite(b[i])){clearPhysics("Invalid reverb");return;}b[i]=Math.max(0,Math.min(1,b[i]));}
+        physics=new Physics(a,b);physicsStatus="Sound Physics live";
+    }
     private volatile Preset preset=Preset.OFF;
     private volatile Environment environment=Environment.OPEN;
     private volatile String status="Off • original audio";
@@ -13,7 +26,7 @@ public final class AcousticProfile {
     public Environment environment(){return environment;}
     public void environment(Environment value){environment=value==null?Environment.OPEN:value;}
     public String status(){return status;}
-    public void status(String value){status=switch(value){case "active"->"Effects active";case "dry"->"Dry audio";case "waiting"->"Waiting for audio";case "unsupported"->"Unsupported media • original audio";case "error"->"Effects unavailable • reselect song";default->"Off • original audio";};}
+    public void status(String value){status=switch(value){case "active"->"Sound Physics routed";case "checking"->"Checking captured audio";case "dry"->"Dry audio";case "waiting"->"Waiting for audio";case "unsupported"->"Unsupported media • original audio";case "error"->"Effects unavailable • reselect song";default->"Off • original audio";};}
     public Mix mix(){
         double strength=switch(preset){case OFF->0;case SUBTLE->.35;case BALANCED->.65;case IMMERSIVE->.85;case CINEMATIC->1;};
         return switch(environment){

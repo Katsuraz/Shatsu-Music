@@ -44,12 +44,13 @@ final class YoutubeControls {
           try{
             if(typeof player?.getVolume==='function'){
               const value=player.getVolume();
-              if(Number.isFinite(value))return player.isMuted?.()?0:Math.round(Math.max(0,Math.min(100,value)));
+              if(Number.isFinite(value))return player.isMuted?.()&&!window.__shatsuAcousticRoute?.route?.owns?0:Math.round(Math.max(0,Math.min(100,value)));
             }
           }catch(e){}
-          return media?media.muted?0:Math.round(media.volume*100):-1;
+          return media?media.muted&&!window.__shatsuAcousticRoute?.route?.owns?0:Math.round(media.volume*100):-1;
         }
         function setVolume(value){
+          window.__shatsuAcousticRoute?.release?.();
           value=Math.max(0,Math.min(100,value));
           if(typeof player?.setVolume==='function'&&typeof player?.getVolume==='function'){
             player.setVolume(value);

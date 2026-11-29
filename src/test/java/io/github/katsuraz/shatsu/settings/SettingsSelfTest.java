@@ -19,6 +19,11 @@ public final class SettingsSelfTest {
             if(a.mix().wet()<=0||a.mix().cutoff()>=20000)throw new AssertionError("sheltered");
             a.environment(AcousticProfile.Environment.UNDERWATER);if(a.mix().cutoff()>=7000)throw new AssertionError("water");
             a.set(AcousticProfile.Preset.OFF);if(a.mix().wet()!=0||a.mix().cutoff()!=20000)throw new AssertionError("off");
+            float[] v={.1f,.2f,.3f,.4f,1,1,1,1,.7f,1},g={.2f,.3f,.4f,.5f};
+            a.physics(v,g);v[0]=9;if(a.physics()==null||a.physics().coefficients()[0]!=.1f)throw new AssertionError("immutable physics");
+            a.set(AcousticProfile.Preset.IMMERSIVE);
+            if(!io.github.katsuraz.shatsu.audio.BrowserAcoustics.apply(a).contains("3.2"))throw new AssertionError("immersive strength");
+            a.clearPhysics("missing");if(a.physics()!=null)throw new AssertionError("dry fallback");
             System.out.println("Shatsu settings and acoustics self-test passed");
         }finally{Files.deleteIfExists(file);Files.deleteIfExists(dir);}
     }
