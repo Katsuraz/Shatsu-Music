@@ -24,7 +24,7 @@ public final class PlaylistSequenceSelfTest {
         if(!q.enqueue(c,true)||!q.view().order().equals(List.of(a,c,b))||selected.size()!=before)throw new AssertionError("adopt and play next");
         if(!q.enqueue(d,false)||q.enqueue(c,false)||!q.move(3,1)||!q.view().order().equals(List.of(a,d,c,b)))throw new AssertionError("append and drag");
         if(q.remove(0)||!q.remove(2)||!q.view().order().equals(List.of(a,d,b)))throw new AssertionError("remove");
-        q.cancel();
+        q.cancel();q.cycleRepeat();if(q.view().repeat()!=PlaylistSequence.Repeat.ONE)throw new AssertionError("repeat one state");q.start("One",List.of(a,b),0);snapshot.set(s(8,1,a,Status.PLAYING,9500));q.tick();snapshot.set(s(8,2,a,Status.ENDED,10000));q.tick();if(!selected.getLast().equals(a))throw new AssertionError("repeat one automatic");q.cancel();q.cycleRepeat();if(q.view().repeat()!=PlaylistSequence.Repeat.OFF)throw new AssertionError("repeat off");q.toggleShuffle();q.start("Shuffle",List.of(a,b,c,d),2);if(!q.view().order().getFirst().equals(c)||q.view().order().size()!=4||q.view().index()!=0)throw new AssertionError("shuffle selected first");q.cancel();
         var timer=new SleepTimer(clock::get);timer.cycle();if(!timer.label().equals("Sleep 15:00"))throw new AssertionError("timer");
         clock.addAndGet(60_000_000_000L);if(!timer.label().equals("Sleep 14:00"))throw new AssertionError("countdown");
         System.out.println("Shatsu playlist sequence and queue self-test passed");

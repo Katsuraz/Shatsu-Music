@@ -48,7 +48,7 @@ public final class PlaylistSequence {
     public void start(String name,List<Track> tracks,int first){
         if(first<0||first>=tracks.size()||tracks.size()>200||tracks.stream().anyMatch(t->!valid(t))||tracks.stream().map(Track::id).distinct().count()!=tracks.size())return;
         cancel();this.name=name;original=List.copyOf(tracks);order=original;index=first;active=true;
-        if(shuffle)reorder();open(index);
+        if(shuffle){var shuffled=new ArrayList<>(original);Track chosen=shuffled.remove(first);Collections.shuffle(shuffled,random);shuffled.addFirst(chosen);order=List.copyOf(shuffled);index=0;}open(index);
     }
     private void reorder(){
         if(!active||index<0)return;

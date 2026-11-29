@@ -21,10 +21,11 @@ public final class TrackNavigation {
         if(seq.view().active())return (next?seq.canNext():seq.canPrevious())||!next&&restartable(s);
         return s!=null&&(neighbor(s,next)!=null||s.capabilities().contains(next?Capability.NEXT:Capability.PREVIOUS)||!next&&restartable(s));
     }
-    private static boolean restartable(Snapshot s){return s!=null&&s.track()!=null&&s.positionMs()>=4000&&s.capabilities().contains(Capability.SEEK);}
+    private static boolean restartable(Snapshot s){return s!=null&&s.track()!=null&&s.positionMs()>=3000&&s.capabilities().contains(Capability.SEEK);}
     public static boolean move(ProviderSession session,PlaylistSequence seq,boolean next){
         if(!available(session,seq,next))return false;
         var s=session.view().snapshot();
+        if(!next&&restartable(s))return session.command(Command.seek(0)).isPresent();
         if(seq.view().active()){
             if(next?seq.next():seq.previous())return true;
             return !next&&restartable(s)&&session.command(Command.seek(0)).isPresent();

@@ -12,6 +12,9 @@ public final class PlayerLayout {
         int cx=(left+right)/2,half=Math.min(74,Math.max(24,(right-left-28)/3)),primary=Math.min(29,Math.max(13,half/2-3));
         return new Controls(new Rect(cx-half,y,cx-primary-4,y+21),new Rect(cx-primary,y,cx+primary,y+21),new Rect(cx+primary+4,y,cx+half,y+21),new Rect(left+12,y,cx-half-5,y+21),new Rect(cx+half+5,y,right-12,y+21));
     }
+    public static Controls transport(int cx,int y){return new Controls(new Rect(cx-42,y+3,cx-18,y+27),new Rect(cx-15,y,cx+15,y+30),new Rect(cx+18,y+3,cx+42,y+27),new Rect(cx-71,y+3,cx-47,y+27),new Rect(cx+47,y+3,cx+71,y+27));}
+    public record Dock(Rect title,Controls controls,Rect seek,Rect queue,Rect lyrics,Rect volume){}
+    public static Dock dock(int l,int r,int y){int cx=(l+r)/2,half=Math.min(130,Math.max(45,(r-l)/2-152));return new Dock(new Rect(l+12,y+4,cx-76,y+36),transport(cx,y+1),new Rect(cx-half,y+35,cx+half,y+39),new Rect(r-112,y+5,r-63,y+23),new Rect(r-59,y+5,r-10,y+23),new Rect(r-83,y+33,r-18,y+37));}
     public static boolean secondaryDock(int panelHeight,boolean secondary){return secondary&&panelHeight>=242;}
     public static int bodyBottom(int panelBottom,int top,boolean secondary){return panelBottom-(secondaryDock(panelBottom-top,secondary)?46:0);}
     public static int dockTop(int panelBottom){return panelBottom-46;}
