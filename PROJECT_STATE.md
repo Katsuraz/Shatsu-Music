@@ -296,3 +296,5 @@ Independent implementation; no copied ARR code or third-party binaries in Git. M
 
 ## Fabric 26.2 backport — beta.1.2
 - Separate fabric-26.2 branch from passing main 1629cca. Target 26.2, Fabric API 0.155.2+26.2, Java 25. Restore GLFW key and mouse input, use Blaze3D texture filter package, remove SDL-only text-input manager path. CI branch and artifact names isolated. MCEF Modern 0.3.3+mc26.2.jcef146.0.10 available. Native Sound Physics capture remains version-gated off for 26.2 until its injection signatures are verified; existing non-native acoustic fallback retained. Compile and runtime compatibility pending.
+
+- Fabric 26.2 Beta.1.3: backported the passing 26.3 main-menu virtual viewport, scaled drawing and inverse input transforms, menu-size presets, and standard Minecraft UI button click sound. Preserved GLFW button handling (left 0, right 1), existing browser adaptation, dependency versions and gated acoustic fallback. Ported viewport self-tests; CI and runtime verification pending. Auxiliary screens remain at native scale, as on main.
