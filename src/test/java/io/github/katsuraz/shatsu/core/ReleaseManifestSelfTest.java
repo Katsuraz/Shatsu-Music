@@ -32,6 +32,7 @@ public final class ReleaseManifestSelfTest {
                 if(!stats.ready()||stats.view().localResume()==null||stats.view().resume()==null||stats.recentDays(7)!=2000)throw new AssertionError("Separate resume persistence");
                 stats.observe(snap(3,1,local,60000,PlaybackModel.Status.ENDED),6_000_000_000L);
                 if(stats.view().localResume()!=null||stats.view().resume()==null)throw new AssertionError("Clear only completed local resume");
+                if(!stats.resetTotals()||stats.view().playedMillis()!=0||stats.view().plays()!=0||!stats.view().days().isEmpty()||stats.view().resume()==null)throw new AssertionError("Reset retains resume");
             }
         }finally{java.nio.file.Files.deleteIfExists(file);java.nio.file.Files.deleteIfExists(dir);}
     }
