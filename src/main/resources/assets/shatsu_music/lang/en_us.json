@@ -8,5 +8,10 @@
   "key.shatsu_music.shuffle": "Shatsu Toggle Shuffle",
   "key.shatsu_music.repeat": "Shatsu Cycle Repeat",
   "key.shatsu_music.autoplay": "Shatsu Toggle Autoplay",
-  "key.shatsu_music.lyrics_box": "Shatsu Toggle Lyrics HUD"
+  "key.shatsu_music.lyrics_box": "Shatsu Toggle Lyrics HUD",
+  "key.shatsu_music.volume_up": "Shatsu Volume +5%",
+  "key.shatsu_music.volume_down": "Shatsu Volume -5%",
+  "key.shatsu_music.seek_forward": "Shatsu Seek Forward 10s",
+  "key.shatsu_music.seek_back": "Shatsu Seek Back 10s",
+  "key.shatsu_music.mini_layout": "Shatsu Cycle Mini Player Layout"
 }
