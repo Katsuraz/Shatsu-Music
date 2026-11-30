@@ -295,22 +295,17 @@ jobs:
           base = 'https://minecraft.curseforge.com'
           header = 'X-Api-Token: ' + token
           def request(args):
-              p = subprocess.run(['curl', '--silent', '--show-error', '--fail', '--connect-timeout', '15', '--max-time', '180', '-H', header, *args], capture_output=True, text=True)
+              p = subprocess.run(['curl', '--silent', '--show-error', '--fail-with-body', '--connect-timeout', '15', '--max-time', '180', '-H', header, *args], capture_output=True, text=True)
               if p.returncode:
-                  raise SystemExit('CurseForge request failed (curl exit ' + str(p.returncode) + '); check token, project ID, and API status before retrying.')
+                  detail=(p.stdout+' '+p.stderr).replace(token,'[REDACTED]')[:1600]
+                  raise SystemExit('CurseForge request failed (curl exit '+str(p.returncode)+'): '+detail)
               return json.loads(p.stdout)
-          versions = request([base + '/api/game/versions'])
-          ids = []
-          for name in (os.environ['TARGET'], 'Fabric'):
-              found = {v['id'] for v in versions if v.get('name') == name}
-              assert len(found) == 1, 'Cannot uniquely resolve CurseForge game version: ' + name
-              ids.extend(found)
-          for name in ('Client', 'Java 25'):
-              found = {v['id'] for v in versions if v.get('name') == name}
-              if len(found) == 1:
-                  ids.extend(found)
+          # Current CurseForge upload API supports exact version names directly.
+          # This avoids ambiguous or stale numeric IDs from the legacy version list.
+          names = [os.environ['TARGET'], 'Fabric', 'Client', 'Java 25']
+          print('Submitting exact game version names:', names)
           version = os.environ['VERSION']
-          meta = dict(changelog=os.environ['CHANGELOG'], changelogType='markdown', displayName='Shatsu ' + version.split('+')[0] + ' | Fabric ' + os.environ['TARGET'], gameVersions=ids, releaseType='beta' if 'beta' in version else 'alpha' if 'alpha' in version else 'release', isMarkedForManualRelease=os.environ['PUBLISH'].lower() != 'true', relations={'projects': [{'slug':'fabric-api','type':'requiredDependency'},{'slug':'sound-physics-remastered','type':'optionalDependency'}]})
+          meta = dict(changelog=os.environ['CHANGELOG'], changelogType='markdown', displayName='Shatsu ' + version.split('+')[0] + ' | Fabric ' + os.environ['TARGET'], gameVersionNames=names, releaseType='beta' if 'beta' in version else 'alpha' if 'alpha' in version else 'release', isMarkedForManualRelease=os.environ['PUBLISH'].lower() != 'true', relations={'projects': [{'slug':'fabric-api','type':'requiredDependency'},{'slug':'sound-physics-remastered','type':'optionalDependency'}]})
           result = request(['--form-string', 'metadata=' + json.dumps(meta), '-F', 'file=@' + str(jars[0]), base + '/api/projects/' + project + '/upload-file'])
           file_id = result.get('id')
           assert isinstance(file_id, int) and file_id > 0, 'Upload response did not confirm file ID'

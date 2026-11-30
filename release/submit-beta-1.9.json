@@ -6,5 +6,10 @@
   "publish_on_approval": false,
   "prepared_artifact": 15425243819,
   "prepared_run": 46519693511,
-  "sha256": "28c089f92dc33758dd38fef665dea527c4b6d91319a68d8d024a542c5bf1a8ed"
+  "sha256": "28c089f92dc33758dd38fef665dea527c4b6d91319a68d8d024a542c5bf1a8ed",
+  "attempt": 2,
+  "previous_run": 46520986474,
+  "retry_reason": "Previous run failed before POST; use documented gameVersionNames metadata and exact prepared artifact",
+  "final_artifact": 15427751200,
+  "final_sha256": "f8bd5ed067ec91e327b7bf3aeda526057104845838423a1d1ec65cc301053104"
 }
