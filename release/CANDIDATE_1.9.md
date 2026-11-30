@@ -1,6 +1,6 @@
 # Release candidate gate — 0.1.0-beta.1.9
 
-Status: feature freeze; public beta candidate, not published.
+Status: submitted to CurseForge, moderation and manual release pending.
 
 - Minecraft Fabric 26.3 / Java 25.
 - Runtime code commit: 869239bd52801dbae95a76e168a3603f872a0319
@@ -28,3 +28,7 @@ Release audit 2026-12-01: downloaded actual runtime JAR from artifact 1542234496
 ## Prepared package
 
 Release workflow 46519693511 completed successfully: candidate assembly passed, build and submit skipped, artifact 15425243819 (curseforge-release). User requested cumulative Beta 1.3–1.9 public changelog, compiled from actual PROJECT_STATE.md including intermediate builds and final behavior. Existing tested runtime preserved; no public file uploaded. Credentials user-confirmed configured. Redistribution review gate remains incomplete; do not mark reviewed falsely.
+
+## CurseForge submission confirmed
+
+2026-12-01: CurseForge upload confirmed by GitHub Actions run 46521258537, job 142210331477, returned file ID 9939005. Exact verified final JAR from artifact 15427751200 retained, cumulative Beta 1.3–1.9 changelog, version 0.1.0-beta.1.9, gameVersionNames 26.3/Fabric/Client/Java 25, held for manual release after moderation. File URL https://www.curseforge.com/minecraft/mc-mods/shatsu/files/9939005 (may not be publicly accessible pending approval). No update feed publication, merge or backport. Do not submit again.
