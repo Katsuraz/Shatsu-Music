@@ -24,6 +24,7 @@ public final class BrowserWindow extends Screen {
     private long lastProbe,attempt;private boolean probing;
     private Object browser,cef;
     private boolean closed,down,focus,failed,opening;
+    private final java.util.Map<Integer,KeyEvent> pressedKeys=new java.util.LinkedHashMap<>();private MouseButtonEvent pressedMouse;
     private int left,top,right,bottom,pxW,pxH;
     private io.github.katsuraz.shatsu.core.MenuViewport viewport=io.github.katsuraz.shatsu.core.MenuViewport.fit(640,360);
     private MouseButtonEvent logical(MouseButtonEvent e){return new MouseButtonEvent(viewport.logical(e.x()),viewport.logical(e.y()),e.buttonInfo());}
@@ -91,6 +92,7 @@ public final class BrowserWindow extends Screen {
     }
     /** SDL text input is separate from Chromium focus in Minecraft 26.3. */
     private void pageFocus(boolean enabled){
+        if(!enabled){for(var e:pressedKeys.values())if(!editKey(e,false))send(up,e);pressedKeys.clear();if(pressedMouse!=null)send(release,pressedMouse);pressedMouse=null;down=false;}
         focus=enabled&&browser!=null;
         try{
             if(textManager==null&&focus){
@@ -151,16 +153,16 @@ public final class BrowserWindow extends Screen {
             if(e.x()>=left+38&&e.x()<left+66){MenuChrome.click(minecraft);nav("goForward");return true;}
             if(e.x()>=left+70&&e.x()<left+112){MenuChrome.click(minecraft);if(failed){failed=false;status="Retrying browser…";init();}else nav("reload");return true;}
         }
-        if(in(e.x(),e.y())&&browser!=null){pageFocus(true);down=true;lastMouseX=lastMouseY=-1;mouseAt(e.x(),e.y());send(click,translated(e),doubled);return true;}
+        if(in(e.x(),e.y())&&browser!=null){pageFocus(true);down=true;lastMouseX=lastMouseY=-1;mouseAt(e.x(),e.y());pressedMouse=translated(e);send(click,pressedMouse,doubled);return true;}
         pageFocus(false);return false;
     }
-    @Override public boolean mouseReleased(MouseButtonEvent e){e=logical(e);if(down){down=false;send(release,translated(e));return true;}return false;}
+    @Override public boolean mouseReleased(MouseButtonEvent e){e=logical(e);if(down){down=false;pressedMouse=null;send(release,translated(e));return true;}return false;}
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){e=logical(e);if(down){mouseAt(e.x(),e.y());return true;}return false;}
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){x=viewport.logical(x);y=viewport.logical(y);if(in(x,y)){send(wheel,x(x),y(y),vertical);return true;}return false;}
     /** Chromium raw editing keys avoid relying on a character event for deletion. */
     private boolean editKey(KeyEvent e,boolean pressed){int scan=e.key();if(scan!=42&&scan!=76||cef==null)return false;try{var dev=call(cef,"getDevToolsClient");if(dev==null)return false;String name=scan==42?"Backspace":"Delete";int code=scan==42?8:46;int mods=(e.hasShiftDown()?8:0)|(e.hasControlDown()?2:0);var json=new com.google.gson.JsonObject();json.addProperty("type",pressed?"rawKeyDown":"keyUp");json.addProperty("key",name);json.addProperty("code",name);json.addProperty("windowsVirtualKeyCode",code);json.addProperty("modifiers",mods);Object result=call(dev,"executeDevToolsMethod","Input.dispatchKeyEvent",json.toString());if(result instanceof java.util.concurrent.CompletionStage<?> stage)stage.exceptionally(err->{LOG.debug("Browser edit key unavailable",err);return null;});return true;}catch(Exception|LinkageError ex){return false;}}
-    @Override public boolean keyPressed(KeyEvent e){if(e.isEscape()){onClose();return true;}if(focus){if(!keySeen){keySeen=true;LOG.info("Shatsu browser received keyboard event");}if(!editKey(e,true))send(key,e);return true;}return super.keyPressed(e);}
-    @Override public boolean keyReleased(KeyEvent e){if(focus){if(!editKey(e,false))send(up,e);return true;}return super.keyReleased(e);}
+    @Override public boolean keyPressed(KeyEvent e){if(e.isEscape()){onClose();return true;}if(focus){if(!keySeen){keySeen=true;LOG.info("Shatsu browser received keyboard event");}pressedKeys.put(e.key(),e);if(!editKey(e,true))send(key,e);return true;}return super.keyPressed(e);}
+    @Override public boolean keyReleased(KeyEvent e){if(focus){if(pressedKeys.remove(e.key())!=null&&!editKey(e,false))send(up,e);return true;}return super.keyReleased(e);}
     @Override public boolean charTyped(CharacterEvent e){if(focus){if(!charSeen){charSeen=true;LOG.info("Shatsu browser received text-input event");}send(typed,e);return true;}return super.charTyped(e);}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void onClose(){minecraft.gui.setScreen(parent);}
