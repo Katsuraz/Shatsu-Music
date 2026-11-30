@@ -22,7 +22,7 @@ final class HudCover implements AutoCloseable {
     int accent(){return textures.accent(url);}
     void draw(GuiGraphicsExtractor g,Track track,int x,int y,int size,boolean animate,int background){
         prepare(track);boolean ready=textures.draw(g,url,x,y,size);
-        if(!ready){g.fill(x,y,x+size,y+size,0xff30283d);g.text(mc.font,"♪",x+size/2-3,y+size/2-4,0xffede5f6,true);loaded=false;return;}
+        if(!ready){g.fill(x,y,x+size,y+size,0xff30283d);int mid=x+size/2,cy=y+size/2;g.fill(mid-3,cy-2,mid-1,cy+3,0xffede5f6);g.fill(mid,cy-4,mid+2,cy+3,0xffede5f6);g.fill(mid+3,cy,mid+5,cy+3,0xffede5f6);loaded=false;return;}
         long now=System.nanoTime();if(!loaded){loaded=true;readyAt=now;}
         int alpha=animate?(int)(170*Math.max(0,1-(now-readyAt)/220_000_000.0)):0;
         if(alpha>0)g.fill(x,y,x+size,y+size,(alpha<<24)|(background&0xffffff));

@@ -8,15 +8,15 @@ public final class PlayerExtras {
     public void placeMini(double x,double y,int sw,int sh,int w,int h){miniX=Math.max(0,Math.min(1000,(int)Math.round((x-4)*1000/Math.max(1,sw-w-8))));miniY=Math.max(0,Math.min(1000,(int)Math.round((y-4)*1000/Math.max(1,sh-h-8))));}
     public int miniX(int sw,int w){return 4+Math.round(Math.max(0,sw-w-8)*miniX/1000f);}public int miniY(int sh,int h){return 4+Math.round(Math.max(0,sh-h-8)*miniY/1000f);}
     public Preferences preferences(){return new Preferences(songToast,pauseOnLeave,smartShuffle,artworkStyle,autoQuality,miniX,miniY,blurredArtwork,visualizer,reactiveAccents);}
-    public void restore(Preferences p){if(p==null)return;songToast=p.songToast();pauseOnLeave=p.pauseOnLeave();smartShuffle=p.smartShuffle();artworkStyle=Math.max(0,Math.min(3,p.artworkStyle()));autoQuality=p.autoQuality();blurredArtwork=p.blurredArtwork();reactiveAccents=p.reactiveAccents();visualizer=p.visualizer()==null?0:Math.max(0,Math.min(3,p.visualizer()));miniX=p.miniX()==null?-1:Math.max(-1,Math.min(1000,p.miniX()));miniY=p.miniY()==null?-1:Math.max(-1,Math.min(1000,p.miniY()));}
+    public void restore(Preferences p){if(p==null)return;songToast=p.songToast();pauseOnLeave=p.pauseOnLeave();smartShuffle=p.smartShuffle();artworkStyle=Math.max(0,Math.min(3,p.artworkStyle()));autoQuality=p.autoQuality();blurredArtwork=p.blurredArtwork();reactiveAccents=p.reactiveAccents();visualizer=p.visualizer()==null?0:Math.max(0,Math.min(4,p.visualizer()));miniX=p.miniX()==null?-1:Math.max(-1,Math.min(1000,p.miniX()));miniY=p.miniY()==null?-1:Math.max(-1,Math.min(1000,p.miniY()));}
     public boolean songToast(){return songToast;}public void toggleToast(){songToast=!songToast;}
     public boolean pauseOnLeave(){return pauseOnLeave;}public void togglePause(){pauseOnLeave=!pauseOnLeave;}
     public boolean smartShuffle(){return smartShuffle;}public void toggleShuffle(){smartShuffle=!smartShuffle;}
     public boolean autoQuality(){return autoQuality;}public void toggleAutoQuality(){autoQuality=!autoQuality;}
-    public static final String[] VISUALIZERS={"Spectrum","Dots","Mirrored","Off"};
+    public static final String[] VISUALIZERS={"Spectrum","Dots","Mirrored","Off","Circular"};
     public boolean reactiveAccents(){return reactiveAccents;}public void toggleReactive(){reactiveAccents=!reactiveAccents;}
     public boolean blurredArtwork(){return blurredArtwork;}public void toggleBlur(){blurredArtwork=!blurredArtwork;}
-    public int visualizer(){return visualizer;}public void visualizer(int n){visualizer=Math.max(0,Math.min(3,n));}
+    public int visualizer(){return visualizer;}public void visualizer(int n){visualizer=Math.max(0,Math.min(4,n));}
     public static final String[] ART={"Artwork","Vinyl","CD","Floating"};
     public int artworkStyle(){return artworkStyle;}public void artworkStyle(int n){artworkStyle=Math.max(0,Math.min(3,n));}
 }

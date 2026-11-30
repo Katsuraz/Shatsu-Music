@@ -10,6 +10,8 @@ public final class VisualMotion {
         level=MenuMotion.approach(level,target,dt,target>level?18:7,true);
         return level;
     }
+    public static double ease(double t){t=Double.isFinite(t)?Math.max(0,Math.min(1,t)):0;return t*t*(3-2*t);}
+    public static double discAngle(double angle,double dt,boolean playing,boolean animate){if(!Double.isFinite(angle))angle=0;if(!animate||!playing||!Double.isFinite(dt))return angle;return (angle+Math.max(0,Math.min(.12,dt))*.65)%(Math.PI*2);}
     public static int sweep(int width,int completed,int current,double fraction){
         int w=Math.max(0,width),c=Math.max(0,Math.min(w,completed));
         double f=Double.isFinite(fraction)?Math.max(0,Math.min(1,fraction)):0;
