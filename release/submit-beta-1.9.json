@@ -1,0 +1,10 @@
+{
+  "version": "0.1.0-beta.1.9",
+  "minecraft": "26.3",
+  "user_runtime_accepted": true,
+  "requested_submission": true,
+  "publish_on_approval": false,
+  "prepared_artifact": 15425243819,
+  "prepared_run": 46519693511,
+  "sha256": "28c089f92dc33758dd38fef665dea527c4b6d91319a68d8d024a542c5bf1a8ed"
+}

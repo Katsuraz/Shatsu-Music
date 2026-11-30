@@ -1,0 +1,82 @@
+name: Submit accepted Shatsu Beta 1.9 (one-time)
+on:
+  push:
+    branches: [main]
+    paths: ['release/submit-beta-1.9.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: shatsu-curseforge-publish
+  cancel-in-progress: false
+jobs:
+  submit:
+    if: github.repository == 'Katsuraz/Shatsu-Music' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: curseforge-release
+          run-id: 46519693511
+          github-token: ${{ github.token }}
+          path: prepared
+      - uses: actions/download-artifact@v4
+        with:
+          name: shatsu-fabric-26.3
+          run-id: 46514385870
+          github-token: ${{ github.token }}
+          path: tested
+      - name: Verify exact tested JAR and supplement upstream source material
+        run: python3 scripts/prepare_beta_1_9_submission.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shatsu-1.9-submission
+          path: submission/*.jar
+          if-no-files-found: error
+      - name: Submit tested JAR to CurseForge
+        env:
+          CF_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CF_PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          TARGET: '26.3'
+          VERSION: '0.1.0-beta.1.9'
+          PUBLISH: 'false'
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, re, subprocess
+          token = os.environ.get('CF_TOKEN', '')
+          project = os.environ.get('CF_PROJECT', '')
+          assert token, 'Set repository secret CURSEFORGE_TOKEN'
+          assert re.fullmatch(r'[0-9]+', project), 'Set repository variable CURSEFORGE_PROJECT_ID'
+          changelog = pathlib.Path('release/RELEASE_NOTES_1.9.md').read_text(encoding='utf-8')
+          assert changelog.strip(), 'Changelog is required'
+          jars = list(pathlib.Path('submission').glob('*.jar'))
+          assert len(jars) == 1, 'Expected one release JAR'
+          base = 'https://minecraft.curseforge.com'
+          header = 'X-Api-Token: ' + token
+          def request(args):
+              p = subprocess.run(['curl', '--silent', '--show-error', '--fail', '--connect-timeout', '15', '--max-time', '180', '-H', header, *args], capture_output=True, text=True)
+              if p.returncode:
+                  raise SystemExit('CurseForge request failed (curl exit ' + str(p.returncode) + '); check token, project ID, and API status before retrying.')
+              return json.loads(p.stdout)
+          versions = request([base + '/api/game/versions'])
+          ids = []
+          for name in (os.environ['TARGET'], 'Fabric'):
+              found = {v['id'] for v in versions if v.get('name') == name}
+              assert len(found) == 1, 'Cannot uniquely resolve CurseForge game version: ' + name
+              ids.extend(found)
+          for name in ('Client', 'Java 25'):
+              found = {v['id'] for v in versions if v.get('name') == name}
+              if len(found) == 1:
+                  ids.extend(found)
+          version = os.environ['VERSION']
+          meta = dict(changelog=changelog, changelogType='markdown', displayName='Shatsu ' + version.split('+')[0] + ' | Fabric ' + os.environ['TARGET'], gameVersions=ids, releaseType='beta' if 'beta' in version else 'alpha' if 'alpha' in version else 'release', isMarkedForManualRelease=os.environ['PUBLISH'].lower() != 'true', relations={'projects': [{'slug':'fabric-api','type':'requiredDependency'},{'slug':'sound-physics-remastered','type':'optionalDependency'}]})
+          result = request(['--form-string', 'metadata=' + json.dumps(meta), '-F', 'file=@' + str(jars[0]), base + '/api/projects/' + project + '/upload-file'])
+          file_id = result.get('id')
+          assert isinstance(file_id, int) and file_id > 0, 'Upload response did not confirm file ID'
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write('CurseForge file submitted: https://www.curseforge.com/minecraft/mc-mods/shatsu/files/' + str(file_id) + '\n')
+          print('Submitted file ID:', file_id, '(moderation still required)')
+          PY
