@@ -21,7 +21,7 @@ public final class BrowserWindow extends Screen {
     private io.github.katsuraz.shatsu.browser.McefTransport transport;
     private final io.github.katsuraz.shatsu.audio.AcousticProfile acoustics;
     private io.github.katsuraz.shatsu.audio.AcousticUpdates audioUpdates;
-    private long lastProbe;
+    private long lastProbe,attempt;private boolean probing;
     private Object browser,cef;
     private boolean closed,down,focus,failed,opening;
     private int left,top,right,bottom,pxW,pxH;
@@ -37,11 +37,11 @@ public final class BrowserWindow extends Screen {
         left=(viewport.width()-w)/2;top=(viewport.height()-h)/2;right=left+w;bottom=top+h;
         pxW=Math.max(1,(w-12)*2);pxH=Math.max(1,(h-58)*2);
         if(browser!=null){try{call(browser,"resize",pxW,pxH);lastMouseX=lastMouseY=-1;if(focus)pageFocus(true);}catch(Exception e){fail();}return;}
-        if(closed||failed||opening)return;opening=true;
+        if(closed||failed||opening)return;opening=true;long token=++attempt;
         try{
             transport=new io.github.katsuraz.shatsu.browser.McefTransport(minecraft::execute,protection);
             transport.open("https://music.youtube.com/").whenComplete((ignored,error)->minecraft.execute(()->{
-                opening=false;if(closed)return;
+                if(closed||token!=attempt)return;opening=false;
                 if(error!=null){fail();return;}
                 try{
                     Class<?> b=Class.forName("net.dimaskama.mcef.api.MCEFBrowser");
@@ -56,9 +56,9 @@ public final class BrowserWindow extends Screen {
             }));
         }catch(Exception|LinkageError e){fail();}
     }
-    private void fail(){opening=false;failed=true;status="Browser unavailable • return to Shatsu";pageFocus(false);dispose();}
-    private void dispose(){if(audioUpdates!=null){audioUpdates.close();audioUpdates=null;}browser=null;cef=null;var t=transport;transport=null;if(t!=null)t.close();}
-    @Override public void tick(){super.tick();long now=System.nanoTime();if(browser!=null&&transport!=null&&now-lastProbe>=2_000_000_000L){lastProbe=now;long epoch=io.github.katsuraz.shatsu.browser.AccountProfile.epoch();transport.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT).thenAccept(raw->io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER,raw,epoch)).exceptionally(e->null);}}
+    private void fail(){opening=false;failed=true;status="Browser unavailable • Reload to retry";pageFocus(false);dispose();}
+    private void dispose(){attempt++;probing=false;if(audioUpdates!=null){audioUpdates.close();audioUpdates=null;}browser=null;cef=null;var t=transport;transport=null;if(t!=null)t.close();}
+    @Override public void tick(){super.tick();long now=System.nanoTime();if(browser!=null&&transport!=null&&!probing&&now-lastProbe>=2_000_000_000L){lastProbe=now;probing=true;long token=attempt;long epoch=io.github.katsuraz.shatsu.browser.AccountProfile.epoch();transport.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT).whenComplete((raw,error)->minecraft.execute(()->{if(closed||token!=attempt)return;probing=false;if(error==null)io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER,raw,epoch);}));}}
     private static boolean match(Class<?>[] types,Object[] args){
         if(types.length!=args.length)return false;
         for(int i=0;i<args.length;i++){
@@ -149,7 +149,7 @@ public final class BrowserWindow extends Screen {
             }
             if(e.x()>=left+6&&e.x()<left+34){MenuChrome.click(minecraft);nav("goBack");return true;}
             if(e.x()>=left+38&&e.x()<left+66){MenuChrome.click(minecraft);nav("goForward");return true;}
-            if(e.x()>=left+70&&e.x()<left+112){MenuChrome.click(minecraft);nav("reload");return true;}
+            if(e.x()>=left+70&&e.x()<left+112){MenuChrome.click(minecraft);if(failed){failed=false;status="Retrying browser…";init();}else nav("reload");return true;}
         }
         if(in(e.x(),e.y())&&browser!=null){pageFocus(true);down=true;lastMouseX=lastMouseY=-1;mouseAt(e.x(),e.y());send(click,translated(e),doubled);return true;}
         pageFocus(false);return false;
