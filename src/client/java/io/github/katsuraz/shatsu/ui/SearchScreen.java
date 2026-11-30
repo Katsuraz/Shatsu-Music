@@ -134,10 +134,10 @@ public final class SearchScreen extends Screen {
         if(rows.isEmpty()){text(g,font,trim(discovery.publicLoading(shelf)?"Loading your music…":"Play a song or explore music",fr-fx),fx,start+4,0xffc4b7d1,false);return;}
         int offset=feedScroll.pixelOffset(rowHeight);clip(g,fx,start,fr,end);try{for(int row=0;row<=feedSlots&&row+first<rows.size();row++){
             var line=rows.get(row+first);int y=start+row*rowHeight-offset;if(y>=end||y+rowHeight<=start)continue;
-            int labelHeight=line.heading().isEmpty()||rowHeight<48?0:12;
-            if(labelHeight>0)text(g,font,trim(line.heading(),fr-fx),fx,y+1,0xfff7f1fb,true);
+            int labelHeight=rowHeight>=48?12:0;
+            if(labelHeight>0&&!line.heading().isEmpty())text(g,font,trim(line.heading(),fr-fx),fx,y+1,0xfff7f1fb,true);
             for(int i=0;i<line.hits().size();i++){
-                Hit h=line.hits().get(i);int x=fx+i*cw,r=x+cw-3,t=y+labelHeight,b=t+Math.min(37,rowHeight-labelHeight-2);
+                Hit h=line.hits().get(i);int x=fx+i*cw,r=x+cw-3,t=y+labelHeight,b=t+Math.min(37,rowHeight-labelHeight-1);
                 if(b-t<30)continue;
                 homeCard(g,h,x,t,r,b,mx,my,start,end);action(x,Math.max(t,start),r,Math.min(b,end),()->play(h));
             }
@@ -171,7 +171,7 @@ public final class SearchScreen extends Screen {
             for(var p:lib.playlists()){String img=p.tracks().isEmpty()?"":p.tracks().getFirst().artworkUrl();if(img.isBlank()&&!p.tracks().isEmpty())img="https://i.ytimg.com/vi/"+p.tracks().getFirst().id()+"/hqdefault.jpg";rows.add(new Hit("youtube_music",p.id(),MusicSearch.Kind.PLAYLIST,p.name(),"Local playlist",-1,img));actions.add(()->openLocalPlaylist(p.id()));}}
         for(var k:new io.github.katsuraz.shatsu.search.DiscoveryService.Shelf[]{io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.MY_PLAYLISTS,io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.MY_ARTISTS,io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.MY_ALBUMS}){int f=k==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.MY_PLAYLISTS?1:k==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.MY_ARTISTS?2:3;if(sideFilter!=0&&sideFilter!=f)continue;for(Hit h:discovery.items(k,List.of())){rows.add(h);actions.add(()->openBrowse(h));}}
         int sy=side.y()+65,se=side.bottom()-28;sideCount=rows.size();sideSlots=Math.max(0,(se-sy)/37);sideScroll.animate(sideCount,sideSlots,scrollDt);if(!menuAnimations())sideScroll.snap();int first=sideScroll.visualFirst(),offset=sideScroll.pixelOffset(37);
-        if(se>sy){clip(g,side.x()+4,sy,side.right()-4,se);try{for(int i=0;i<=sideSlots&&i+first<rows.size();i++){int y=sy+i*37-offset;if(y>=se||y+34<=sy)continue;Hit h=rows.get(first+i);homeCard(g,h,side.x()+4,y,side.right()-4,y+34,mx,my,sy,se);action(side.x()+4,Math.max(y,sy),side.right()-4,Math.min(y+34,se),actions.get(first+i));}}finally{unclip(g);}}
+        if(se>sy){clip(g,side.x()+4,sy,side.right()-4,se);try{for(int i=0;i<=sideSlots&&i+first<rows.size();i++){int y=sy+i*37-offset;if(y>=se||y+37<=sy)continue;Hit h=rows.get(first+i);homeCard(g,h,side.x()+4,y,side.right()-4,y+37,mx,my,sy,se);action(side.x()+4,Math.max(y,sy),side.right()-4,Math.min(y+37,se),actions.get(first+i));}}finally{unclip(g);}}
         homeButton(g,side.x()+5,side.bottom()-24,side.right()-5,side.bottom()-5,"Offline music",mx,my,this::openOfflineMusic);
         if(rows.isEmpty())text(g,font,trim(discovery.personalBusy()?"Loading library…":"No saved items",side.width()-12),side.x()+6,sy+8,0xffc4b7d1,false);
         }
