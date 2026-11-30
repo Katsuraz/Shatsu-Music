@@ -19,7 +19,7 @@ public final class PlaylistSequence {
         }
     }
     public Saved saved(){
-        return new Saved(name,order,index,shuffle,repeat,Math.max(0,Math.min(86400000,position)));
+        return new Saved(name,order,index,shuffle,repeat,Math.max(0,Math.min(86400000,Math.max(position,recoveryPosition))));
     }
     public boolean restore(Saved s){
         if(!Saved.valid(s)||s.order().isEmpty())return false;
@@ -53,6 +53,9 @@ public final class PlaylistSequence {
     private Repeat repeat=Repeat.OFF;
     private long request,deadline,generation=-1,sequence=-1,position,duration;
     private boolean retried;
+    public record Recovery(Track track,long position,long generation){}
+    private Consumer<Recovery> recoveryListener=r->{};private long recoveryPosition,bufferingSince=-1;private Status lastStatus=Status.IDLE;
+    public void onRecovery(Consumer<Recovery> listener){recoveryListener=Objects.requireNonNull(listener);}
     private CompletableFuture<Void> opening;
     public PlaylistSequence(ProviderSession session,Function<Track,CompletionStage<Void>> select){
         this(()->session.view().snapshot(),select,()->session.command(Command.simple(Capability.PAUSE)),System::nanoTime,new Random());
@@ -61,7 +64,7 @@ public final class PlaylistSequence {
         this.observe=observe;this.select=select;this.pause=pause;this.clock=clock;this.random=random;
     }
     public View view(){return new View(name,order,index,active,shuffle,repeat,status);}
-    public void cancel(){pendingAdoption="";consecutiveFailures=0;active=false;confirmed=false;finishing=false;opening=null;order=List.of();original=List.of();index=-1;status="";}
+    public void cancel(){recoveryPosition=0;bufferingSince=-1;lastStatus=Status.IDLE;pendingAdoption="";consecutiveFailures=0;active=false;confirmed=false;finishing=false;opening=null;order=List.of();original=List.of();index=-1;status="";}
     public void start(String name,List<Track> tracks,int first){
         if(first<0||first>=tracks.size()||tracks.size()>200||tracks.stream().anyMatch(t->!valid(t))||tracks.stream().map(Track::id).distinct().count()!=tracks.size())return;
         cancel();this.name=name;original=List.copyOf(tracks);order=original;index=first;active=true;
@@ -75,7 +78,7 @@ public final class PlaylistSequence {
         if(unique.size()<2)return false;
         var station=List.copyOf(unique.values());Snapshot s=observe.get();String label="Radio: "+seed.title();
         if(s!=null&&s.track()!=null&&seed.id().equals(s.track().id())&&(s.status()==Status.PLAYING||s.status()==Status.PAUSED)){
-            cancel();name=label;original=order=station;index=0;active=confirmed=true;generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();status="Radio playing";return true;
+            cancel();name=label;original=order=station;index=0;active=confirmed=true;generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();lastStatus=s.status();retried=false;status="Radio playing";return true;
         }
         start(label,station,0);return active;
     }
@@ -99,7 +102,7 @@ public final class PlaylistSequence {
         if(matched)for(var row:s.queue()){if(row.queueEntryId().equals(s.currentQueueEntryId())){current=list.size();list.add(s.track());continue;}Track t=row.track();if(valid(t)&&seen.add(t.id())&&list.size()<198)list.add(t);}
         else list.add(s.track());
         original=List.copyOf(list);order=original;name="Local queue";index=current;active=true;confirmed=true;finishing=false;opening=null;
-        generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();status="Local queue";
+        generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();lastStatus=s.status();retried=false;status="Local queue";
         if(shuffle)reorder();
         return true;
     }
@@ -128,9 +131,9 @@ public final class PlaylistSequence {
     public boolean next(){if(!canNext())return false;if(index+1>=order.size()&&repeat!=Repeat.ALL&&!extend())return false;advance(false);return true;}
     public boolean previous(){if(!canPrevious())return false;open(index>0?index-1:order.size()-1);return true;}
     public boolean jump(int target){if(!active||finishing||target<0||target>=order.size())return false;open(target);return true;}
-    private void open(int target){retried=false;openAttempt(target);}
+    private void open(int target){retried=false;recoveryPosition=0;openAttempt(target);}
     private void openAttempt(int target){
-        index=target;confirmed=false;finishing=false;generation=-1;sequence=-1;position=0;duration=-1;
+        index=target;confirmed=false;finishing=false;generation=-1;sequence=-1;position=0;duration=-1;bufferingSince=-1;lastStatus=Status.IDLE;
         deadline=clock.getAsLong()+45_000_000_000L;status="Opening "+order.get(index).title();request++;
         try{opening=select.apply(order.get(index)).toCompletableFuture();}
         catch(RuntimeException e){opening=CompletableFuture.failedFuture(e);}
@@ -147,7 +150,7 @@ public final class PlaylistSequence {
         if(automatic&&extend()){open(index+1);return;}
         finishing=true;deadline=clock.getAsLong()+8_000_000_000L;status="Playlist finished";
     }
-    private void failed(String message){if(!retried){retried=true;openAttempt(index);status="Retrying track";return;}if((autoplay||name.startsWith("Radio: "))&&++consecutiveFailures<=2&&index+1<order.size()){open(index+1);status="Skipping unavailable track";return;}active=false;status=message;}
+    private void failed(String message){if(confirmed&&lastStatus==Status.PAUSED){active=false;status=message;return;}if(!retried){if(confirmed&&position>=2000&&duration>position+1000)recoveryPosition=position;retried=true;openAttempt(index);status=recoveryPosition>0?"Reconnecting to saved position":"Retrying track";return;}if((autoplay||name.startsWith("Radio: "))&&++consecutiveFailures<=2&&index+1<order.size()){open(index+1);status="Skipping unavailable track";return;}active=false;recoveryPosition=0;status=message;}
     public void tick(){
         if(!active)return;
         Snapshot s=observe.get();long now=clock.getAsLong();
@@ -164,7 +167,7 @@ public final class PlaylistSequence {
         if(!confirmed){
             if(expected.equals(s.track().id())&&s.status()==Status.ERROR&&(opening==null||opening.isDone())){failed("Track unavailable");return;}
             if(expected.equals(s.track().id())&&(s.status()==Status.PLAYING||s.status()==Status.PAUSED)&&(opening==null||opening.isDone()&&!opening.isCompletedExceptionally())){
-                confirmed=true;generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();consecutiveFailures=0;status="Playlist playing";
+                confirmed=true;generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();lastStatus=s.status();consecutiveFailures=0;status="Playlist playing";if(recoveryPosition>0){long target=recoveryPosition;recoveryPosition=0;if(duration>target&&s.status()==Status.PLAYING){recoveryListener.accept(new Recovery(s.track(),target,generation));status="Restoring position";}}
             }return;
         }
         if(s.generation()!=generation){active=false;status="Playlist interrupted";return;}
@@ -174,8 +177,15 @@ public final class PlaylistSequence {
             else{active=false;status="Provider changed track";}
             return;
         }
-        position=s.positionMs();duration=s.track().durationMs();
-        if(s.status()==Status.ENDED)advance(true);
-        else if(s.status()==Status.ERROR){failed("Playback error");}
+        if(s.status()==Status.ENDED){recoveryPosition=0;advance(true);return;}
+        if(s.status()==Status.ERROR){failed("Playback error");return;}
+        if(s.status()==Status.BUFFERING){
+            if(lastStatus==Status.PAUSED)return;
+            if(bufferingSince<0)bufferingSince=now;
+            if(now-bufferingSince>=30_000_000_000L){failed("Buffering timed out");return;}
+            status="Buffering";lastStatus=Status.BUFFERING;return;
+        }
+        bufferingSince=-1;lastStatus=s.status();
+        if(s.status()==Status.PLAYING||s.status()==Status.PAUSED){position=s.positionMs();duration=s.track().durationMs();status=s.status()==Status.PAUSED?"Playlist paused":"Playlist playing";}
     }
 }

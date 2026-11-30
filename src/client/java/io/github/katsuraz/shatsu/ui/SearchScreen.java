@@ -921,7 +921,7 @@ public final class SearchScreen extends Screen {
         text(g,font,local.active()?trim("PLAYLIST • "+local.name(),right-left-(right-left>=340?220:155)):"UP NEXT",left+14,top+36,0xffe5cbff,true);
         String count=upcoming.size()+" tracks";text(g,font,count,right-(right-left>=340?140:78)-textWidth(count),top+36,0xffb9a4ce,false);
         button(g,right-73,top+31,right-12,top+46,"Add mix",mx,my,s!=null&&s.track()!=null);if(right-left>=340)button(g,right-134,top+31,right-77,top+46,"Radio",mx,my,s!=null&&s.track()!=null);if(right-left>=300)button(g,left+14,top+47,left+112,top+61,sequence.autoplay()?"Autoplay ON":"Autoplay OFF",mx,my,true);
-        if(s!=null&&s.track()!=null)text(g,font,trim(notice.endsWith("tracks queued")||notice.equals("No new recommended tracks")?notice:"Now: "+s.track().title(),right-left-(right-left>=300?130:28)),left+(right-left>=300?120:14),top+49,0xffc5b2d8,false);
+        if(s!=null&&s.track()!=null)text(g,font,trim(local.active()&&(local.status().startsWith("Reconnect")||local.status().startsWith("Restoring")||local.status().equals("Buffering")||local.status().startsWith("Retrying"))?local.status():notice.endsWith("tracks queued")||notice.equals("No new recommended tracks")?notice:"Now: "+s.track().title(),right-left-(right-left>=300?130:28)),left+(right-left>=300?120:14),top+49,0xffc5b2d8,false);
         if(upcoming.isEmpty())text(g,font,trim(local.active()||s!=null&&!s.currentQueueEntryId().isEmpty()?"No upcoming songs":"Waiting for YouTube Music queue…",right-left-28),left+14,top+65,0xffe2d3ef,false);
         boolean ready=view.result().outcome()!=PlaybackCoordinator.Outcome.PENDING;
         clip(g,left+10,top+63,right-10,bottom-26);

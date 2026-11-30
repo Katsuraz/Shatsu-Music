@@ -73,18 +73,19 @@ public final class ListeningStats implements AutoCloseable {
     public synchronized void armResume(Resume r,long now){
         if(!valid(r))return;pendingResume=r;resumeDeadline=now+45_000_000_000L;resumeGeneration=-1;resumeTicket=0;resumeStatus="Opening saved song";
     }
+    public synchronized void armRecovery(Resume r,long generation,long now){if(!valid(r)||generation<=0)return;armResume(r,now);resumeGeneration=generation;resumeStatus="Restoring interrupted position";}
     public synchronized void cancelResume(){pendingResume=null;resumeTicket=0;resumeGeneration=-1;resumeStatus="";}
     public synchronized void tickResume(ProviderSession session,long now){
         if(pendingResume==null)return;
         var view=session.view();var s=view.snapshot();
         if(now>=resumeDeadline){cancelResume();resumeStatus="Resume not confirmed";return;}
         if(s==null||s.track()==null)return;
-        if(resumeGeneration!=-1&&s.generation()!=resumeGeneration){cancelResume();return;}
+        if(resumeGeneration!=-1&&(s.generation()!=resumeGeneration||!s.track().id().equals(pendingResume.track().id()))){cancelResume();return;}
         if(!s.track().id().equals(pendingResume.track().id())||s.status()!=Status.PLAYING)return;
         resumeGeneration=s.generation();
         if(resumeTicket!=0){
             if(view.result().ticketId()==resumeTicket&&view.result().outcome()==PlaybackCoordinator.Outcome.PENDING)return;
-            boolean ok=view.result().ticketId()==resumeTicket&&Math.abs(s.positionMs()-pendingResume.position())<4500;
+            boolean ok=view.result().ticketId()==resumeTicket&&view.result().outcome()==PlaybackCoordinator.Outcome.CONFIRMED&&Math.abs(s.positionMs()-pendingResume.position())<4500;
             cancelResume();resumeStatus=ok?"Resumed":"Resume not confirmed";return;
         }
         long target=pendingResume.position();
