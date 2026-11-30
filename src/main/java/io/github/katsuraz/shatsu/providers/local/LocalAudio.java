@@ -18,6 +18,12 @@ public final class LocalAudio {
             String name=p.getFileName().toString(),title=name.substring(0,name.lastIndexOf('.'));if(!title.isBlank())out.add(new Song(p,title.substring(0,Math.min(300,title.length())),UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)).toString()));
         }}out.sort(Comparator.comparing(Song::title,String.CASE_INSENSITIVE_ORDER));return List.copyOf(out);
     }
+    /** Same basename LRC, matched using the opaque filename-derived id, never a network lookup. */
+    public static Path lyricFile(Path folder,String id)throws IOException{
+        if(id==null||!id.matches("[0-9a-f-]{36}"))return null;
+        for(Song song:scan(folder))if(song.id().equals(id)){String name=song.file().getFileName().toString();Path lrc=folder.resolve(name.substring(0,name.lastIndexOf('.'))+".lrc");return Files.isRegularFile(lrc,LinkOption.NOFOLLOW_LINKS)?lrc:null;}
+        return null;
+    }
     public static Decoded decode(Song song)throws IOException,UnsupportedAudioFileException{
         Thread thread=Thread.currentThread();ClassLoader previous=thread.getContextClassLoader();
         try{thread.setContextClassLoader(LocalAudio.class.getClassLoader());return decodeFile(song);}

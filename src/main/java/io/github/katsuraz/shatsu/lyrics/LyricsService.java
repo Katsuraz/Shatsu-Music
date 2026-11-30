@@ -29,7 +29,7 @@ public final class LyricsService implements AutoCloseable {
     private Future<?> versionTask;private long versionToken;
     public Versions versions(){return versions;}
     public synchronized void findVersions(Track t){
-        if(closed||t==null||t.title().isBlank())return;
+        if(closed||t==null||t.title().isBlank()||!t.providerId().equals("youtube_music"))return;
         long token=++versionToken;if(versionTask!=null)versionTask.cancel(true);
         String id=key(t);versions=new Versions(id,true,List.of(),"Searching versions…");
         versionTask=versionWorker.submit(()->{
@@ -95,7 +95,7 @@ public final class LyricsService implements AutoCloseable {
     public static String key(Track t){return t==null?"":t.providerId()+":"+t.id();}
     public synchronized void observe(Snapshot s){
         if(closed||pins!=null&&!pins.loaded())return;
-        Track t=s==null||s.track()==null||!s.track().providerId().equals("youtube_music")?null:s.track();String id=key(t);
+        Track t=s==null||s.track()==null||!Set.of("youtube_music","local_audio").contains(s.track().providerId())?null:s.track();String id=key(t);
         if(id.isEmpty()){if(!requested.isEmpty()){requested="";generation++;if(pending!=null)pending.cancel(true);view=new View("",State.IDLE,List.of(),List.of());}return;}
         if(s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED||t.title().isBlank()||t.artist().isBlank()||t.durationMs()<=0)return;
         String metadata=metadata(t);
@@ -108,7 +108,7 @@ public final class LyricsService implements AutoCloseable {
         view=new View(id,State.LOADING,List.of(),List.of());
         pending=worker.submit(()->{
             View result;
-            try{result=local(t);if(result==null)result=pinned(t);if(result==null)result=fetch(t);}catch(Exception e){result=new View(id,State.ERROR,List.of(),List.of());}
+            try{result=local(t);if(t.providerId().equals("local_audio")){if(result==null)result=new View(id,State.NOT_FOUND,List.of(),List.of(),"Local LRC");}else{if(result==null)result=pinned(t);if(result==null)result=fetch(t);}}catch(Exception e){result=new View(id,State.ERROR,List.of(),List.of());}
             synchronized(this){
                 if(closed||token!=generation)return;
                 if(result.state()==State.ERROR){errors++;retryAt=System.nanoTime()+Math.min(120,10L*(1L<<Math.min(4,errors-1)))*1_000_000_000L;}else errors=0;
@@ -119,8 +119,9 @@ public final class LyricsService implements AutoCloseable {
     }
     public synchronized void retry(){requested="";errors=0;retryAt=0;generation++;if(pending!=null)pending.cancel(true);evict(view.trackKey());}
     private View local(Track t)throws IOException{
-        if(localDir==null||!"youtube_music".equals(t.providerId())||!t.id().matches("[A-Za-z0-9_-]{11}"))return null;
-        var path=localDir.resolve(t.id()+".lrc");
+        if(localDir==null)return null;
+        java.nio.file.Path path;if(t.providerId().equals("local_audio"))path=io.github.katsuraz.shatsu.providers.local.LocalAudio.lyricFile(localDir.resolveSibling("music"),t.id());else if(t.providerId().equals("youtube_music")&&t.id().matches("[A-Za-z0-9_-]{11}"))path=localDir.resolve(t.id()+".lrc");else return null;
+        if(path==null)return null;
         if(!java.nio.file.Files.isRegularFile(path,java.nio.file.LinkOption.NOFOLLOW_LINKS))return null;
         byte[] bytes;
         try(InputStream in=java.nio.file.Files.newInputStream(path)){bytes=in.readNBytes(256001);}
