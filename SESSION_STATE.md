@@ -115,3 +115,7 @@ See release/CANDIDATE_1.9.md and release/RELEASE_NOTES_1.9.md. No new features p
 "Next" = execute next batch directly. Short replies, essential changelog/status/link/blocker only. Do not repeatedly ask to start or recite roadmap. Keep this file current so a new chat can resume without scrolling the long history.
 
 - Keep draft PR title synchronized with the actual feature version before each new batch's CI runs; GitHub Actions displays the PR title. Link the verified version's specific artifact/run, never the stale branch name or main documentation-only build. Historical run titles cannot be assumed to identify the JAR version.
+
+## CurseForge submission confirmed
+
+2026-12-01: CurseForge upload confirmed by GitHub Actions run 46521258537, job 142210331477, returned file ID 9939005. Exact verified final JAR from artifact 15427751200 retained, cumulative Beta 1.3–1.9 changelog, version 0.1.0-beta.1.9, gameVersionNames 26.3/Fabric/Client/Java 25, held for manual release after moderation. File URL https://www.curseforge.com/minecraft/mc-mods/shatsu/files/9939005 (may not be publicly accessible pending approval). No update feed publication, merge or backport. Do not submit again.
