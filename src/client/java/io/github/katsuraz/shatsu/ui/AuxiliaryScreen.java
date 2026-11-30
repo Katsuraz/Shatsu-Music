@@ -11,7 +11,8 @@ abstract class AuxiliaryScreen extends Screen {
     protected void scrollingText(GuiGraphicsExtractor g,String text,int x,int y,int width,int color,boolean centered){marquee.draw(g,font,this::styled,text,x,y,width,color,false,centered,motion());}
     protected MenuViewport canvas=MenuViewport.fit(640,360);
     AuxiliaryScreen(Component title,Screen owner){super(title);this.owner=owner;}
-    private float originX,originY;
+    private float originX,originY;private HudCover persistentCover;
+    @Override public void removed(){if(persistentCover!=null){persistentCover.close();persistentCover=null;}}
     protected boolean fullscreen(){return false;}
     protected boolean persistentPlayer(){return !fullscreen()&&owner instanceof SearchScreen;}
     protected boolean clickPersistentPlayer(MouseButtonEvent e){return persistentPlayer()&&owner instanceof SearchScreen parent&&parent.clickAuxiliaryPlayer(e.x(),e.y(),8,vw()-8,vh()-5);}
@@ -28,7 +29,7 @@ abstract class AuxiliaryScreen extends Screen {
     @Override public void extractBackground(GuiGraphicsExtractor g,int x,int y,float p){}
     @Override public final void extractRenderState(GuiGraphicsExtractor g,int x,int y,float p){
         fitCanvas();var pose=g.pose();pose.pushMatrix();pose.translate(originX,originY);pose.scale(canvas.scale(),canvas.scale());
-        try{int mx=(int)Math.floor(localX(x)),my=(int)Math.floor(localY(y));drawPage(g,mx,my,p);if(persistentPlayer()&&owner instanceof SearchScreen parent)parent.drawAuxiliaryPlayer(g,mx,my,8,vw()-8,vh()-5);}finally{pose.popMatrix();}
+        try{int mx=(int)Math.floor(localX(x)),my=(int)Math.floor(localY(y));drawPage(g,mx,my,p);if(persistentPlayer()&&owner instanceof SearchScreen parent){if(persistentCover==null)persistentCover=new HudCover(minecraft);parent.drawAuxiliaryPlayer(g,mx,my,8,vw()-8,vh()-5,persistentCover);}}finally{pose.popMatrix();}
     }
     protected abstract void drawPage(GuiGraphicsExtractor g,int x,int y,float p);
 }
