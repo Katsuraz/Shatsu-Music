@@ -15,7 +15,7 @@ public final class BrowserWindow extends Screen {
     private int lastMouseX=-1,lastMouseY=-1;
     private Object textManager;
     private Method textFocus;
-    private final Screen parent;private ScreenMotion entrance;
+    private final Screen parent;private ScreenMotion entrance;private final MarqueeText marquee=new MarqueeText();
     private final Consumer<String> play;
     private final io.github.katsuraz.shatsu.browser.AdProtection protection;
     private io.github.katsuraz.shatsu.browser.McefTransport transport;
@@ -136,10 +136,10 @@ public final class BrowserWindow extends Screen {
             }catch(Exception|LinkageError e){fail();}
         }
         var f=protection.view();String flag=!f.enabled()?"Filter OFF":f.scriptRunning()?"Filter active":f.state()==io.github.katsuraz.shatsu.browser.AdProtection.State.UNAVAILABLE?"Filter unavailable":"Filter pending";
-        g.text(font,font.plainSubstrByWidth(flag+" • Account: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER)+" • "+status,Math.max(10,right-left-20)),left+9,bottom-17,0xffdac8ed,false);
+        marquee.draw(g,font,Component::literal,flag+" • Account: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER)+" • "+status,left+9,bottom-17,Math.max(10,right-left-20),0xffdac8ed,false,false,entrance.enabled());
     }
     private int hoverX,hoverY;
-    private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){boolean hot=hoverX>=x&&hoverX<r&&hoverY>=y&&hoverY<y+20;g.fillGradient(x,y,r,y+20,entrance.hover(s,hot,io.github.katsuraz.shatsu.artwork.Artwork.mix(bg(),accent(),.20f),io.github.katsuraz.shatsu.artwork.Artwork.mix(bg(),accent(),.42f)),bg());g.text(font,s,(x+r-font.width(s))/2,y+6,0xfff5eaff,false);}
+    private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){boolean hot=hoverX>=x&&hoverX<r&&hoverY>=y&&hoverY<y+20;g.fillGradient(x,y,r,y+20,entrance.hover(s,hot,io.github.katsuraz.shatsu.artwork.Artwork.mix(bg(),accent(),.20f),io.github.katsuraz.shatsu.artwork.Artwork.mix(bg(),accent(),.42f)),bg());marquee.draw(g,font,Component::literal,s,x+3,y+6,r-x-6,0xfff5eaff,false,true,entrance.enabled());}
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){
         e=logical(e);
         if(e.y()>=top+5&&e.y()<top+25&&(e.button()==1||e.button()==0)){
