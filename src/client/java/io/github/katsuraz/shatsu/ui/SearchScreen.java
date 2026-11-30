@@ -580,22 +580,22 @@ public final class SearchScreen extends Screen {
     private int dockVolumeLeft(){return dockLayout().volume().x();}private int dockVolumeRight(){return dockLayout().volume().right();}private int dockY(){return panelBottom-46;}
     private int dragVolumeLeft(){return !nowPlaying&&dockVisible()&&wideDock()?dockVolumeLeft():volumeLeft();}
     private int dragVolumeRight(){return !nowPlaying&&dockVisible()&&wideDock()?dockVolumeRight():volumeRight();}
-    private void drawDock(GuiGraphicsExtractor g,int mx,int my,PlaybackCoordinator.View view,String art){if(wideDock()){drawWideDock(g,mx,my,view,art);return;}drawCompactDock(g,mx,my,view,art,left,right,panelBottom-46,true);}
+    private void drawDock(GuiGraphicsExtractor g,int mx,int my,PlaybackCoordinator.View view,String art){if(wideDock()){drawWideDock(g,mx,my,view,art);return;}drawCompactDock(g,mx,my,view,art,left,right,panelBottom-46,true,null);}
     /** The same compact dock is available in auxiliary native pages without starting a second player. */
-    void drawAuxiliaryPlayer(GuiGraphicsExtractor g,int mx,int my,int l,int r,int footer){
+    void drawAuxiliaryPlayer(GuiGraphicsExtractor g,int mx,int my,int l,int r,int footer,HudCover auxiliaryCover){
         var view=playback.view();var s=view.snapshot();boolean playing=s!=null&&s.status()==Status.PLAYING;
-        playMorph=playing?1:0;drawCompactDock(g,mx,my,view,s!=null&&s.track()!=null?s.track().artworkUrl():"",l,r,footer,false);
+        playMorph=playing?1:0;drawCompactDock(g,mx,my,view,s!=null&&s.track()!=null?s.track().artworkUrl():"",l,r,footer,false,auxiliaryCover);
     }
     boolean clickAuxiliaryPlayer(double x,double y,int l,int r,int footer){
         if(!inside(x,y,l+8,footer,r-8,footer+42))return false;var s=playback.view().snapshot();if(s==null||s.track()==null)return true;
         if(y>=footer+34&&y<footer+43&&x>=l+16&&x<r-16){stats.cancelResume();TrackNavigation.seek(playback,TrackNavigation.seekPosition(s.track().durationMs(),x,l+16,r-16));return true;}
-        return clickTransport(io.github.katsuraz.shatsu.core.PlayerLayout.compactTransport(r,footer+2),x,y)||true;
+        clickTransport(io.github.katsuraz.shatsu.core.PlayerLayout.compactTransport(r,footer+2),x,y);return true;
     }
-    private void drawCompactDock(GuiGraphicsExtractor g,int mx,int my,PlaybackCoordinator.View view,String art,int l,int r,int footer,boolean main){
+    private void drawCompactDock(GuiGraphicsExtractor g,int mx,int my,PlaybackCoordinator.View view,String art,int l,int r,int footer,boolean main,HudCover auxiliaryCover){
         var snap=view.snapshot();panel(g,l+9,footer,r-9,footer+41,tint(0xff40334d,.24f),0xff242031);
         if(snap==null||snap.track()==null){text(g,font,trim(main?usable()?notice:"MCEF Modern required • install the matching dependency":"Nothing playing",Math.max(12,r-l-34)),l+16,footer+8,0xffc7b8db,false);return;}
         panel(g,l+15,footer+5,l+44,footer+34,tint(0xff73528c,.4f),0xff342444);
-        if(artwork==null||!cover(g,art,l+16,footer+6,27))text(g,font,"♪",l+24,footer+15,0xffeee4ff,true);
+        if(auxiliaryCover!=null)auxiliaryCover.draw(g,snap.track(),l+16,footer+6,27,menuAnimations(),menuBackground());else if(artwork==null||!cover(g,art,l+16,footer+6,27))text(g,font,"♪",l+24,footer+15,0xffeee4ff,true);
         int max=Math.max(8,r-l-158);text(g,font,trim(snap.track().title(),max),l+50,footer+6,0xffeee4ff,false);text(g,font,trim(snap.track().artist(),max),l+50,footer+18,0xffb8a9cc,false);
         var c=io.github.katsuraz.shatsu.core.PlayerLayout.compactTransport(r,footer+2);transportIcon(g,c.previous(),"previous",mx,my,trackAvailable(false),false,false);transportIcon(g,c.play(),snap.status()==Status.PLAYING?"pause":"play",mx,my,TrackNavigation.available(playback,sequence,TrackNavigation.Action.PLAY_PAUSE),false,false);transportIcon(g,c.next(),"next",mx,my,trackAvailable(true),false,false);
         int x=l+16,end=r-16,y=footer+37;if(end>x){fill(g,x,y,end,y+3,0xff4e405b);long duration=snap.track().durationMs();if(duration>0){long position=main&&seeking&&snap.generation()==seekGeneration&&snap.track().id().equals(seekId)?seekPreview:view.estimatedPositionMs();float p=(float)Math.max(0,Math.min(1,position/(double)duration));if(main)p=motion.progress(snap.track().id(),p,seeking);fill(g,x,y,x+Math.round((end-x)*p),y+3,accent);}}
