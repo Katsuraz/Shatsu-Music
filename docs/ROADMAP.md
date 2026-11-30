@@ -1,13 +1,20 @@
-# Roadmap
+# Current roadmap — Beta 1.7.8
 
-- [ ] Phase 1: CI, source foundation, reference and license review, runtime smoke test.
-- [ ] Phase 2: provider interface, embedded YouTube Music, native search backend and reliable controls, queue and history.
-- [ ] Phase 3: lyrics matching, timestamps, offsets, cache and continuity.
-- [ ] Phase 4: persistent browser, startup, filtering and verified optional extension execution.
-- [ ] Phase 5: responsive glossy native music interface, dedicated search/browse menu (not a visible website), real artwork and metadata, category navigation, persistent player and settings. See [Native Search](NATIVE_SEARCH.md).
-- [ ] Phase 6: HUD, world/sky lyrics, mini player, Sound Physics integration.
-- [ ] Phase 7: authorized Spotify companion, evaluate embedded support; local playback.
-- [ ] Phase 8: advanced native search, provider-aware actions, library, favorites, playlists, persistence and shortcuts.
-- [ ] Phase 9: live compatibility, resource benchmarks, regression tests and release.
+This reflects implemented source and reported automated tests, not confirmed game/device behavior. The historical master prompt is an aspiration; it does not imply every feature exists.
 
-Each phase must explicitly distinguish compilation, simulated tests and live runtime verification. Unsupported controls remain disabled or absent.
+| Area | Current state | Remaining gate |
+|---|---|---|
+| YouTube Music | Native search, browsing, account/library views, playback controls, queue and recovery implemented | Real account, provider navigation, keyboard and long-session checks |
+| Offline music | File scanning, WAV/AIFF/MP3/FLAC/Ogg Vorbis, playlists, shuffle/repeat, resume, EQ and conditional gapless/crossfade | Audio devices and transition checks; codec redistribution review |
+| Lyrics | Matching, manual version picker, timed/word LRC, local edits, per-song offset, supplied alternate variants | Real covers/duets and interrupted metadata checks; automatic translations, speaker-specific duet timing and lyrics boards not completed |
+| Appearance | HUD, spatial lyrics, mini-player, custom profiles, 54 themes and responsive settings | GUI-scale, low FPS, shader/camera and in-world checks |
+| Audio | Browser environmental effects and optional SPR integration; local DSP and measured local spectrum | Compare cave/water transitions, latency and silence recovery with reference behavior |
+| Browser | MCEF readiness, retry, trusted origins, account refresh and filtering diagnostics | Live service/extension/filter compatibility; no universal ad-free guarantee |
+| QoL | Local/online stats, hotkeys, persistence, contextual playlists, update checker | Verify restore behavior; public update feed not published |
+| Release | Automated builds and regression suites | 1.7.8 CI unverified; runtime checklist, license/redistribution review, dependency validation, owner approval |
+
+## Explicitly deferred
+
+Spotify and other new providers are out of current scope. Automatic translations, separate duet vocal tracks, lyrics boards, voice-chat ducking, and full browser extension execution are not release claims. The 26.2 port and public release require explicit approval after the primary target is validated.
+
+See [runtime checklist](RUNTIME_VALIDATION.md), [third-party review](THIRD_PARTY_REVIEW.md) and SESSION_STATE.md for the exact active build.
