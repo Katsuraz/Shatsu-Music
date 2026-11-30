@@ -34,6 +34,9 @@ public final class DiscoverySelfTest {
             public java.util.concurrent.CompletionStage<JsonElement> evaluate(String script){return java.util.concurrent.CompletableFuture.completedFuture(artistResult);}
             public void close(){}
         }))){if(!discovery.artistCover(artistId,bad,false).equals(bad))throw new AssertionError("catalog thumbnail");discovery.artistCover(artistId,bad,true);long deadline=System.nanoTime()+3_000_000_000L;String recovered="";while(System.nanoTime()<deadline){recovered=discovery.artistCover(artistId,bad,false);if(fresh.equals(recovered))break;try{Thread.sleep(10);}catch(InterruptedException e){Thread.currentThread().interrupt();throw new AssertionError(e);}}if(!fresh.equals(recovered))throw new AssertionError("artist thumbnail recovery");if(!discovery.artistCover("../bad",bad,false).isEmpty())throw new AssertionError("invalid artist ID");}
+        var moodQueries=new HashSet<String>();for(var mood:DiscoveryService.Mood.values())if(mood.label().isBlank()||mood.query().isBlank()||!moodQueries.add(mood.query()))throw new AssertionError("mood search shortcuts");
+        var artHit=new Hit("youtube_music",h.id(),Kind.TRACK,h.title(),h.artist(),h.durationMs(),"https://i.ytimg.com/vi/bbbbbbbbbbb/hqdefault.jpg");
+        var merged=DiscoveryService.recommendations(List.of(),List.of(h,artHit),v,t.id());if(merged.size()!=1||!merged.getFirst().artworkUrl().equals(artHit.artworkUrl()))throw new AssertionError("recommendations prefer available artwork and deduplicate before ranking");
         System.out.println("Shatsu discovery self-test passed");
     }
 }

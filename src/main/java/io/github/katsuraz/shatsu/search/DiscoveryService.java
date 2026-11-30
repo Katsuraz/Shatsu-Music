@@ -60,6 +60,13 @@ public final class DiscoveryService implements AutoCloseable {
     public Home charts(){return charts;}public Home explore(){return explore;}
     private volatile boolean chartFallback,trendFallback;
     public boolean chartFallback(){return chartFallback;}public boolean trendFallback(){return trendFallback;}
+    /** Explicit search shortcuts, not inferred mood metadata or editorial playlists. */
+    public enum Mood {
+        CHILL("Chill","chill music"), FOCUS("Focus","instrumental focus music"), ENERGY("Energy","upbeat music"), SLEEP("Sleep","relaxing sleep music"), SAD("Sad","sad songs");
+        private final String label,query;
+        Mood(String label,String query){this.label=label;this.query=query;}
+        public String label(){return label;}public String query(){return query;}
+    }
     public enum Shelf { FOR_YOU, ARTISTS, PLAYLISTS, HITS, TRENDING, ALBUMS, HISTORY, LIKED, MY_PLAYLISTS, MY_ARTISTS, MY_ALBUMS, MY_SONGS, SUBSCRIPTIONS }
     private final EnumMap<Shelf,Home> sections=new EnumMap<>(Shelf.class);
     private final EnumMap<Shelf,Long> requested=new EnumMap<>(Shelf.class);
@@ -179,8 +186,9 @@ public final class DiscoveryService implements AutoCloseable {
         for(var p:library.playlists())for(Track t:p.tracks())taste.merge(artistKey(t.artist()),2,Integer::sum);
         taste.remove("");
         var recentlyPlayed=new HashSet<String>();for(var e:library.history().stream().limit(15).toList())recentlyPlayed.add(e.track().id());
-        var ranked=provider.stream().sorted(Comparator.comparingInt((Hit h)->Math.min(24,taste.getOrDefault(artistKey(h.artist()),0))+(played.contains(h.id())?0:8)-(recentlyPlayed.contains(h.id())?12:0)).reversed()).toList();
-        var diverse=new ArrayList<Hit>();var deferred=new ArrayList<Hit>();var perArtist=new HashMap<String,Integer>();for(Hit h:ranked){String artist=artistKey(h.artist());if(!artist.isBlank()&&perArtist.merge(artist,1,Integer::sum)>3)deferred.add(h);else diverse.add(h);}diverse.addAll(deferred);ranked=List.copyOf(diverse);
+        var candidates=new LinkedHashMap<String,Hit>();for(Hit h:provider)if(h!=null&&"youtube_music".equals(h.provider())&&!h.id().equals(current)&&!h.title().isBlank()&&(h.id().matches("[A-Za-z0-9_-]{11}")||YoutubeMusicSearch.browseId(h.id())))candidates.merge(h.id(),h,(old,next)->old.artworkUrl().isBlank()&&!next.artworkUrl().isBlank()?next:old);
+        var ranked=candidates.values().stream().sorted(Comparator.comparingInt((Hit h)->Math.min(24,taste.getOrDefault(artistKey(h.artist()),0))+(played.contains(h.id())?0:8)-(recentlyPlayed.contains(h.id())?12:0)).reversed()).toList();
+        var diverse=new ArrayList<Hit>();var deferred=new ArrayList<Hit>();var perArtist=new HashMap<String,Integer>();for(Hit h:ranked){String artist=artistKey(h.kind()==Kind.ARTIST?h.title():h.artist());if(!artist.isBlank()&&perArtist.merge(artist,1,Integer::sum)>3)deferred.add(h);else diverse.add(h);}diverse.addAll(deferred);ranked=List.copyOf(diverse);
         var q=queue.stream().map(e->hit(e.track())).filter(Objects::nonNull).toList();
         var favorites=library.favorites().reversed().stream().map(DiscoveryService::hit).filter(Objects::nonNull).toList();
         var history=library.history().stream().map(e->hit(e.track())).filter(Objects::nonNull).toList();
