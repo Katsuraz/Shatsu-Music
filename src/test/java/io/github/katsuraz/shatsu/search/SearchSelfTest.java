@@ -38,6 +38,18 @@ public final class SearchSelfTest {
             var result=search.search("Song").toCompletableFuture().get(3,TimeUnit.SECONDS);
             check(result.size()==2);check(fake.destination.endsWith("q=Song"));check(fake.evaluations==1);check(fake.closed);
         }
+        JsonArray artists=new JsonArray();
+        String artistId="UCabcdefghijklmnopqrstuv";JsonObject artistBlank=new JsonObject();
+        artistBlank.addProperty("id",artistId);artistBlank.addProperty("title","Artist");artistBlank.addProperty("artist","Artist");artistBlank.addProperty("duration",-1);artistBlank.addProperty("artwork","");artistBlank.addProperty("kind","ARTIST");artists.add(artistBlank);
+        JsonObject artistImage=artistBlank.deepCopy();artistImage.addProperty("artwork","//yt3.googleusercontent.com/avatar");artists.add(artistImage);
+        check(YoutubeMusicSearch.parse(artists).size()==1);
+        check(YoutubeMusicSearch.parse(artists).getFirst().artworkUrl().equals("https://yt3.googleusercontent.com/avatar"));
+        java.util.concurrent.atomic.AtomicInteger artistVisits=new java.util.concurrent.atomic.AtomicInteger();
+        try(YoutubeMusicSearch catalog=new YoutubeMusicSearch(()->new BrowserTransport(){
+            public CompletionStage<Void> open(String u){artistVisits.incrementAndGet();return CompletableFuture.completedFuture(null);}
+            public CompletionStage<JsonElement> evaluate(String script){check(script.equals(YoutubeMusicSearch.ARTIST_IMAGE_SCRIPT));return CompletableFuture.completedFuture(artists);}
+            public void close(){}
+        })){check(catalog.artistImage(artistId).toCompletableFuture().get(3,TimeUnit.SECONDS).equals("https://yt3.googleusercontent.com/avatar"));check(catalog.artistImage(artistId).toCompletableFuture().get(3,TimeUnit.SECONDS).equals("https://yt3.googleusercontent.com/avatar"));check(artistVisits.get()==2);}
         Fake home=new Fake();try(YoutubeMusicSearch search=new YoutubeMusicSearch(()->home)){
             check(search.home().toCompletableFuture().get(3,TimeUnit.SECONDS).size()==2);check(home.evaluations==2);check(home.closed);check(io.github.katsuraz.shatsu.browser.AccountProfile.view().state()==io.github.katsuraz.shatsu.browser.AccountProfile.State.GUEST);
         }
