@@ -38,10 +38,10 @@ public final class LyricDisplay {
     public record MiniBounds(int x,int y,int width,int height,int layout){}
     public MiniBounds miniBounds(int sw,int sh){int layout=extras.miniLayout();if(sh<90&&layout==2)layout=0;int h=layout==1?24:layout==2?66:38;h=Math.min(h,Math.max(1,sh-8));int w=Math.min(miniWidth(sw),Math.max(1,sw-8));return new MiniBounds(Math.max(0,Math.min(sw-w,miniX(sw,w))),Math.max(0,Math.min(sh-h,miniY(sh,h))),w,h,layout);}
     public int miniTransparency(){return extras.miniTransparency(switch(miniOpacity){case 1->56;case 2->4;default->20;});}
-    public void miniTransparency(int n){extras.miniTransparency(n);}
+    public void miniTransparency(int n){extras.setMiniTransparency(n);}
     public int miniAlpha(){return HudAppearance.backgroundAlpha(miniTransparency());}
     public String miniOpacityName(){return miniTransparency()+"%";}
-    public void cycleMiniOpacity(){miniOpacity=(miniOpacity+1)%3;extras.miniTransparency(null);}
+    public void cycleMiniOpacity(){miniOpacity=(miniOpacity+1)%3;extras.setMiniTransparency(null);}
     public boolean matte(){return menuFinish==1||menuFinish==2||lightweight();}
     public boolean outlined(){return menuFinish==2;}
     public boolean modern(){return menuFinish==0;}
