@@ -5,9 +5,9 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 - Active development branch: `beta-1.6.9` (branch name retained despite newer version).
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
-- Latest feature version: **0.1.0-beta.1.7.7**.
-- Last feature checkpoint commit: `f89b98efb543fc0f2139dfe4fae1a4c0b7307a34`.
-- Latest verified CI: corrected Beta 1.7.6, run 46468063020, success. Beta 1.7.7 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46468063020/artifacts/15402341083
+- Latest feature version: **0.1.0-beta.1.7.8**.
+- Last feature checkpoint commit: `27bad3d479123ec16fc3791c20e1f852c6125804`.
+- Latest verified CI: Beta 1.7.7, run 46469060933, success. Beta 1.7.8 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46469060933/artifacts/15403085977
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - Actual Minecraft/audio-device runtime testing remains pending. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -35,12 +35,14 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 - 1.7.6: measured local post-DSP frequency bands with UI-demand gating, malformed prefetch recovery, browser open timeout/retry, account probe scoping and stale library invalidation, queue capture fix; tests committed. Online measurement still uses existing supported browser route. Corrected CI passed; runtime pending.
 
-- 1.7.7: optimized artwork blur, bounded HUD cache and worker cleanup, coalesced persistence and retry, resize/input and stale search fixes, ambient adaptive quality, reduced visual load, regression tests and runtime checklist. CI/runtime pending.
+- 1.7.7: optimized artwork blur, bounded HUD cache and worker cleanup, coalesced persistence and retry, resize/input and stale search fixes, ambient adaptive quality, reduced visual load, regression tests and runtime checklist. CI passed; runtime pending.
+
+- 1.7.8: 54 curated themes, 21 independent HUD palettes, 10 quick setups, searchable gallery, multi-term settings search, basic/advanced grouping, improved compact geometry and profile resize, regression tests. CI/runtime pending.
 
 ## Next agreed batch
-1. Verify Beta 1.7.7 CI and resolve failures before features.
-2. Bundle curated presets, settings usability and responsive design polish; preserve existing theme IDs, saved profiles and playback/audio behavior.
-3. Review remaining roadmap against actual code, prioritize runtime test checklist in docs/RUNTIME_VALIDATION.md, and audit dependency licenses. No public release or backport until approved.
+1. Verify Beta 1.7.8 CI and fix failures before features.
+2. Audit remaining roadmap and actual implementation, dependency licenses and redistribution, release-readiness docs and runtime test coverage. Bundle missing related improvements where supported; preserve YouTube Music and audio behavior.
+3. Prioritize actual runtime checks in docs/RUNTIME_VALIDATION.md. Do not claim runtime verification without evidence. No public release or 26.2 backport until approved.
 4. Keep runtime feedback explicit; user requests substantial grouped batches, not micro-updates.
 
 ## Roadmap (remaining)
