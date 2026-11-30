@@ -32,6 +32,21 @@ public final class LocalAudioSelfTest {
         byte[] stereo={0,64,0,0,0,64,0,0,0,64,0,0}, stereoIn={0,0,0,64,0,0,0,64,0,0,0,64}, stereoMix=new byte[12];
         LocalTransition.mix(stereo,0,stereoIn,0,stereoMix,12,4,0,3);
         if(!java.util.Arrays.equals(stereoMix,new byte[]{0,64,0,0,0,32,0,32,0,0,0,64}))throw new AssertionError("Frame-aligned stereo fade");
+        Path listsDir=Files.createTempDirectory("shatsu-local-playlists");Path lists=listsDir.resolve("playlists.txt");try{
+            String id1=java.util.UUID.randomUUID().toString(),id2=java.util.UUID.randomUUID().toString();
+            LocalPlaylists.create(lists,"Road trip");LocalPlaylists.create(lists,"Favorites");
+            LocalPlaylists.toggle(lists,"Road trip",id2);LocalPlaylists.toggle(lists,"Road trip",id1);
+            var saved=LocalPlaylists.read(lists);
+            if(saved.size()!=2||!saved.getFirst().ids().equals(java.util.List.of(id2,id1)))throw new AssertionError("Playlist persistence/order");
+            var song1=new LocalAudio.Song(listsDir.resolve("one.wav"),"One",id1);
+            var song2=new LocalAudio.Song(listsDir.resolve("two.wav"),"Two",id2);
+            if(!LocalPlaylists.resolve(saved.getFirst(),java.util.List.of(song1,song2)).equals(java.util.List.of(song2,song1)))throw new AssertionError("Playlist playback order");
+            if(!LocalPlaylists.resolve(saved.getFirst(),java.util.List.of(song1)).equals(java.util.List.of(song1)))throw new AssertionError("Missing song handling");
+            LocalPlaylists.toggle(lists,"Road trip",id2);if(!LocalPlaylists.read(lists).getFirst().ids().equals(java.util.List.of(id1)))throw new AssertionError("Remove membership");
+            LocalPlaylists.delete(lists,"Favorites");if(LocalPlaylists.read(lists).size()!=1)throw new AssertionError("Delete playlist");
+            Files.writeString(lists,"broken");try{LocalPlaylists.create(lists,"Another");throw new AssertionError("Corrupt store must reject edits");}catch(IOException expected){}
+            if(!Files.readString(lists).equals("broken"))throw new AssertionError("Corrupt store preservation");
+        }finally{Files.deleteIfExists(lists);Files.deleteIfExists(listsDir);}
         System.out.println("LocalAudioSelfTest passed");
     }
 }
