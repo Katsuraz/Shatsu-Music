@@ -164,3 +164,10 @@ tasks.register('bundleMenuFonts') {
 sourceSets.main.resources.srcDir(tasks.named('bundleMenuFonts'))
 tasks.named('processResources') { dependsOn tasks.named('bundleMenuFonts') }
 tasks.named('sourcesJar') { dependsOn tasks.named('bundleMenuFonts') }
+
+ tasks.register('releaseManifestSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.ReleaseManifestSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('releaseManifestSelfTest') }
