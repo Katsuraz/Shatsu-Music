@@ -51,6 +51,8 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 - 1.8.3: native shared HUD Looks page, color modes including independent album colors, background-only transparency and actual HUD layout/behavior controls; direct placement overlay. Fullscreen album lyric redesign and aligned transport, settings subtabs, dropdown metadata, song cards and mini player. Regression tests added. Runtime screenshots and auxiliary font scaling still need verification.
 
+- Beta 1.8.3 run 46495831114 failed test compilation (duplicate `ink` variable); fix c729115212fc638f43cfb80a4e837d13a4d762c1 preserves all tests. Verify corrected build/artifact before retest.
+
 ## Next agreed batch
 1. Verify Beta 1.8.3 CI and fix failures before new features; verify actual artifact.
 2. User retest: HUD Looks native dropdowns and sliders, album colors with menu theme disabled, transparency endpoints, placement return, fullscreen responsive album layout, centered controls, settings and list alignment; continuous wheel/trackpad scrolling and clicks, three quick setups, album artwork lyrics on compact and wide menus, shared Looks from HUD, shared colors and retained independent customization; marquee full text, start/end holds, static short labels and reduced motion; smooth scrolling/clicks, menu sizes and input at different GUI scales, HUD/mini colors and presets, loading/intro/instrumental indicators, particles, vinyl/CD, offline shortcut. Investigate Kangetsu translation/romanization with actual supplied reference or documented supported API; don't claim automatic translation yet. Keep disabled spatial lyrics disabled.
