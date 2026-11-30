@@ -32,13 +32,13 @@ public final class MiniPlayerHud {
         String symbol=status==Status.PLAYING?"♪":status==Status.BUFFERING?"…":status==Status.ERROR?"!":"II";
         int side=settings.miniArt(),size=Math.min(layout==2?46:layout==1?16:27,layout==2?Math.max(22,w/3):settings.artPixels());
         if(layout==2&&side==0)side=1;if(w<96&&layout!=2)side=0;
-        int tx=x+21,tw=w-28,ty=y+(layout==1?5:layout==2?15:5);
-        if(side!=0){int ax=side==1?x+5:r-size-5,ay=y+(layout==2?5:2);if("preview".equals(track.providerId())){MenuChrome.round(g,ax,ay,ax+size,ay+size,io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,accent,.35f));g.text(mc.font,"♪",ax+size/2-3,ay+size/2-4,accent,true);}else cover.draw(g,track,ax,ay,size,settings.animate(),bg);tx=side==1?x+size+10:x+6;tw=w-size-16;}
+        int bar=b-7,contentTop=y+3,contentBottom=bar-2,lines=layout==1?9:layout==2?31:20;int tx=x+21,tw=w-28,ty=contentTop+Math.max(0,(contentBottom-contentTop-lines)/2);size=Math.min(size,Math.max(1,contentBottom-contentTop));
+        if(side!=0){int ax=side==1?x+5:r-size-5,ay=contentTop+Math.max(0,(contentBottom-contentTop-size)/2);if("preview".equals(track.providerId())){MenuChrome.round(g,ax,ay,ax+size,ay+size,io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,accent,.35f));g.text(mc.font,"♪",ax+size/2-3,ay+size/2-4,accent,true);}else cover.draw(g,track,ax,ay,size,settings.animate(),bg);tx=side==1?x+size+10:x+6;tw=w-size-16;}
         else g.text(mc.font,symbol,x+6,ty,accent,true);
         marquee.draw(g,mc.font,v->MenuTypography.component(v,appearance.font(settings)),track.title(),tx,ty,tw,appearance.lyric(settings,0,100),true,false,settings.animate());
         if(layout!=1)marquee.draw(g,mc.font,v->MenuTypography.component(v,appearance.font(settings)),track.artist(),tx,ty+11,tw,appearance.lyric(settings,1,100),false,false,settings.animate());
         if(layout==2)g.text(mc.font,caption(clock(position)+" / "+clock(track.durationMs()),Math.max(1,tw)),tx,ty+22,accent,false);
-        int bar=b-7;g.fill(x+6,bar,r-6,bar+3,0x66000000|(accent&0xffffff));
+        g.fill(x+6,bar,r-6,bar+3,0x66000000|(accent&0xffffff));
         if(track.durationMs()>0){int length=(int)Math.round((w-12)*Math.max(0,Math.min(1,position/(double)track.durationMs())));if(length>0)g.fill(x+6,bar,x+6+length,bar+3,accent);}
     }
     private static String clock(long ms){if(ms<0)return "--:--";long sec=ms/1000;return (sec/60)+":"+String.format(java.util.Locale.ROOT,"%02d",sec%60);}
