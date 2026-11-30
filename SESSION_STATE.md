@@ -5,9 +5,9 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 - Active development branch: `beta-1.6.9` (branch name retained despite newer version).
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
-- Latest feature version: **0.1.0-beta.1.7.5**.
-- Last feature checkpoint commit: `81e870382655eedde1ad99a09b9d78c8a3960a96`.
-- Latest verified CI: Beta 1.7.4, run 46464859857, success. Beta 1.7.5 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46464859857/artifacts/15400029170
+- Latest feature version: **0.1.0-beta.1.7.6**.
+- Last feature checkpoint commit: `b2276dde021a77d61fe9e9810d026bd4955680d1`.
+- Latest verified CI: Beta 1.7.5, run 46466171517, success. Beta 1.7.6 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46466171517/artifacts/15401715752
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - Actual Minecraft/audio-device runtime testing remains pending. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -31,12 +31,14 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 - 1.7.4: local supplied translation/romanized timed LRC variants, saved mode, original fallback, async loader, word pause export; tests and docs committed. Automated translation is not implemented. CI passed, runtime pending.
 
-- 1.7.5: combined listening stats (online/local, day/week/provider), separate local song resume, confirmed reset retaining resumes, periodic update checks with failure backoff and stale metadata disclosure, unskip; tests committed. Local resume recreates folder queue, not original playlist ordering. CI/runtime pending; no public feed publication.
+- 1.7.5: combined listening stats (online/local, day/week/provider), separate local song resume, confirmed reset retaining resumes, periodic update checks with failure backoff and stale metadata disclosure, unskip; tests committed. Local resume recreates folder queue, not original playlist ordering. CI passed, runtime pending; no public feed publication.
+
+- 1.7.6: measured local post-DSP frequency bands with UI-demand gating, malformed prefetch recovery, browser open timeout/retry, account probe scoping and stale library invalidation, queue capture fix; tests committed. Online measurement still uses existing supported browser route. CI/runtime pending.
 
 ## Next agreed batch
-1. Verify Beta 1.7.5 CI and fix failures before new features.
-2. Audit measured waveform/visualizer and browser/account reliability; bundle missing related improvements with UI, persistence and regression tests. Avoid fake waveform claims.
-3. Continue stabilization and curated presets after validation; release feed publication, backport and public release remain gated.
+1. Verify Beta 1.7.6 CI and fix failures before new features.
+2. Bundle memory/performance audit, UI/input stability, bounded caches/worker cleanup and settings polish. Inspect existing implementations and regressions first.
+3. Add curated presets once stable; review remaining roadmap against actual code and prepare runtime test checklist. No public release or backport until approved.
 4. Keep runtime feedback explicit; user requests substantial grouped batches, not micro-updates.
 
 ## Roadmap (remaining)
