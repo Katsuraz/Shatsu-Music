@@ -55,12 +55,20 @@ public final class LocalAudioSelfTest {
         }finally{Files.deleteIfExists(lists);Files.deleteIfExists(listsDir);}
         Path prefsDir=Files.createTempDirectory("shatsu-local-prefs");Path prefs=prefsDir.resolve("prefs.txt");try{
             if(!LocalPreferences.read(prefs).equals(LocalPreferences.DEFAULT))throw new AssertionError("Preferences defaults");
-            var values=new LocalPreferences.Values(new LocalEqualizer.Options(LocalEqualizer.Preset.WARM,true),6000,false);
+            Files.writeString(prefs,"SHATSU_LOCAL_PREFS_1\nBASS\ntrue\n4000\nfalse\n");
+            var old=LocalPreferences.read(prefs);if(old.shuffle()||old.repeat()!=LocalQueue.Repeat.OFF||old.crossfadeMs()!=4000||old.effects().preset()!=LocalEqualizer.Preset.BASS)throw new AssertionError("V1 preference migration");
+            var values=new LocalPreferences.Values(new LocalEqualizer.Options(LocalEqualizer.Preset.WARM,true),6000,false,true,LocalQueue.Repeat.ALL);
             LocalPreferences.save(prefs,values).get(3,java.util.concurrent.TimeUnit.SECONDS);
             if(!LocalPreferences.load(prefs).get(3,java.util.concurrent.TimeUnit.SECONDS).equals(values))throw new AssertionError("Preferences roundtrip");
             Files.writeString(prefs,"broken");try{LocalPreferences.write(prefs,values);throw new AssertionError("Corrupt preferences overwritten");}catch(IOException expected){}
             if(!Files.readString(prefs).equals("broken"))throw new AssertionError("Corrupt preferences preservation");
         }finally{Files.deleteIfExists(prefs);Files.deleteIfExists(prefsDir);}
+        var shuffled=LocalQueue.order(java.util.List.of(1,2,3,4),2,true,new java.util.Random(1));
+        if(shuffled.getFirst()!=3||new java.util.HashSet<>(shuffled).size()!=4)throw new AssertionError("Shuffle preserves selected song and membership");
+        if(!LocalQueue.candidates(4,2,true,LocalQueue.Repeat.ALL).equals(java.util.List.of(3,0,1,2)))throw new AssertionError("Repeat all bounded wrap");
+        if(!LocalQueue.candidates(4,2,true,LocalQueue.Repeat.OFF).equals(java.util.List.of(3)))throw new AssertionError("Finite queue");
+        if(!LocalQueue.candidates(4,2,true,LocalQueue.Repeat.ONE).equals(java.util.List.of(2)))throw new AssertionError("Repeat one");
+        if(!LocalQueue.candidates(1,0,false,LocalQueue.Repeat.OFF).isEmpty())throw new AssertionError("Single song");
         System.out.println("LocalAudioSelfTest passed");
     }
 }
