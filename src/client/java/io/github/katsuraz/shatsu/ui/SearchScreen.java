@@ -48,7 +48,9 @@ public final class SearchScreen extends Screen {
     private Component styled(String s){return MenuTypography.component(s,lyricDisplay.effectiveFont());}
     private final java.util.LinkedHashMap<String,Integer> widthCache=new java.util.LinkedHashMap<>(128,.75f,true);private int measuredFont=-1;
     private int textWidth(String s){int current=lyricDisplay.effectiveFont();if(current!=measuredFont){widthCache.clear();measuredFont=current;}Integer cached=widthCache.get(s);if(cached!=null)return cached;int width=font.width(styled(s));if(widthCache.size()>=512)widthCache.remove(widthCache.keySet().iterator().next());widthCache.put(s,width);return width;}
-    private void text(GuiGraphicsExtractor g,net.minecraft.client.gui.Font f,String s,int x,int y,int color,boolean shadow){var value=styled(s);var p=lyricDisplay.atmosphere();int actual=lyricDisplay.menuLook().text(lyricDisplay,color);boolean sh=shadow||p.shadow()>0;final int ink=actual;if(p.shadow()>=2){int shade=p.shadow()==2?0x99000000:0x60000000|(accent&0xffffff);g.text(f,value,x-1,y+1,shade,false);g.text(f,value,x+1,y+1,shade,false);}g.text(f,value,x,y,ink,sh);remember(o->o.text(f,value,x,y,ink,sh));}
+    private record Overflow(String full,int width){}
+    private final java.util.IdentityHashMap<String,Overflow> overflow=new java.util.IdentityHashMap<>();private final MarqueeText marquee=new MarqueeText();
+    private void text(GuiGraphicsExtractor g,net.minecraft.client.gui.Font f,String s,int x,int y,int color,boolean shadow){var item=overflow.get(s);boolean scrolling=item!=null&&menuAnimations()&&item.width()>0;int window=scrolling?Math.min(item.width(),textWidth(s)):0;scrolling=scrolling&&window>0;String shown=scrolling?item.full():s;var value=styled(shown);var p=lyricDisplay.atmosphere();int ink=lyricDisplay.menuLook().text(lyricDisplay,color);boolean sh=shadow||p.shadow()>0;int xx=x-(scrolling?marquee.offset(shown,textWidth(shown),window,true):0);if(scrolling)clip(g,x,y-2,x+window,y+12);try{if(p.shadow()>=2){int shade=p.shadow()==2?0x99000000:0x60000000|(accent&0xffffff);g.text(f,value,xx-1,y+1,shade,false);g.text(f,value,xx+1,y+1,shade,false);remember(o->{o.text(f,value,xx-1,y+1,shade,false);o.text(f,value,xx+1,y+1,shade,false);});}g.text(f,value,xx,y,ink,sh);remember(o->o.text(f,value,xx,y,ink,sh));}finally{if(scrolling)unclip(g);}}
     private void karaoke(GuiGraphicsExtractor g,net.minecraft.client.gui.Font f,String line,int x,int y,int base,int hi,boolean glow,List<io.github.katsuraz.shatsu.lyrics.LrcLyrics.Line> lines,int index,long position){KaraokeText.draw(g,f,line,x,y,base,hi,glow,lines,index,position);remember(o->KaraokeText.draw(o,f,line,x,y,base,hi,glow,lines,index,position));}
     private void snapshotWidgets(){if(query!=null&&query.visible&&!cleanChrome()){int x=left+16,y=top+37;String s=query.getValue();var c=styled(trim(s.isBlank()?"Search songs or artists…":s,Math.max(8,right-left-108)));remember(o->o.text(font,c,x,y,0xffded3ea,false));}if(playlistName!=null&&playlistName.visible){int x=left+16,y=top+62;String s=playlistName.getValue();var c=styled(trim(s.isBlank()?"New playlist name…":s,Math.max(8,right-left-108)));remember(o->o.text(font,c,x,y,0xffded3ea,false));}}
     int chromeMenuSize(){return lyricDisplay.atmosphere().menuSize();}
@@ -449,6 +451,7 @@ public final class SearchScreen extends Screen {
         try{extractScaled(g,viewport.pixel(mx),viewport.pixel(my),partial);}finally{pose.popMatrix();}
     }
     private void extractScaled(GuiGraphicsExtractor g,int mx,int my,float partial){
+        overflow.clear();
         guardAccountSession();updateBody();trackAreas.clear();tipCandidate="";if(hexColor!=null)hexColor.visible=false;if(settingsQuery!=null){settingsQuery.visible=lyricsTab&&lyricAppearance&&!pickerOpen&&choiceItem<0;if(hintedStyleTab!=styleTab){hintedStyleTab=styleTab;settingsQuery.setHint(Component.literal(styleTab==0?"Search themes…":"Search settings…"));}}
         var view=playback.view();var snap=view.snapshot();
         String art=snap!=null&&snap.track()!=null?snap.track().artworkUrl():"";
@@ -1081,12 +1084,12 @@ public final class SearchScreen extends Screen {
             clip(g,left+10,start,right-10,bottom-32);
             if(!gap)drawLyricFragments(g,l.lines(),active,start,end);
             for(int i=0;i<renderedLyricCount;i++){
-                int idx=from+i,y=start+i*step-pixel+(step-13)/2;String line=lyricTrim(l.lines().get(idx).text(),right-left-30);int distance=Math.abs(idx-active);if(ls().layout()==2&&distance>1)continue;
+                int idx=from+i,y=start+i*step-pixel+(step-13)/2;String line=l.lines().get(idx).text();int distance=Math.abs(idx-active);if(ls().layout()==2&&distance>1)continue;
                 if(idx==active&&!gap&&ls().separator()){int a=Math.round(ls().overlayOpacity()*.55f);rounded(g,left+12,y-3,right-12,y+13,4,(a<<24)|(lyricInk(3,100)&0xffffff));}
                 else if(!line.isBlank()&&inside(mx,my,left+12,y-2,right-12,y+13)&&my>=start&&my<bottom-32)fill(g,left+12,y-2,right-12,y+13,0x224b3c61);
-                int tx=cx-lyricWidth(line)/2;if(bookmarks.contains(s.track(),Math.max(0,l.lines().get(idx).atMs()-lyrics.offset(lyricDisplay.offset()))))text(g,font,"★",right-23,y,accent,false);
-                if(idx==active&&!gap)lyricHighlight(g,line,tx,y,l.lines(),idx,position);
-                else{int opacity=ls().overlayOpacity();if(ls().layout()==1)opacity=(int)(opacity*Math.max(.25,1-distance*.12));else if(ls().layout()==3)opacity=(int)(opacity*Math.max(.65,1-distance*.055));lyricText(g,line,tx,y,lyricInk(idx<active?2:1,opacity),false);}
+                int available=Math.max(1,right-left-30),pixels=lyricWidth(line);boolean over=pixels>available;int tx=over?left+15:cx-pixels/2;if(over&&menuAnimations())tx-=marquee.offset(line,pixels,available,true);else if(over){line=lyricTrim(line,available);tx=cx-lyricWidth(line)/2;}if(bookmarks.contains(s.track(),Math.max(0,l.lines().get(idx).atMs()-lyrics.offset(lyricDisplay.offset()))))text(g,font,"★",right-23,y,accent,false);
+                if(over)clip(g,left+15,y-3,right-15,y+14);try{if(idx==active&&!gap)lyricHighlight(g,line,tx,y,l.lines(),idx,position);
+                else{int opacity=ls().overlayOpacity();if(ls().layout()==1)opacity=(int)(opacity*Math.max(.25,1-distance*.12));else if(ls().layout()==3)opacity=(int)(opacity*Math.max(.65,1-distance*.055));lyricText(g,line,tx,y,lyricInk(idx<active?2:1,opacity),false);}}finally{if(over)unclip(g);}
             }
             unclip(g);
             if(gap){int cy=(start+end)/2;rounded(g,cx-55,cy-13,cx+55,cy+17,5,0xe5000000|(menuBackground()&0xffffff));LyricWaiting.draw(g,cx,cy-4,accent,menuAnimations());String label=active<0?"Intro":"Instrumental";text(g,font,label,cx-textWidth(label)/2,cy+5,0xffe0d4ee,false);}
@@ -1095,8 +1098,7 @@ public final class SearchScreen extends Screen {
             scrollBar(g,plainScroll,l.plain().size(),count,start,bottom-32);
             clip(g,left+10,start,right-10,bottom-32);
             for(int i=0;i<count+(pixel>0?1:0)&&from+i<l.plain().size();i++){
-                String line=lyricTrim(l.plain().get(from+i),right-left-30);
-                lyricText(g,line,cx-lyricWidth(line)/2,start+i*17-pixel,lyricInk(0,ls().overlayOpacity()),false);
+                String line=l.plain().get(from+i);int yy=start+i*17-pixel,available=right-left-30,pixels=lyricWidth(line);if(pixels>available&&menuAnimations()){clip(g,left+15,yy-2,right-15,yy+12);try{lyricText(g,line,left+15-marquee.offset(line,pixels,available,true),yy,lyricInk(0,ls().overlayOpacity()),false);}finally{unclip(g);}}else{line=lyricTrim(line,available);lyricText(g,line,cx-lyricWidth(line)/2,yy,lyricInk(0,ls().overlayOpacity()),false);}
             }
             unclip(g);
         }
@@ -1452,8 +1454,7 @@ public final class SearchScreen extends Screen {
         if(index<0||io.github.katsuraz.shatsu.lyrics.LrcLyrics.instrumentalGap(l.lines(),index,position))return;
         fill(g,x,y,r,y+1,0x48000000|(accent&0xffffff));
         text(g,font,"LIVE LYRICS",x,y+5,0xffaaa6b5,false);
-        String line=lyricTrim(l.lines().get(index).text(),r-x);
-        if(!line.isBlank())lyricHighlight(g,line,x,y+17,l.lines(),index,position);
+        String line=l.lines().get(index).text();int pixels=lyricWidth(line);if(!line.isBlank()){if(pixels>r-x&&menuAnimations()){clip(g,x,y+15,r,y+29);try{lyricHighlight(g,line,x-marquee.offset(line,pixels,r-x,true),y+17,l.lines(),index,position);}finally{unclip(g);}}else lyricHighlight(g,lyricTrim(line,r-x),x,y+17,l.lines(),index,position);}
         if(lyricDisplay.nextLine()&&index+1<l.lines().size())text(g,font,trim(l.lines().get(index+1).text(),r-x),x,y+28,0xffaaa6b5,false);
     }
     private void drawVolume(GuiGraphicsExtractor g,int mx,int my,Snapshot snap){
@@ -1518,10 +1519,10 @@ public final class SearchScreen extends Screen {
     private List<String> wrapText(String s,int width){var lines=new java.util.ArrayList<String>();String line="";for(String word:s.split("\\s+")){String next=line.isEmpty()?word:line+" "+word;if(!line.isEmpty()&&textWidth(next)>width){lines.add(line);line=word;}else line=next;if(lines.size()>=5)break;}if(!line.isEmpty()&&lines.size()<6)lines.add(trim(line,width));return lines;}
     private String trim(String s,int w){
         if(w<=0)return "";
-        String key=lyricDisplay.effectiveFont()+":"+w+"\u0000"+s;String cached=trimCache.get(key);if(cached!=null)return cached;
+        String key=lyricDisplay.effectiveFont()+":"+w+"\u0000"+s;String cached=trimCache.get(key);if(cached!=null){if(!cached.equals(s))overflow.put(cached,new Overflow(s,w));return cached;}
         String result=s;if(textWidth(s)>w){int limit=Math.max(0,w-textWidth("…")),low=0,high=s.codePointCount(0,s.length());while(low<high){int mid=(low+high+1)/2;if(textWidth(s.substring(0,s.offsetByCodePoints(0,mid)))<=limit)low=mid;else high=mid-1;}result=s.substring(0,s.offsetByCodePoints(0,low))+"…";}
         if(trimCache.size()>=512)trimCache.remove(trimCache.keySet().iterator().next());
-        trimCache.put(key,result);return result;
+        trimCache.put(key,result);if(!result.equals(s))overflow.put(result,new Overflow(s,w));return result;
     }
     private static boolean inside(double x,double y,int x1,int y1,int x2,int y2){return x>=x1&&x<x2&&y>=y1&&y<y2;}
     private void rounded(GuiGraphicsExtractor g,int x,int y,int r,int b,int radius,int color){if(r<=x||b<=y)return;int k=Math.max(0,Math.min(radius,Math.min((r-x)/2,(b-y)/2)));fill(g,x,y+k,r,b-k,color);for(int i=0;i<k;i++){int inset=(int)Math.ceil(k-Math.sqrt(Math.max(0,k*k-(k-i-.5)*(k-i-.5))));fill(g,x+inset,y+i,r-inset,y+i+1,color);fill(g,x+inset,b-i-1,r-inset,b-i,color);}}
