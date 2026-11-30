@@ -9,7 +9,7 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 - Last feature checkpoint commit: `c27a9563c4cd7fa6760a4b57993c761303791c57`.
 - Latest verified CI: Beta 1.7.8 packaging, run 46471914773, success including distribution check. Beta 1.7.9 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46471914773/artifacts/15404620452
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
-- User runtime report 2026-12-01: 67/69 applicable checks marked tested; exact installed version unspecified, no specific failures reported. Latest verified offered build 1.7.8; 1.7.9-specific validation remains pending. See active branch docs/RUNTIME_VALIDATION.md. No public release approved.
+- User runtime report 2026-12-01: 67/69 applicable checks marked tested; exact installed version unspecified, later user reported motion, inconsistent menu sizes, translation/romanization, non-rotating disc and invisible particles. Latest verified offered build 1.7.8; 1.7.9-specific validation remains pending. See active branch docs/RUNTIME_VALIDATION.md. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
 
 ## Last completed work
@@ -45,7 +45,7 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 ## Next agreed batch
 1. Verify Beta 1.7.9 CI and resolve failures before changes.
-2. Confirm tested version and any issues, retest 1.7.9-specific changes. Remaining checklist: rotating vinyl/CD, user-supplied lyric variants; disabled spatial tests excluded. Consider direct Offline Music sidebar shortcut for discoverability. No runtime claims beyond user report.
+2. Group user-reported polish issues: smooth actual fractional scrolling and cross-screen transitions; uniform window geometry; restore visible vinyl/CD motion and particles; inspect Kangetsu language behavior and implement supported automatic translation/romanization with original fallback; add direct Offline Music shortcut. See docs/RUNTIME_VALIDATION.md. Keep 3D spatial lyrics disabled. Verify 1.7.9 first, then tests and runtime retest.
 3. Complete exact dependency redistribution review, including source/notice obligations. Public distribution, feed publication, code license selection and 26.2 backport need owner approval and runtime validation.
 4. Keep runtime feedback explicit; user requests substantial grouped batches, not micro-updates.
 
