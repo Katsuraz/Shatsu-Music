@@ -53,6 +53,24 @@ public final class LyricsSelfTest {
             if(!java.nio.file.Files.readString(local.resolve("abcdefghijk.lrc")).equals(LrcLyrics.formatLine(enhanced.getFirst())))throw new AssertionError("Existing lyric file preserved");
             try(var svc=new LyricsService(local)){var snap=new io.github.katsuraz.shatsu.core.PlaybackModel.Snapshot(1,1,track,"one",io.github.katsuraz.shatsu.core.PlaybackModel.Status.PLAYING,1000,70,0,java.util.List.of(),"",java.util.Set.of(),0);for(int i=0;i<200&&svc.view().state()!=LyricsService.State.SYNCED;i++){svc.observe(snap);Thread.sleep(10);}if(svc.view().state()!=LyricsService.State.SYNCED||svc.offset(0)!=500)throw new AssertionError("Persistent per-song offset and local override");if(!svc.setOffset(track,null)||svc.offset(42)!=42)throw new AssertionError("Reset to global offset");}
         }finally{try(var files=java.nio.file.Files.walk(dir)){for(var file:files.sorted(java.util.Comparator.reverseOrder()).toList())java.nio.file.Files.deleteIfExists(file);}}
+        var wordPause=new LrcLyrics.Line(1000,"one two",java.util.List.of(new LrcLyrics.Word(1000,1400,"one "),new LrcLyrics.Word(1900,2500,"two")));
+        if(!LrcLyrics.parse(LrcLyrics.formatLine(wordPause)).equals(java.util.List.of(wordPause)))throw new AssertionError("Explicit word pause roundtrip");
+        var between=LrcLyrics.sweep(wordPause.text(),java.util.List.of(wordPause),0,1600);if(!between.completed().equals("one ")||!between.current().isEmpty())throw new AssertionError("Karaoke pause");
+        var originals=java.util.List.of(new LrcLyrics.Line(1000,"one"),new LrcLyrics.Line(3000,"two"),new LrcLyrics.Line(5000,""));
+        var variants=LrcLyrics.parse("[00:01.000]uno\n[00:05.000]ignored\n[00:06.000]unmatched");
+        var aligned=LyricVariants.align(originals,variants);
+        if(aligned.size()!=3||!aligned.getFirst().text().equals("uno")||!aligned.get(1).equals(originals.get(1))||!aligned.getLast().text().isEmpty()||!originals.getFirst().text().equals("one"))throw new AssertionError("Safe partial translation alignment");
+        if(!LyricVariants.align(originals,LrcLyrics.parse("[00:01.000]uno\n[00:01.000]duplicate")).isEmpty())throw new AssertionError("Ambiguous variant timestamp");
+        if(!LyricVariants.filename("youtube_music:abcdefghijk",LyricVariants.Kind.TRANSLATION).equals("abcdefghijk.translation.lrc")||!LyricVariants.filename("youtube_music:../bad",LyricVariants.Kind.ROMANIZED).isEmpty())throw new AssertionError("Safe sidecar name");
+        display.lyricsBox().cycleVariant();restored.restore(display.preferences());if(restored.lyricsBox().variant()!=1)throw new AssertionError("Variant mode persistence");
+        var sidecarDir=java.nio.file.Files.createTempDirectory("shatsu-variants-test");try{
+            java.nio.file.Files.writeString(sidecarDir.resolve("abcdefghijk.translation.lrc"),"[00:01.000]uno");
+            var original=new LyricsService.View("youtube_music:abcdefghijk",LyricsService.State.SYNCED,originals,java.util.List.of(),"Original");
+            try(var loader=new LyricVariants(sidecarDir)){loader.observe(original);for(int i=0;i<200&&loader.display(original,1)==original;i++)Thread.sleep(10);
+                if(!loader.display(original,1).lines().getFirst().text().equals("uno")||loader.display(original,0)!=original||loader.display(original,2)!=original)throw new AssertionError("Asynchronous variant and original fallback");
+                var other=new LyricsService.View("youtube_music:12345678901",LyricsService.State.SYNCED,originals,java.util.List.of(),"Other");loader.observe(other);if(loader.display(other,1)!=other)throw new AssertionError("No stale translation");
+            }
+        }finally{try(var files=java.nio.file.Files.walk(sidecarDir)){for(var file:files.sorted(java.util.Comparator.reverseOrder()).toList())java.nio.file.Files.deleteIfExists(file);}}
         System.out.println("Shatsu lyrics self-test passed");
     }
 }
