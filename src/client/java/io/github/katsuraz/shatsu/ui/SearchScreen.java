@@ -7,6 +7,7 @@ import io.github.katsuraz.shatsu.library.MusicLibrary;
 import io.github.katsuraz.shatsu.core.ProviderSession;
 import io.github.katsuraz.shatsu.core.TrackNavigation;
 import io.github.katsuraz.shatsu.core.PlayerLayout;
+import io.github.katsuraz.shatsu.core.QueueProjection;
 import io.github.katsuraz.shatsu.core.PlaybackModel.*;
 import io.github.katsuraz.shatsu.providers.youtube.YoutubeMusicProvider;
 import io.github.katsuraz.shatsu.search.MusicSearch;
@@ -263,6 +264,7 @@ public final class SearchScreen extends Screen {
     private String shownVersionKey="";private int shownVersionPixel;
     private long lastDiagnostics;
     private String diagnosticSummary="";
+    private final QueueProjection queueProjection=new QueueProjection();private List<QueueEntry> homeRankedQueue=List.of();
     private long homeRankedAt;private List<Hit> homeRanked=List.of();private String homeRankedId="";
     private final io.github.katsuraz.shatsu.core.ScrollList styleScroll=new io.github.katsuraz.shatsu.core.ScrollList();
     private final io.github.katsuraz.shatsu.audio.AcousticProfile acoustics;
@@ -404,7 +406,7 @@ public final class SearchScreen extends Screen {
     private List<Hit> displayedHits(){
         if(!homeMode())return predictionMode()?List.of():browseId.isEmpty()?io.github.katsuraz.shatsu.search.DiscoveryService.filterResults(results,resultFilter):results;
         var s=playback.view().snapshot();String current=s==null||s.track()==null?"":s.track().id();
-        long now=System.nanoTime();var home=discovery.home();var lib=library.view();if(homeIdentity!=home||libraryIdentity!=lib||!current.equals(homeRankedId)||homeRankedAt==0||now-homeRankedAt>lyricDisplay.rankingIntervalMs()*1_000_000L){homeIdentity=home;libraryIdentity=lib;homeRanked=io.github.katsuraz.shatsu.search.DiscoveryService.recommendations(upcoming(s),home.tracks(),lib,current);homeRankedAt=now;homeRankedId=current;}return discovery.items(shelf,homeRanked);
+        long now=System.nanoTime();var home=discovery.home();var lib=library.view();var next=upcoming(s);if(homeIdentity!=home||libraryIdentity!=lib||homeRankedQueue!=next||!current.equals(homeRankedId)||homeRankedAt==0||now-homeRankedAt>lyricDisplay.rankingIntervalMs()*1_000_000L){homeIdentity=home;libraryIdentity=lib;homeRanked=io.github.katsuraz.shatsu.search.DiscoveryService.recommendations(next,home.tracks(),lib,current);homeRankedQueue=next;homeRankedAt=now;homeRankedId=current;}return discovery.items(shelf,homeRanked);
     }
     private int searchTotal(){return predictionMode()?suggestions().size():displayedHits().size();}
     private void submit(){
@@ -948,18 +950,11 @@ public final class SearchScreen extends Screen {
     private int queueSlots(){return Math.max(0,(bottom-top-89)/30);}
     private List<QueueEntry> upcoming(Snapshot s){
         var local=sequence.view();
-        if(local.active()){
-            var items=new java.util.ArrayList<QueueEntry>();
-            for(int i=local.index()+1;i<local.order().size();i++)items.add(new QueueEntry("local:"+i,local.order().get(i)));
-            return List.copyOf(items);
-        }
-        if(s==null||s.currentQueueEntryId().isEmpty())return List.of();
-        for(int i=0;i<s.queue().size();i++)if(s.queue().get(i).queueEntryId().equals(s.currentQueueEntryId()))return s.queue().subList(i+1,s.queue().size());
-        return List.of();
+        return local.active()?queueProjection.local(local.order(),local.index()):s==null?List.of():queueProjection.provider(s.queue(),s.currentQueueEntryId());
     }
     private boolean queueClickable(Snapshot s,QueueEntry e){
         if(sequence.view().active())return e.queueEntryId().startsWith("local:");
-        return s!=null&&s.capabilities().contains(Capability.SELECT_QUEUE)&&s.queue().stream().filter(x->x.track().id().equals(e.track().id())).count()==1;
+        return s!=null&&s.capabilities().contains(Capability.SELECT_QUEUE)&&queueProjection.unique(s.queue(),e.track().id());
     }
     private void drawQueue(GuiGraphicsExtractor g,int mx,int my,PlaybackCoordinator.View view){
         var s=view.snapshot();var upcoming=upcoming(s);
