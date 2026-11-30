@@ -21,7 +21,7 @@ public final class MenuLook {
     public int background(){return bg;}public int end(){return end;}public int accent(){return accent;}
     public int text(LyricDisplay d,int color){var p=d.atmosphere();if(album())return AlbumPalette.ink(color,accent,bg,end);return p.adaptiveColor()?Atmosphere.contrast(p.textColor()!=0?p.textColor():Artwork.mix(color,accent,.35f),bg):p.textColor()!=0?p.textColor():color;}
     public int lyric(LyricDisplay d,int slot,int opacity){
-        int color=switch(slot){case 0->text(d,0xfff6effb);case 1->text(d,0xffd5cbdc);case 2->text(d,0xffb6adc1);case 3,6->accent;case 5->0xff101016;case 7->album()||d.atmosphere().gradient()?end:accent;default->text(d,0xffc2b7ce);};
+        int color=switch(slot){case 0->text(d,0xfff6effb);case 1->album()?Artwork.mix(text(d,0xffd5cbdc),accent,.18f):text(d,0xffd5cbdc);case 2->album()?Artwork.mix(text(d,0xffb6adc1),bg,.22f):text(d,0xffb6adc1);case 3,6->accent;case 5->0xff101016;case 7->album()||d.atmosphere().gradient()?end:accent;default->text(d,0xffc2b7ce);};
         if(d.lyricStudio().customPalette())color=d.lyricStudio().color(slot,accent);
         else if(slot==0||slot==1||slot==2||slot==3||slot==7)color=LyricsFit.readable(color,bg,slot==0||slot==3?4.5:3);
         return (Math.max(0,Math.min(100,opacity))*255/100<<24)|(color&0xffffff);
