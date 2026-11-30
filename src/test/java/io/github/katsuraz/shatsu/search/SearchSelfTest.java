@@ -46,6 +46,13 @@ public final class SearchSelfTest {
         check(io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId("https://youtu.be/abcdefghijk").equals("abcdefghijk"));
         check(io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId("https://music.youtube.com.evil.test/watch?v=abcdefghijk").isEmpty());
         check(io.github.katsuraz.shatsu.browser.YoutubeLinks.videoId("https://music.youtube.com/watch?v=abcdefghijk&v=12345678901").isEmpty());
+        var guest=JsonParser.parseString("{\"state\":\"GUEST\",\"name\":\"\",\"avatar\":\"\"}");var signed=JsonParser.parseString("{\"state\":\"SIGNED_IN\",\"name\":\"Test\",\"avatar\":\"\"}");
+        long epoch=io.github.katsuraz.shatsu.browser.AccountProfile.epoch();long session=io.github.katsuraz.shatsu.browser.AccountProfile.librarySession();
+        check(io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER,signed,epoch));
+        check(io.github.katsuraz.shatsu.browser.AccountProfile.librarySession()>session);
+        check(io.github.katsuraz.shatsu.browser.AccountProfile.source(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG).state()==io.github.katsuraz.shatsu.browser.AccountProfile.State.UNKNOWN);
+        check(!io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG,guest,epoch));
+        check(io.github.katsuraz.shatsu.browser.AccountProfile.view().state()==io.github.katsuraz.shatsu.browser.AccountProfile.State.SIGNED_IN);
         System.out.println("Shatsu search self-test: "+count+" assertions passed");
     }
 }
