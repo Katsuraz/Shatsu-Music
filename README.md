@@ -1,19 +1,33 @@
 # Shatsu — Immersive Music & Lyrics
 
-An independently developed client-side music and synchronized lyrics mod for Minecraft Fabric, targeting 26.3 and Java 25.
+A client-side music player and synchronized lyrics mod for Minecraft Fabric. Listen while playing, browse YouTube Music in a native Minecraft menu, and personalize HUD, world and sky lyrics.
 
-**Status: experimental native search preview; live playback not yet verified.**
+**Beta 1.9 backport test build.** Automated builds and self-tests do not replace real gameplay testing. See [runtime validation](docs/RUNTIME_VALIDATION.md).
 
-Install matching MCEF Modern and press F8 (change Open Shatsu Music in Controls if needed). See [native search design and limitations](docs/NATIVE_SEARCH.md).
+## Installation
 
-## Goals
-- YouTube Music playback via an embedded browser; verified playback commands and queue.
-- Spotify companion mode using supported authorization and playback APIs; embedded playback only if supported.
-- Synchronized lyrics, karaoke, customizable HUD, world and sky displays.
-- Local playlists, favorites, history, mini player, and environmental audio integration.
-- Optional ad filtering and verified extension support; no claims of complete ad removal without live tests.
+- Minecraft **26.2**, Java **25**, Fabric Loader **0.20.1 or newer** and matching Fabric API.
+- **[MCEF Modern](https://modrinth.com/mod/mcef-modern/versions) is required for YouTube Music and the embedded browser.** Install a compatible build separately. It is optional for offline music.
+- Native Sound Physics Remastered capture is gated off on 26.2; Shatsu uses its existing environmental audio fallback.
+- Install the Shatsu runtime JAR in your client mods folder (not the sources JAR). Press **F8**, or rebind Open Shatsu Music in Minecraft Controls.
+
+## Current features
+
+- Native search, discovery, playlists, history, favorites, playback queue and account browser for YouTube Music.
+- Timed lyrics, enhanced LRC karaoke, manual recording selection, per-song timing, local editor and [user-supplied translation/romanization](docs/LYRIC_VARIANTS.md).
+- Configurable HUD and immersive lyrics, three mini-player layouts, independent HUD styling, 54 menu themes, 21 HUD palettes, 10 quick setups and shareable profiles.
+- Environmental audio, local frequency visualization, configurable controls, listening statistics and playback recovery.
+- Offline music: put supported WAV, AIFF, MP3, FLAC or Ogg Vorbis files in `config/shatsu_music/music/`. Matching basename LRC files provide local lyrics. Files and decoded audio have size/format limits.
+- Optional browser-local filtering with diagnostic status. Complete ad removal is not guaranteed. Unsupported browser extensions are not represented as running.
+
+## Limits and privacy
+
+YouTube Music features depend on the embedded service, account access and supported browser behavior. Online lyric matching uses LRCLIB; estimated karaoke is distinguished from verified word timestamps. Local variant files are not automatically translated. Local audio effects are estimated, not native Sound Physics output. Update Center metadata publication and public distribution remain gated. No Spotify provider is currently implemented.
+
+Shatsu keeps settings, playback history and profiles locally. Online playback, search, artwork and lyric lookup use their respective external services. Do not include account credentials, cookies or personal file paths when reporting issues.
 
 ## Development
-See [PROJECT_STATE.md](PROJECT_STATE.md), [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md). Target mod ID: `shatsu_music`.
 
-Third-party JARs, extension ZIPs, game logs and account credentials are not committed. License for original project code is not yet selected. Spotify and YouTube are independent services; this project is not affiliated with them.
+See [project state](PROJECT_STATE.md), [current roadmap](docs/ROADMAP.md), [runtime checklist](docs/RUNTIME_VALIDATION.md) and [third-party review](docs/THIRD_PARTY_REVIEW.md). Original code licensing has not been selected; public redistribution is not authorized by this README.
+
+Shatsu is independently developed and is not affiliated with YouTube, Google or Mojang.

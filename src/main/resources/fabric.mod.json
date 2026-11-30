@@ -3,7 +3,7 @@
   "id": "shatsu_music",
   "version": "${version}",
   "name": "Shatsu — Immersive Music & Lyrics",
-  "description": "Experimental native music search and playback foundation for Minecraft.",
+  "description": "Native YouTube Music and offline music player with synchronized lyrics, customizable displays and environmental audio. MCEF Modern required for online playback.",
   "environment": "client",
   "entrypoints": {
     "client": [

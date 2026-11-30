@@ -50,7 +50,9 @@ public final class McefTransport implements BrowserTransport {
         opening = true;
         if(protection!=null)filterToken=protection.begin();
         CompletableFuture<Void> result = new CompletableFuture<>();
+        result.orTimeout(30,TimeUnit.SECONDS).whenComplete((v,e)->{if(e!=null)close();});
         client.execute(() -> {
+            if(closed)return;
             try {
                 Class<?> a = api("net.dimaskama.mcef.api.MCEFApi");
                 CompletionStage<?> future = (CompletionStage<?>) invoke(a,null,"getInstanceFuture",new Class<?>[0]);
@@ -63,12 +65,13 @@ public final class McefTransport implements BrowserTransport {
                         Class<?> b = api("net.dimaskama.mcef.api.MCEFBrowser");
                         invoke(b,created,"resize",new Class<?>[]{int.class,int.class},960,540);
                         synchronized (this) {
-                            if (closed) throw new IllegalStateException("browser closed");
+                            if (closed||result.isDone()) throw new IllegalStateException("browser closed");
                             browser = created;
                         }
                         if(filtering)installFilter(instance,a,url,result,System.nanoTime()+8_000_000_000L);
                         else result.complete(null);
                     } catch (Exception | LinkageError e) {
+                        synchronized(this){if(browser==created)browser=null;}
                         dispose(created);
                         if(protection!=null)protection.update(filterToken,AdProtection.State.UNAVAILABLE);
                         result.completeExceptionally(new IllegalStateException("MCEF browser creation failed",e));
