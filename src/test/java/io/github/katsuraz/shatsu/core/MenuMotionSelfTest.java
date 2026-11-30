@@ -5,6 +5,11 @@ public final class MenuMotionSelfTest {
         if(VisualMotion.sweep(100,30,40,.5)!=50||VisualMotion.sweep(10,8,10,1)!=10||VisualMotion.sweep(100,20,40,Double.NaN)!=20)throw new AssertionError("sweep bounds");var reactive=new VisualMotion();if(reactive.update(new float[]{1,1,1,1},.016,true)<=0||reactive.update(null,.016,true)!=0||reactive.update(new float[]{1},.016,false)!=0)throw new AssertionError("reactive measured only");
         check(MarqueeMotion.offset(80,100,3)==0);check(MarqueeMotion.offset(160,100,.9)==0);check(MarqueeMotion.offset(160,100,2.15)==30);check(MarqueeMotion.offset(160,100,3.15)==60);check(MarqueeMotion.offset(160,100,3.8)==60);check(MarqueeMotion.offset(160,100,4.5)==0);check(MarqueeMotion.offset(160,100,Double.NaN)==0);
         check(VisualMotion.ease(0)==0&&VisualMotion.ease(1)==1&&VisualMotion.ease(.5)==.5);check(VisualMotion.discAngle(1,.1,false,true)==1&&VisualMotion.discAngle(1,.1,true,false)==1&&VisualMotion.discAngle(1,.1,true,true)>1);
+        var scroll=new ScrollList();scroll.wheel(-.2,40,5);scroll.animate(40,5,.016);check(scroll.visual()>0&&scroll.visual()<.3);double prev=scroll.visual();
+        for(int i=0;i<90;i++){scroll.animate(40,5,.016);check(scroll.visual()>=prev-1e-8);prev=scroll.visual();}
+        check(Math.abs(scroll.visual()-.3)<.002&&scroll.visualFirst()==0&&scroll.pixelOffset(30)==9);
+        scroll.wheel(-1,40,5);scroll.animate(40,5,.016);check(scroll.visual()>.3&&scroll.visual()<1.8);scroll.snap();check(Math.abs(scroll.visual()-1.8)<.001&&scroll.rowAt(12,0,30)==2);
+        scroll.seek(.5,40,5);check(scroll.visual()==17.5);scroll.wheel(100,2,5);scroll.animate(2,5,.016);check(scroll.visual()==0);scroll.reset();check(scroll.visual()==0);
         var m=new MenuMotion();
         m.frame(0,.016,true);check(m.indicator()==0);check(m.opening()<1&&m.opening()>0);
         m.frame(3,.016,true);check(m.indicator()>0&&m.indicator()<3&&m.reveal()>0&&m.slide()>0);
