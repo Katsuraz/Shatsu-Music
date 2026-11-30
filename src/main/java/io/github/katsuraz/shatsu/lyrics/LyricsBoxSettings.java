@@ -16,7 +16,7 @@ public final class LyricsBoxSettings {
     public int width(){return width;}public void width(int n){width=bound(n,190,100,420);}
     public int rows(){return rows;}public void rows(int n){rows=bound(n,5,1,9);}
     public int scale(){return scale;}public void scale(int n){scale=bound(n,100,65,160);}
-    public int backgroundTransparency(){return 100-opacity;}public void backgroundTransparency(int n){opacity(100-n);}public int backgroundAlpha(){return Math.round(opacity*2.55f);}
+    public int backgroundTransparency(){return 100-opacity;}public void backgroundTransparency(int n){opacity(100-n);}public int backgroundAlpha(){return HudAppearance.backgroundAlpha(backgroundTransparency());}
     public int opacity(){return opacity;}public void opacity(int n){opacity=bound(n,78,0,100);}
     public int surface(){return surface;}public void surface(int n){surface=bound(n,0,0,3);}
     public boolean title(){return !hideTitle;}public void toggleTitle(){hideTitle=!hideTitle;}
