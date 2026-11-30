@@ -1,13 +1,13 @@
 # Shatsu — live session handoff
-Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
+Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 ## Resume here
 - Active development branch: `beta-1.6.9` (branch name retained despite newer version).
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
-- Latest feature version: **0.1.0-beta.1.7.4**.
-- Last feature checkpoint commit: `e0a0ff8886d72eceb6257f07671bef9cb00399fc`.
-- Latest verified CI: Beta 1.7.3, run 46463459572, success. Beta 1.7.4 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46463459572/artifacts/15398568074
+- Latest feature version: **0.1.0-beta.1.7.5**.
+- Last feature checkpoint commit: `81e870382655eedde1ad99a09b9d78c8a3960a96`.
+- Latest verified CI: Beta 1.7.4, run 46464859857, success. Beta 1.7.5 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46464859857/artifacts/15400029170
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - Actual Minecraft/audio-device runtime testing remains pending. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -29,13 +29,15 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 
 - 1.7.3: persistent per-song timing, native timed LRC editor and local overrides, enhanced LRC word timestamps, conservative matching improvements; CI passed, runtime pending.
 
-- 1.7.4: local supplied translation/romanized timed LRC variants, saved mode, original fallback, async loader, word pause export; tests and docs committed. Automated translation is not implemented. CI/runtime pending.
+- 1.7.4: local supplied translation/romanized timed LRC variants, saved mode, original fallback, async loader, word pause export; tests and docs committed. Automated translation is not implemented. CI passed, runtime pending.
+
+- 1.7.5: combined listening stats (online/local, day/week/provider), separate local song resume, confirmed reset retaining resumes, periodic update checks with failure backoff and stale metadata disclosure, unskip; tests committed. Local resume recreates folder queue, not original playlist ordering. CI/runtime pending; no public feed publication.
 
 ## Next agreed batch
-1. Verify Beta 1.7.4 CI; fix failures before adding features.
-2. Audit existing statistics, playback persistence and Update Center; bundle missing related improvements without duplication.
-3. Continue stabilization and curated presets after validation; no release or backport without gates.
-4. Keep runtime feedback explicit and bundle related changes to reduce testing cycles.
+1. Verify Beta 1.7.5 CI and fix failures before new features.
+2. Audit measured waveform/visualizer and browser/account reliability; bundle missing related improvements with UI, persistence and regression tests. Avoid fake waveform claims.
+3. Continue stabilization and curated presets after validation; release feed publication, backport and public release remain gated.
+4. Keep runtime feedback explicit; user requests substantial grouped batches, not micro-updates.
 
 ## Roadmap (remaining)
 - 1.6: local playlist completion, queue/recovery/persistence, audio transition runtime checks.
