@@ -13,7 +13,7 @@ abstract class AuxiliaryScreen extends Screen {
     AuxiliaryScreen(Component title,Screen owner){super(title);this.owner=owner;}
     private float originX,originY;
     protected boolean fullscreen(){return false;}
-    protected final void fitCanvas(){var base=MenuViewport.fit(width,height);if(fullscreen()){canvas=base;originX=originY=0;return;}int size=owner instanceof SearchScreen parent?parent.chromeMenuSize():0;float w=io.github.katsuraz.shatsu.core.PlayerLayout.menuWidth(base.width(),size)*base.scale(),h=io.github.katsuraz.shatsu.core.PlayerLayout.menuHeight(base.height(),size)*base.scale();float scale=Math.max(.01f,Math.min(h/404f,w/434f));int cw=(int)Math.floor(w/scale)+16,ch=(int)Math.floor(h/scale)+16;canvas=new MenuViewport(cw,ch,scale);originX=(width-cw*scale)/2;originY=(height-ch*scale)/2;}
+    protected final void fitCanvas(){var base=MenuViewport.fit(width,height);if(fullscreen()){canvas=base;originX=originY=0;return;}int size=owner instanceof SearchScreen parent?parent.chromeMenuSize():0;canvas=MenuViewport.panel(width,height,size);originX=(width-canvas.width()*canvas.scale())/2;originY=(height-canvas.height()*canvas.scale())/2;}
     protected double localX(double x){return canvas.logical(x-originX);}protected double localY(double y){return canvas.logical(y-originY);}
     protected int vw(){return canvas.width();} protected int vh(){return canvas.height();}
     protected boolean motion(){return !(owner instanceof SearchScreen s)||s.menuAnimations();}
