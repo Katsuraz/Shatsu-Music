@@ -9,7 +9,7 @@ import java.net.URI;
 import java.util.*;
 final class UpdateScreen extends AuxiliaryScreen {
     private final ScreenMotion entrance;private final UpdateService updates;private final ScrollList scroll=new ScrollList();private List<String> lines=List.of();private String message="",key="";
-    private int l(){return Math.max(8,(vw()-530)/2);}private int r(){return vw()-l();}private int slots(){return Math.max(1,(vh()-230)/14);}
+    private int l(){return 8;}private int r(){return vw()-l();}private int slots(){return Math.max(1,(vh()-230)/14);}
     UpdateScreen(Screen parent,UpdateService updates){super(Component.literal("Shatsu updates"),parent);this.updates=updates;entrance=new ScreenMotion(parent);}
     private void text(GuiGraphicsExtractor g,String s,int x,int y,int color){g.text(font,styled(s),x,y,color,false);}
     private void button(GuiGraphicsExtractor g,String s,int x,int y,int r,int b,int mx,int my){MenuChrome.round(g,x,y,r,b,entrance.hover(s,mx>=x&&mx<r&&my>=y&&my<b,Artwork.mix(background(),accent(),.14f),Artwork.mix(background(),accent(),.32f)));var c=styled(s);g.text(font,c,x+(r-x-font.width(c))/2,(y+b-9)/2,0xfff6f1fa,false);}
@@ -29,6 +29,6 @@ final class UpdateScreen extends AuxiliaryScreen {
     }
     private void open(String link){if(!ReleaseManifest.safeLink(link))return;try{if(!java.awt.Desktop.isDesktopSupported()||!java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE))throw new UnsupportedOperationException("Desktop browsing unavailable");java.awt.Desktop.getDesktop().browse(URI.create(link));}catch(Exception|LinkageError e){message="Browser unavailable. Open curseforge.com/minecraft/mc-mods/shatsu manually.";}}
     @Override public boolean mouseClicked(MouseButtonEvent event,boolean doubled){var e=local(event);if(e.button()!=1)return true;double x=e.x(),y=e.y();int l=l(),r=r(),mid=(l+r)/2;if(x>=r-55&&x<r-8&&y>=12&&y<32){MenuChrome.click(minecraft);onClose();return true;}if(x<l+10||x>=r-10)return true;var v=updates.view();if(y>=102&&y<124){MenuChrome.click(minecraft);if(x<mid)updates.refresh();else open(ReleaseManifest.PROJECT);}else if(y>=132&&y<154){MenuChrome.click(minecraft);if(x<mid)updates.toggleEnabled();else updates.toggleBeta();}else if(v.release()!=null&&y>=163&&y<185){MenuChrome.click(minecraft);if(x<mid)open(v.release().url());else updates.remindLater();}else if(v.release()!=null&&y>=191&&y<211){MenuChrome.click(minecraft);if(v.skipped())updates.resetSkipped();else updates.skip();}return true;}
-    @Override public boolean mouseScrolled(double x,double y,double h,double v){if(canvas.logical(y)>=218)scroll.wheel(v,lines.size(),slots());return true;}
+    @Override public boolean mouseScrolled(double x,double y,double h,double v){if(localY(y)>=218)scroll.wheel(v,lines.size(),slots());return true;}
     @Override public void onClose(){minecraft.gui.setScreen(owner);}
 }
