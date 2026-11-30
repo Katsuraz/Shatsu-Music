@@ -7,6 +7,7 @@ import io.github.katsuraz.shatsu.library.MusicLibrary;
 import io.github.katsuraz.shatsu.core.ProviderSession;
 import io.github.katsuraz.shatsu.core.TrackNavigation;
 import io.github.katsuraz.shatsu.core.PlayerLayout;
+import io.github.katsuraz.shatsu.core.TransportGeometry;
 import io.github.katsuraz.shatsu.core.QueueProjection;
 import io.github.katsuraz.shatsu.core.QuickOpenMotion;
 import io.github.katsuraz.shatsu.core.MarqueeMotion;
@@ -498,7 +499,7 @@ public final class SearchScreen extends Screen {
         float blend=lyricDisplay.animate()?(float)(1-Math.exp(-scrollDt*7)):1f;
         lastFrame=now;atmosphereTime+=lyricDisplay.animate()?Math.min(.08,scrollDt):0;atmosphereMouseX=mx;atmosphereMouseY=my;
         artwork.requestCover(art);
-        if(!art.isBlank()&&artwork.ready(art)&&!displayedArt.equals(art)){previousArt=displayedArt;displayedArt=art;artBlend=previousArt.isBlank()?1:0;}if(art.isBlank()){displayedArt=previousArt="";artBlend=1;}artBlend=lyricDisplay.animate()?Math.min(1,artBlend+scrollDt*2.8):1;boolean playing=snap!=null&&snap.status()==Status.PLAYING;if(!playMorphInit){playMorph=playing?1:0;playMorphInit=true;}else playMorph=lyricDisplay.animate()?playMorph+((playing?1:0)-playMorph)*Math.min(1,scrollDt*15):(playing?1:0);
+        if(!art.isBlank()&&artwork.ready(art)&&!displayedArt.equals(art)){previousArt=displayedArt;displayedArt=art;artBlend=previousArt.isBlank()?1:0;}if(art.isBlank()){displayedArt=previousArt="";artBlend=1;}artBlend=lyricDisplay.animate()?Math.min(1,artBlend+scrollDt*2.8):1;boolean playing=snap!=null&&snap.status()==Status.PLAYING;if(!playMorphInit){playMorph=playing?1:0;playMorphInit=true;}else playMorph=io.github.katsuraz.shatsu.core.MenuMotion.approach((float)playMorph,playing?1:0,scrollDt,15,menuAnimations());
         var look=lyricDisplay.menuLook();look.update(lyricDisplay,art,artwork.palette(art),artwork.accent(art),now);lyricDisplay.lyricsBox().appearance().updateAlbum(lyricDisplay,art,artwork.palette(art),artwork.accent(art),now);albumPalette=look.palette();albumBackground=look.background();albumEnd=look.end();accent=look.accent();
         if(quickMode){drawQuick(g,mx,my,partial,view,art);return;}
         // No full-screen tint or blur. Only the floating glass panel is drawn.
@@ -670,9 +671,9 @@ public final class SearchScreen extends Screen {
     }
     private void stroke(GuiGraphicsExtractor g,int x,int y,int r,int b,int color){MenuChrome.stroke((l,t,rr,bb,c)->fill(g,l,t,rr,bb,c),x,y,r,b,color);}
     private void transportIcon(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.PlayerLayout.Rect r,String kind,int mx,int my,boolean enabled,boolean active,boolean one){
-        if(enabled)soundArea(r.x(),r.y(),r.right(),r.bottom());int x=(r.x()+r.right())/2,y=(r.y()+r.bottom())/2;String hint=switch(kind){case "play"->"Play";case "pause"->"Pause";case "previous"->"Previous / restart";case "next"->"Next track";case "shuffle"->active?"Shuffle: on":"Shuffle: off";case "repeat"->one?"Repeat: one":active?"Repeat: all":"Repeat: off";default->kind;};tip(hint,r.x(),r.y(),r.right(),r.bottom(),mx,my);boolean hover=enabled&&r.contains(mx,my);float h=motion.hover("transport:"+kind+":"+r.x()+":"+r.y(),hover);boolean primary=kind.equals("play")||kind.equals("pause");
+        if(enabled)soundArea(r.x(),r.y(),r.right(),r.bottom());int x=TransportGeometry.centerX(r),y=TransportGeometry.centerY(r);String hint=switch(kind){case "play"->"Play";case "pause"->"Pause";case "previous"->"Previous / restart";case "next"->"Next track";case "shuffle"->active?"Shuffle: on":"Shuffle: off";case "repeat"->one?"Repeat: one":active?"Repeat: all":"Repeat: off";default->kind;};tip(hint,r.x(),r.y(),r.right(),r.bottom(),mx,my);boolean hover=enabled&&r.contains(mx,my);boolean primary=kind.equals("play")||kind.equals("pause");float h=motion.hover("transport:"+(primary?"primary":kind)+":"+r.x()+":"+r.y(),hover);
         int color=enabled?(active?accent:mixColor(0xffc4c1ce,0xffffffff,h)):0xff65636d;
-        if(primary){int radius=Math.min(r.width(),r.bottom()-r.y())/2-1;int bg=enabled?mixColor(0xffe9e7ee,0xffffffff,h):0xff777580;rounded(g,x-radius,y-radius,x+radius+1,y+radius+1,radius,bg);color=0xff17171c;}
+        if(primary){int radius=TransportGeometry.primaryRadius(r);int bg=enabled?mixColor(0xffe9e7ee,0xffffffff,h):0xff777580;MenuChrome.primaryCircle((l,t,rr,bb,c)->fill(g,l,t,rr,bb,c),x,y,radius,bg);color=0xff17171c;}
         else if(h>.01f)rounded(g,x-10,y-10,x+10,y+10,7,mixColor(menuBackground(),accent,.09f+.12f*h));
         MenuChrome.transport((l,t,rr,bb,c)->fill(g,l,t,rr,bb,c),kind,x,y,color,playMorph,one);
         if(active&&!primary)rounded(g,x-1,y+10,x+2,y+13,1,color);

@@ -1,0 +1,66 @@
+package io.github.katsuraz.shatsu.core;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Centered, coverage-antialiased transport masks. Rasterize once; draw horizontal spans only. */
+public final class TransportGeometry {
+    private TransportGeometry(){}
+    public record Span(int left,int y,int right,int alpha){}
+    private static final int SAMPLES=8,STEPS=64;
+    private static final ConcurrentHashMap<Integer,List<Span>> CIRCLES=new ConcurrentHashMap<>();
+    private static final List<Span> PLAY=raster(8,(x,y)->triangle(x,y,-3.5,7,6));
+    private static final List<Span> PAUSE=raster(8,(x,y)->Math.abs(y)<6&&Math.abs(x)>=1.5&&Math.abs(x)<5);
+    private static final List<Span> PREVIOUS=raster(8,(x,y)->previous(x,y));
+    private static final List<Span> NEXT=raster(8,(x,y)->previous(-x,y));
+    private static final List<List<Span>> MORPHS=buildMorphs();
+    @FunctionalInterface private interface Shape {boolean contains(double x,double y);}
+    private static boolean triangle(double x,double y,double left,double right,double halfHeight){
+        return x>=left&&x<=right&&Math.abs(y)<=halfHeight*(right-x)/(right-left);
+    }
+    private static boolean previous(double x,double y){
+        return (x>=-6&&x<-4&&Math.abs(y)<5)||triangle(-x,y,-5,2,5);
+    }
+    private static List<Span> raster(int radius,Shape shape){
+        int[][] coverage=new int[2*radius][2*radius];
+        for(int y=-radius;y<radius;y++)for(int x=-radius;x<radius;x++){
+            int count=0;for(int sy=0;sy<SAMPLES;sy++)for(int sx=0;sx<SAMPLES;sx++)
+                if(shape.contains(x+(sx+.5)/SAMPLES,y+(sy+.5)/SAMPLES))count++;
+            coverage[y+radius][x+radius]=(count*255+SAMPLES*SAMPLES/2)/(SAMPLES*SAMPLES);
+        }
+        return spans(coverage,radius);
+    }
+    private static List<Span> spans(int[][] coverage,int radius){
+        var out=new ArrayList<Span>();
+        for(int y=0;y<coverage.length;y++)for(int x=0;x<coverage[y].length;){
+            int alpha=coverage[y][x],end=x+1;while(end<coverage[y].length&&coverage[y][end]==alpha)end++;
+            if(alpha!=0)out.add(new Span(x-radius,y-radius,end-radius,alpha));x=end;
+        }
+        return List.copyOf(out);
+    }
+    private static int[][] expand(List<Span> spans){
+        int[][] a=new int[16][16];for(var s:spans)for(int x=s.left();x<s.right();x++)a[s.y()+8][x+8]=s.alpha();return a;
+    }
+    private static List<List<Span>> buildMorphs(){
+        var out=new ArrayList<List<Span>>(STEPS+1);int[][] play=expand(PLAY),pause=expand(PAUSE);
+        for(int step=0;step<=STEPS;step++){
+            int[][] a=new int[16][16];
+            for(int y=0;y<16;y++)for(int x=0;x<16;x++)a[y][x]=((STEPS-step)*play[y][x]+step*pause[y][x]+STEPS/2)/STEPS;
+            out.add(spans(a,8));
+        }return List.copyOf(out);
+    }
+    public static List<Span> circle(int radius){
+        int r=Math.max(1,Math.min(32,radius));
+        return CIRCLES.computeIfAbsent(r,k->raster(k,(x,y)->x*x+y*y<=k*k));
+    }
+    public static List<Span> glyph(String kind,double morph){
+        return switch(kind){
+            case "play","pause"->MORPHS.get((int)Math.round(STEPS*Math.max(0,Math.min(1,Double.isFinite(morph)?morph:0))));
+            case "previous"->PREVIOUS;case "next"->NEXT;default->List.of();
+        };
+    }
+    public static int centerX(PlayerLayout.Rect r){return (r.x()+r.right())/2;}
+    public static int centerY(PlayerLayout.Rect r){return (r.y()+r.bottom())/2;}
+    public static int primaryRadius(PlayerLayout.Rect r){return Math.max(1,Math.min(r.width(),r.bottom()-r.y())/2-1);}
+}

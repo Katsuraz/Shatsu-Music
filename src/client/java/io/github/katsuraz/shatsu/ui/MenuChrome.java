@@ -1,5 +1,6 @@
 package io.github.katsuraz.shatsu.ui;
 import net.minecraft.client.Minecraft;
+import io.github.katsuraz.shatsu.core.TransportGeometry;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 /** Shared native UI feedback and font-independent geometric icons. */
 final class MenuChrome {
@@ -14,13 +15,16 @@ final class MenuChrome {
     static void transport(Fill fill,String kind,int x,int y,int color,double morph){transport(fill,kind,x,y,color,morph,false);}
     static void transport(Fill fill,String kind,int x,int y,int color,double morph,boolean one){
         switch(kind){
-            case "play","pause"->{double p=Math.max(0,Math.min(1,morph));int a=(int)Math.round(255*(1-p)),b=(int)Math.round(255*p);if(a>0)triangle(fill,x+1,y,9,true,(a<<24)|(color&0xffffff));if(b>0){int c=(b<<24)|(color&0xffffff);fill.draw(x-5,y-6,x-1,y+6,c);fill.draw(x+1,y-6,x+5,y+6,c);}}
-            case "previous"->{triangle(fill,x+2,y,7,false,color);fill.draw(x-6,y-5,x-4,y+6,color);}
-            case "next"->{triangle(fill,x-2,y,7,true,color);fill.draw(x+4,y-5,x+6,y+6,color);}
+            case "play","pause","previous","next"->mask(fill,TransportGeometry.glyph(kind,morph),x,y,color);
             case "shuffle"->{stroke(fill,x-7,y-4,x-3,y-4,color);stroke(fill,x-3,y-4,x+3,y+4,color);stroke(fill,x+3,y+4,x+7,y+4,color);stroke(fill,x-7,y+4,x-3,y+4,color);stroke(fill,x-3,y+4,x-1,y+1,color);stroke(fill,x+1,y-1,x+3,y-4,color);stroke(fill,x+3,y-4,x+7,y-4,color);for(int d:new int[]{-4,4}){stroke(fill,x+4,y+d-3,x+7,y+d,color);stroke(fill,x+7,y+d,x+4,y+d+3,color);}}
             case "repeat"->{stroke(fill,x-6,y-4,x+6,y-4,color);stroke(fill,x+3,y-7,x+6,y-4,color);stroke(fill,x+6,y-4,x+3,y-1,color);stroke(fill,x-6,y-4,x-6,y,color);stroke(fill,x+6,y+4,x-6,y+4,color);stroke(fill,x-3,y+1,x-6,y+4,color);stroke(fill,x-6,y+4,x-3,y+7,color);stroke(fill,x+6,y,x+6,y+4,color);if(one)fill.draw(x,y-2,x+1,y+3,color);}
         }
     }
+    private static void mask(Fill fill,java.util.List<TransportGeometry.Span> spans,int x,int y,int color){
+        int opacity=color>>>24;
+        for(var s:spans){int alpha=(opacity*s.alpha()+127)/255;if(alpha>0)fill.draw(x+s.left(),y+s.y(),x+s.right(),y+s.y()+1,(alpha<<24)|(color&0xffffff));}
+    }
+    static void primaryCircle(Fill fill,int x,int y,int radius,int color){mask(fill,TransportGeometry.circle(radius),x,y,color);}
     static int tint(int color,int alpha){return (Math.max(0,Math.min(255,alpha))<<24)|(color&0xffffff);}
     /** Same backdrop for the actual HUDs and their live settings previews. Foreground opacity is independent. */
     static void hudSurface(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.lyrics.LyricDisplay d,int x,int y,int r,int b,int alpha){

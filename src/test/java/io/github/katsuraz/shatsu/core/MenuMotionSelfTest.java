@@ -1,7 +1,15 @@
 package io.github.katsuraz.shatsu.core;
 public final class MenuMotionSelfTest {
     private static void check(boolean ok){if(!ok)throw new AssertionError("menu motion");}
+    private static double centroid(java.util.List<TransportGeometry.Span> spans,boolean xAxis){
+        double mass=0,sum=0;for(var s:spans)for(int x=s.left();x<s.right();x++){mass+=s.alpha();sum+=s.alpha()*(xAxis?x+.5:s.y()+.5);}return sum/mass;
+    }
     public static void main(String[] args){
+        for(int r:new int[]{10,11,14,16}){var mask=TransportGeometry.circle(r);check(Math.abs(centroid(mask,true))<.001&&Math.abs(centroid(mask,false))<.001);check(mask.stream().anyMatch(s->s.alpha()>0&&s.alpha()<255));check(mask==TransportGeometry.circle(r));}
+        for(int i=0;i<=64;i++){var mask=TransportGeometry.glyph("play",i/64.0);check(Math.abs(centroid(mask,true))<.12&&Math.abs(centroid(mask,false))<.001);}
+        var previous=TransportGeometry.glyph("previous",0);var next=TransportGeometry.glyph("next",0);check(Math.abs(centroid(previous,true)+centroid(next,true))<.001&&Math.abs(centroid(previous,false))<.001&&Math.abs(centroid(next,false))<.001);
+        for(var c:new PlayerLayout.Controls[]{PlayerLayout.transport(160,40),PlayerLayout.compactTransport(320,40),PlayerLayout.ambientTransport(320,40)}){check(TransportGeometry.centerY(c.previous())==TransportGeometry.centerY(c.play())&&TransportGeometry.centerY(c.next())==TransportGeometry.centerY(c.play()));}
+
         if(VisualMotion.sweep(100,30,40,.5)!=50||VisualMotion.sweep(10,8,10,1)!=10||VisualMotion.sweep(100,20,40,Double.NaN)!=20)throw new AssertionError("sweep bounds");var reactive=new VisualMotion();if(reactive.update(new float[]{1,1,1,1},.016,true)<=0||reactive.update(null,.016,true)!=0||reactive.update(new float[]{1},.016,false)!=0)throw new AssertionError("reactive measured only");
         check(MarqueeMotion.offset(80,100,3)==0&&MarqueeMotion.offset(160,100,.9)==0&&MarqueeMotion.offset(160,100,Double.NaN)==0);
         check(MarqueeMotion.fitScale(104,100)<1&&MarqueeMotion.fitScale(110,100)==1&&MarqueeMotion.fitScale(20,17)==1);
