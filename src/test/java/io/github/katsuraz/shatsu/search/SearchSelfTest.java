@@ -53,6 +53,13 @@ public final class SearchSelfTest {
         check(io.github.katsuraz.shatsu.browser.AccountProfile.source(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG).state()==io.github.katsuraz.shatsu.browser.AccountProfile.State.UNKNOWN);
         check(!io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG,guest,epoch));
         check(io.github.katsuraz.shatsu.browser.AccountProfile.view().state()==io.github.katsuraz.shatsu.browser.AccountProfile.State.SIGNED_IN);
+        long currentEpoch=io.github.katsuraz.shatsu.browser.AccountProfile.epoch();
+        check(io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG,signed,currentEpoch));
+        check(io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.PLAYBACK,signed,currentEpoch));
+        long privateSession=io.github.katsuraz.shatsu.browser.AccountProfile.librarySession();
+        check(io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG,guest,currentEpoch));
+        check(io.github.katsuraz.shatsu.browser.AccountProfile.librarySession()>privateSession);
+        check(io.github.katsuraz.shatsu.browser.AccountProfile.source(io.github.katsuraz.shatsu.browser.AccountProfile.Source.PLAYBACK).state()==io.github.katsuraz.shatsu.browser.AccountProfile.State.UNKNOWN);
         System.out.println("Shatsu search self-test: "+count+" assertions passed");
     }
 }
