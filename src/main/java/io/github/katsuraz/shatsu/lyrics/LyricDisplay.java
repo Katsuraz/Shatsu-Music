@@ -32,9 +32,9 @@ public final class LyricDisplay {
     public void cycleMiniCorner(){extras.resetMini();miniCorner=(miniCorner+1)%4;}
     public int miniX(int width,int box){if(extras.customMini())return extras.miniX(width,box);return Math.max(4,(miniCorner&1)==1?width-box-8:8);}
     public int miniY(int height,int box){if(extras.customMini())return extras.miniY(height,box);return Math.max(4,miniCorner>=2?height-box-46:8);}
-    public String miniSizeName(){return switch(miniSize){case 1->"Compact";case 2->"Wide";default->"Normal";};}
-    public void cycleMiniSize(){miniSize=(miniSize+1)%3;}
-    public int miniWidth(int width){return Math.max(64,Math.min(switch(miniSize){case 1->116;case 2->204;default->158;},width/2-10));}
+    public String miniSizeName(){if(extras.customMiniWidth())return "Custom";return switch(miniSize){case 1->"Compact";case 2->"Wide";default->"Normal";};}
+    public void cycleMiniSize(){if(extras.customMiniWidth()){extras.setMiniWidth(null);miniSize=0;}else miniSize=(miniSize+1)%3;}
+    public int miniWidth(int width){return Math.max(64,Math.min(extras.miniWidth(switch(miniSize){case 1->116;case 2->204;default->158;}),extras.customMiniWidth()?Math.max(64,width-8):width/2-10));}
     public record MiniBounds(int x,int y,int width,int height,int layout){}
     public MiniBounds miniBounds(int sw,int sh){int layout=extras.miniLayout();if(sh<90&&layout==2)layout=0;int h=layout==1?24:layout==2?66:38;h=Math.min(h,Math.max(1,sh-8));int w=Math.min(miniWidth(sw),Math.max(1,sw-8));return new MiniBounds(Math.max(0,Math.min(sw-w,miniX(sw,w))),Math.max(0,Math.min(sh-h,miniY(sh,h))),w,h,layout);}
     public int miniTransparency(){return extras.miniTransparency(switch(miniOpacity){case 1->56;case 2->4;default->20;});}
