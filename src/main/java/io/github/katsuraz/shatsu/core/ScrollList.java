@@ -13,6 +13,9 @@ public final class ScrollList {
         visual+=(first-visual)*(1-Math.exp(-Math.max(0,Math.min(.12,seconds))*18));
         if(Math.abs(first-visual)<.01)visual=first;
     }
+    public void snap(){visual=first;}
+    public void jump(int row,int total,int visible){first=row;clamp(total,visible);remainder=0;snap();}
+    public int rowAt(double y,int top,int stride){return visualFirst()+(int)Math.floor((y-top+pixelOffset(stride))/stride);}
     public void reset(){first=0;remainder=0;visual=0;}
     public int max(int total,int visible){return Math.max(0,total-Math.max(1,visible));}
     public int clamp(int total,int visible){first=Math.max(0,Math.min(max(total,visible),first));return first;}

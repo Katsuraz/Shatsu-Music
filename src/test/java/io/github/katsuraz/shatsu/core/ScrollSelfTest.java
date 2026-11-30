@@ -11,6 +11,9 @@ public final class ScrollSelfTest {
         if(s.visual()<=0||s.visual()>=s.first()||s.pixelOffset(32)<0||s.pixelOffset(32)>32)throw new AssertionError("animated scroll");
         s.seek(1,20,5);if(s.visual()!=15)throw new AssertionError("direct drag");
         s.animate(3,5,.016);if(s.visual()!=0)throw new AssertionError("clamp animation");
+        s.jump(5,20,5);if(s.visual()!=5||s.rowAt(100,100,24)!=5)throw new AssertionError("jump/hit");
+        s.wheel(-1,20,5);s.animate(20,5,.016);int start=s.visualFirst();int pixel=s.pixelOffset(24);if(s.rowAt(100+24-pixel,100,24)!=start+1)throw new AssertionError("moving row hit");
+        s.snap();if(s.visual()!=s.first())throw new AssertionError("reduced motion");
         System.out.println("Shatsu scroll self-test passed");
     }
 }
