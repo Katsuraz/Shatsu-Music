@@ -6,8 +6,8 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
 - Latest feature version: **0.1.0-beta.1.8.4**.
-- Last feature checkpoint commit: `232848f5a065a341b900c9c75fea752faec7a488`.
-- Beta 1.8.3 corrected CI 46496243700 passed; artifact 15414237021. Beta 1.8.4 full code run 46504801307 pending, exact version commit 232848f5a065a341b900c9c75fea752faec7a488.
+- Last feature checkpoint commit: `6aeee1243ad604c96e214d3cc781e2e81c746941`..
+- Beta 1.8.3 corrected CI 46496243700 passed (artifact 15414237021). Beta 1.8.4 intermediate code CI 46504586652 passed (older 1.8.3 version label). Exact 1.8.4 latest code/artist recovery test run 46505070791 pending; commit 6aeee1243ad604c96e214d3cc781e2e81c746941. Verify exact artifact.
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - User runtime report 2026-12-01: 67/69 applicable checks marked tested; exact installed version unspecified, later user reported motion, inconsistent menu sizes, translation/romanization, non-rotating disc and invisible particles. Latest verified offered build 1.7.8; 1.7.9-specific validation remains pending. See active branch docs/RUNTIME_VALIDATION.md. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
