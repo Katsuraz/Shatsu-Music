@@ -91,6 +91,8 @@ See release/CANDIDATE_1.9.md and release/RELEASE_NOTES_1.9.md. No new features p
 
 - Dependency evidence audit commit d8f3eea8c841148161a911668b508d45feb12feb; CI not yet listed. Review report and archive before approving publication; do not mistake successful evidence retrieval for license clearance.
 
+- 2026-12-01: owner confirms Beta 1.9 tested in Minecraft and all good. Runtime acceptance recorded as user-reported; exact JAR hash and individual test measurements not supplied. Feature freeze retained. Owner has requested release; finish dependency redistribution review before public submission. Audit commit d8f3eea8c841148161a911668b508d45feb12feb did not yet have a discoverable workflow run; trigger CI with a normal checkpoint commit. No public upload or merge.
+
 ## Next agreed batch
 
 - Next grouped 1.9 visual polish (user screenshot feedback): audit actual optical centers of play/pause glyphs and primary circular background, align previous/play/pause/next with common visual centerline, smooth circle silhouette at different GUI scales, ensure play↔pause morph stays centered. Fix via existing shared MenuChrome transport geometry across player/dock/auxiliary views, not per-screen offsets or duplicate controls; verify screenshot in game. Implemented in shared transport geometry; verify latest exact CI and runtime. Previous optional missing-lyrics HUD fallback commit 960a115744747fd86711e66794ff1482c6b1947f passed CI 46513648600; artifact 15424785249. Lyrics HUD-only Music animation (default), Vinyl, CD, Status text dropdown persisted; existing Ambient disc label remains stationary. Previous adaptive marquee/quick opening CI 46512439908 passed. In-game validation still pending.
