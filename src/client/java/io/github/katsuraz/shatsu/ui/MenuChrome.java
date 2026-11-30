@@ -11,11 +11,14 @@ final class MenuChrome {
     static void stroke(Fill fill,int x,int y,int r,int b,int color){int dx=Math.abs(r-x),dy=Math.abs(b-y),sx=x<r?1:-1,sy=y<b?1:-1,err=dx-dy;while(true){fill.draw(x,y,x+1,y+1,color);if(x==r&&y==b)break;int e=err*2;if(e>-dy){err-=dy;x+=sx;}if(e<dx){err+=dx;y+=sy;}}}
     static void triangle(Fill fill,int cx,int cy,int size,boolean right,int color){for(int i=0;i<size;i++){int h=Math.max(0,(int)Math.round((size-1-i)*.8));int x=right?cx-size/2+i:cx+size/2-i;fill.draw(x,cy-h,x+1,cy+h+1,color);}}
     /** One optical glyph renderer for all native transports. Crossfade keeps the center visible during morph. */
-    static void transport(Fill fill,String kind,int x,int y,int color,double morph){
+    static void transport(Fill fill,String kind,int x,int y,int color,double morph){transport(fill,kind,x,y,color,morph,false);}
+    static void transport(Fill fill,String kind,int x,int y,int color,double morph,boolean one){
         switch(kind){
             case "play","pause"->{double p=Math.max(0,Math.min(1,morph));int a=(int)Math.round(255*(1-p)),b=(int)Math.round(255*p);if(a>0)triangle(fill,x+1,y,9,true,(a<<24)|(color&0xffffff));if(b>0){int c=(b<<24)|(color&0xffffff);fill.draw(x-5,y-6,x-1,y+6,c);fill.draw(x+1,y-6,x+5,y+6,c);}}
             case "previous"->{triangle(fill,x+2,y,7,false,color);fill.draw(x-6,y-5,x-4,y+6,color);}
             case "next"->{triangle(fill,x-2,y,7,true,color);fill.draw(x+4,y-5,x+6,y+6,color);}
+            case "shuffle"->{stroke(fill,x-7,y-4,x-3,y-4,color);stroke(fill,x-3,y-4,x+3,y+4,color);stroke(fill,x+3,y+4,x+7,y+4,color);stroke(fill,x-7,y+4,x-3,y+4,color);stroke(fill,x-3,y+4,x-1,y+1,color);stroke(fill,x+1,y-1,x+3,y-4,color);stroke(fill,x+3,y-4,x+7,y-4,color);for(int d:new int[]{-4,4}){stroke(fill,x+4,y+d-3,x+7,y+d,color);stroke(fill,x+7,y+d,x+4,y+d+3,color);}}
+            case "repeat"->{stroke(fill,x-6,y-4,x+6,y-4,color);stroke(fill,x+3,y-7,x+6,y-4,color);stroke(fill,x+6,y-4,x+3,y-1,color);stroke(fill,x-6,y-4,x-6,y,color);stroke(fill,x+6,y+4,x-6,y+4,color);stroke(fill,x-3,y+1,x-6,y+4,color);stroke(fill,x-6,y+4,x-3,y+7,color);stroke(fill,x+6,y,x+6,y+4,color);if(one)fill.draw(x,y-2,x+1,y+3,color);}
         }
     }
     static int tint(int color,int alpha){return (Math.max(0,Math.min(255,alpha))<<24)|(color&0xffffff);}
