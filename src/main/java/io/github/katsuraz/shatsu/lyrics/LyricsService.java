@@ -13,7 +13,7 @@ public final class LyricsService implements AutoCloseable {
     public record View(String trackKey,State state,List<LrcLyrics.Line> lines,List<String> plain,String source){
         public View(String trackKey,State state,List<LrcLyrics.Line> lines,List<String> plain){this(trackKey,state,lines,plain,"LRCLIB");}
     }
-    private final java.nio.file.Path localDir;
+    private final java.nio.file.Path localDir;private final LyricVariants variants;
     private final io.github.katsuraz.shatsu.settings.LocalState<Pins> pins;
     private final io.github.katsuraz.shatsu.settings.LocalState<Offsets> offsets;
     public record Offsets(Map<String,Integer> entries){public Offsets{entries=Map.copyOf(entries);}static boolean valid(Offsets p){return p!=null&&p.entries().size()<=512&&p.entries().entrySet().stream().allMatch(e->validKey(e.getKey())&&e.getValue()!=null&&Math.abs((long)e.getValue())<=10000);}}
@@ -24,7 +24,7 @@ public final class LyricsService implements AutoCloseable {
         static boolean valid(Pins p){return p!=null&&p.entries().size()<=256&&p.entries().entrySet().stream().allMatch(e->e.getKey().matches("youtube_music:[A-Za-z0-9_-]{11}")&&e.getValue()!=null&&e.getValue().id()>0&&e.getValue().title()!=null&&e.getValue().title().length()<=240&&e.getValue().artist()!=null&&e.getValue().artist().length()<=240&&e.getValue().duration()>0&&e.getValue().duration()<=86400000);}
     }
     public LyricsService(){this(null);}
-    public LyricsService(java.nio.file.Path localDir){this.localDir=localDir==null?null:localDir.toAbsolutePath();pins=this.localDir==null?null:new io.github.katsuraz.shatsu.settings.LocalState<>(this.localDir.resolveSibling("lyric-versions.json"),Pins.class,Pins::valid,512*1024);offsets=this.localDir==null?null:new io.github.katsuraz.shatsu.settings.LocalState<>(this.localDir.resolveSibling("lyric-offsets.json"),Offsets.class,Offsets::valid,128*1024);}
+    public LyricsService(java.nio.file.Path localDir){this.localDir=localDir==null?null:localDir.toAbsolutePath();variants=new LyricVariants(this.localDir);pins=this.localDir==null?null:new io.github.katsuraz.shatsu.settings.LocalState<>(this.localDir.resolveSibling("lyric-versions.json"),Pins.class,Pins::valid,512*1024);offsets=this.localDir==null?null:new io.github.katsuraz.shatsu.settings.LocalState<>(this.localDir.resolveSibling("lyric-offsets.json"),Offsets.class,Offsets::valid,128*1024);}
     public record Version(long id,String title,String artist,String album,long duration,View lyrics){}
     public record Versions(String trackKey,boolean loading,List<Version> entries,String message){}
     private volatile Versions versions=new Versions("",false,List.of(),"");
@@ -95,6 +95,9 @@ public final class LyricsService implements AutoCloseable {
     private String metadata(Track t){if(t.equals(lastMetadataTrack))return lastMetadataValue;lastMetadataTrack=t;return lastMetadataValue=norm(cleanTitle(t.title()))+"|"+artistKey(t.artist())+"|"+Math.round(t.durationMs()/1000.0);}
     private String requested="",requestedMetadata="";private long generation,retryAt;private int errors;private boolean closed;private Future<?> pending;
     public View view(){return view;}
+    public View displayView(int mode){return variants.display(view,mode);}
+    public String variantFilename(Track t,int mode){return LyricVariants.filename(key(t),mode==1?LyricVariants.Kind.TRANSLATION:mode==2?LyricVariants.Kind.ROMANIZED:LyricVariants.Kind.ORIGINAL);}
+    public void reloadVariants(){variants.invalidate();}
     public int offset(int fallback){var p=offsets==null?null:offsets.value();return p==null?fallback:p.entries().getOrDefault(view.trackKey(),fallback);}
     public synchronized boolean adjustOffset(Track t,int fallback,int delta){if(t==null||!key(t).equals(view.trackKey()))return false;return setOffset(t,Math.max(-10000,Math.min(10000,offset(fallback)+delta)));}
     public synchronized boolean setOffset(Track t,Integer value){String k=key(t);if(!validKey(k)||offsets==null||!offsets.ready()||value!=null&&Math.abs((long)value)>10000)return false;var p=offsets.value();var rows=new LinkedHashMap<String,Integer>(p==null?Map.of():p.entries());rows.remove(k);if(value!=null){while(rows.size()>=512)rows.remove(rows.keySet().iterator().next());rows.put(k,value);}return offsets.put(new Offsets(rows));}
@@ -103,7 +106,7 @@ public final class LyricsService implements AutoCloseable {
 
     public static String key(Track t){return t==null?"":t.providerId()+":"+t.id();}
     public synchronized void observe(Snapshot s){
-        if(closed||pins!=null&&!pins.loaded())return;
+        if(closed||pins!=null&&!pins.loaded())return;variants.observe(view);
         Track t=s==null||s.track()==null||!Set.of("youtube_music","local_audio").contains(s.track().providerId())?null:s.track();String id=key(t);
         if(id.isEmpty()){if(!requested.isEmpty()){requested="";generation++;if(pending!=null)pending.cancel(true);view=new View("",State.IDLE,List.of(),List.of());}return;}
         if(s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED||t.title().isBlank()||t.artist().isBlank()||t.durationMs()<=0)return;
@@ -126,7 +129,7 @@ public final class LyricsService implements AutoCloseable {
             }
         });
     }
-    public synchronized void retry(){requested="";errors=0;retryAt=0;generation++;if(pending!=null)pending.cancel(true);evict(view.trackKey());}
+    public synchronized void retry(){variants.invalidate();requested="";errors=0;retryAt=0;generation++;if(pending!=null)pending.cancel(true);evict(view.trackKey());}
     private View local(Track t)throws IOException{
         if(localDir==null)return null;
         java.nio.file.Path path=overridePath(t);if(t.providerId().equals("local_audio")&&(path==null||!java.nio.file.Files.isRegularFile(path,java.nio.file.LinkOption.NOFOLLOW_LINKS)))path=io.github.katsuraz.shatsu.providers.local.LocalAudio.lyricFile(localDir.resolveSibling("music"),t.id());
@@ -214,6 +217,6 @@ public final class LyricsService implements AutoCloseable {
         }finally{connection.disconnect();}
     }
     private static String str(JsonObject o,String key){return o.has(key)&&!o.get(key).isJsonNull()?o.get(key).getAsString():"";}
-    @Override public synchronized void close(){closed=true;generation++;if(pending!=null)pending.cancel(true);worker.shutdownNow();versionToken++;if(versionTask!=null)versionTask.cancel(true);versionWorker.shutdownNow();if(pins!=null)pins.close();if(offsets!=null)offsets.close();
+    @Override public synchronized void close(){closed=true;variants.close();generation++;if(pending!=null)pending.cancel(true);worker.shutdownNow();versionToken++;if(versionTask!=null)versionTask.cancel(true);versionWorker.shutdownNow();if(pins!=null)pins.close();if(offsets!=null)offsets.close();
 }
 }
