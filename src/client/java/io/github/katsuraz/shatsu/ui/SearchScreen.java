@@ -735,7 +735,7 @@ public final class SearchScreen extends Screen {
     }
     private boolean clickLibrary(double x,double y){
         if(libraryTools){
-            if(!statsPage&&inside(x,y,right-100,bottom-24,right-12,bottom-7)){minecraft.gui.setScreen(new LocalMusicScreen(this,playback,sequence,stats));return true;}
+            if(!statsPage&&inside(x,y,right-100,bottom-24,right-12,bottom-7)){minecraft.gui.setScreen(new LocalMusicScreen(this,playback,sequence,stats,acoustics));return true;}
             if(inside(x,y,right-75,top+31,right-12,top+48)){statsPage=!statsPage;return true;}
             if(statsPage&&inside(x,y,right-105,bottom-24,right-12,bottom-7)){resumeLast();return true;}
             if(inside(x,y,left+12,bottom-24,left+60,bottom-7)){libraryTools=false;statsPage=false;syncPlaylistInput();}
@@ -1472,7 +1472,7 @@ public final class SearchScreen extends Screen {
         if(clickTransport(ctl,x,y))return true;
         if(snap==null||snap.track()==null){int ct=top+33,available=seekY()-ct;boolean w=right-left>=340&&available>=65;int c=playerCover(w,available),tx=c>=20?left+19+c+12:left+13,ty=ct+19;if(!selected.isBlank()&&ty+44<seekY()&&inside(x,y,tx,ty+26,Math.min(right-14,tx+74),ty+43)){String retry=selected;playback.disconnect();playTrack(retry,retry);return true;}return false;}if(right-left>=340&&inside(x,y,right-151,top+32,right-92,top+51)){minecraft.gui.setScreen(new AmbientScreen(this,playback,sequence,lyrics,lyricDisplay,acoustics));return true;}
         int contentTop=top+33,avail=seekY()-contentTop;
-        if(snap.track().providerId().equals("local_audio")&&inside(x,y,right-88,top+32,right-12,top+51)){minecraft.gui.setScreen(new LocalMusicScreen(this,playback,sequence,stats));return true;}
+        if(snap.track().providerId().equals("local_audio")&&inside(x,y,right-88,top+32,right-12,top+51)){minecraft.gui.setScreen(new LocalMusicScreen(this,playback,sequence,stats,acoustics));return true;}
         if(snap.track().providerId().equals("youtube_music")&&right-left>=340&&avail>=65&&contentTop+19+74<seekY()){
             int tx=left+19+playerCover(true,avail)+12,ty=contentTop+19;
             if(inside(x,y,tx,ty+54,Math.min(right-14,tx+68),ty+72)){

@@ -18,6 +18,11 @@ public final class LocalAudioSelfTest {
         byte[] boosted=tone.clone();LocalEqualizer.apply(new LocalAudio.Decoded(f,boosted),new LocalEqualizer.Options(LocalEqualizer.Preset.BASS,false));if(peak(boosted)<=peak(tone)*1.4)throw new AssertionError("bass boost");
         byte[] normalized=tone.clone();LocalEqualizer.apply(new LocalAudio.Decoded(f,normalized),new LocalEqualizer.Options(LocalEqualizer.Preset.FLAT,true));if(peak(normalized)<=peak(tone)||peak(normalized)>32000)throw new AssertionError("normalize");
         for(int i=2;i<boosted.length;i+=4)if(boosted[i]!=0||boosted[i+1]!=0)throw new AssertionError("channel isolation");
+        byte[] high=new byte[16000*4];for(int i=0;i<16000;i++){int v=(int)(10000*Math.sin(i*2*Math.PI*5000/16000));high[i*4]=(byte)v;high[i*4+1]=(byte)(v>>8);}
+        byte[] dry=new byte[high.length],wet=new byte[high.length];var open=new LocalEnvironment(f,100);var water=new LocalEnvironment(f,100);var dryMix=new io.github.katsuraz.shatsu.audio.AcousticProfile.Mix(20000,0);var waterMix=new io.github.katsuraz.shatsu.audio.AcousticProfile.Mix(600,.1);
+        for(int i=0;i<high.length;i+=640){byte[] a=new byte[640],b=new byte[640];open.render(high,i,a,640,dryMix,100);water.render(high,i,b,640,waterMix,100);System.arraycopy(a,0,dry,i,640);System.arraycopy(b,0,wet,i,640);}
+        if(!java.util.Arrays.equals(high,dry)||peak(java.util.Arrays.copyOfRange(wet,32000,wet.length))>=peak(dry)*.5)throw new AssertionError("live underwater response");
+        for(int i=2;i<wet.length;i+=4)if(wet[i]!=0||wet[i+1]!=0)throw new AssertionError("live stereo isolation");
         System.out.println("LocalAudioSelfTest passed");
     }
 }
