@@ -7,7 +7,7 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
 - Latest feature version: **0.1.0-beta.1.6.12**.
 - Last feature checkpoint commit: `c70b80f4f8d555ec13599e96adf68d382c55cadb`.
-- Latest verified CI: Beta 1.6.11, Build Shatsu run 46456587247, success. Beta 1.6.12 full CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46456587247
+- Latest verified CI: Beta 1.6.12, Build Shatsu run 46457503339, success for feature commit above. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46457503339/artifacts/15395573400
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - Actual Minecraft/audio-device runtime testing remains pending. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -19,7 +19,7 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 
 - 1.6.11: typed local playlist creation/rename, two-click reorder, saved local audio preferences, regression tests; CI passed, runtime pending.
 
-- 1.6.12: local shuffle, repeat off/all/one, preferences v1 migration, bounded automatic unreadable-song skipping; manual selection remains explicit. Standalone queue test passed, full CI and runtime pending.
+- 1.6.12: local shuffle, repeat off/all/one, preferences v1 migration, bounded automatic unreadable-song skipping; manual selection remains explicit. Standalone queue test and full CI passed; runtime pending.
 
 ## Next agreed batch
 1. Check current head and CI, inspect existing local UI/store and tests.
@@ -36,3 +36,5 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 
 ## User interaction
 "Next" = execute next batch directly. Short replies, essential changelog/status/link/blocker only. Do not repeatedly ask to start or recite roadmap. Keep this file current so a new chat can resume without scrolling the long history.
+
+- Keep draft PR title synchronized with the actual feature version before each new batch's CI runs; GitHub Actions displays the PR title. Link the verified version's specific artifact/run, never the stale branch name or main documentation-only build. Historical run titles cannot be assumed to identify the JAR version.
