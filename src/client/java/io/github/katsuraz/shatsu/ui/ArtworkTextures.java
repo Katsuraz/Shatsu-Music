@@ -58,7 +58,7 @@ final class ArtworkTextures implements AutoCloseable {
             texture=new DynamicTexture(()->"Shatsu artwork",nativeImage);
             nativeImage=null; // ownership transferred to texture
             mc.getTextureManager().register(id,texture);
-            entries.put(url,new Entry(id,image.accent(),prepared.palette()));while(entries.size()>capacity){var first=entries.entrySet().iterator().next();mc.getTextureManager().release(first.getValue().id());entries.remove(first.getKey());}
+            failed.remove(url);entries.put(url,new Entry(id,image.accent(),prepared.palette()));while(entries.size()>capacity){var first=entries.entrySet().iterator().next();mc.getTextureManager().release(first.getValue().id());entries.remove(first.getKey());}
         }catch(RuntimeException|LinkageError e){
             if(texture!=null)texture.close();else if(nativeImage!=null)nativeImage.close();
             if(failed.size()>=128)failed.clear();failed.put(url,System.nanoTime()+30_000_000_000L);
@@ -78,16 +78,17 @@ final class ArtworkTextures implements AutoCloseable {
         int side=Math.max(r-x,b-y);g.enableScissor(x,y,r,b);try{g.blit(RenderPipelines.GUI_TEXTURED,e.id(),x+(r-x-side)/2,y+(b-y-side)/2,0f,0f,side,side,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,(Math.max(0,Math.min(255,alpha))<<24)|0xffffff);}finally{g.disableScissor();}
         return true;
     }
-    boolean ready(String url){return entries.containsKey(url);}
+    boolean ready(String url){return entries.containsKey(Artwork.allowed(url));}
+    boolean unavailable(String url){String key=Artwork.allowed(url);return !key.isEmpty()&&System.nanoTime()<failed.getOrDefault(key,0L);}
     boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size){return draw(g,url,x,y,size,255);}
     boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size,int alpha){
-        Entry e=entries.get(url);
-        if(e==null){request(url);return false;}
+        Entry e=entries.get(Artwork.allowed(url));
+        if(e==null){requestCover(url);return false;}
         g.blit(RenderPipelines.GUI_TEXTURED,e.id(),x,y,0f,0f,size,size,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,(Math.max(0,Math.min(255,alpha))<<24)|0xffffff);
         return true;
     }
-    io.github.katsuraz.shatsu.artwork.AlbumPalette palette(String url){Entry e=entries.get(url);return e==null?null:e.palette();}
-    int accent(String url){Entry e=entries.get(url);return e==null?0xffb89be6:e.accent();}
+    io.github.katsuraz.shatsu.artwork.AlbumPalette palette(String url){Entry e=entries.get(Artwork.allowed(url));return e==null?null:e.palette();}
+    int accent(String url){Entry e=entries.get(Artwork.allowed(url));return e==null?0xffb89be6:e.accent();}
     void clear(){
         generation++;workers.getQueue().clear();pending.clear();failed.clear();
         for(Entry e:entries.values())mc.getTextureManager().release(e.id());
