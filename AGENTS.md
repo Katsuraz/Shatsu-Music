@@ -1,0 +1,24 @@
+# Shatsu development handoff
+
+For every new session or "Shatsu continuation", read `SESSION_STATE.md` on the default branch first. Follow its active branch pointer, then read that branch's `SESSION_STATE.md`, `gradle.properties`, and the latest entries of `PROJECT_STATE.md`. Check the latest actual commits and CI, not chat recollection. Read `docs/MASTER_PROMPT.md` for full feature requirements; newer user decisions and checkpoints supersede outdated plans.
+
+## User workflow
+- "next", "start", "continue" mean implement the next agreed batch in the current turn, not repeat the plan or request permission already given.
+- Keep chat output very short: version, essential changes, verified build status, artifact/run link, and meaningful blockers only.
+- Group related changes to reduce testing cycles; preserve approved features and user data.
+- Use connected GitHub, verify previous CI, inspect relevant source, implement and test, commit, check new CI and record results. Never claim a build or runtime test passed without evidence.
+- Update the active branch's SESSION_STATE.md and PROJECT_STATE.md at every meaningful checkpoint; keep this default-branch pointer current when the active branch changes. Record code commit, CI run ID/status, artifact link, runtime feedback, unfinished work and exact next batch. Avoid saving secrets, tokens or personal data.
+- If CI fails, fix it before adding new features. If CI cannot be checked, say pending; no promises of background work.
+- Preserve stable builds and avoid destructive branch changes. Follow the current branch workflow; no merging or publishing without appropriate authorization.
+
+## Permanent scope
+- Minecraft Fabric 26.3 / Java 25 is primary; 26.2 is secondary, backport after 26.3 validation.
+- Kangetsu Lyrics is the main reference for visual design, lyrics, synchronization, motion and environmental audio. Keep the working YouTube Music route and existing ad protection stable; no new Spotify work unless user explicitly changes scope and it is authorized/feasible.
+- Compact native UI, adaptive typography, simple grouped controls, consistent animation, smooth scrolling; no unnecessary shader dependency. More presets after feature stability.
+- No public release, CurseForge dispatch, or update-feed publication without explicit approval of in-game-tested artifacts. Codec license review before public distribution.
+- No fabricated playback data, simulated tests presented as live tests, or silent regressions.
+
+## Documentation
+- SESSION_STATE.md: short live handoff, start here.
+- PROJECT_STATE.md: detailed chronological history.
+- docs/MASTER_PROMPT.md: original full product spec, not an authoritative current task list.
