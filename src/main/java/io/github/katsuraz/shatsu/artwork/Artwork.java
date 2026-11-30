@@ -80,6 +80,15 @@ public final class Artwork {
             }finally{reader.dispose();}
         }
     }
+    /** Two separable box-blur passes on an already decoded cover, never on the render thread. */
+    public static Image blur(Image image){
+        int[] a=image.pixels(),b=new int[a.length];int radius=8;
+        for(int pass=0;pass<2;pass++){
+            for(int y=0;y<SIZE;y++)for(int x=0;x<SIZE;x++){int r=0,g=0,bl=0,n=0;for(int k=-radius;k<=radius;k++){int c=a[y*SIZE+Math.max(0,Math.min(SIZE-1,x+k))];r+=(c>>>16)&255;g+=(c>>>8)&255;bl+=c&255;n++;}b[y*SIZE+x]=0xff000000|((r/n)<<16)|((g/n)<<8)|(bl/n);}
+            for(int y=0;y<SIZE;y++)for(int x=0;x<SIZE;x++){int r=0,g=0,bl=0,n=0;for(int k=-radius;k<=radius;k++){int c=b[Math.max(0,Math.min(SIZE-1,y+k))*SIZE+x];r+=(c>>>16)&255;g+=(c>>>8)&255;bl+=c&255;n++;}a[y*SIZE+x]=0xff000000|((r/n)<<16)|((g/n)<<8)|(bl/n);}
+        }
+        return new Image(a,image.accent());
+    }
     public static int accent(int[] pixels){
         long r=0,g=0,b=0,weight=0;
         for(int c:pixels){

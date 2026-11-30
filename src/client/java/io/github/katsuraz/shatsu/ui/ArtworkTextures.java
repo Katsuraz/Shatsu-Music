@@ -63,6 +63,20 @@ final class ArtworkTextures implements AutoCloseable {
             if(failed.size()>=128)failed.clear();failed.put(url,System.nanoTime()+30_000_000_000L);
         }
     }
+    /** Reuse decoded catalog covers; no extra network request or per-frame image processing. */
+    boolean drawBlur(GuiGraphicsExtractor g,String raw,int x,int y,int r,int b,int alpha){
+        String url=Artwork.allowed(raw);if(closed||url.isEmpty()||r<=x||b<=y)return false;
+        String key="blur:"+url;Entry e=entries.get(key);
+        if(e==null){
+            if(!pending.contains(key)&&pending.size()<24&&System.nanoTime()>=failed.getOrDefault(key,0L)){
+                Prepared source=hot(url);if(source==null){requestCover(url);return false;}
+                pending.add(key);long epoch=generation;
+                try{workers.execute(()->{Prepared done=null;try{done=new Prepared(Artwork.blur(source.image()),source.palette());}catch(Exception ignored){}Prepared result=done;mc.execute(()->finish(key,epoch,result));});}catch(RejectedExecutionException ex){pending.remove(key);}
+            }return false;
+        }
+        int side=Math.max(r-x,b-y);g.enableScissor(x,y,r,b);try{g.blit(RenderPipelines.GUI_TEXTURED,e.id(),x+(r-x-side)/2,y+(b-y-side)/2,0f,0f,side,side,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,(Math.max(0,Math.min(255,alpha))<<24)|0xffffff);}finally{g.disableScissor();}
+        return true;
+    }
     boolean ready(String url){return entries.containsKey(url);}
     boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size){return draw(g,url,x,y,size,255);}
     boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size,int alpha){

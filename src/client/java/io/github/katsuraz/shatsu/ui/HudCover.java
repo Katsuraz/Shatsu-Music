@@ -18,6 +18,7 @@ final class HudCover implements AutoCloseable {
         textures.requestCover(url);return url;
     }
     io.github.katsuraz.shatsu.artwork.AlbumPalette palette(){return textures.palette(url);}
+    boolean background(GuiGraphicsExtractor g,int x,int y,int r,int b,int alpha){return textures.drawBlur(g,url,x,y,r,b,alpha);}
     int accent(){return textures.accent(url);}
     void draw(GuiGraphicsExtractor g,Track track,int x,int y,int size,boolean animate,int background){
         prepare(track);boolean ready=textures.draw(g,url,x,y,size);
