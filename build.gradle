@@ -190,3 +190,11 @@ tasks.register('localAudioSelfTest', JavaExec) {
 tasks.named('check') { dependsOn tasks.named('localAudioSelfTest') }
 
 sourceSets.client.java.exclude('**/SkyLyrics.java')
+
+// Gradle/Loom needs Java 25, but the 1.21.11 runtime remains Java 21.
+tasks.withType(JavaExec).configureEach {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.withType(Test).configureEach {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+}

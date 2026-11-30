@@ -16,6 +16,9 @@ with zipfile.ZipFile(jars[0]) as z:
     meta = json.loads(z.read("fabric.mod.json"))
     assert meta["id"] == "shatsu_music" and meta["version"] == version
     assert meta["environment"] == "client"
+    for name in names:
+        if name.endswith(".class") and name.startswith("io/github/katsuraz/shatsu/"):
+            assert int.from_bytes(z.read(name)[6:8], "big") <= 65, name
     assert meta["depends"]["minecraft"] == "1.21.11"
     assert meta["depends"]["java"] == ">=21"
     assert "fabric-api" in meta["depends"]

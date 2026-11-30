@@ -419,3 +419,5 @@ Fabric 26.2 Beta 1.9 backport requested 2026-12-01. Source snapshot: accepted 26
 ## Fabric 26.1.2 Beta 1.9 candidate
 
 Full 26.2 accepted-source backport adapted to pre-26.2 screen/HUD API and Fabric API 0.154.0+26.1.2. Java 25. CI and runtime pending, no release.
+
+- 1.21.11 Beta 1.9 CI 46524078417 failed before compilation: Loom 1.19.6 requires Java 25 host, but CI ran Java 21. Run Gradle using Java 25, install Java 21 and run self-tests under Java 21; retain Java 21 release target, verify outer mod classes <= major 65. Pin Loom 1.19.6 to avoid moving snapshot. No gameplay feature change. Next verify compilation, remap, tests and artifact.
