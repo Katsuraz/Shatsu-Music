@@ -14,7 +14,7 @@ public final class HudAppearance {
     public boolean customLyric(int slot){return independent&&customized(switch(slot){case 0->0;case 1,2->1;case 3,6->3;case 7->4;default->-1;});}
     public Preferences preferences(){return new Preferences(independent,palette,font,surface,opacity,java.util.Arrays.stream(colors).boxed().toList());}
     public void restore(Preferences p){java.util.Arrays.fill(colors,0);if(p==null){independent=false;palette=0;font=-1;surface=1;opacity=78;return;}independent=p.independent();palette=Math.max(0,Math.min(PALETTES.length-1,p.palette()));font=Math.max(-1,Math.min(LyricDisplay.fontCount()-1,p.font()));surface=Math.max(0,Math.min(SURFACES.length-1,p.surface()));opacity=Math.max(0,Math.min(100,p.opacity()));if(p.colors()!=null&&p.colors().size()==colors.length)for(int i=0;i<colors.length;i++){Integer c=p.colors().get(i);if(c!=null&&c!=0)color(i,c);}}
-    public boolean independent(){return independent;}public void toggle(){independent=!independent;}
+    public void followMenu(){independent=false;}public boolean independent(){return independent;}public void toggle(){independent=!independent;}
     public String paletteName(){return LyricDisplay.presetName(PALETTES[palette]);}public void cyclePalette(){palette=(palette+1)%PALETTES.length;}
     public String fontName(){return font<0?"Follow menu":LyricDisplay.fontName(font);}public void cycleFont(){font=font+1>=LyricDisplay.fontCount()?-1:font+1;}
     public String surfaceName(){return SURFACES[surface];}public void cycleSurface(){surface=(surface+1)%SURFACES.length;}
