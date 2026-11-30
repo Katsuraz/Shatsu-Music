@@ -239,7 +239,7 @@ public final class SearchScreen extends Screen {
     private boolean albumPage(){return browseId.startsWith("MPREb_");}
     private void addAlbum(){if(searching||!albumPage())return;var songs=results.stream().filter(h->!catalog(h)).map(h->new Track(h.provider(),h.id(),h.title(),h.artist(),h.durationMs(),h.artworkUrl())).toList();if(songs.isEmpty()){notice="No album tracks loaded";return;}String name=browseTitle;setTab(true);nowPlaying=false;libraryTab=true;libraryTools=false;playlistsTab=true;playlistId="";albumPending=List.copyOf(songs);albumPendingName=name;playlistNotice="Choose playlist for "+name;resetPlaylistRows();}
     private void playCatalog(){var tracks=io.github.katsuraz.shatsu.search.DiscoveryService.mixTracks(results,"",40);if(tracks.isEmpty()){notice="No playable tracks";return;}stats.cancelResume();sequence.start(browseTitle,tracks,0);setTab(true);}
-    private void openAccountBrowser(){if(!usable())return;refreshAfterBrowser=true;queueMemory.capture(sequence);stats.cancelResume();sequence.cancel();playback.disconnect();minecraft.gui.setScreen(new BrowserWindow(this,id->playTrack(id,"YouTube Music"),protection,acoustics));}
+    private void openAccountBrowser(){if(!usable())return;refreshAfterBrowser=true;queueMemory.capture(sequence,playback.view().snapshot());stats.cancelResume();sequence.cancel();playback.disconnect();minecraft.gui.setScreen(new BrowserWindow(this,id->playTrack(id,"YouTube Music"),protection,acoustics));}
     void openLyricColors(){setTab(true);nowPlaying=false;lyricsTab=true;lyricAppearance=true;versionPicker=false;styleTab=4;lyricAdvanced=false;styleScroll.reset();lyricPicker=true;pickerTarget=3;openPicker();}
     private boolean updateNotice(){var u=io.github.katsuraz.shatsu.core.UpdateService.get();return u!=null&&u.view().notice();}
     private void openUpdates(){var u=io.github.katsuraz.shatsu.core.UpdateService.get();if(u!=null)minecraft.gui.setScreen(new UpdateScreen(this,u));}
@@ -408,7 +408,7 @@ public final class SearchScreen extends Screen {
     }
     private static boolean catalog(Hit h){return h.kind()==MusicSearch.Kind.ARTIST||h.kind()==MusicSearch.Kind.ALBUM||h.kind()==MusicSearch.Kind.PLAYLIST;}
     private void play(Hit hit){if(catalog(hit)){openBrowse(hit);return;}playTrack(hit.id(),hit.title(),false);}
-    private void startRadio(Track seed){if(!usable()||seed==null||!seed.providerId().equals("youtube_music"))return;var s=playback.view().snapshot();var related=s!=null&&s.track()!=null&&s.track().id().equals(seed.id())?upcoming(s):List.<QueueEntry>of();var candidates=io.github.katsuraz.shatsu.search.DiscoveryService.radio(seed,related,discovery.home().tracks(),library.view());if(candidates.isEmpty()){notice="No radio candidates loaded yet";return;}queueMemory.capture(sequence);stats.cancelResume();if(sequence.startRadio(seed,candidates)){selectionSerial++;selected=seed.id();notice="Radio started";goQueue();}else notice="Radio unavailable";}
+    private void startRadio(Track seed){if(!usable()||seed==null||!seed.providerId().equals("youtube_music"))return;var s=playback.view().snapshot();var related=s!=null&&s.track()!=null&&s.track().id().equals(seed.id())?upcoming(s):List.<QueueEntry>of();var candidates=io.github.katsuraz.shatsu.search.DiscoveryService.radio(seed,related,discovery.home().tracks(),library.view());if(candidates.isEmpty()){notice="No radio candidates loaded yet";return;}queueMemory.capture(sequence,playback.view().snapshot());stats.cancelResume();if(sequence.startRadio(seed,candidates)){selectionSerial++;selected=seed.id();notice="Radio started";goQueue();}else notice="Radio unavailable";}
     private void queueMix(){var s=playback.view().snapshot();if(s==null||s.track()==null||!s.track().providerId().equals("youtube_music")){notice="Play a song first";return;}var ranked=io.github.katsuraz.shatsu.search.DiscoveryService.recommendations(upcoming(s),discovery.home().tracks(),library.view(),s.track().id());var tracks=io.github.katsuraz.shatsu.search.DiscoveryService.mixTracks(ranked,s.track().id(),20);if(!sequence.adopt(s)){notice="Queue unavailable";return;}int added=0;for(var t:tracks)if(sequence.enqueue(t,false))added++;notice=added==0?"No new recommended tracks":added+" recommended tracks queued";}
     private void openBrowse(Hit hit){
         if(!usable())return;
@@ -428,7 +428,7 @@ public final class SearchScreen extends Screen {
     private void playTrack(String id,String title){playTrack(id,title,true);}
     private void playTrack(String id,String title,boolean openPlayer){
         if(!usable()||!id.matches("[A-Za-z0-9_-]{11}"))return;
-        queueMemory.capture(sequence);stats.cancelResume();sequence.cancel();selected=id;selectedAt=System.nanoTime();long request=++selectionSerial;notice="Opening "+title+"…";
+        queueMemory.capture(sequence,playback.view().snapshot());stats.cancelResume();sequence.cancel();selected=id;selectedAt=System.nanoTime();long request=++selectionSerial;notice="Opening "+title+"…";
         LOG.info("Selected YouTube Music track {}",id);
         if(openPlayer)setTab(true);
         sequence.armAdoption(id);playback.selectTrack("youtube_music",id,()->new YoutubeMusicProvider(new McefTransport(minecraft::execute,protection),id,acoustics))
@@ -899,7 +899,7 @@ public final class SearchScreen extends Screen {
     }
     private void startPlaylist(MusicLibrary.Playlist p,int index){
         if(!usable()||index<0||index>=p.tracks().size())return;
-        queueMemory.capture(sequence);stats.cancelResume();setTab(true);sequence.start(p.name(),p.tracks(),index);
+        queueMemory.capture(sequence,playback.view().snapshot());stats.cancelResume();setTab(true);sequence.start(p.name(),p.tracks(),index);
     }
     private int queueSlots(){return Math.max(0,(bottom-top-89)/30);}
     private List<QueueEntry> upcoming(Snapshot s){
@@ -1613,7 +1613,7 @@ public final class SearchScreen extends Screen {
         if(nowPlaying)return clickPlaying(x,y);
         if(!cleanChrome()&&inside(x,y,right-70,top+30,right-12,top+53)){submit();return true;}
         if(homeMode()){int aw=right-left>=330?106:73;if(inside(x,y,right-aw,top+55,right-12,top+69)&&usable()){if(!accountPage){openProfile();discovery.checkAccount();}else openAccountBrowser();return true;}
-            if(right-left>=330&&inside(x,y,right-166,top+55,right-110,top+69)){if(accountPage){discovery.refreshPersonal(shelf,true);discovery.checkAccount();}else openDisplay();return true;}
+            if(right-left>=330&&inside(x,y,right-166,top+55,right-110,top+69)){if(accountPage){refreshAccount();discovery.refreshPersonal(shelf,true);discovery.checkAccount();}else openDisplay();return true;}
             for(int k=0;k<activeShelves().length;k++)if(inside(x,y,shelfLeft(k),shelfY(k),shelfRight(k),shelfY(k)+16)){setShelf(k);if(accountPage)discovery.selectPersonal(shelf);return true;}}
         if(predictionMode()&&inside(x,y,right-82,top+55,right-12,top+69)){discovery.setOnline(!discovery.online());queryChanged(query.getValue());return true;}
         if(!homeMode()&&!predictionMode()&&inside(x,y,right-58,top+55,right-12,top+69)){if(!browseId.isEmpty())backBrowse();else{query.setValue("");queryChanged("");}return true;}
