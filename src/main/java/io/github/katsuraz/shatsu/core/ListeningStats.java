@@ -67,14 +67,14 @@ public final class ListeningStats implements AutoCloseable {
         }
         boolean local=s.track().providerId().equals("local_audio");Resume resume=local?data.localResume():data.resume();
         if(pendingResume==null&&(s.status()==Status.PLAYING||s.status()==Status.PAUSED)&&s.track().durationMs()>0&&s.positionMs()<s.track().durationMs()){
-            if(s.positionMs()>=2000)resume=new Resume(s.track(),s.positionMs());
-            else if(resume==null||!resume.track().id().equals(s.track().id()))resume=new Resume(s.track(),0);
+            resume=new Resume(s.track(),s.positionMs());
         }
         if(s.status()==Status.ENDED&&resume!=null&&resume.track().id().equals(s.track().id()))resume=null;
         Map<String,Long> days=data.days(),providers=data.providers();if(elapsed>0){var d=new TreeMap<>(days);d.merge(java.time.LocalDate.now().toString(),elapsed,ListeningStats::add);while(d.size()>90)d.pollFirstEntry();days=Map.copyOf(d);var p=new HashMap<>(providers);p.merge(s.track().providerId(),elapsed,ListeningStats::add);providers=Map.copyOf(p);}
         var next=new Data(add(data.playedMillis(),elapsed),plays,artists,local?data.resume():resume,days,providers,local?resume:data.localResume());
         if(!next.equals(data)){data=next;dirty=true;}
     }
+    public synchronized boolean resetTotals(){if(!ready||closed)return false;data=new Data(0,0,Map.of(),data.resume(),Map.of(),Map.of(),data.localResume());prior=null;dirty=true;return true;}
     private static boolean sameTrack(Track a,Track b){return a.providerId().equals(b.providerId())&&a.id().equals(b.id());}
     private static long add(long a,long b){return a>Long.MAX_VALUE-b?Long.MAX_VALUE:a+b;}
     public synchronized void armResume(Resume r,long now){
