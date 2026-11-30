@@ -29,6 +29,8 @@ public final class DisplaySelfTest {
         var off=io.github.katsuraz.shatsu.core.HudPlacement.snap(103,80,400,6,false,100,80);if(off.start()!=103||off.guide()!=null)throw new AssertionError("snap disabled");
         var clamp=io.github.katsuraz.shatsu.core.HudPlacement.snap(900,80,400,6,true,100,80);if(clamp.start()!=314||clamp.guide()!=null)throw new AssertionError("screen clamping");
         if(io.github.katsuraz.shatsu.core.HudPlacement.resizeWidth(150,500,200,400,6,100,420)!=194)throw new AssertionError("anchored resize");
+        var fallback=new LyricsBoxSettings();if(fallback.fallback()!=0)throw new AssertionError("default music animation");fallback.fallback(2);var fallbackCopy=new LyricsBoxSettings();fallbackCopy.restore(fallback.preferences());if(fallbackCopy.fallback()!=2||!fallbackCopy.fallbackName().equals("CD"))throw new AssertionError("HUD fallback persistence");fallbackCopy.fallback(99);if(fallbackCopy.fallback()!=3)throw new AssertionError("fallback clamp");
+        if(!LyricsBoxSettings.missingLyrics(LyricsService.State.NOT_FOUND)||!LyricsBoxSettings.missingLyrics(LyricsService.State.ERROR)||!LyricsBoxSettings.missingLyrics(LyricsService.State.PLAIN)||LyricsBoxSettings.missingLyrics(LyricsService.State.LOADING)||LyricsBoxSettings.missingLyrics(LyricsService.State.SYNCED))throw new AssertionError("fallback only for missing timed lyrics");
         System.out.println("Shatsu display self-test passed");
     }
 }
