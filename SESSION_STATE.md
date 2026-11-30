@@ -5,9 +5,9 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 - Active development branch: `beta-1.6.9` (branch name retained despite newer version).
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
-- Latest feature version: **0.1.0-beta.1.8**.
-- Last feature checkpoint commit: `ddddbffa501b08f000e464efa988e42fc057e991`.
-- Latest verified complete version: Beta 1.7.8, CI 46471914773 success. Intermediate 1.7.9 stability code commit CI 46472727640 passed; exact final 1.7.9 checkpoint unconfirmed. Beta 1.8 final CI pending; version commit bc544dd00aa2afde84f3cf98fbdcbe08c7dc7393. Previous download https://github.com/Katsuraz/Shatsu-Music/actions/runs/46471914773/artifacts/15404620452
+- Latest feature version: **0.1.0-beta.1.8.1**.
+- Last feature checkpoint commit: `863d5e1aa6ebba1187b7d8b4c4070dbc21765653`.
+- Prior Beta 1.8 intermediate UI commit a9a2554ee82b7753c442f4aa278f1a1ba6a49452 CI 46485828557 success (before added color test); subsequent run 46485928794 failed reset assertion. Beta 1.8.1 version commit d600b346d68d4fdd82db3e33d0901e17dcd38490 CI pending. Previous verified complete artifact 1.7.8: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46471914773/artifacts/15404620452
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - User runtime report 2026-12-01: 67/69 applicable checks marked tested; exact installed version unspecified, later user reported motion, inconsistent menu sizes, translation/romanization, non-rotating disc and invisible particles. Latest verified offered build 1.7.8; 1.7.9-specific validation remains pending. See active branch docs/RUNTIME_VALIDATION.md. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -45,9 +45,11 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 - 1.8: grouped visual/UI polish, waiting lyric animation in HUD/main/Ambient, fractional scrolling, uniform auxiliary/browser panel sizing, independent HUD colors/HSV picker, shared mini appearance, particle/disc improvements and direct Offline Music shortcut. CI/runtime pending. Automatic translations/romanization still need supported provider/reference; manual sidecars remain.
 
+- 1.8.1: fix failing contrast-safe karaoke reset assertion; add bounded right-to-left marquee to overflowing text across native screens, mini-player and notifications, full-line karaoke clips and reduced-motion fallback. Timing tests added. CI/runtime pending; exact version commit above.
+
 ## Next agreed batch
-1. Verify Beta 1.8 CI and fix failures before new features; verify actual artifact.
-2. User retest: smooth scrolling/clicks, menu sizes and input at different GUI scales, HUD/mini colors and presets, loading/intro/instrumental indicators, particles, vinyl/CD, offline shortcut. Investigate Kangetsu translation/romanization with actual supplied reference or documented supported API; don't claim automatic translation yet. Keep disabled spatial lyrics disabled.
+1. Verify Beta 1.8.1 CI and fix failures before new features; verify actual artifact.
+2. User retest: marquee full text, start/end holds, static short labels and reduced motion; smooth scrolling/clicks, menu sizes and input at different GUI scales, HUD/mini colors and presets, loading/intro/instrumental indicators, particles, vinyl/CD, offline shortcut. Investigate Kangetsu translation/romanization with actual supplied reference or documented supported API; don't claim automatic translation yet. Keep disabled spatial lyrics disabled.
 3. Complete exact dependency redistribution review, including source/notice obligations. Public distribution, feed publication, code license selection and 26.2 backport need owner approval and runtime validation.
 4. Keep runtime feedback explicit; user requests substantial grouped batches, not micro-updates.
 
