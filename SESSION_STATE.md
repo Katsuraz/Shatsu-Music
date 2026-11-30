@@ -6,8 +6,8 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
 - Latest feature version: **0.1.0-beta.1.7.6**.
-- Last feature checkpoint commit: `b2276dde021a77d61fe9e9810d026bd4955680d1`.
-- Latest verified CI: Beta 1.7.5, run 46466171517, success. Beta 1.7.6 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46466171517/artifacts/15401715752
+- Last feature checkpoint commit: `8e35df14c277d396cc1a6a8fc6cc2ee0667d9491`.
+- Latest verified CI: Beta 1.7.5, run 46466171517, success. Beta 1.7.6 initial CI failed at duplicate test variable; corrected test commit 8e35df14c277d396cc1a6a8fc6cc2ee0667d9491; standalone FFT check passed, full CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46466171517/artifacts/15401715752
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - Actual Minecraft/audio-device runtime testing remains pending. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
