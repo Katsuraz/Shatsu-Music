@@ -108,3 +108,7 @@ Fabric 26.2 Beta 1.9 backport requested 2026-12-01. Source snapshot: accepted 26
 ## Fabric 26.1.2 Beta 1.9 candidate
 
 Full 26.2 accepted-source backport adapted to pre-26.2 screen/HUD API and Fabric API 0.154.0+26.1.2. Java 25. CI and runtime pending, no release.
+
+## Additional Fabric backports
+
+2026-12-01: user requests additional popular Fabric versions. 26.2 full 1.9 CI 46522421138 PASSED, artifact 15427342857. 26.1.2 full 1.9 commit f18e9adf519baffb4380b47965841d957d0162d9 CI 46523558445 PASSED, artifact 15426949145. 1.21.11 full 1.9 candidate commit faa2cca4349b0f86ce4041cf5948af66adf04c51 CI 46524078417 currently in progress; uses Java 21, remap Loom, GuiGraphics/render APIs, direct remappable GUI blit invoker, Fabric 0.141.4; dormant world renderer excluded. Native SPR capture disabled on all backports; fallback retained. 1.21.1 (Java21) and 1.20.1 (Java17) are next requested targets, not yet implemented. Need older input signatures, matrix stack and texture rendering, HUD callback and legacy MCEF adapter; verify actual compatible browser dependencies. Do not claim full parity or release until runtime tests, packaging review, user approval. 26.3 primary submission 9939005 untouched.
