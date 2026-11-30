@@ -145,7 +145,7 @@ public final class LyricsService implements AutoCloseable {
     private static String enc(String s){return URLEncoder.encode(s,StandardCharsets.UTF_8);}
     private static String norm(String s){return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT).replaceAll("\\s+"," ");}
     private static View empty(Track t,State s){return new View(key(t),s,List.of(),List.of());}
-    static String cleanTitle(String s){return s.replaceAll("(?i)\\s*[\\[(](?:official (?:music )?video|official audio|lyrics?|lyric video|visualizer)[\\])]\\s*$","").strip();}
+    static String cleanTitle(String s){String previous;do{previous=s;s=s.replaceAll("(?i)\\s*[\\[(](?:official (?:music )?video|official audio|lyrics?|lyric video|visualizer|official lyric video|official visualizer|audio only)[\\])]\\s*$","").strip();}while(!s.equals(previous));return s;}
     static String cleanArtist(String s){return s.replaceAll("(?i)\\s*-\\s*topic$","").strip();}
     static String artistKey(String artist){
         String normalized=norm(cleanArtist(artist));
@@ -160,7 +160,7 @@ public final class LyricsService implements AutoCloseable {
         JsonElement exact=request("/api/get?"+query+"&duration="+Math.round(t.durationMs()/1000.0));
         View exactMatch=null;
         if(exact!=null&&exact.isJsonObject()){
-            exactMatch=match(t,exact.getAsJsonObject());if(exactMatch!=null&&rank(exactMatch)>=3)return exactMatch;
+            try{exactMatch=match(t,exact.getAsJsonObject());}catch(RuntimeException ignored){}if(exactMatch!=null&&rank(exactMatch)>=3)return exactMatch;
         }
         if(Thread.currentThread().isInterrupted())throw new InterruptedException();
         JsonElement search;
@@ -186,9 +186,10 @@ public final class LyricsService implements AutoCloseable {
     }
     private static int rank(View v){return v.state()==State.SYNCED?(LrcLyrics.hasWordSync(v.lines())?3:2):v.state()==State.PLAIN?1:0;}
     private static View match(Track t,JsonObject o){
+        double duration=o.has("duration")&&!o.get("duration").isJsonNull()?o.get("duration").getAsDouble()*1000:Double.NaN;if(!Double.isFinite(duration)||duration<=0||duration>86400000)return null;
         if(!norm(cleanTitle(str(o,"trackName"))).equals(norm(cleanTitle(t.title())))||
            !artistMatches(str(o,"artistName"),t.artist())||
-           Math.abs(o.get("duration").getAsDouble()*1000-t.durationMs())>2500)return null;
+           Math.abs(duration-t.durationMs())>2500)return null;
         if(o.has("instrumental")&&o.get("instrumental").getAsBoolean())return empty(t,State.INSTRUMENTAL);
         var lines=List.<LrcLyrics.Line>of();
         if(o.has("hasWordSync")&&o.get("hasWordSync").getAsBoolean())
