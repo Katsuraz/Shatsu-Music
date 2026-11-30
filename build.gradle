@@ -171,3 +171,10 @@ tasks.named('sourcesJar') { dependsOn tasks.named('bundleMenuFonts') }
     mainClass = 'io.github.katsuraz.shatsu.core.ReleaseManifestSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('releaseManifestSelfTest') }
+
+tasks.register('localAudioSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.providers.local.LocalAudioSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('localAudioSelfTest') }
