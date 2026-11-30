@@ -62,8 +62,24 @@ jobs:
           PY
       - name: Test player response filter
         run: node src/test/js/player-filter.test.cjs
+      - name: Generate original codec test tones (26.3)
+        if: inputs.target == '26.3'
+        run: |
+          mkdir -p "${RUNNER_TEMP}/shatsu-codecs"
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 "${RUNNER_TEMP}/shatsu-codecs/tone.mp3"
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 "${RUNNER_TEMP}/shatsu-codecs/tone.flac"
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 -c:a libvorbis "${RUNNER_TEMP}/shatsu-codecs/tone.ogg"
       - name: Build and test
-        run: gradle --no-daemon clean build
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          if [ "$TARGET" = "26.3" ]; then
+            gradle --no-daemon clean build -PlocalCodecFixtures="${RUNNER_TEMP}/shatsu-codecs"
+            python3 scripts/check_distribution.py
+          else
+            gradle --no-daemon clean build
+          fi
       - name: Select and validate distributable JAR
         env:
           EXPECTED: ${{ inputs.version }}
@@ -83,7 +99,7 @@ jobs:
                       matches.append(p)
           assert len(matches) == 1, 'Expected exactly one matching release JAR'
           out = pathlib.Path('release')
-          out.mkdir()
+          out.mkdir(exist_ok=True)
           shutil.copyfile(matches[0], out / ('shatsu_music-' + os.environ['EXPECTED'].split('+')[0] + '+mc' + os.environ['TARGET'] + '.jar'))
           PY
       - uses: actions/upload-artifact@v4

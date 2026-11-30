@@ -1,4 +1,4 @@
-# Current roadmap — Beta 1.7.8
+# Current roadmap — Beta 1.9
 
 This reflects implemented source and reported automated tests, not confirmed game/device behavior. The historical master prompt is an aspiration; it does not imply every feature exists.
 
@@ -7,11 +7,11 @@ This reflects implemented source and reported automated tests, not confirmed gam
 | YouTube Music | Native search, browsing, account/library views, playback controls, queue and recovery implemented | Real account, provider navigation, keyboard and long-session checks |
 | Offline music | File scanning, WAV/AIFF/MP3/FLAC/Ogg Vorbis, playlists, shuffle/repeat, resume, EQ and conditional gapless/crossfade | Audio devices and transition checks; codec redistribution review |
 | Lyrics | Matching, manual version picker, timed/word LRC, local edits, per-song offset, supplied alternate variants | Real covers/duets and interrupted metadata checks; automatic translations, speaker-specific duet timing and lyrics boards not completed |
-| Appearance | HUD, spatial lyrics, mini-player, custom profiles, 54 themes and responsive settings | GUI-scale, low FPS, shader/camera and in-world checks |
+| Appearance | HUD, mini-player, live editor, shared playback controls, quick search, custom profiles, 54 themes and responsive settings; spatial lyrics disabled | GUI-scale, low FPS, HUD shader compatibility and in-world checks |
 | Audio | Browser environmental effects and optional SPR integration; local DSP and measured local spectrum | Compare cave/water transitions, latency and silence recovery with reference behavior |
 | Browser | MCEF readiness, retry, trusted origins, account refresh and filtering diagnostics | Live service/extension/filter compatibility; no universal ad-free guarantee |
 | QoL | Local/online stats, hotkeys, persistence, contextual playlists, update checker | Verify restore behavior; public update feed not published |
-| Release | Automated builds and regression suites | 1.7.8 CI unverified; runtime checklist, license/redistribution review, dependency validation, owner approval |
+| Release | Automated builds and regression suites | 1.9 CI and runtime distribution structure passed; exact in-game acceptance, license/redistribution review, dependency validation, owner approval |
 
 ## Explicitly deferred
 
