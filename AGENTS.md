@@ -22,3 +22,6 @@ For every new session or "Shatsu continuation", read `SESSION_STATE.md` on the d
 - SESSION_STATE.md: short live handoff, start here.
 - PROJECT_STATE.md: detailed chronological history.
 - docs/MASTER_PROMPT.md: original full product spec, not an authoritative current task list.
+
+## Batch size (user preference, 2026-12-01)
+Each 'next' or 'start' should complete a substantial grouped development batch, ideally several related roadmap items plus their UI, persistence, regression tests and fixes in one build. Audit existing implementations first, avoid artificial micro-version splits, and keep working within the current turn until a meaningful coherent batch is committed. Verify previous CI first; do not trade stability for feature count. Report only essential changes, CI/artifact and blockers.
