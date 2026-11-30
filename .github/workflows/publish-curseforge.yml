@@ -17,6 +17,7 @@ on:
         description: Release notes for this build
         required: true
         type: string
+        default: 'Shatsu Music Beta 1.9 - Native YouTube Music, synchronized lyrics, customizable HUD, Quick Search, environmental audio, offline playback and improved UI animations.'
       tested:
         description: I have verified this version in game and approve submission
         required: true
@@ -113,7 +114,7 @@ jobs:
           path: release/*.jar
           if-no-files-found: error
   build:
-    if: github.ref == 'refs/heads/main' && inputs.tested && !(inputs.target == '26.3' && inputs.version == '0.1.0-beta.1.9')
+    if: ${{ github.ref == 'refs/heads/main' && inputs.tested && (inputs.target != '26.3' || inputs.version != '0.1.0-beta.1.9') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
