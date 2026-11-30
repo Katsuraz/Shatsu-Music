@@ -6,7 +6,7 @@ import java.util.List;
 /** Menu decorations and the lyrics page have independent settings. No world or audio state. */
 public final class LyricStudio {
     public static final String[] FESTIVALS={"Off","Automatic","Christmas","Spring","Autumn","Halloween","Valentine","New Year","Summer"};
-    public static final String[] LAYOUTS={"Classic","Immersive","Focus","Hybrid"};
+    public static final String[] LAYOUTS={"Classic","Immersive","Focus","Hybrid","Album artwork"};
     public static final String[] HIGHLIGHTS={"Karaoke sweep","Solid","Underline","Boxed","Neon","Gradient","Word tint"};
     public static final String[] ANCHORS={"Center","Upper","Lower"};
     public static final String[] MOTIONS={"Still","Float","Parallax","Pulse"};
@@ -22,7 +22,7 @@ public final class LyricStudio {
     private boolean hideLights,hideObjects,hideFestiveParticles,independentFont,hideFragments,hideSeparator,noShadow,noGlow,customPalette;
     private final int[] colors=DEFAULTS.stream().mapToInt(Integer::intValue).toArray();
     public Preferences preferences(){return new Preferences(festival,decorOpacity,decorSize,decorSpeed,hideLights,hideObjects,hideFestiveParticles,layout,highlight,anchor,motion,placement,spacing,overlayOpacity,fragmentOpacity,fragmentSize,fragmentCount,font,independentFont,hideFragments,hideSeparator,noShadow,noGlow,java.util.Arrays.stream(colors).boxed().toList(),customPalette);}
-    public void restore(Preferences p){if(p==null)return;festival=clamp(p.festival(),0,8);decorOpacity=bounded(p.decorOpacity(),85,0,100);decorSize=bounded(p.decorSize(),65,0,100);decorSpeed=bounded(p.decorSpeed(),50,0,100);hideLights=p.hideLights();hideObjects=p.hideObjects();hideFestiveParticles=p.hideFestiveParticles();layout=clamp(p.layout(),0,3);highlight=clamp(p.highlight(),0,6);anchor=clamp(p.anchor(),0,2);motion=clamp(p.motion(),0,3);placement=clamp(p.placement(),0,3);spacing=bounded(p.spacing(),17,13,30);overlayOpacity=bounded(p.overlayOpacity(),100,0,100);fragmentOpacity=bounded(p.fragmentOpacity(),18,0,100);fragmentSize=bounded(p.fragmentSize(),60,0,100);fragmentCount=bounded(p.fragmentCount(),3,0,6);font=clamp(p.font(),0,LyricDisplay.fontCount()-1);independentFont=p.independentFont();hideFragments=p.hideFragments();hideSeparator=p.hideSeparator();noShadow=p.noShadow();noGlow=p.noGlow();customPalette=p.customPalette();if(p.colors()!=null&&p.colors().size()==8)for(int i=0;i<8;i++){Integer c=p.colors().get(i);if(c!=null)colors[i]=0xff000000|c;}}
+    public void restore(Preferences p){if(p==null)return;festival=clamp(p.festival(),0,8);decorOpacity=bounded(p.decorOpacity(),85,0,100);decorSize=bounded(p.decorSize(),65,0,100);decorSpeed=bounded(p.decorSpeed(),50,0,100);hideLights=p.hideLights();hideObjects=p.hideObjects();hideFestiveParticles=p.hideFestiveParticles();layout=clamp(p.layout(),0,LAYOUTS.length-1);highlight=clamp(p.highlight(),0,6);anchor=clamp(p.anchor(),0,2);motion=clamp(p.motion(),0,3);placement=clamp(p.placement(),0,3);spacing=bounded(p.spacing(),17,13,30);overlayOpacity=bounded(p.overlayOpacity(),100,0,100);fragmentOpacity=bounded(p.fragmentOpacity(),18,0,100);fragmentSize=bounded(p.fragmentSize(),60,0,100);fragmentCount=bounded(p.fragmentCount(),3,0,6);font=clamp(p.font(),0,LyricDisplay.fontCount()-1);independentFont=p.independentFont();hideFragments=p.hideFragments();hideSeparator=p.hideSeparator();noShadow=p.noShadow();noGlow=p.noGlow();customPalette=p.customPalette();if(p.colors()!=null&&p.colors().size()==8)for(int i=0;i<8;i++){Integer c=p.colors().get(i);if(c!=null)colors[i]=0xff000000|c;}}
     private static int clamp(int n,int l,int r){return Math.max(l,Math.min(r,n));}
     private static int bounded(Integer n,int d,int l,int r){return n==null?d:clamp(n,l,r);}
     public int festival(){return festival;} public void cycleFestival(){festival=(festival+1)%FESTIVALS.length;}
@@ -33,7 +33,7 @@ public final class LyricStudio {
     public boolean festiveParticles(){return !hideFestiveParticles;}public void toggleFestiveParticles(){hideFestiveParticles=!hideFestiveParticles;}
     public static int festiveParticleStyle(int festival){return switch(festival){case 2->4;case 3,6->2;case 4,5->3;case 7->6;case 8->5;default->0;};}
     public boolean lights(){return !hideLights;}public boolean objects(){return !hideObjects;}public void toggleLights(){hideLights=!hideLights;}public void toggleObjects(){hideObjects=!hideObjects;}
-    public int layout(){return layout;}public void cycleLayout(){layout=(layout+1)%4;}public boolean cinematic(){return layout!=0;}
+    public void selectLayout(int n){layout=clamp(n,0,LAYOUTS.length-1);}public int layout(){return layout;}public void cycleLayout(){layout=(layout+1)%LAYOUTS.length;}public boolean cinematic(){return layout!=0;}
     public int highlight(){return highlight;}public void selectHighlight(int n){highlight=clamp(n,0,HIGHLIGHTS.length-1);}public void cycleHighlight(){highlight=(highlight+1)%7;}
     public int anchor(){return anchor;}public void cycleAnchor(){anchor=(anchor+1)%3;}
     public int motion(){return motion;}public void cycleMotion(){motion=(motion+1)%4;}
@@ -48,6 +48,7 @@ public final class LyricStudio {
     public boolean separator(){return !hideSeparator;}public void toggleSeparator(){hideSeparator=!hideSeparator;}
     public boolean shadow(){return !noShadow;}public void toggleShadow(){noShadow=!noShadow;}
     public boolean glow(){return !noGlow;}public void toggleGlow(){noGlow=!noGlow;}
+    public boolean customPalette(){return customPalette;}
     public int color(int i,int accent){return !customPalette&&i==3?accent:colors[clamp(i,0,7)];}
     public void color(int i,int c,int accent){if(!customPalette)colors[3]=0xff000000|accent;colors[clamp(i,0,7)]=0xff000000|c;customPalette=true;}
     public void resetColors(){for(int i=0;i<8;i++)colors[i]=DEFAULTS.get(i);customPalette=false;}

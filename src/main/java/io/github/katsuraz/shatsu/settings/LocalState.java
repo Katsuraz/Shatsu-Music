@@ -10,10 +10,10 @@ import java.util.function.Predicate;
 public final class LocalState<T> implements AutoCloseable {
     private static final Gson GSON=new Gson();
     private final Path path;private final Class<T> type;private final Predicate<T> valid;private final int limit;
-    private final ScheduledExecutorService worker=Executors.newSingleThreadScheduledExecutor(r->{Thread t=new Thread(r,"Shatsu local state");t.setDaemon(true);return t;});
+    private final ScheduledThreadPoolExecutor worker=new ScheduledThreadPoolExecutor(1,r->{Thread t=new Thread(r,"Shatsu local state");t.setDaemon(true);return t;});
     private T value,saved;private boolean ready,closed,loaded;private ScheduledFuture<?> pending;
     public LocalState(Path path,Class<T> type,Predicate<T> valid,int limit){
-        this.path=path.toAbsolutePath();this.type=type;this.valid=valid;this.limit=limit;worker.execute(this::load);
+        this.path=path.toAbsolutePath();this.type=type;this.valid=valid;this.limit=limit;worker.setRemoveOnCancelPolicy(true);worker.execute(this::load);
     }
     private void load(){
         try{
@@ -34,7 +34,7 @@ public final class LocalState<T> implements AutoCloseable {
     public synchronized boolean put(T next){
         if(closed||!ready||next==null||!valid.test(next))return false;
         if(java.util.Objects.equals(value,next))return true;
-        value=next;if(pending!=null)pending.cancel(false);pending=worker.schedule(this::save,750,TimeUnit.MILLISECONDS);return true;
+        value=next;if(pending==null)pending=worker.schedule(this::save,750,TimeUnit.MILLISECONDS);return true;
     }
     private void save(){
         T copy;synchronized(this){pending=null;if(!ready||java.util.Objects.equals(saved,value))return;copy=value;}
@@ -46,7 +46,7 @@ public final class LocalState<T> implements AutoCloseable {
             try{Files.move(tmp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
             catch(AtomicMoveNotSupportedException e){Files.move(tmp,path,StandardCopyOption.REPLACE_EXISTING);}
             synchronized(this){saved=copy;}
-        }catch(Exception e){org.slf4j.LoggerFactory.getLogger("Shatsu").warn("Local state save failed: {}",path.getFileName());}
+        }catch(Exception e){org.slf4j.LoggerFactory.getLogger("Shatsu").warn("Local state save failed: {}",path.getFileName());synchronized(this){if(!closed&&pending==null)pending=worker.schedule(this::save,5,TimeUnit.SECONDS);}}
         finally{if(tmp!=null)try{Files.deleteIfExists(tmp);}catch(IOException ignored){}}
     }
     @Override public void close(){

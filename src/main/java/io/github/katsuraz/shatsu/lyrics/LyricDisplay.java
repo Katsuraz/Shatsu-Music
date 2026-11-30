@@ -32,12 +32,16 @@ public final class LyricDisplay {
     public void cycleMiniCorner(){extras.resetMini();miniCorner=(miniCorner+1)%4;}
     public int miniX(int width,int box){if(extras.customMini())return extras.miniX(width,box);return Math.max(4,(miniCorner&1)==1?width-box-8:8);}
     public int miniY(int height,int box){if(extras.customMini())return extras.miniY(height,box);return Math.max(4,miniCorner>=2?height-box-46:8);}
-    public String miniSizeName(){return switch(miniSize){case 1->"Compact";case 2->"Wide";default->"Normal";};}
-    public void cycleMiniSize(){miniSize=(miniSize+1)%3;}
-    public int miniWidth(int width){return Math.max(64,Math.min(switch(miniSize){case 1->116;case 2->204;default->158;},width/2-10));}
-    public int miniAlpha(){return switch(miniOpacity){case 1->112;case 2->245;default->204;};}
-    public String miniOpacityName(){return switch(miniOpacity){case 1->"Soft";case 2->"Solid";default->"Medium";};}
-    public void cycleMiniOpacity(){miniOpacity=(miniOpacity+1)%3;}
+    public String miniSizeName(){if(extras.customMiniWidth())return "Custom";return switch(miniSize){case 1->"Compact";case 2->"Wide";default->"Normal";};}
+    public void cycleMiniSize(){if(extras.customMiniWidth()){extras.setMiniWidth(null);miniSize=0;}else miniSize=(miniSize+1)%3;}
+    public int miniWidth(int width){return Math.max(64,Math.min(extras.miniWidth(switch(miniSize){case 1->116;case 2->204;default->158;}),extras.customMiniWidth()?Math.max(64,width-8):width/2-10));}
+    public record MiniBounds(int x,int y,int width,int height,int layout){}
+    public MiniBounds miniBounds(int sw,int sh){int layout=extras.miniLayout();if(sh<90&&layout==2)layout=0;int h=layout==1?24:layout==2?66:38;h=Math.min(h,Math.max(1,sh-8));int w=Math.min(miniWidth(sw),Math.max(1,sw-8));return new MiniBounds(Math.max(0,Math.min(sw-w,miniX(sw,w))),Math.max(0,Math.min(sh-h,miniY(sh,h))),w,h,layout);}
+    public int miniTransparency(){return extras.miniTransparency(switch(miniOpacity){case 1->56;case 2->4;default->20;});}
+    public void miniTransparency(int n){extras.setMiniTransparency(n);}
+    public int miniAlpha(){return HudAppearance.backgroundAlpha(miniTransparency());}
+    public String miniOpacityName(){return miniTransparency()+"%";}
+    public void cycleMiniOpacity(){miniOpacity=(miniOpacity+1)%3;extras.setMiniTransparency(null);}
     public boolean matte(){return menuFinish==1||menuFinish==2||lightweight();}
     public boolean outlined(){return menuFinish==2;}
     public boolean modern(){return menuFinish==0;}
@@ -46,7 +50,7 @@ public final class LyricDisplay {
     public String motionName(){return switch(motion){case 1->"Reduced";case 2->"Fluid";case 3->"Fast";case 4->"Slow";default->"Smooth";};}
     public void cycleMotion(){motion=(motion+1)%5;}
     public boolean animate(){return motion!=1&&!lightweight();}
-    public long pageTransitionNanos(){return switch(motion){case 1->1L;case 2->340_000_000L;case 3->220_000_000L;case 4->460_000_000L;default->300_000_000L;};}
+    public long pageTransitionNanos(){return switch(motion){case 1->1L;case 2->380_000_000L;case 3->270_000_000L;case 4->500_000_000L;default->360_000_000L;};}
     private volatile int fontChoice;
     private final MenuLook menuLook=new MenuLook();public MenuLook menuLook(){return menuLook;}
     private final Atmosphere atmosphere=new Atmosphere();public Atmosphere atmosphere(){return atmosphere;}
@@ -87,9 +91,10 @@ public final class LyricDisplay {
         int y=(int)Math.round(height*.5-height*.5*Math.tan(angle)/Math.tan(Math.toRadians(35)));
         return y>=12&&y<height-30?y:-1;
     }
-    private static final String[] THEMES={"Artwork","Midnight","Sage","Rose","Ocean","Graphite","Emerald","AMOLED","Sunset","Lavender","Sandstone","Frost","Crimson","Mono","Obsidian","Matcha","Cherry Blossom","Deep Sea","Cyber Violet","Mocha","Nordic","Golden Hour","Blue Hour","Forest","Terracotta","Soft Lilac","Onyx Green","Arcade","Ink","Peach","Obsidian Gold","Moonlight","Rainy Cafe","Sakura Mist","Aurora","Ember","Velvet","Retro Terminal","Glacier","Moss","Noir","Dusk"};
-    private static final int[] ACCENTS={0,0xffb89be6,0xff9bc5a1,0xffe5a2bf,0xff84c5ed,0xffb9bac3,0xff35dc85,0xffa8d3b6,0xfff6a669,0xffc6adff,0xffe4c696,0xffa9e6f4,0xffed809a,0xffe1e1e1,0xffa8b2c9,0xffb7d88d,0xfff3b5cc,0xff72d9d5,0xffce99ff,0xffd1aa90,0xffb2cfeb,0xffffcf81,0xff8ba8ff,0xffa7d6b5,0xffe8a17d,0xffd9b8ff,0xff42e3a0,0xffff80c4,0xffd6dce8,0xffffbd9b,0xffe5c37e,0xffb9c8ff,0xffd6b69e,0xffffc1d9,0xff82e9c8,0xffff9976,0xffdda0cf,0xff8fe7a3,0xffa5e0ff,0xffbdce8b,0xffe5e8ef,0xffb8a0e9};
-    private static final int[] BACKGROUNDS={0xff322941,0xff25223c,0xff253c32,0xff402b38,0xff223848,0xff23252a,0xff142a20,0xff08090b,0xff423025,0xff342b49,0xff383128,0xff263740,0xff40242c,0xff262626,0xff14171e,0xff293a28,0xff432d3b,0xff102e35,0xff281642,0xff382a26,0xff29343f,0xff453221,0xff222a48,0xff1b3028,0xff442b26,0xff352b48,0xff101e18,0xff301b40,0xff171c27,0xff432e2d,0xff191711,0xff1d243c,0xff322925,0xff392938,0xff15323b,0xff3b211c,0xff302039,0xff101f18,0xff203542,0xff252f23,0xff191a20,0xff32263e};
+    private static final String[] THEMES={"Artwork","Midnight","Sage","Rose","Ocean","Graphite","Emerald","AMOLED","Sunset","Lavender","Sandstone","Frost","Crimson","Mono","Obsidian","Matcha","Cherry Blossom","Deep Sea","Cyber Violet","Mocha","Nordic","Golden Hour","Blue Hour","Forest","Terracotta","Soft Lilac","Onyx Green","Arcade","Ink","Peach","Obsidian Gold","Moonlight","Rainy Cafe","Sakura Mist","Aurora","Ember","Velvet","Retro Terminal","Glacier","Moss","Noir","Dusk","Cloud Slate","Olive Canvas","Cocoa Linen","Rose Quartz","Indigo Night","Jade Glass","Arctic Blue","Amber Vinyl","Plum Silk","Black Pearl","Autumn Maple","Forest Rain"};
+    private static final int[] ACCENTS={0,0xffb89be6,0xff9bc5a1,0xffe5a2bf,0xff84c5ed,0xffb9bac3,0xff35dc85,0xffa8d3b6,0xfff6a669,0xffc6adff,0xffe4c696,0xffa9e6f4,0xffed809a,0xffe1e1e1,0xffa8b2c9,0xffb7d88d,0xfff3b5cc,0xff72d9d5,0xffce99ff,0xffd1aa90,0xffb2cfeb,0xffffcf81,0xff8ba8ff,0xffa7d6b5,0xffe8a17d,0xffd9b8ff,0xff42e3a0,0xffff80c4,0xffd6dce8,0xffffbd9b,0xffe5c37e,0xffb9c8ff,0xffd6b69e,0xffffc1d9,0xff82e9c8,0xffff9976,0xffdda0cf,0xff8fe7a3,0xffa5e0ff,0xffbdce8b,0xffe5e8ef,0xffb8a0e9,0xffb5c9dc,0xffd3d5a1,0xffdfba9b,0xfff2c5cf,0xffa9b6ff,0xff9ee6c6,0xffbde9ff,0xfff1c58b,0xffd9b8eb,0xffd4e0ed,0xffeab18b,0xffa7cbb7};
+    private static final int[] BACKGROUNDS={0xff322941,0xff25223c,0xff253c32,0xff402b38,0xff223848,0xff23252a,0xff142a20,0xff08090b,0xff423025,0xff342b49,0xff383128,0xff263740,0xff40242c,0xff262626,0xff14171e,0xff293a28,0xff432d3b,0xff102e35,0xff281642,0xff382a26,0xff29343f,0xff453221,0xff222a48,0xff1b3028,0xff442b26,0xff352b48,0xff101e18,0xff301b40,0xff171c27,0xff432e2d,0xff191711,0xff1d243c,0xff322925,0xff392938,0xff15323b,0xff3b211c,0xff302039,0xff101f18,0xff203542,0xff252f23,0xff191a20,0xff32263e,0xff25313e,0xff30362a,0xff352923,0xff3b2934,0xff1d2340,0xff19352f,0xff243746,0xff38281e,0xff35253e,0xff11151d,0xff412b24,0xff20352d};
+    public static int[] matchingPresets(String query){String q=query==null?"":query.strip().toLowerCase(java.util.Locale.ROOT);String[] tokens=q.split("\\s+");return java.util.stream.IntStream.range(0,THEMES.length).filter(i->{String name=THEMES[i].toLowerCase(java.util.Locale.ROOT);for(String word:tokens)if(!name.contains(word))return false;return true;}).toArray();}
     public static int themeCount(){return THEMES.length;}
     public int presetIndex(){return theme;}
     public static String presetName(int i){return THEMES[Math.floorMod(i,THEMES.length)];}
@@ -115,9 +120,21 @@ public final class LyricDisplay {
     public String panelOpacityName(){return switch(panelOpacity){case 1->"Translucent";case 2->"Solid";default->"Balanced";};}
     public int glassAlpha(int base){return switch(panelOpacity){case 1->Math.max(80,base-50);case 2->255;default->base;};}
     public void cyclePanelOpacity(){panelOpacity=(panelOpacity+1)%3;}
-    public void applyDisplayPreset(int index){theme=Math.floorMod(index,THEMES.length);resetPalette();menuFinish=theme==5||theme==6||theme==7||theme==13||theme==14||theme==26||theme==28?1:0;motion=theme==7||theme==13?1:2;performance=theme==7?1:0;miniOpacity=theme==7?2:0;artSize=theme==8||theme==9||theme==21||theme==27?2:0;density=theme==7||theme==13?1:theme==16||theme==25?2:0;panelOpacity=theme==7||theme==14||theme==28?2:0;artVisibility=0;
+    public void applyDisplayPreset(int index){theme=Math.floorMod(index,THEMES.length);resetPalette();menuFinish=theme==5||theme==6||theme==7||theme==13||theme==14||theme==26||theme==28?1:0;miniOpacity=theme==7?2:0;artSize=theme==8||theme==9||theme==21||theme==27?2:0;density=theme==7||theme==13?1:theme==16||theme==25?2:0;panelOpacity=theme==7||theme==14||theme==28?2:0;artVisibility=0;
         atmosphere.applyTheme(theme==0,theme>=30?io.github.katsuraz.shatsu.artwork.Artwork.mix(BACKGROUNDS[theme],ACCENTS[theme],.22f):BACKGROUNDS[theme],theme>=30&&theme!=37&&theme!=40);
-        if(theme>=30){int n=theme-30;menuFinish=new int[]{1,3,0,3,4,1,3,2,7,0,1,3}[n];motion=n==7||n==10?1:2;density=n==7||n==10?1:0;performance=n==7?1:0;selectFont(new int[]{3,8,5,13,7,2,11,14,4,5,4,8}[n]);atmosphere.transparency(menuFinish>=3?18:0);atmosphere.gloss(menuFinish>=3?45:0);}
+        if(theme>=42){int n=theme-42;menuFinish=new int[]{1,1,0,3,3,4,7,1,3,2,0,3}[n];selectFont(new int[]{4,5,3,13,8,7,4,11,12,4,5,5}[n]);density=n==9?1:0;panelOpacity=n==9?2:0;atmosphere.transparency(menuFinish>=3?15:0);atmosphere.gloss(menuFinish>=3?35:0);if(n==9)atmosphere.applyTheme(false,BACKGROUNDS[theme],false);}
+        else if(theme>=30){int n=theme-30;menuFinish=new int[]{1,3,0,3,4,1,3,2,7,0,1,3}[n];motion=2;density=n==7||n==10?1:0;performance=0;selectFont(new int[]{3,8,5,13,7,2,11,14,4,5,4,8}[n]);atmosphere.transparency(menuFinish>=3?18:0);atmosphere.gloss(menuFinish>=3?45:0);}
+    }
+    public static final String[] QUICK_SETUPS={"Cinematic","Normal","Minimal"};
+    /** Quick setups affect appearance only, not playback, audio, positions or library data. */
+    public void applyQuickSetup(int n){
+        int mode=Math.max(0,Math.min(2,n));if(motion!=1)motion=2;
+        menuFinish=mode==0?3:mode==1?0:1;density=mode==2?1:0;panelOpacity=mode==0?1:0;
+        atmosphere.transparency(mode==0?22:mode==1?12:0);atmosphere.gloss(mode==0?35:0);atmosphere.density(mode==0?55:0);
+        atmosphere.particles(mode==0?1:0);atmosphere.gradient(mode==0);atmosphere.albumTheme(mode==0);
+        lyricStudio.selectLayout(mode==0?4:0);lyricStudio.spacing(mode==0?24:17);lyricStudio.selectHighlight(0);lyricStudio.selectFont(-1);
+        extras.visualizer(mode==0?0:3);extras.blurredArtwork(mode==0);extras.reactiveAccents(mode==0);
+        lyricsBox.appearance().followMenu();
     }
     public void nextDisplayPreset(){applyDisplayPreset(theme+1);}
     public int rowSurface(int original){return theme>=5?0xff000000|(io.github.katsuraz.shatsu.artwork.Artwork.mix(themeBackground(),themeAccent(0xffb89be6),.10f)&0xffffff):original;}

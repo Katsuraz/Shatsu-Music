@@ -122,9 +122,9 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
         try{
             long accountEpoch=io.github.katsuraz.shatsu.browser.AccountProfile.epoch();
             JsonElement value=eval(OBSERVE);
-            failures=0;retryPollAt=0;
             if(closed)return;
             if(value==null||value.isJsonNull()){
+                failures=0;retryPollAt=0;
                 if(!reportedTimeout && System.nanoTime()-openedAt>35_000_000_000L){
                     reportedTimeout=true;LOG.warn("No media observation after 35 seconds (page loading, ad or unavailable media)");
                 }
@@ -141,6 +141,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
             }
             if(!id.equals(previousId)){occurrence++;previousId=id;LOG.info("Observed media track {}",id);}
             Track track=new Track(id(),id,limit(o.get("title").getAsString()),limit(o.get("artist").getAsString()),o.get("duration").getAsLong(),io.github.katsuraz.shatsu.artwork.Artwork.allowed(o.has("artwork")?o.get("artwork").getAsString():""));
+            if(latest!=null&&latest.track()!=null&&latest.track().id().equals(id)){Track old=latest.track();track=new Track(track.providerId(),id,track.title().isBlank()?old.title():track.title(),track.artist().isBlank()?old.artist():track.artist(),track.durationMs()<=0?old.durationMs():track.durationMs(),track.artworkUrl().isBlank()?old.artworkUrl():track.artworkUrl());}
             Status status=Status.valueOf(o.get("status").getAsString());
             long position=o.get("position").getAsLong();
             int volume=o.get("volume").getAsInt();
@@ -174,6 +175,7 @@ public final class YoutubeMusicProvider implements TrackSelectingProvider {
                 evidence=awaiting.id();LOG.info("Shatsu command {} confirmed",awaiting.command().type());awaiting=null;before=null;
             }
             latest=new Snapshot(generation,++sequence,track,Long.toString(occurrence),status,position,volume,queueRevision,queue.entries(),queue.current(),caps,evidence);
+            failures=0;retryPollAt=0;
             if(!closed){observer.accept(latest);if(status==Status.PLAYING){observedPlayingId=id;reusable=true;}}
         }catch(Exception e){
             // Stop producing DevTools traffic after repeated failures; caller must reconnect explicitly.

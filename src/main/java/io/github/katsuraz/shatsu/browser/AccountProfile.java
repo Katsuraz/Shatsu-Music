@@ -26,6 +26,7 @@ public final class AccountProfile {
         for(View other:new View[]{c,p,b})if(other.state()==State.SIGNED_IN&&!primary.avatar().isBlank()&&primary.avatar().equals(other.avatar())&&primary.name().isBlank()&&!other.name().isBlank())return new View(primary.state(),other.name(),primary.avatar());
         return primary;
     }
+    private static boolean conflicts(View a,View b){if(a.state()==State.UNKNOWN||b.state()==State.UNKNOWN)return false;if(a.state()!=b.state())return true;if(a.state()!=State.SIGNED_IN)return false;return !a.avatar().isBlank()&&!b.avatar().isBlank()&&!a.avatar().split("=")[0].equals(b.avatar().split("=")[0])||!a.name().isBlank()&&!b.name().isBlank()&&!a.name().equals(b.name());}
     public static String label(Source source){return switch(source(source).state()){case SIGNED_IN->"Signed in";case GUEST->"Guest";case UNKNOWN->"Not verified";};}
     public static final String SCRIPT="""
         (()=>{
@@ -62,7 +63,10 @@ public final class AccountProfile {
             if(state==State.GUEST){name="";avatar="";}
             else if(name.isEmpty()&&!avatar.isEmpty()&&avatar.equals(old.avatar())&&old.state()==state)name=old.name();
             var next=new View(state,name,avatar);
-            if(source==Source.CATALOG&&old.state()!=State.UNKNOWN&&(old.state()!=state||state==State.SIGNED_IN&&((!old.name().isBlank()&&!name.isBlank()&&!old.name().equals(name))||(!old.avatar().isBlank()&&!avatar.isBlank()&&!old.avatar().split("=")[0].equals(avatar.split("=")[0])))))librarySession++;
+            // Compare the last identity even if its display freshness expired.
+            Evidence previous=observations.get(source);View prior=previous==null?UNKNOWN:previous.view();
+            if(source==Source.CATALOG&&conflicts(next,prior)){librarySession++;observations.remove(Source.PLAYBACK);revision++;}
+            if(source==Source.BROWSER&&(conflicts(next,prior)||conflicts(next,source(Source.CATALOG))||conflicts(next,source(Source.PLAYBACK)))){observations.remove(Source.CATALOG);observations.remove(Source.PLAYBACK);epoch++;librarySession++;revision++;}
             observations.put(source,new Evidence(next,System.nanoTime()));
             if(!next.equals(old)){revision++;org.slf4j.LoggerFactory.getLogger("Shatsu").info("Account evidence: {} {}",source,state);}
             return true;

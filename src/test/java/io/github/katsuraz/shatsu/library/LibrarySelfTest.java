@@ -34,9 +34,12 @@ public final class LibrarySelfTest {
                 l.loaded().toCompletableFuture().get(5,TimeUnit.SECONDS);
                 check(l.view().history().size()==3&&l.view().history().get(0).track().equals(A));
                 check(l.view().favorites().equals(List.of(A)));
-                check(l.playlist(playlist).orElseThrow().tracks().equals(List.of(A,B)));
+                check(l.playlist(playlist).orElseThrow().tracks().equals(List.of(A,B)));check(l.moveTrack(playlist,List.of(A,B),0,1));check(!l.moveTrack(playlist,List.of(A,B),0,1));check(l.playlist(playlist).orElseThrow().tracks().equals(List.of(B,A)));l.exportPlaylist(playlist);
                 check(l.removeFromPlaylist(playlist,A));check(l.deletePlaylist(playlist));
             }
+            Path exported=dir.resolve("playlist-export.json"),incoming=dir.resolve("playlist-import.json");check(Files.exists(exported));String shared=Files.readString(exported);check(shared.contains("\"history\":[]")&&shared.contains("\"favorites\":[]"));Files.copy(exported,incoming);
+            try(var l=new MusicLibrary(path)){l.loaded().toCompletableFuture().get(5,TimeUnit.SECONDS);l.importPlaylist();for(int i=0;i<100&&l.transferStatus().startsWith("Importing");i++)Thread.sleep(10);check(l.view().playlists().size()==1&&l.view().playlists().getFirst().tracks().equals(List.of(B,A)));l.importPlaylist();for(int i=0;i<100&&l.transferStatus().startsWith("Importing");i++)Thread.sleep(10);check(l.view().playlists().size()==2&&l.view().playlists().get(1).name().equals("Late night (2)"));}
+            Files.deleteIfExists(exported);Files.deleteIfExists(incoming);
             String invalid="{\"version\":999}";Files.writeString(path,invalid);
             try(var l=new MusicLibrary(path)){
                 try{l.loaded().toCompletableFuture().get(5,TimeUnit.SECONDS);throw new AssertionError("invalid file");}catch(ExecutionException expected){checks++;}

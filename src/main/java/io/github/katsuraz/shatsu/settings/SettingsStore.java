@@ -15,10 +15,10 @@ public final class SettingsStore implements AutoCloseable {
     private static final Gson GSON=new GsonBuilder().setPrettyPrinting().create();
     private static final org.slf4j.Logger LOG=org.slf4j.LoggerFactory.getLogger("Shatsu");
     private final Path path;
-    private final ScheduledExecutorService worker=Executors.newSingleThreadScheduledExecutor(r->{Thread t=new Thread(r,"Shatsu settings");t.setDaemon(true);return t;});
+    private final ScheduledThreadPoolExecutor worker=new ScheduledThreadPoolExecutor(1,r->{Thread t=new Thread(r,"Shatsu settings");t.setDaemon(true);return t;});
     private Settings last,desired;private boolean valid=true,closed;
     private ScheduledFuture<?> pending;
-    public SettingsStore(Path path){this.path=path.toAbsolutePath();}
+    public SettingsStore(Path path){this.path=path.toAbsolutePath();worker.setRemoveOnCancelPolicy(true);}
     public synchronized Settings load(Settings defaults){
         last=defaults;
         if(!Files.exists(path))return defaults;
@@ -34,7 +34,7 @@ public final class SettingsStore implements AutoCloseable {
     }
     public synchronized void observe(Settings s){
         if(closed||!valid||s.equals(desired)||desired==null&&s.equals(last))return;
-        desired=s;if(pending!=null)pending.cancel(false);pending=worker.schedule(this::save,500,TimeUnit.MILLISECONDS);
+        desired=s;if(pending==null)pending=worker.schedule(this::save,500,TimeUnit.MILLISECONDS);
     }
     private void save(){
         Settings value;
@@ -42,12 +42,12 @@ public final class SettingsStore implements AutoCloseable {
         Path tmp=null;
         try{
             Files.createDirectories(path.getParent());tmp=Files.createTempFile(path.getParent(),"settings-", ".tmp");
-            Files.writeString(tmp,GSON.toJson(value),StandardCharsets.UTF_8);
+            byte[] bytes=GSON.toJson(value).getBytes(StandardCharsets.UTF_8);if(bytes.length>16384)throw new IOException("settings too large");Files.write(tmp,bytes);
             if(Files.isRegularFile(path)){try{Path backup=path.resolveSibling("settings.backup.json");Files.copy(path,backup,StandardCopyOption.REPLACE_EXISTING);}catch(IOException ignored){}}
             try{Files.move(tmp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
             catch(AtomicMoveNotSupportedException e){Files.move(tmp,path,StandardCopyOption.REPLACE_EXISTING);}
             synchronized(this){last=value;}
-        }catch(Exception e){LOG.warn("Shatsu settings save failed: {}",e.getClass().getSimpleName());}
+        }catch(Exception e){LOG.warn("Shatsu settings save failed: {}",e.getClass().getSimpleName());synchronized(this){if(!closed&&pending==null)pending=worker.schedule(this::save,5,TimeUnit.SECONDS);}}
         finally{if(tmp!=null)try{Files.deleteIfExists(tmp);}catch(IOException ignored){}}
     }
     @Override public void close(){
