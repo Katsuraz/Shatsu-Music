@@ -8,7 +8,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** Distraction-free native listening view; reuses the confirmed provider session. */
-final class AmbientScreen extends AuxiliaryScreen{
+public final class AmbientScreen extends AuxiliaryScreen{
     private final Screen parent;private ScreenMotion entrance;private final ProviderSession playback;private final PlaylistSequence sequence;private final LyricsService lyrics;private final LyricDisplay display;private final io.github.katsuraz.shatsu.audio.AcousticProfile acoustics;private HudCover cover;private final SpectrumView meter=new SpectrumView();private final MenuMotion progress=new MenuMotion();private boolean lyricFocus;private int lastLine=-2;private String lyricKey="";private float lineMotion=1;private double discAngle;private float coverScale=1;private String coverTrack="";
     AmbientScreen(Screen parent,ProviderSession playback,PlaylistSequence sequence,LyricsService lyrics,LyricDisplay display,io.github.katsuraz.shatsu.audio.AcousticProfile acoustics){super(Component.literal("Ambient listening"),parent);this.parent=parent;this.playback=playback;this.sequence=sequence;this.lyrics=lyrics;this.display=display;this.acoustics=acoustics;}
     @Override protected void init(){if(cover==null)cover=new HudCover(minecraft);}
