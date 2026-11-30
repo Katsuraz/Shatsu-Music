@@ -12,7 +12,7 @@ public final class LyricsBoxSettings {
     private static int bound(Integer n,int d,int l,int r){return n==null?d:Math.max(l,Math.min(r,n));}
     public void reset(){boolean was=enabled;restore(new LyricsBoxSettings().preferences());enabled=was;}
     public boolean enabled(){return enabled;}public void toggle(){enabled=!enabled;}
-    public int variant(){return variant;}public String variantName(){return switch(variant){case 1->"Translation";case 2->"Romanized";default->"Original";};}public void cycleVariant(){variant=(variant+1)%3;}
+    public void variant(int n){variant=bound(n,0,0,2);}public int variant(){return variant;}public String variantName(){return switch(variant){case 1->"Translation";case 2->"Romanized";default->"Original";};}public void cycleVariant(){variant=(variant+1)%3;}
     public int width(){return width;}public void width(int n){width=bound(n,190,100,420);}
     public int rows(){return rows;}public void rows(int n){rows=bound(n,5,1,9);}
     public int scale(){return scale;}public void scale(int n){scale=bound(n,100,65,160);}
