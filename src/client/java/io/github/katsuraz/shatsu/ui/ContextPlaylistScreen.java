@@ -14,7 +14,7 @@ final class ContextPlaylistScreen extends AuxiliaryScreen {
     private record Row(String id,String title,String detail,boolean active){}
     private static final int TOP=72,STRIDE=24;
     ContextPlaylistScreen(Screen parent,ContextPlaylists rules,MusicContext context,MusicLibrary library){super(Component.literal("Context playlists"),parent);this.rules=rules;this.context=context;this.library=library;entrance=new ScreenMotion(parent);}
-    private int l(){return Math.max(8,(vw()-520)/2);}private int r(){return vw()-l();}private int end(){return vh()-16;}private int slots(){return Math.max(1,(end()-TOP)/STRIDE);}
+    private int l(){return 8;}private int r(){return vw()-l();}private int end(){return vh()-16;}private int slots(){return Math.max(1,(end()-TOP)/STRIDE);}
     private ScrollList scroll(){return selected.isEmpty()?contextsScroll:playlistScroll;}
     private List<Row> rows(){var a=new ArrayList<Row>();if(selected.isEmpty()){var keys=new LinkedHashSet<>(context.editable());for(var rule:rules.rules())keys.add(rule.context());for(String k:keys){String id=rules.assigned(k);a.add(new Row(k,k,id.isEmpty()?"None":library.playlist(id).map(MusicLibrary.Playlist::name).orElse("Missing playlist"),false));}}else{String current=rules.assigned(selected);a.add(new Row("","None (disable rule)","",current.isEmpty()));for(var p:library.view().playlists())a.add(new Row(p.id(),p.name(),p.tracks().size()+" songs",p.id().equals(current)));}return List.copyOf(a);}
     private String trim(String s,int w){return font.width(styled(s))<=w?s:font.plainSubstrByWidth(s,Math.max(1,w-12))+"…";}
@@ -29,6 +29,6 @@ final class ContextPlaylistScreen extends AuxiliaryScreen {
         MenuChrome.scroll(g,s,drawn.size(),slots(),r-5,TOP,end(),accent());
     }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){e=local(e);if(e.button()!=1)return true;double x=e.x(),y=e.y();if(x>=r()-53&&x<r()-9&&y>=12&&y<31){MenuChrome.click(minecraft);onClose();return true;}if(x<l()+8||x>=r()-10)return true;if(selected.isEmpty()&&y>=34&&y<51){MenuChrome.click(minecraft);if(!rules.toggle())notice="Settings unavailable";return true;}var s=scroll();int i=s.rowAt(y,TOP,STRIDE);if(y<TOP||y>=end()||i<0||i>=drawn.size()||(y-TOP+s.pixelOffset(STRIDE))%STRIDE>=21)return true;var row=drawn.get(i);MenuChrome.click(minecraft);if(selected.isEmpty()){selected=row.id();playlistScroll.reset();notice="";drawn=List.of();}else if(rules.assign(selected,row.id())){selected="";notice="";drawn=List.of();}else notice="Could not save rule";return true;}
-    @Override public boolean mouseScrolled(double x,double y,double h,double v){if(canvas.logical(y)>=TOP&&canvas.logical(y)<end())scroll().wheel(v,rows().size(),slots());return true;}
+    @Override public boolean mouseScrolled(double x,double y,double h,double v){if(localY(y)>=TOP&&localY(y)<end())scroll().wheel(v,rows().size(),slots());return true;}
     @Override public void onClose(){if(!selected.isEmpty()){selected="";drawn=List.of();}else minecraft.gui.setScreen(owner);}
 }
