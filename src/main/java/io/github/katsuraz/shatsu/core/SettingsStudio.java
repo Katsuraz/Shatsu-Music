@@ -5,18 +5,19 @@ public final class SettingsStudio {
     private SettingsStudio(){}
     public record Appearance(int left,int right,int previewLeft,int previewRight,int tabsTop,int columns,int contentTop,int contentBottom,int rowStep,int themeStep){
         public boolean preview(){return previewRight>previewLeft;}
-        public PlayerLayout.Rect tab(int n){boolean nested=n>=columns;int inset=nested?8:0,l=left+inset,w=right-left-inset*2;int x=l+(n%columns)*w/columns,r=l+(n%columns+1)*w/columns-3,y=tabsTop+(n/columns)*18+(nested?1:0);return new PlayerLayout.Rect(x,y,r,y+(nested?15:16));}
+        public PlayerLayout.Rect tab(int n){boolean nested=n>=columns;int inset=nested?8:0,l=left+inset,w=right-left-inset*2;int y=tabsTop+(n/columns)*18+(nested?1:0);return PlayerLayout.column(l,l+w,y,y+(nested?15:16),columns,n%columns,3);}
+        public PlayerLayout.Rect subtab(int n,int count){return PlayerLayout.column(left+4,right-4,tabsTop+19,tabsTop+34,count,n,3);}
         public int themeCols(){return right-left>=380?4:right-left>=240?3:2;}
-        public PlayerLayout.Rect theme(int column,int row){int count=themeCols();return new PlayerLayout.Rect(left+column*(right-left)/count,contentTop+row*themeStep,left+(column+1)*(right-left)/count-4,contentTop+(row+1)*themeStep-4);}
+        public PlayerLayout.Rect theme(int column,int row){int count=themeCols();return PlayerLayout.column(left,right,contentTop+row*themeStep,contentTop+(row+1)*themeStep-4,count,column,4);}
         public PlayerLayout.Rect row(int row){return new PlayerLayout.Rect(left,contentTop+row*rowStep,right,contentTop+(row+1)*rowStep-3);}
-        public PlayerLayout.Rect control(int row){var p=row(row);int w=Math.min(150,Math.max(82,p.width()*44/100));return new PlayerLayout.Rect(p.right()-w-5,p.y()+3,p.right()-5,p.bottom()-3);}
-        public PlayerLayout.Rect slider(int row){var c=control(row);return new PlayerLayout.Rect(c.x()+2,c.y(),c.right()-25,c.bottom());}
+        public PlayerLayout.Rect control(int row){var p=row(row);int w=Math.min(150,Math.max(54,p.width()*44/100));w=Math.min(w,Math.max(28,p.width()-48));return new PlayerLayout.Rect(p.right()-w-5,p.y()+3,p.right()-5,p.bottom()-3);}
+        public PlayerLayout.Rect slider(int row){var c=control(row);return new PlayerLayout.Rect(c.x()+2,c.y(),Math.max(c.x()+3,c.right()-25),c.bottom());}
     }
     public static Appearance appearance(int l,int r,int t,int b){return appearance(l,r,t,b,true);}
     public static Appearance appearance(int l,int r,int t,int b,boolean nested){int w=r-l,outer=Math.min(720,w-28),x=(l+r-outer)/2,end=x+outer;
         boolean preview=outer>=450&&b-t>=230;int pr=preview?end:0,pl=preview?end-Math.min(180,outer/3):0,content=preview?pl-8:end;
         int cols=5,tab=t+48,start=tab+(nested?36:18)+4,stop=b-25;
-        int space=stop-start,step=24,theme=space>=128?66:space>=58?54:42;
+        int space=stop-start,step=space<100?22:26,theme=space>=128?66:space>=58?54:42;
         return new Appearance(x,content,pl,pr,tab,cols,start,stop,step,theme);}
     public record Audio(int left,int right,int top,int bottom,boolean wide){
         public PlayerLayout.Rect diagnostics(){return new PlayerLayout.Rect(right-70,top,right,top+17);}

@@ -10,7 +10,7 @@ final class HudCover implements AutoCloseable {
     private String url="";
     private boolean loaded;
     private long readyAt;
-    HudCover(Minecraft mc){this.mc=mc;this.textures=new ArtworkTextures(mc);}
+    HudCover(Minecraft mc){this.mc=mc;this.textures=new ArtworkTextures(mc,4,1);}
     String prepare(Track track){if(track==null){if(!url.isEmpty()){textures.clear();url="";loaded=false;readyAt=0;}return url;}
         String next=track.artworkUrl();
         if(next.isEmpty()&&"youtube_music".equals(track.providerId())&&track.id().matches("[A-Za-z0-9_-]{11}"))next="https://i.ytimg.com/vi/"+track.id()+"/hqdefault.jpg";

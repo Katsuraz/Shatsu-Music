@@ -27,6 +27,7 @@ dependencies {
 processResources {
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") { expand "version": project.version }
+    from("docs/THIRD_PARTY_REVIEW.md") { into("META-INF/shatsu") }
 }
 tasks.withType(JavaCompile).configureEach {
     options.release = 25

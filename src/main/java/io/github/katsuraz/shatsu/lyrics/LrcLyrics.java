@@ -11,7 +11,22 @@ public final class LrcLyrics {
     }
     private static final Pattern TIME=Pattern.compile("\\[(\\d{1,3}):(\\d{2})(?:[.:](\\d{1,3}))?\\]");
     private static final Pattern OFFSET=Pattern.compile("(?im)^\\[offset:([+-]?\\d{1,6})\\]\\s*$");
+    private static final Pattern WORD=Pattern.compile("<(\\d{1,3}):(\\d{2})(?:[.:](\\d{1,3}))?>");
     private LrcLyrics(){}
+    private static long wordTime(Matcher m){int sec=Integer.parseInt(m.group(2));if(sec>=60)return -1;String f=m.group(3);return Long.parseLong(m.group(1))*60000L+sec*1000L+(f==null?0:Long.parseLong((f+"00").substring(0,3)));}
+    private static Line enhanced(String raw,long at,long first,long offset){
+        Matcher m=WORD.matcher(raw);var starts=new ArrayList<Long>();var parts=new ArrayList<String>();int previous=0;long time=-1;boolean valid=true;String prefix="";
+        while(m.find()){if(starts.size()>=256){valid=false;break;}if(time<0&&starts.isEmpty())prefix=raw.substring(0,m.start());else parts.add(raw.substring(previous,m.start()));long w=wordTime(m);if(w<0){valid=false;break;}time=Math.max(0,w+offset+at-first);if(time<at||!starts.isEmpty()&&time<starts.getLast()){valid=false;break;}starts.add(time);previous=m.end();}
+        if(starts.isEmpty())return new Line(at,raw.strip());
+        String plain=WORD.matcher(raw).replaceAll("").strip();if(plain.length()>600)return new Line(at,plain.substring(0,600));
+        if(!valid||!prefix.isBlank())return new Line(at,plain);
+        parts.add(raw.substring(previous));var words=new ArrayList<Word>();StringBuilder joined=new StringBuilder();
+        for(int i=0;i<parts.size();i++){String part=parts.get(i);if(i==0)part=part.stripLeading();if(i==parts.size()-1)part=part.stripTrailing();if(part.isEmpty())continue;long end=i+1<starts.size()?starts.get(i+1):-1;words.add(new Word(starts.get(i),end,part));joined.append(part);}
+        return joined.toString().equals(plain)?new Line(at,plain,words):new Line(at,plain);
+    }
+    private static String stamp(long ms){ms=Math.max(0,ms);return String.format(Locale.ROOT,"%02d:%02d.%03d",ms/60000,ms/1000%60,ms%1000);}
+    public static String formatLine(Line line){StringBuilder out=new StringBuilder("["+stamp(line.atMs())+"]");if(line.words().isEmpty())return out.append(line.text()).toString();for(int i=0;i<line.words().size();i++){Word w=line.words().get(i);out.append("<").append(stamp(w.atMs())).append(">").append(w.text());if(w.endMs()>w.atMs()&&(i+1==line.words().size()||w.endMs()<line.words().get(i+1).atMs()))out.append("<").append(stamp(w.endMs())).append(">");}return out.toString();}
+
     public static List<Line> parse(String source){
         if(source==null||source.length()>256000)return List.of();
         long offset=0;Matcher o=OFFSET.matcher(source);
@@ -24,8 +39,8 @@ public final class LrcLyrics {
                 String f=m.group(3);long frac=f==null?0:Long.parseLong((f+"00").substring(0,3));
                 times.add(Math.max(0,Long.parseLong(m.group(1))*60000L+sec*1000L+frac+offset));
             }
-            String text=raw.substring(end).strip();if(text.length()>600)text=text.substring(0,600);
-            for(long at:times){if(lines.size()>=4000)break;lines.add(new Line(at,text));}
+            String text=raw.substring(end).strip();boolean enhanced=WORD.matcher(text).find();
+            for(long at:times){if(lines.size()>=4000)break;lines.add(enhanced?enhanced(text,at,times.getFirst(),offset):new Line(at,text.length()>600?text.substring(0,600):text));}
             if(lines.size()>=4000)break;
         }
         lines.sort(Comparator.comparingLong(Line::atMs));

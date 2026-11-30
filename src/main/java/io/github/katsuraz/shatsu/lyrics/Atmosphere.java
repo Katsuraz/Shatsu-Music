@@ -20,6 +20,7 @@ public final class Atmosphere {
     public boolean startup(){return startup;}public void toggleStartup(){startup=!startup;}
     public boolean worldOnly(){return worldOnly;}public void toggleWorldOnly(){worldOnly=!worldOnly;}
     public boolean resumePosition(){return !restartSong;}public void toggleResumePosition(){restartSong=!restartSong;}
+    public void particles(int n){particles=clamp(n,0,PARTICLES.length-1);}public void gradient(boolean value){gradient=value;}public void albumTheme(boolean value){albumTheme=value;}
     public int particles(){return particles;}public void cycleParticles(){particles=(particles+1)%PARTICLES.length;}
     public int quality(){return quality;}public void cycleQuality(){quality=(quality+1)%3;}
     public int density(){return density;}public int speed(){return speed;}public int transparency(){return transparency;}public int gloss(){return gloss;}

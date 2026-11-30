@@ -32,8 +32,21 @@ jobs:
           ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 -c:a libvorbis "${RUNNER_TEMP}/shatsu-codecs/tone.ogg"
       - name: Build
         run: gradle --no-daemon clean build -PlocalCodecFixtures="${RUNNER_TEMP}/shatsu-codecs"
+      - name: Verify runtime distribution
+        run: python3 scripts/check_distribution.py
       - uses: actions/upload-artifact@v4
         with:
           name: shatsu-fabric-26.3
-          path: build/libs/*.jar
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
           if-no-files-found: error
+      - name: Collect dependency redistribution evidence
+        if: github.event_name == 'pull_request' && github.head_ref == 'beta-1.6.9'
+        run: python3 scripts/audit_release_dependencies.py
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request' && github.head_ref == 'beta-1.6.9'
+        with:
+          name: shatsu-release-audit
+          path: build/release-audit/
+          if-no-files-found: warn

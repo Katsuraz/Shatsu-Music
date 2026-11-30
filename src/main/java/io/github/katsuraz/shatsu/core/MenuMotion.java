@@ -18,13 +18,13 @@ public final class MenuMotion {
     private boolean animated;
     public void frame(int nextPage,double seconds,boolean animate){
         dt=Double.isFinite(seconds)?Math.max(0,Math.min(.12,seconds)):0;
-        animated=animate;opening=approach(opening,0,dt,11,animated);
+        animated=animate;opening=approach(opening,0,dt,9,animated);
         if(page!=nextPage){
             if(page<0){indicator=nextPage;slide=18;}else slide=nextPage>page?32:-32;
             page=nextPage;reveal=1;seek=0;
         }
-        indicator=approach(indicator,page,dt,16,animated);
-        reveal=approach(reveal,0,dt,13,animated);slide=approach(slide,0,dt,15,animated);if(Math.abs(slide)<.5f)slide=0;
+        indicator=approach(indicator,page,dt,12,animated);
+        reveal=approach(reveal,0,dt,10,animated);slide=approach(slide,0,dt,12,animated);if(Math.abs(slide)<.5f)slide=0;
     }
     public void section(String key){
         if(!section.equals(key)){if(!section.isEmpty()&&slide==0)slide=animated?16:0;section=key;reveal=animated?1:0;}
@@ -39,12 +39,12 @@ public final class MenuMotion {
         float target=active?1:0;
         if(!animated)return target;
         float old=hover.getOrDefault(key,0f);
-        float value=approach(old,target,dt,20,true);
+        float value=approach(old,target,dt,15,true);
         if(value==0)hover.remove(key);else hover.put(key,value);
         while(hover.size()>256)hover.remove(hover.keySet().iterator().next());
         return value;
     }
-    public float seek(boolean active){seek=approach(seek,active?1:0,dt,20,animated);return seek;}
+    public float seek(boolean active){seek=approach(seek,active?1:0,dt,16,animated);return seek;}
     public int cached(){return hover.size();}
     public static float approach(float from,float to,double dt,double rate,boolean animate){
         if(!animate)return to;

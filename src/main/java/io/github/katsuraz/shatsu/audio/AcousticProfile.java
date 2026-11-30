@@ -6,9 +6,13 @@ public final class AcousticProfile {
     public record Mix(double cutoff,double wet){}
     public record Physics(float[] coefficients,float[] gains){public Physics{coefficients=coefficients.clone();gains=gains.clone();}public float[] coefficients(){return coefficients.clone();}public float[] gains(){return gains.clone();}}
     public record Spectrum(String track,float[] bands,long at){public Spectrum{bands=bands.clone();}public float[] bands(){return bands.clone();}}
-    private volatile Spectrum spectrum;
+    private volatile Spectrum spectrum,localSpectrum;private volatile boolean spectrumDemand;
+    public boolean spectrumDemand(){return spectrumDemand;}
+    public void spectrumDemand(boolean value){spectrumDemand=value;if(!value)localSpectrum=null;}
+    public void observeLocalSpectrum(String track,float[] bands,long now){if(track==null||!track.matches("[0-9a-f-]{36}")||bands==null||bands.length!=12)return;for(float v:bands)if(!Float.isFinite(v)||v<0||v>1)return;localSpectrum=new Spectrum(track,bands,now);}
+    public void clearLocalSpectrum(String track){var s=localSpectrum;if(s!=null&&s.track().equals(track))localSpectrum=null;}
     public void clearSpectrum(){spectrum=null;}
-    public Spectrum spectrum(String track,long now){Spectrum s=spectrum;return s!=null&&s.track().equals(track)&&now-s.at()>=0&&now-s.at()<1_500_000_000L?s:null;}
+    public Spectrum spectrum(String track,long now){Spectrum s=track!=null&&track.length()==36?localSpectrum:spectrum;return s!=null&&s.track().equals(track)&&now-s.at()>=0&&now-s.at()<1_500_000_000L?s:null;}
     public void observeSpectrum(com.google.gson.JsonObject o,long now){try{String id=o.get("track").getAsString();var a=o.getAsJsonArray("bands");if(!id.matches("[A-Za-z0-9_-]{11}")||a.size()!=12){clearSpectrum();return;}float[] bands=new float[12];for(int i=0;i<12;i++){float f=a.get(i).getAsFloat();if(!Float.isFinite(f)||f<0||f>1){clearSpectrum();return;}bands[i]=f;}spectrum=new Spectrum(id,bands,now);}catch(RuntimeException e){clearSpectrum();}}
     private volatile Physics physics;
     private volatile boolean worldActive,mediaCompatibility;

@@ -74,6 +74,11 @@ public final class CoreSelfTest {
         Ticket pausedNext=c.submit(Command.simple(Capability.NEXT)).orElseThrow();
         c.observe(s(g2,1,B,"b3",Status.PAUSED,0,2,"b1",pausedNext.id()));
         check(c.view().result().outcome()==CONFIRMED,"paused skip confirmed");
+        check(TrackNavigation.toggleCapability(s(g2,1,B,"b3",Status.PLAYING,0,2,"b1",0))==Capability.PAUSE,"playing toggle");
+        check(TrackNavigation.toggleCapability(s(g2,1,B,"b3",Status.PAUSED,0,2,"b1",0))==Capability.PLAY,"paused toggle");
+        check(TrackNavigation.seekPosition(200000,50,0,100)==100000&&TrackNavigation.seekPosition(200000,-5,0,100)==0&&TrackNavigation.seekPosition(200000,150,0,100)==200000,"bounded shared seek");
+        var compact=PlayerLayout.compactTransport(400,100);check(TrackNavigation.at(compact,(compact.play().x()+compact.play().right())/2,110)==TrackNavigation.Action.PLAY_PAUSE,"shared compact transport action");check(TrackNavigation.at(compact,0,0)==null,"no invisible compact actions");
+        check(TrackNavigation.ready(c.view()),"shared ready state");c.submit(Command.simple(Capability.PLAY)).orElseThrow();check(!TrackNavigation.ready(c.view()),"block pending transport");
         System.out.println("Shatsu core self-test: " + checks + " assertions passed");
     }
 }

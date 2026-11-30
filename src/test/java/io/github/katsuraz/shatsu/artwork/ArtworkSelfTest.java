@@ -6,10 +6,16 @@ import javax.imageio.ImageIO;
 
 public final class ArtworkSelfTest {
     static int n;
+    private static int[] referenceBlur(int[] pixels){int size=Artwork.SIZE;int[] a=pixels.clone(),b=new int[a.length];for(int pass=0;pass<4;pass++){for(int y=0;y<size;y++)for(int x=0;x<size;x++){int r=0,g=0,blue=0;for(int k=-8;k<=8;k++){int px=pass%2==0?Math.max(0,Math.min(size-1,x+k)):x,py=pass%2==1?Math.max(0,Math.min(size-1,y+k)):y,c=a[py*size+px];r+=(c>>>16)&255;g+=(c>>>8)&255;blue+=c&255;}b[y*size+x]=0xff000000|((r/17)<<16)|((g/17)<<8)|(blue/17);}int[] swap=a;a=b;b=swap;}return a;}
     static void check(boolean b){if(!b)throw new AssertionError("artwork check "+(n+1));n++;}
     public static void main(String[] args)throws Exception{
         check(!Artwork.allowed("https://i.ytimg.com/a.jpg").isEmpty());
         check(!Artwork.allowed("https://lh3.googleusercontent.com/a").isEmpty());
+        check(Artwork.allowed("  //yt3.googleusercontent.com/a  ").equals("https://yt3.googleusercontent.com/a"));
+        check(Artwork.allowed("//yt3.ggpht.com/a").equals("https://yt3.ggpht.com/a"));
+        check(Artwork.allowed("//yt3.googleusercontent.com.evil.test/a").isEmpty());
+        check(Artwork.allowed("//yt3.ggpht.com@evil.test/a").isEmpty());
+        check(Artwork.allowed("https://yt3.googleusercontent.com/a#secret").isEmpty());
         check(Artwork.allowed("https://i.ytimg.com.evil.test/a").isEmpty());
         check(Artwork.allowed("https://i.ytimg.com@evil.test/a").isEmpty());
         check(Artwork.allowed("https://i.ytimg.com:444/a").isEmpty());
@@ -28,6 +34,8 @@ public final class ArtworkSelfTest {
         check(Artwork.mix(0xff000000,0xffffffff,0.5f)==0xff808080);
         check(Artwork.accent(new int[]{0,0xff000000,0xffffffff})==0xffb89be6);
         var root=java.nio.file.Files.createTempDirectory("shatsu-cover-test");try{var cache=new CoverCache(root);String url="https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg";check(cache.get(url)==null);cache.put(url,result);var stored=new CoverCache(root).get(url);check(stored!=null&&stored.pixels()[0]==result.pixels()[0]&&stored.accent()==result.accent());check(cache.get("https://evil.test/a")==null);try(var entries=java.nio.file.Files.list(root)){for(var p:entries.toList())java.nio.file.Files.deleteIfExists(p);}}finally{java.nio.file.Files.deleteIfExists(root);}
+        int[] random=new int[Artwork.SIZE*Artwork.SIZE];var rng=new java.util.Random(19);for(int i=0;i<random.length;i++)random[i]=rng.nextInt();
+        check(java.util.Arrays.equals(Artwork.blur(new Artwork.Image(random,0xff123456)).pixels(),referenceBlur(random)));
         System.out.println("Shatsu artwork self-test: "+n+" assertions passed");
     }
 }

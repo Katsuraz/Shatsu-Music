@@ -24,6 +24,7 @@ public final class ShatsuClient implements ClientModInitializer {
         // New translation ID avoids restoring the invalid alpha.2 saved binding.
         KeyMapping open=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.open_player",
             InputConstants.Type.KEYBOARD,65,category));
+        KeyMapping quickSearch=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.quick_search",InputConstants.Type.KEYBOARD,63,category)); // SDL F6
         KeyMapping lyricsToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.lyrics_box",InputConstants.Type.KEYBOARD,0,category));
         KeyMapping miniToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.mini_player",InputConstants.Type.KEYBOARD,66,category));
         KeyMapping playPause=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.play_pause",InputConstants.Type.KEYBOARD,67,category));
@@ -32,6 +33,12 @@ public final class ShatsuClient implements ClientModInitializer {
         KeyMapping shuffle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.shuffle",InputConstants.Type.KEYBOARD,0,category));
         KeyMapping repeat=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.repeat",InputConstants.Type.KEYBOARD,0,category));
         KeyMapping autoplay=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.autoplay",InputConstants.Type.KEYBOARD,0,category));
+        KeyMapping volumeUp=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.volume_up",InputConstants.Type.KEYBOARD,0,category));
+        KeyMapping volumeDown=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.volume_down",InputConstants.Type.KEYBOARD,0,category));
+        KeyMapping seekForward=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.seek_forward",InputConstants.Type.KEYBOARD,0,category));
+        KeyMapping seekBack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.seek_back",InputConstants.Type.KEYBOARD,0,category));
+        KeyMapping layout=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.mini_layout",InputConstants.Type.KEYBOARD,0,category));
+        KeyMapping[] shortcuts={open,quickSearch,lyricsToggle,miniToggle,playPause,nextTrack,previousTrack,shuffle,repeat,autoplay,volumeUp,volumeDown,seekForward,seekBack,layout};
         ProviderSession playback=new ProviderSession();
         io.github.katsuraz.shatsu.api.NowPlaying.bind(playback);
         var lyricDisplay=new io.github.katsuraz.shatsu.lyrics.LyricDisplay();
@@ -68,10 +75,18 @@ public final class ShatsuClient implements ClientModInitializer {
             long now=System.nanoTime();var prefs=lyricDisplay.atmosphere();if(!startupHandled[0]){var observed=playback.view().snapshot();if(sequence.view().active()||observed!=null&&observed.track()!=null||game.gui.screen() instanceof io.github.katsuraz.shatsu.ui.BrowserWindow||game.gui.screen() instanceof SearchScreen)startupHandled[0]=true;else if(!prefs.startup())startupHandled[0]=true;else if(queueMemory.loaded()&&now-launch>=3_000_000_000L&&(!prefs.worldOnly()||game.level!=null)&&McefTransport.ready()){startupHandled[0]=true;queueMemory.restore(sequence,stats,now,prefs.resumePosition());}}
             queueMemory.tickVolume(playback,now);sequence.smartShuffle(lyricDisplay.extras().smartShuffle());boolean inWorld=game.level!=null&&game.player!=null;if(wasInWorld[0]&&!inWorld&&lyricDisplay.extras().pauseOnLeave()){var current=playback.view().snapshot();if(current!=null&&current.status()==io.github.katsuraz.shatsu.core.PlaybackModel.Status.PLAYING)playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.simple(io.github.katsuraz.shatsu.core.PlaybackModel.Capability.PAUSE));}wasInWorld[0]=inWorld;
             sleep.tick(playback,sequence);sequence.applySelectionModes();sequence.tick();var snapshot=playback.view().snapshot();sequence.observeRecent(snapshot);if(now>=contextSample[0]){contextSample[0]=now+1_000_000_000L;musicContext.sample(game,now);boolean idle=startupHandled[0]&&McefTransport.ready()&&library.view().ready()&&game.gui.screen()==null&&!sequence.view().active()&&(playback.idle()||snapshot!=null&&snapshot.track()!=null&&snapshot.track().providerId().equals("youtube_music")&&snapshot.status()==io.github.katsuraz.shatsu.core.PlaybackModel.Status.ENDED);contextRules.decide(musicContext.active(),now,idle).ifPresent(rule->library.playlist(rule.playlist()).ifPresent(p->{if(!p.tracks().isEmpty()){stats.cancelResume();sequence.start(p.name(),p.tracks().stream().limit(200).toList(),0);}}));}songToast.tick();queueMemory.observe(sequence,snapshot,System.nanoTime());library.observe(snapshot);lyrics.observe(snapshot);stats.observe(snapshot,System.nanoTime());stats.tickResume(playback,System.nanoTime());
-            if(game.gui.screen() instanceof io.github.katsuraz.shatsu.ui.BrowserWindow){
-                while(lyricsToggle.consumeClick()){}while(miniToggle.consumeClick()){}while(playPause.consumeClick()){}while(nextTrack.consumeClick()){}while(previousTrack.consumeClick()){}while(open.consumeClick()){}while(shuffle.consumeClick()){}while(repeat.consumeClick()){}while(autoplay.consumeClick()){}
-            }
-            if(game.gui.screen() instanceof SearchScreen screen&&screen.typingMusicText()){while(lyricsToggle.consumeClick()){}while(shuffle.consumeClick()){}while(repeat.consumeClick()){}while(autoplay.consumeClick()){}}
+            var activeScreen=game.gui.screen();
+            acoustics.spectrumDemand((activeScreen instanceof SearchScreen||activeScreen instanceof io.github.katsuraz.shatsu.ui.AmbientScreen)&&!lyricDisplay.lightweight()&&!lyricDisplay.extras().budget().reduced()&&(lyricDisplay.extras().visualizer()!=3||lyricDisplay.extras().reactiveAccents()));
+            boolean typing=activeScreen instanceof io.github.katsuraz.shatsu.ui.BrowserWindow
+                ||activeScreen instanceof net.minecraft.client.gui.screens.ChatScreen
+                ||activeScreen!=null&&activeScreen.getFocused() instanceof net.minecraft.client.gui.components.EditBox
+                ||activeScreen instanceof SearchScreen screen&&screen.typingMusicText();
+            if(typing)for(var key:shortcuts)while(key.consumeClick()){}
+            int dv=0,ds=0;while(volumeUp.consumeClick())dv++;while(volumeDown.consumeClick())dv--;while(seekForward.consumeClick())ds++;while(seekBack.consumeClick())ds--;
+            var cap=io.github.katsuraz.shatsu.core.PlaybackModel.Capability.VOLUME;
+            if(snapshot!=null&&dv!=0&&snapshot.volume()>=0&&snapshot.capabilities().contains(cap))playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.volume(Math.max(0,Math.min(100,snapshot.volume()+dv*5))));
+            if(snapshot!=null&&ds!=0&&snapshot.track()!=null&&snapshot.track().durationMs()>0&&snapshot.capabilities().contains(io.github.katsuraz.shatsu.core.PlaybackModel.Capability.SEEK))playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.seek(Math.max(0,Math.min(snapshot.track().durationMs(),playback.view().estimatedPositionMs()+ds*10000L))));
+            while(layout.consumeClick())lyricDisplay.extras().cycleMiniLayout();
             while(shuffle.consumeClick()){if(snapshot==null||snapshot.track()==null||sequence.adopt(snapshot))sequence.toggleShuffle();}
             while(repeat.consumeClick()){if(snapshot==null||snapshot.track()==null||sequence.adopt(snapshot))sequence.cycleRepeat();}
             while(autoplay.consumeClick()){sequence.toggleAutoplay();}
@@ -86,6 +101,9 @@ public final class ShatsuClient implements ClientModInitializer {
             }else acoustics.environment(io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN);
             physics.update(game,acoustics,game.gui.screen() instanceof io.github.katsuraz.shatsu.ui.BrowserWindow||snapshot!=null&&snapshot.status()==io.github.katsuraz.shatsu.core.PlaybackModel.Status.PLAYING);
             settings.observe(new io.github.katsuraz.shatsu.settings.SettingsStore.Settings(1,lyricDisplay.preferences(),protection.view().enabled(),discovery.online(),acoustics.preset(),acoustics.mediaCompatibility()));
+            while(quickSearch.consumeClick()){
+                if(game.gui.screen()==null)game.gui.setScreen(new SearchScreen(null,search,playback,protection,library,lyrics,discovery,lyricDisplay,acoustics,sequence,sleep,stats,queueMemory,bookmarks,contextRules,musicContext).quickMode());
+            }
             while(open.consumeClick()){
                 if(game.gui.screen() instanceof SearchScreen s)s.onClose();
                 else game.gui.setScreen(new SearchScreen(game.gui.screen(),search,playback,protection,library,lyrics,discovery,lyricDisplay,acoustics,sequence,sleep,stats,queueMemory,bookmarks,contextRules,musicContext));

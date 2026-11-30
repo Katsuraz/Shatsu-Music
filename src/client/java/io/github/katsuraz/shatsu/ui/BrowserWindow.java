@@ -15,15 +15,16 @@ public final class BrowserWindow extends Screen {
     private int lastMouseX=-1,lastMouseY=-1;
     private Object textManager;
     private Method textFocus;
-    private final Screen parent;private ScreenMotion entrance;
+    private final Screen parent;private ScreenMotion entrance;private final MarqueeText marquee=new MarqueeText();
     private final Consumer<String> play;
     private final io.github.katsuraz.shatsu.browser.AdProtection protection;
     private io.github.katsuraz.shatsu.browser.McefTransport transport;
     private final io.github.katsuraz.shatsu.audio.AcousticProfile acoustics;
     private io.github.katsuraz.shatsu.audio.AcousticUpdates audioUpdates;
-    private long lastProbe;
+    private long lastProbe,attempt;private boolean probing;
     private Object browser,cef;
     private boolean closed,down,focus,failed,opening;
+    private final java.util.Map<Integer,KeyEvent> pressedKeys=new java.util.LinkedHashMap<>();private MouseButtonEvent pressedMouse;
     private int left,top,right,bottom,pxW,pxH;
     private io.github.katsuraz.shatsu.core.MenuViewport viewport=io.github.katsuraz.shatsu.core.MenuViewport.fit(640,360);
     private MouseButtonEvent logical(MouseButtonEvent e){return new MouseButtonEvent(viewport.logical(e.x()),viewport.logical(e.y()),e.buttonInfo());}
@@ -33,15 +34,15 @@ public final class BrowserWindow extends Screen {
     private Method texture,focusMethod,move,click,release,wheel,key,up,typed,close;
     BrowserWindow(Screen parent,Consumer<String> play,io.github.katsuraz.shatsu.browser.AdProtection protection,io.github.katsuraz.shatsu.audio.AcousticProfile acoustics){super(Component.literal("Shatsu • YouTube Music"));this.parent=parent;this.play=play;this.protection=protection;this.acoustics=acoustics;}
     @Override protected void init(){
-        viewport=io.github.katsuraz.shatsu.core.MenuViewport.fit(width,height);int w=Math.max(1,Math.min(740,viewport.width()-16)),h=Math.min(460,viewport.height()-16);
+        viewport=io.github.katsuraz.shatsu.core.MenuViewport.fit(width,height);int size=parent instanceof SearchScreen page?page.chromeMenuSize():0;int w=io.github.katsuraz.shatsu.core.PlayerLayout.menuWidth(viewport.width(),size),h=io.github.katsuraz.shatsu.core.PlayerLayout.menuHeight(viewport.height(),size);
         left=(viewport.width()-w)/2;top=(viewport.height()-h)/2;right=left+w;bottom=top+h;
         pxW=Math.max(1,(w-12)*2);pxH=Math.max(1,(h-58)*2);
         if(browser!=null){try{call(browser,"resize",pxW,pxH);lastMouseX=lastMouseY=-1;if(focus)pageFocus(true);}catch(Exception e){fail();}return;}
-        if(closed||failed||opening)return;opening=true;
+        if(closed||failed||opening)return;opening=true;long token=++attempt;
         try{
             transport=new io.github.katsuraz.shatsu.browser.McefTransport(minecraft::execute,protection);
             transport.open("https://music.youtube.com/").whenComplete((ignored,error)->minecraft.execute(()->{
-                opening=false;if(closed)return;
+                if(closed||token!=attempt)return;opening=false;
                 if(error!=null){fail();return;}
                 try{
                     Class<?> b=Class.forName("net.dimaskama.mcef.api.MCEFBrowser");
@@ -56,9 +57,9 @@ public final class BrowserWindow extends Screen {
             }));
         }catch(Exception|LinkageError e){fail();}
     }
-    private void fail(){opening=false;failed=true;status="Browser unavailable • return to Shatsu";pageFocus(false);dispose();}
-    private void dispose(){if(audioUpdates!=null){audioUpdates.close();audioUpdates=null;}browser=null;cef=null;var t=transport;transport=null;if(t!=null)t.close();}
-    @Override public void tick(){super.tick();long now=System.nanoTime();if(browser!=null&&transport!=null&&now-lastProbe>=2_000_000_000L){lastProbe=now;long epoch=io.github.katsuraz.shatsu.browser.AccountProfile.epoch();transport.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT).thenAccept(raw->io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER,raw,epoch)).exceptionally(e->null);}}
+    private void fail(){opening=false;failed=true;status="Browser unavailable • Reload to retry";pageFocus(false);dispose();}
+    private void dispose(){attempt++;probing=false;if(audioUpdates!=null){audioUpdates.close();audioUpdates=null;}browser=null;cef=null;var t=transport;transport=null;if(t!=null)t.close();}
+    @Override public void tick(){super.tick();long now=System.nanoTime();if(browser!=null&&transport!=null&&!probing&&now-lastProbe>=2_000_000_000L){lastProbe=now;probing=true;long token=attempt;long epoch=io.github.katsuraz.shatsu.browser.AccountProfile.epoch();transport.evaluate(io.github.katsuraz.shatsu.browser.AccountProfile.SCRIPT).whenComplete((raw,error)->minecraft.execute(()->{if(closed||token!=attempt)return;probing=false;if(error==null)io.github.katsuraz.shatsu.browser.AccountProfile.observe(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER,raw,epoch);}));}}
     private static boolean match(Class<?>[] types,Object[] args){
         if(types.length!=args.length)return false;
         for(int i=0;i<args.length;i++){
@@ -91,6 +92,7 @@ public final class BrowserWindow extends Screen {
     }
     /** SDL text input is separate from Chromium focus in Minecraft 26.3. */
     private void pageFocus(boolean enabled){
+        if(!enabled){for(var e:pressedKeys.values())if(!editKey(e,false))send(up,e);pressedKeys.clear();if(pressedMouse!=null)send(release,pressedMouse);pressedMouse=null;down=false;}
         focus=enabled&&browser!=null;
         try{
             if(textManager==null&&focus){
@@ -134,10 +136,10 @@ public final class BrowserWindow extends Screen {
             }catch(Exception|LinkageError e){fail();}
         }
         var f=protection.view();String flag=!f.enabled()?"Filter OFF":f.scriptRunning()?"Filter active":f.state()==io.github.katsuraz.shatsu.browser.AdProtection.State.UNAVAILABLE?"Filter unavailable":"Filter pending";
-        g.text(font,font.plainSubstrByWidth(flag+" • Account: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER)+" • "+status,Math.max(10,right-left-20)),left+9,bottom-17,0xffdac8ed,false);
+        marquee.draw(g,font,Component::literal,flag+" • Account: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER)+" • "+status,left+9,bottom-17,Math.max(10,right-left-20),0xffdac8ed,false,false,entrance.enabled());
     }
     private int hoverX,hoverY;
-    private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){boolean hot=hoverX>=x&&hoverX<r&&hoverY>=y&&hoverY<y+20;g.fillGradient(x,y,r,y+20,entrance.hover(s,hot,io.github.katsuraz.shatsu.artwork.Artwork.mix(bg(),accent(),.20f),io.github.katsuraz.shatsu.artwork.Artwork.mix(bg(),accent(),.42f)),bg());g.text(font,s,(x+r-font.width(s))/2,y+6,0xfff5eaff,false);}
+    private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){boolean hot=hoverX>=x&&hoverX<r&&hoverY>=y&&hoverY<y+20;g.fillGradient(x,y,r,y+20,entrance.hover(s,hot,io.github.katsuraz.shatsu.artwork.Artwork.mix(bg(),accent(),.20f),io.github.katsuraz.shatsu.artwork.Artwork.mix(bg(),accent(),.42f)),bg());marquee.draw(g,font,Component::literal,s,x+3,y+6,r-x-6,0xfff5eaff,false,true,entrance.enabled());}
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){
         e=logical(e);
         if(e.y()>=top+5&&e.y()<top+25&&(e.button()==1||e.button()==0)){
@@ -149,18 +151,18 @@ public final class BrowserWindow extends Screen {
             }
             if(e.x()>=left+6&&e.x()<left+34){MenuChrome.click(minecraft);nav("goBack");return true;}
             if(e.x()>=left+38&&e.x()<left+66){MenuChrome.click(minecraft);nav("goForward");return true;}
-            if(e.x()>=left+70&&e.x()<left+112){MenuChrome.click(minecraft);nav("reload");return true;}
+            if(e.x()>=left+70&&e.x()<left+112){MenuChrome.click(minecraft);if(failed){failed=false;status="Retrying browser…";init();}else nav("reload");return true;}
         }
-        if(in(e.x(),e.y())&&browser!=null){pageFocus(true);down=true;lastMouseX=lastMouseY=-1;mouseAt(e.x(),e.y());send(click,translated(e),doubled);return true;}
+        if(in(e.x(),e.y())&&browser!=null){pageFocus(true);down=true;lastMouseX=lastMouseY=-1;mouseAt(e.x(),e.y());pressedMouse=translated(e);send(click,pressedMouse,doubled);return true;}
         pageFocus(false);return false;
     }
-    @Override public boolean mouseReleased(MouseButtonEvent e){e=logical(e);if(down){down=false;send(release,translated(e));return true;}return false;}
+    @Override public boolean mouseReleased(MouseButtonEvent e){e=logical(e);if(down){down=false;pressedMouse=null;send(release,translated(e));return true;}return false;}
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){e=logical(e);if(down){mouseAt(e.x(),e.y());return true;}return false;}
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){x=viewport.logical(x);y=viewport.logical(y);if(in(x,y)){send(wheel,x(x),y(y),vertical);return true;}return false;}
     /** Chromium raw editing keys avoid relying on a character event for deletion. */
     private boolean editKey(KeyEvent e,boolean pressed){int scan=e.key();if(scan!=42&&scan!=76||cef==null)return false;try{var dev=call(cef,"getDevToolsClient");if(dev==null)return false;String name=scan==42?"Backspace":"Delete";int code=scan==42?8:46;int mods=(e.hasShiftDown()?8:0)|(e.hasControlDown()?2:0);var json=new com.google.gson.JsonObject();json.addProperty("type",pressed?"rawKeyDown":"keyUp");json.addProperty("key",name);json.addProperty("code",name);json.addProperty("windowsVirtualKeyCode",code);json.addProperty("modifiers",mods);Object result=call(dev,"executeDevToolsMethod","Input.dispatchKeyEvent",json.toString());if(result instanceof java.util.concurrent.CompletionStage<?> stage)stage.exceptionally(err->{LOG.debug("Browser edit key unavailable",err);return null;});return true;}catch(Exception|LinkageError ex){return false;}}
-    @Override public boolean keyPressed(KeyEvent e){if(e.isEscape()){onClose();return true;}if(focus){if(!keySeen){keySeen=true;LOG.info("Shatsu browser received keyboard event");}if(!editKey(e,true))send(key,e);return true;}return super.keyPressed(e);}
-    @Override public boolean keyReleased(KeyEvent e){if(focus){if(!editKey(e,false))send(up,e);return true;}return super.keyReleased(e);}
+    @Override public boolean keyPressed(KeyEvent e){if(e.isEscape()){onClose();return true;}if(focus){if(!keySeen){keySeen=true;LOG.info("Shatsu browser received keyboard event");}pressedKeys.put(e.key(),e);if(!editKey(e,true))send(key,e);return true;}return super.keyPressed(e);}
+    @Override public boolean keyReleased(KeyEvent e){if(focus){if(pressedKeys.remove(e.key())!=null&&!editKey(e,false))send(up,e);return true;}return super.keyReleased(e);}
     @Override public boolean charTyped(CharacterEvent e){if(focus){if(!charSeen){charSeen=true;LOG.info("Shatsu browser received text-input event");}send(typed,e);return true;}return super.charTyped(e);}
     @Override public boolean isPauseScreen(){return false;}
     @Override public void onClose(){minecraft.gui.setScreen(parent);}
