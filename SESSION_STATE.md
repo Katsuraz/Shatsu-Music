@@ -5,9 +5,9 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 - Active development branch: `beta-1.6.9` (branch name retained despite newer version).
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
-- Latest feature version: **0.1.0-beta.1.7.1**.
-- Last feature checkpoint commit: `6337ee7d562e2f840430e45b847660d0a890c7bd`.
-- Latest verified CI: Beta 1.7, run 46459032004, success. Beta 1.7.1 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46459032004/artifacts/15396419253
+- Latest feature version: **0.1.0-beta.1.7.2**.
+- Last feature checkpoint commit: `2c6323ef7763ddc69b9de6f2f4f85978d2b8c5cf`.
+- Latest verified CI: Beta 1.7.1, run 46460024656, success. Beta 1.7.2 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46460024656/artifacts/15398296136
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - Actual Minecraft/audio-device runtime testing remains pending. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -23,12 +23,14 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 
 - 1.7: native custom theme library, 12 named slots, save/load/rename/delete with confirmations, named import/export, legacy compatibility, async filesystem operations; CI passed, runtime pending.
 
-- 1.7.1: optional independent HUD palette/font/surface/opacity in HUD editor Appearance tab; applied to lyrics, mini-player, toast, persisted with legacy shared fallback; CI/runtime pending.
+- 1.7.1: optional independent HUD palette/font/surface/opacity in HUD editor Appearance tab; applied to lyrics, mini-player, toast, persisted with legacy shared fallback; CI passed, runtime pending.
+
+- 1.7.2: Classic/Slim/Artwork card mini layouts, actual preview and shared collision/placement geometry, opt-in volume/seek/layout keybinds, text-input protection, geometry regression tests; CI/runtime pending.
 
 ## Next agreed batch
-1. Verify Beta 1.7.1 CI and resolve failures before feature work.
-2. Add mini-player layouts with matching HUD editor placement, preview, and notification collision geometry. Preserve shared defaults.
-3. Audit existing configurable Minecraft keybinds, improve missing shortcuts and text-input suppression; additional presets only after stability.
+1. Verify Beta 1.7.2 CI and resolve failures before feature work.
+2. Audit existing lyric matching, saved offsets, translation/romanization and editor features; bundle missing related improvements, preserve existing detection.
+3. Finish personalization polish and add curated presets after stability; do not duplicate existing 42 presets or overclaim runtime testing.
 4. Keep runtime feedback and release gates explicit.
 
 ## Roadmap (remaining)
