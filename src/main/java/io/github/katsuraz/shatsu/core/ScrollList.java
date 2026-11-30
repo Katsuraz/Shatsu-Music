@@ -25,7 +25,7 @@ public final class ScrollList {
     public void wheel(double delta,int total,int visible){
         if(!Double.isFinite(delta)||visible<=0)return;
         // One wheel notch advances roughly a row and a half, not a fixed three-row jump.
-        target+=Math.max(-12,Math.min(12,-delta*1.5));clamp(total,visible);
+        target+=Math.max(-30,Math.min(30,-delta*1.5));clamp(total,visible);
     }
     public void seek(double fraction,int total,int visible){
         if(!Double.isFinite(fraction))return;
