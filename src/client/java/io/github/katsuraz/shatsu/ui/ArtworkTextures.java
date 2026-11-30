@@ -20,14 +20,15 @@ final class ArtworkTextures implements AutoCloseable {
     private static synchronized Prepared hot(String url){return HOT.get(url);}
     private static synchronized void remember(String url,Prepared image){HOT.put(url,image);while(HOT.size()>96)HOT.remove(HOT.keySet().iterator().next());}
     private final Minecraft mc;
-    private final ThreadPoolExecutor workers=new ThreadPoolExecutor(3,3,0,TimeUnit.MILLISECONDS,
-        new ArrayBlockingQueue<>(24),r->{Thread t=new Thread(r,"Shatsu artwork");t.setDaemon(true);return t;});
+    private final ThreadPoolExecutor workers;
     private record Entry(Identifier id,int accent,io.github.katsuraz.shatsu.artwork.AlbumPalette palette){}
     private final LinkedHashMap<String,Entry> entries=new LinkedHashMap<>(64,.75f,true);
     private final Set<String> pending=new HashSet<>();private final Map<String,Long> failed=new HashMap<>();
-    private boolean closed;
-    private long generation;
-    ArtworkTextures(Minecraft mc){this.mc=mc;workers.setKeepAliveTime(15,TimeUnit.SECONDS);workers.allowCoreThreadTimeOut(true);}
+    private volatile boolean closed;
+    private volatile long generation;
+    private final int capacity;
+    ArtworkTextures(Minecraft mc){this(mc,128,2);}
+    ArtworkTextures(Minecraft mc,int capacity,int concurrency){this.mc=mc;this.capacity=Math.max(4,Math.min(128,capacity));workers=new ThreadPoolExecutor(concurrency,concurrency,15,TimeUnit.SECONDS,new ArrayBlockingQueue<>(24),r->{Thread t=new Thread(r,"Shatsu artwork");t.setDaemon(true);return t;});workers.allowCoreThreadTimeOut(true);}
     void request(String raw){request(raw,false);}
     void requestCover(String raw){request(raw,true);}
     private void request(String raw,boolean catalogCover){
@@ -38,7 +39,7 @@ final class ArtworkTextures implements AutoCloseable {
         if(catalogCover){Prepared cached=hot(url);if(cached!=null){finish(url,epoch,cached);return;}}
         try{workers.execute(()->{
             Prepared completed=null;
-            try{Artwork.Image image=catalogCover?DISK.get(url):null;if(image==null){image=Artwork.download(url);if(catalogCover)DISK.put(url,image);}completed=new Prepared(image,io.github.katsuraz.shatsu.artwork.AlbumPalette.extract(image.pixels()));if(catalogCover)remember(url,completed);}catch(Exception ignored){}
+            try{if(closed||epoch!=generation)return;Artwork.Image image=catalogCover?DISK.get(url):null;if(image==null){image=Artwork.download(url);if(catalogCover&&!closed&&epoch==generation)DISK.put(url,image);}if(closed||epoch!=generation)return;completed=new Prepared(image,io.github.katsuraz.shatsu.artwork.AlbumPalette.extract(image.pixels()));if(catalogCover)remember(url,completed);}catch(Exception ignored){}
             Prepared result=completed;
             mc.execute(()->finish(url,epoch,result));
         });}catch(RejectedExecutionException e){pending.remove(url);}
@@ -57,7 +58,7 @@ final class ArtworkTextures implements AutoCloseable {
             texture=new DynamicTexture(()->"Shatsu artwork",nativeImage);
             nativeImage=null; // ownership transferred to texture
             mc.getTextureManager().register(id,texture);
-            entries.put(url,new Entry(id,image.accent(),prepared.palette()));while(entries.size()>128){var first=entries.entrySet().iterator().next();mc.getTextureManager().release(first.getValue().id());entries.remove(first.getKey());}
+            entries.put(url,new Entry(id,image.accent(),prepared.palette()));while(entries.size()>capacity){var first=entries.entrySet().iterator().next();mc.getTextureManager().release(first.getValue().id());entries.remove(first.getKey());}
         }catch(RuntimeException|LinkageError e){
             if(texture!=null)texture.close();else if(nativeImage!=null)nativeImage.close();
             if(failed.size()>=128)failed.clear();failed.put(url,System.nanoTime()+30_000_000_000L);
@@ -71,7 +72,7 @@ final class ArtworkTextures implements AutoCloseable {
             if(!pending.contains(key)&&pending.size()<24&&System.nanoTime()>=failed.getOrDefault(key,0L)){
                 Prepared source=hot(url);if(source==null){requestCover(url);return false;}
                 pending.add(key);long epoch=generation;
-                try{workers.execute(()->{Prepared done=null;try{done=new Prepared(Artwork.blur(source.image()),source.palette());}catch(Exception ignored){}Prepared result=done;mc.execute(()->finish(key,epoch,result));});}catch(RejectedExecutionException ex){pending.remove(key);}
+                try{workers.execute(()->{Prepared done=null;try{if(closed||epoch!=generation)return;done=new Prepared(Artwork.blur(source.image()),source.palette());}catch(Exception ignored){}Prepared result=done;mc.execute(()->finish(key,epoch,result));});}catch(RejectedExecutionException ex){pending.remove(key);}
             }return false;
         }
         int side=Math.max(r-x,b-y);g.enableScissor(x,y,r,b);try{g.blit(RenderPipelines.GUI_TEXTURED,e.id(),x+(r-x-side)/2,y+(b-y-side)/2,0f,0f,side,side,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,(Math.max(0,Math.min(255,alpha))<<24)|0xffffff);}finally{g.disableScissor();}
