@@ -606,11 +606,7 @@ public final class SearchScreen extends Screen {
         int color=enabled?(active?accent:mixColor(0xffc4c1ce,0xffffffff,h)):0xff65636d;
         if(primary){int radius=Math.min(r.width(),r.bottom()-r.y())/2-1;int bg=enabled?mixColor(0xffe9e7ee,0xffffffff,h):0xff777580;rounded(g,x-radius,y-radius,x+radius+1,y+radius+1,radius,bg);color=0xff17171c;}
         else if(h>.01f)rounded(g,x-10,y-10,x+10,y+10,7,mixColor(menuBackground(),accent,.09f+.12f*h));
-        switch(kind){
-            case "play","pause","previous","next"->MenuChrome.transport((l,t,rr,bb,c)->fill(g,l,t,rr,bb,c),kind,x,y,color,playMorph);
-            case "shuffle"->{stroke(g,x-7,y-4,x-3,y-4,color);stroke(g,x-3,y-4,x+3,y+4,color);stroke(g,x+3,y+4,x+7,y+4,color);stroke(g,x-7,y+4,x-3,y+4,color);stroke(g,x-3,y+4,x-1,y+1,color);stroke(g,x+1,y-1,x+3,y-4,color);stroke(g,x+3,y-4,x+7,y-4,color);for(int d:new int[]{-4,4}){stroke(g,x+4,y+d-3,x+7,y+d,color);stroke(g,x+7,y+d,x+4,y+d+3,color);}}
-            case "repeat"->{stroke(g,x-6,y-4,x+6,y-4,color);stroke(g,x+3,y-7,x+6,y-4,color);stroke(g,x+6,y-4,x+3,y-1,color);stroke(g,x-6,y-4,x-6,y,color);stroke(g,x+6,y+4,x-6,y+4,color);stroke(g,x-3,y+1,x-6,y+4,color);stroke(g,x-6,y+4,x-3,y+7,color);stroke(g,x+6,y,x+6,y+4,color);if(one)fill(g,x,y-2,x+1,y+3,color);}
-        }
+        MenuChrome.transport((l,t,rr,bb,c)->fill(g,l,t,rr,bb,c),kind,x,y,color,playMorph,one);
         if(active&&!primary)rounded(g,x-1,y+10,x+2,y+13,1,color);
     }
     private void drawTransport(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.PlayerLayout.Controls c,int mx,int my,PlaybackCoordinator.View view){
