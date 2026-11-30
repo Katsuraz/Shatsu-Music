@@ -12,13 +12,13 @@ final class UpdateScreen extends AuxiliaryScreen {
     private int l(){return 8;}private int r(){return vw()-l();}private int slots(){return Math.max(1,(vh()-230)/14);}
     UpdateScreen(Screen parent,UpdateService updates){super(Component.literal("Shatsu updates"),parent);this.updates=updates;entrance=new ScreenMotion(parent);}
     private void text(GuiGraphicsExtractor g,String s,int x,int y,int color){g.text(font,styled(s),x,y,color,false);}
-    private void button(GuiGraphicsExtractor g,String s,int x,int y,int r,int b,int mx,int my){MenuChrome.round(g,x,y,r,b,entrance.hover(s,mx>=x&&mx<r&&my>=y&&my<b,Artwork.mix(background(),accent(),.14f),Artwork.mix(background(),accent(),.32f)));var c=styled(s);g.text(font,c,x+(r-x-font.width(c))/2,(y+b-9)/2,0xfff6f1fa,false);}
+    private void button(GuiGraphicsExtractor g,String s,int x,int y,int r,int b,int mx,int my){MenuChrome.round(g,x,y,r,b,entrance.hover(s,mx>=x&&mx<r&&my>=y&&my<b,Artwork.mix(background(),accent(),.14f),Artwork.mix(background(),accent(),.32f)));scrollingText(g,s,x+3,(y+b-9)/2,r-x-6,0xfff6f1fa,true);}
     private void wrap(String notes,int max){var out=new ArrayList<String>();for(String raw:notes.split("\\R",-1)){String line=raw.strip();if(line.isEmpty()){out.add("");continue;}while(!line.isEmpty()&&out.size()<250){String cut=font.plainSubstrByWidth(line,Math.max(1,max));if(cut.isEmpty())cut=line.substring(0,1);if(cut.length()<line.length()&&cut.lastIndexOf(' ')>0)cut=cut.substring(0,cut.lastIndexOf(' '));out.add(cut);line=line.substring(cut.length()).stripLeading();}}lines=List.copyOf(out);}
     @Override protected void drawPage(GuiGraphicsExtractor g,int mx,int my,float partial){entrance.frame(0);int x=l(),r=r(),mid=(x+r)/2;var v=updates.view();var release=v.release();MenuChrome.round(g,x,8,r,vh()-8,0xf5000000|(background()&0xffffff));entrance.reveal(g,x,8,r,42,accent());
         text(g,"About Shatsu / Updates",x+12,17,0xfff7effa);button(g,"Back",r-55,12,r-8,32,mx,my);
         text(g,"Installed: "+updates.installed(),x+12,45,0xffe5d9ef);text(g,"Minecraft "+updates.game()+" / Fabric",x+12,60,0xffc3b5d3);
         String status=v.stale()?"Feed unavailable • showing last successful check":release!=null?"Update available: "+release.version():switch(v.state()){case CHECKING->"Checking for updates...";case READY->"No newer compatible release";case UNAVAILABLE->"Release feed unavailable";case IDLE->"Not checked yet";};
-        text(g,font.plainSubstrByWidth(status,r-x-24),x+12,83,release!=null?accent():0xffe2d7ed);
+        scrollingText(g,status,x+12,83,r-x-24,release!=null?accent():0xffe2d7ed,false);
         button(g,"Check now",x+10,102,mid-3,124,mx,my);button(g,"Official CurseForge",mid+3,102,r-10,124,mx,my);
         button(g,v.enabled()?"Automatic checks: On":"Automatic checks: Off",x+10,132,mid-3,154,mx,my);button(g,v.beta()?"Channel: Beta + stable":"Channel: Stable",mid+3,132,r-10,154,mx,my);
         if(release!=null){button(g,"Open release",x+10,163,mid-3,185,mx,my);button(g,"Remind later",mid+3,163,r-10,185,mx,my);button(g,v.skipped()?"Unskip this version":"Skip this version",x+10,191,r-10,211,mx,my);}
