@@ -34,7 +34,7 @@ public final class BrowserWindow extends Screen {
     private Method texture,focusMethod,move,click,release,wheel,key,up,typed,close;
     BrowserWindow(Screen parent,Consumer<String> play,io.github.katsuraz.shatsu.browser.AdProtection protection,io.github.katsuraz.shatsu.audio.AcousticProfile acoustics){super(Component.literal("Shatsu • YouTube Music"));this.parent=parent;this.play=play;this.protection=protection;this.acoustics=acoustics;}
     @Override protected void init(){
-        viewport=io.github.katsuraz.shatsu.core.MenuViewport.fit(width,height);int w=Math.max(1,Math.min(740,viewport.width()-16)),h=Math.min(460,viewport.height()-16);
+        viewport=io.github.katsuraz.shatsu.core.MenuViewport.fit(width,height);int size=parent instanceof SearchScreen page?page.chromeMenuSize():0;int w=io.github.katsuraz.shatsu.core.PlayerLayout.menuWidth(viewport.width(),size),h=io.github.katsuraz.shatsu.core.PlayerLayout.menuHeight(viewport.height(),size);
         left=(viewport.width()-w)/2;top=(viewport.height()-h)/2;right=left+w;bottom=top+h;
         pxW=Math.max(1,(w-12)*2);pxH=Math.max(1,(h-58)*2);
         if(browser!=null){try{call(browser,"resize",pxW,pxH);lastMouseX=lastMouseY=-1;if(focus)pageFocus(true);}catch(Exception e){fail();}return;}
