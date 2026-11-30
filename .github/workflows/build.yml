@@ -41,3 +41,12 @@ jobs:
             build/libs/*.jar
             !build/libs/*-sources.jar
           if-no-files-found: error
+      - name: Collect dependency redistribution evidence
+        if: github.event_name == 'pull_request' && github.head_ref == 'beta-1.6.9'
+        run: python3 scripts/audit_release_dependencies.py
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request' && github.head_ref == 'beta-1.6.9'
+        with:
+          name: shatsu-release-audit
+          path: build/release-audit/
+          if-no-files-found: warn
