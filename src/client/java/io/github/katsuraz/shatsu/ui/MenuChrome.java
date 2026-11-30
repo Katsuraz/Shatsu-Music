@@ -18,6 +18,16 @@ final class MenuChrome {
             case "next"->{triangle(fill,x-2,y,7,true,color);fill.draw(x+4,y-5,x+6,y+6,color);}
         }
     }
+    static int tint(int color,int alpha){return (Math.max(0,Math.min(255,alpha))<<24)|(color&0xffffff);}
+    /** Same backdrop for the actual HUDs and their live settings previews. Foreground opacity is independent. */
+    static void hudSurface(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.lyrics.LyricDisplay d,int x,int y,int r,int b,int alpha){
+        if(alpha<=0||r<=x||b<=y)return;
+        var ap=d.lyricsBox().appearance();var atmosphere=d.atmosphere();int bg=ap.background(d),accent=ap.accent(d),surface=ap.surface(d);
+        round(g::fill,x,y,r,b,4,tint(bg,alpha));
+        if(ap.gradient(d)&&r-x>8&&b-y>8){int strips=d.lightweight()?6:12,w=r-x-6;double rad=Math.toRadians(atmosphere.angle())+(atmosphere.animateGradient()&&d.animate()?Math.sin(System.nanoTime()/1e9*.45)*.35:0);for(int i=0;i<strips;i++){float px=(i+.5f)/strips-.5f,t0=(float)Math.max(0,Math.min(1,.5+px*Math.cos(rad)-.5*Math.sin(rad))),t1=(float)Math.max(0,Math.min(1,.5+px*Math.cos(rad)+.5*Math.sin(rad)));int l=x+3+i*w/strips,rr=x+3+(i+1)*w/strips;if(rr>l)g.fillGradient(l,y+3,rr,b-3,tint(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,ap.end(d),t0),alpha/2),tint(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,ap.end(d),t1),alpha/2));}}
+        if(surface>=3&&r-x>8&&b-y>8){int shine=Math.round(90*(ap.independent()?45:atmosphere.gloss())/100f);g.fillGradient(x+3,y+1,r-3,y+Math.min(13,(b-y)/2),tint(0xffffff,shine*alpha/255),0);g.fill(x+4,b-2,r-4,b-1,tint(accent,alpha/4));}
+        if(surface==2&&r-x>8&&b-y>8){int c=tint(accent,alpha);g.fill(x+3,y,r-3,y+1,c);g.fill(x+3,b-1,r-3,b,c);g.fill(x,y+3,x+1,b-3,c);g.fill(r-1,y+3,r,b-3,c);}
+    }
     static void artistPlaceholder(GuiGraphicsExtractor g,int x,int y,int size,int bg,int accent){if(size<4)return;round(g,x,y,x+size,y+size,bg);int cx=x+size/2,head=Math.max(1,size/7),cy=y+size/3;round(g::fill,cx-head,cy-head,cx+head+1,cy+head+1,head,accent);int shoulder=Math.max(2,size/4);round(g::fill,cx-shoulder,y+size*3/5,cx+shoulder+1,y+size*4/5+1,shoulder/2,accent);}
     static void scroll(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.ScrollList s,int count,int slots,int x,int top,int bottom,int accent){if(count<=slots||bottom<=top)return;int h=bottom-top,thumb=Math.min(h,Math.max(10,h*slots/count));int y=top+(int)Math.round((h-thumb)*s.visual()/Math.max(1,s.max(count,slots)));g.fill(x,top,x+2,bottom,0x554b4358);g.fill(x,y,x+2,y+thumb,accent);}
     static void chevron(GuiGraphicsExtractor g,int x,int y,boolean right,int color){for(int i=0;i<5;i++){int xx=x+(right?2-Math.abs(i-2):Math.abs(i-2));g.fill(xx,y+i,xx+1,y+i+1,color);}}
