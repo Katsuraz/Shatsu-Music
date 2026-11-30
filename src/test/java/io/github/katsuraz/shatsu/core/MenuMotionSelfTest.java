@@ -10,6 +10,7 @@ public final class MenuMotionSelfTest {
         check(Math.abs(scroll.visual()-.3)<.002&&scroll.visualFirst()==0&&scroll.pixelOffset(30)==9);
         scroll.wheel(-1,40,5);scroll.animate(40,5,.016);check(scroll.visual()>.3&&scroll.visual()<1.8);scroll.snap();check(Math.abs(scroll.visual()-1.8)<.001&&scroll.rowAt(12,0,30)==2);
         scroll.seek(.5,40,5);check(scroll.visual()==17.5);scroll.wheel(100,2,5);scroll.animate(2,5,.016);check(scroll.visual()==0);scroll.reset();check(scroll.visual()==0);
+        for(int w:new int[]{220,320,420,746,900}){var c=PlayerLayout.ambientTransport(w,120);check(c.play().x()+c.play().right()==2*(w/2));check(c.previous().width()==c.next().width());check(c.play().x()-c.previous().right()==c.next().x()-c.play().right());var d=PlayerLayout.compactTransport(w,120);check(d.previous().width()==d.next().width()&&d.play().x()-d.previous().right()==d.next().x()-d.play().right());var studio=SettingsStudio.appearance(0,w,0,300);for(int n:new int[]{2,3}){var first=studio.subtab(0,n);var last=studio.subtab(n-1,n);check(first.x()>=studio.left()&&last.right()<=studio.right());for(int i=1;i<n;i++)check(studio.subtab(i,n).x()-studio.subtab(i-1,n).right()==3);}}
         var m=new MenuMotion();
         m.frame(0,.016,true);check(m.indicator()==0);check(m.opening()<1&&m.opening()>0);
         m.frame(3,.016,true);check(m.indicator()>0&&m.indicator()<3&&m.reveal()>0&&m.slide()>0);
