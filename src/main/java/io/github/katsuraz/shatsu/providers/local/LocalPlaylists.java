@@ -43,6 +43,22 @@ public final class LocalPlaylists {
     public static synchronized List<Playlist> delete(Path path,String name)throws IOException{
         var rows=new ArrayList<>(read(path));if(!rows.removeIf(p->p.name().equals(name)))throw new IOException("Missing playlist");write(path,rows);return List.copyOf(rows);
     }
+    public static synchronized List<Playlist> rename(Path path,String old,String name)throws IOException{
+        var rows=new ArrayList<>(read(path));
+        if(!validName(name)||rows.stream().anyMatch(p->!p.name().equals(old)&&p.name().equalsIgnoreCase(name)))throw new IOException("Name unavailable");
+        for(int i=0;i<rows.size();i++){var p=rows.get(i);if(p.name().equals(old)){rows.set(i,new Playlist(name,p.ids()));write(path,rows);return List.copyOf(rows);}}
+        throw new IOException("Missing playlist");
+    }
+    /** Move relative to another visible song, rejecting stale membership/order. */
+    public static synchronized List<Playlist> move(Path path,String name,List<String> expected,String id,String target)throws IOException{
+        var rows=new ArrayList<>(read(path));
+        for(int i=0;i<rows.size();i++){var p=rows.get(i);if(!p.name().equals(name))continue;
+            if(!p.ids().equals(expected))throw new IOException("Playlist changed");
+            var ids=new ArrayList<>(p.ids());int from=ids.indexOf(id),to=ids.indexOf(target);
+            if(from<0||to<0||from==to)throw new IOException("Invalid move");
+            ids.remove(from);ids.add(to,id);rows.set(i,new Playlist(name,ids));write(path,rows);return List.copyOf(rows);
+        }throw new IOException("Missing playlist");
+    }
     public static List<LocalAudio.Song> resolve(Playlist playlist,List<LocalAudio.Song> songs){
         var byId=new HashMap<String,LocalAudio.Song>();for(var song:songs)byId.put(song.id(),song);var out=new ArrayList<LocalAudio.Song>();for(String id:playlist.ids()){var song=byId.get(id);if(song!=null)out.add(song);}return List.copyOf(out);
     }
