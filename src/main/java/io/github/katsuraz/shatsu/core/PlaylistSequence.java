@@ -67,6 +67,18 @@ public final class PlaylistSequence {
         cancel();this.name=name;original=List.copyOf(tracks);order=original;index=first;active=true;
         if(shuffle){var shuffled=new ArrayList<>(original);Track chosen=shuffled.remove(first);shuffleTracks(shuffled);shuffled.addFirst(chosen);order=List.copyOf(shuffled);index=0;}open(index);
     }
+    /** Start a finite seeded station. Preserve already-confirmed playback instead of restarting it. */
+    public boolean startRadio(Track seed,List<Track> suggestions){
+        if(!valid(seed))return false;
+        var unique=new LinkedHashMap<String,Track>();unique.put(seed.id(),seed);
+        for(Track t:suggestions){if(valid(t))unique.putIfAbsent(t.id(),t);if(unique.size()>=31)break;}
+        if(unique.size()<2)return false;
+        var station=List.copyOf(unique.values());Snapshot s=observe.get();String label="Radio: "+seed.title();
+        if(s!=null&&s.track()!=null&&seed.id().equals(s.track().id())&&(s.status()==Status.PLAYING||s.status()==Status.PAUSED)){
+            cancel();name=label;original=order=station;index=0;active=confirmed=true;generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();status="Radio playing";return true;
+        }
+        start(label,station,0);return active;
+    }
     private void reorder(){
         if(!active||index<0)return;
         var prefix=new ArrayList<>(order.subList(0,index+1));
@@ -135,7 +147,7 @@ public final class PlaylistSequence {
         if(automatic&&extend()){open(index+1);return;}
         finishing=true;deadline=clock.getAsLong()+8_000_000_000L;status="Playlist finished";
     }
-    private void failed(String message){if(!retried){retried=true;openAttempt(index);status="Retrying track";return;}if(autoplay&&++consecutiveFailures<=2&&index+1<order.size()){open(index+1);status="Skipping unavailable track";return;}active=false;status=message;}
+    private void failed(String message){if(!retried){retried=true;openAttempt(index);status="Retrying track";return;}if((autoplay||name.startsWith("Radio: "))&&++consecutiveFailures<=2&&index+1<order.size()){open(index+1);status="Skipping unavailable track";return;}active=false;status=message;}
     public void tick(){
         if(!active)return;
         Snapshot s=observe.get();long now=clock.getAsLong();
@@ -150,6 +162,7 @@ public final class PlaylistSequence {
         if(s==null||s.track()==null)return;
         String expected=order.get(index).id();
         if(!confirmed){
+            if(expected.equals(s.track().id())&&s.status()==Status.ERROR&&(opening==null||opening.isDone())){failed("Track unavailable");return;}
             if(expected.equals(s.track().id())&&(s.status()==Status.PLAYING||s.status()==Status.PAUSED)&&(opening==null||opening.isDone()&&!opening.isCompletedExceptionally())){
                 confirmed=true;generation=s.generation();sequence=s.sequence();position=s.positionMs();duration=s.track().durationMs();consecutiveFailures=0;status="Playlist playing";
             }return;

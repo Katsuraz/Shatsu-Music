@@ -207,6 +207,19 @@ public final class DiscoveryService implements AutoCloseable {
     private static void addSection(List<HomeSection> out,String label,List<Hit> hits,int limit){var unique=new LinkedHashMap<String,Hit>();for(Hit h:hits){if(h!=null)unique.putIfAbsent(h.id(),h);if(unique.size()>=limit)break;}if(!unique.isEmpty())out.add(new HomeSection(label,List.copyOf(unique.values())));}
     public static List<Track> mixTracks(List<Hit> hits,String firstId,int limit){
         var tracks=new LinkedHashMap<String,Track>();for(Hit h:hits){if(h==null||!h.provider().equals("youtube_music")||!h.id().matches("[A-Za-z0-9_-]{11}")||h.title().isBlank()||h.kind()==Kind.ARTIST||h.kind()==Kind.ALBUM||h.kind()==Kind.PLAYLIST||h.id().equals(firstId))continue;tracks.putIfAbsent(h.id(),new Track(h.provider(),h.id(),h.title(),h.artist(),h.durationMs(),h.artworkUrl()));if(tracks.size()>=Math.max(1,Math.min(40,limit)))break;}return List.copyOf(tracks.values());}
+    /** Seeded mix from real catalog/queue/library candidates. No fabricated tracks or inferred genre. */
+    public static List<Track> radio(Track seed,List<QueueEntry> queue,List<Hit> provider,MusicLibrary.View library){
+        if(seed==null||!seed.id().matches("[A-Za-z0-9_-]{11}"))return List.of();
+        var candidates=new LinkedHashMap<String,Track>();
+        for(var q:queue){Track t=q.track();if(t!=null&&!t.id().equals(seed.id())&&t.providerId().equals("youtube_music")&&t.id().matches("[A-Za-z0-9_-]{11}")&&!t.title().isBlank())candidates.putIfAbsent(t.id(),t);}
+        for(Track t:mixTracks(recommendations(queue,provider,library,seed.id()),seed.id(),40))candidates.putIfAbsent(t.id(),t);
+        var recent=new HashSet<String>();for(var h:library.history().stream().limit(20).toList())recent.add(h.track().id());
+        String artist=artistKey(seed.artist());var ranked=new ArrayList<>(candidates.values());ranked.sort(Comparator.comparingInt((Track t)->(!artist.isBlank()&&artist.equals(artistKey(t.artist()))?24:0)+(recent.contains(t.id())?-14:0)).reversed());
+        var result=new ArrayList<Track>();var deferred=new ArrayList<Track>();var counts=new HashMap<String,Integer>();
+        for(Track t:ranked){String a=artistKey(t.artist());if(!a.isBlank()&&counts.merge(a,1,Integer::sum)>4)deferred.add(t);else result.add(t);}
+        result.addAll(deferred);return List.copyOf(result.subList(0,Math.min(30,result.size())));
+    }
+    public static List<Hit> filterResults(List<Hit> hits,int filter){return switch(filter){case 1->hits.stream().filter(h->h.kind()==Kind.TRACK||h.kind()==Kind.VIDEO).toList();case 2->hits.stream().filter(h->h.kind()==Kind.ARTIST).toList();case 3->hits.stream().filter(h->h.kind()==Kind.ALBUM).toList();case 4->hits.stream().filter(h->h.kind()==Kind.PLAYLIST).toList();default->hits;};}
     private static String artistKey(String artist){return java.text.Normalizer.normalize(artist,java.text.Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT);}
     private static Hit hit(Track t){
         if(t==null||t.title().isBlank())return null;
