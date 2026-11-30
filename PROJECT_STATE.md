@@ -302,3 +302,5 @@ Independent implementation; no copied ARR code or third-party binaries in Git. M
 
 ## 1.21.11 backport candidate
 - Remapping Loom with official Mojang mappings, Java 21 target, Fabric API 0.141.4. Native GUI conversion from extractRenderState to render/GuiGraphics; keep dormant world renderer out of compilation. Browser drawing uses a remappable invoker in follow-up. Native SPR unsupported until tested. Candidate only, not a release until CI and in-game verification.
+
+- 1.21.11 fix: CI 46320424732 reached compileClientJava and failed on 13 overbroad GUI text API replacements. Restored lyric Line.text() and MenuLook.text() while retaining GuiGraphics.drawString(). New CI and runtime pending.

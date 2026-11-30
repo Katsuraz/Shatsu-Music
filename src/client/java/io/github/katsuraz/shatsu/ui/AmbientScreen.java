@@ -23,8 +23,8 @@ final class AmbientScreen extends Screen{
         center(g,s.track().title(),y+size+7,0xfff6f2fb,125);center(g,s.track().artist(),y+size+22,0xffd4c9e2,90);
         var l=lyrics.view();int active=l.state()==LyricsService.State.SYNCED&&l.trackKey().equals(LyricsService.key(s.track()))?LrcLyrics.active(l.lines(),Math.max(0,v.estimatedPositionMs()+display.offset())):-1;
         if(active>=0&&LrcLyrics.instrumentalGap(l.lines(),active,Math.max(0,v.estimatedPositionMs()+display.offset())))active=-1;
-        if(active>=0&&y+size+40<controls()-9)center(g,l.lines().get(active).drawString(),y+size+40,display.menuLook().lyric(display,3,100),110);
-        if(active>=0&&active+1<l.lines().size()&&y+size+54<controls()-9)center(g,l.lines().get(active+1).drawString(),y+size+54,0xffc6bbd2,90);
+        if(active>=0&&y+size+40<controls()-9)center(g,l.lines().get(active).text(),y+size+40,display.menuLook().lyric(display,3,100),110);
+        if(active>=0&&active+1<l.lines().size()&&y+size+54<controls()-9)center(g,l.lines().get(active+1).text(),y+size+54,0xffc6bbd2,90);
         int meterY=y+size+(active>=0?70:38),meterH=Math.min(22,controls()-14-meterY);var spectrum=playing?acoustics.spectrum(s.track().id(),System.nanoTime()):null;
         if(meterH>=10&&spectrum!=null){float[] measured=spectrum.bands();int mw=Math.min(150,width-36),mx0=cx()-mw/2;for(int i=0;i<bars.length;i++){bars[i]=display.animate()?bars[i]+(measured[i]-bars[i])*.24f:measured[i];int h=Math.round(meterH*bars[i]);if(h>0)g.fill(mx0+i*mw/12,meterY+meterH-h,mx0+(i+1)*mw/12-2,meterY+meterH,accent);}}else java.util.Arrays.fill(bars,0);
         int sy=controls()-8;g.fill(18,sy,width-18,sy+3,0x664b4358);if(s.track().durationMs()>0){int end=18+(int)((width-36)*Math.max(0,Math.min(1,v.estimatedPositionMs()/(double)s.track().durationMs())));g.fill(18,sy,end,sy+3,accent);}

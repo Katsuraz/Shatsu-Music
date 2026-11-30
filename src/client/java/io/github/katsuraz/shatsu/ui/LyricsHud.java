@@ -32,7 +32,7 @@ public final class LyricsHud {
         if(active<0){source=null;outgoing="";return;}
         int side=display.lyricArt(),art=display.artPixels(),reserve=side==0?0:art+8;
         if(g.guiWidth()<110||g.guiHeight()<65){side=0;reserve=0;}
-        String line=trim(l.lines().get(active).drawString(),Math.max(10,g.guiWidth()-32-reserve));
+        String line=trim(l.lines().get(active).text(),Math.max(10,g.guiWidth()-32-reserve));
         if(line.isBlank()){source=null;outgoing="";return;}
         long now=System.nanoTime();
         if(source!=l||active!=lastLine){
@@ -41,7 +41,7 @@ public final class LyricsHud {
         }
         double ease=display.animate()?1-Math.pow(1-Math.max(0,Math.min(1,(now-changed)/(double)display.transitionNanos())),3):1;
         int projected=display.projectedY(g.guiHeight());if(projected<0)return;
-        String next=display.nextLine()&&active+1<l.lines().size()?trim(l.lines().get(active+1).drawString(),Math.max(10,g.guiWidth()-32-reserve)):"";
+        String next=display.nextLine()&&active+1<l.lines().size()?trim(l.lines().get(active+1).text(),Math.max(10,g.guiWidth()-32-reserve)):"";
         int center=g.guiWidth()/2+(side==1?reserve/2:side==2?-reserve/2:0),y=projected+(int)Math.round((1-ease)*4);
         String title=switch(display.hudHeader()){case 1->"";case 2->s.track().title();case 3->s.track().title()+" • "+s.track().artist();default->"Playing now: "+s.track().title();};
         title=trim(title,Math.max(10,g.guiWidth()-32-reserve));
