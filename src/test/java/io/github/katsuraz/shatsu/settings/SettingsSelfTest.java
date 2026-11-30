@@ -55,6 +55,13 @@ public final class SettingsSelfTest {
             hud.toggle();if(hud.independent()||hud.font(design)!=design.effectiveFont())throw new AssertionError("Shared HUD restore");
             restored.lyricsBox().appearance().restore(null);if(restored.lyricsBox().appearance().independent())throw new AssertionError("Legacy HUD defaults");
             hud.toggle();
+            var miniDesign=new LyricDisplay();if(miniDesign.miniBounds(640,360).height()!=38)throw new AssertionError("Legacy mini layout");
+            miniDesign.extras().cycleMiniLayout();if(miniDesign.miniBounds(640,360).height()!=24)throw new AssertionError("Slim layout");
+            miniDesign.extras().cycleMiniLayout();var card=miniDesign.miniBounds(640,360);if(card.height()!=66||card.layout()!=2)throw new AssertionError("Artwork card");
+            miniDesign.extras().placeMini(9999,9999,640,360,card.width(),card.height());var moved=miniDesign.miniBounds(640,360);if(moved.x()+moved.width()>640||moved.y()+moved.height()>360)throw new AssertionError("Mini bounds");
+            var smaller=miniDesign.miniBounds(180,80);if(smaller.layout()!=0||smaller.x()+smaller.width()>180||smaller.y()+smaller.height()>80)throw new AssertionError("Small screen layout fallback");
+            var miniRestored=new LyricDisplay();miniRestored.restore(miniDesign.preferences());if(miniRestored.extras().miniLayout()!=2||!miniRestored.miniBounds(640,360).equals(moved))throw new AssertionError("Mini layout persistence");
+            design.extras().cycleMiniLayout();
             Path profileDir=dir.resolve("profiles");var profiles=new DesignProfiles(profileDir);if(!profiles.exportCurrent(design.preferences()))throw new AssertionError("export");Files.copy(profileDir.resolve("export.json"),profileDir.resolve("import.json"));if(!design.preferences().equals(profiles.importCurrent()))throw new AssertionError("import roundtrip");Files.writeString(profileDir.resolve("import.json"),"invalid");if(profiles.importCurrent()!=null)throw new AssertionError("invalid import");Files.copy(profileDir.resolve("export.json"),profileDir.resolve("profile-1.json"));
             if(!profiles.slots().getFirst().occupied()||!profiles.slots().getFirst().name().equals("Profile 1")||!design.preferences().equals(profiles.load(0)))throw new AssertionError("Legacy profile migration");
             if(profiles.slots().size()!=12||!profiles.saveNamed(11,"Night theme",design.preferences(),false))throw new AssertionError("Named theme slots");
