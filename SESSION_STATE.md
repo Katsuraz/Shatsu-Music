@@ -5,9 +5,9 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 - Active development branch: `beta-1.6.9` (branch name retained despite newer version).
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
-- Latest feature version: **0.1.0-beta.1.6.11**.
-- Last feature checkpoint commit: `52f163c8ade44844f17f545aa8fb17d7cc96721c`.
-- Latest verified CI: Beta 1.6.10, Build Shatsu run 46455483794, success. Beta 1.6.11 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46455483794
+- Latest feature version: **0.1.0-beta.1.6.12**.
+- Last feature checkpoint commit: `c70b80f4f8d555ec13599e96adf68d382c55cadb`.
+- Latest verified CI: Beta 1.6.11, Build Shatsu run 46456587247, success. Beta 1.6.12 full CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46456587247
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - Actual Minecraft/audio-device runtime testing remains pending. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -17,13 +17,15 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 - 1.6.9: prefetch, same-format gapless output, 0/2/4/6/10s crossfade for local folder queues; fallback on incompatible formats or missed prefetch.
 - 1.6.10: offline ID-only playlist store, numbered playlist creation, choose/filter, add/remove, delete confirmation, ordered local playback; separate from YouTube library.
 
-- 1.6.11: typed local playlist creation/rename, two-click reorder, saved local audio preferences, regression tests; CI and runtime pending.
+- 1.6.11: typed local playlist creation/rename, two-click reorder, saved local audio preferences, regression tests; CI passed, runtime pending.
+
+- 1.6.12: local shuffle, repeat off/all/one, preferences v1 migration, bounded automatic unreadable-song skipping; manual selection remains explicit. Standalone queue test passed, full CI and runtime pending.
 
 ## Next agreed batch
 1. Check current head and CI, inspect existing local UI/store and tests.
-2. Finish 1.6 queue/recovery improvements, starting with local shuffle/repeat and graceful recovery from missing/unreadable tracks; preserve explicit manual selections and YouTube route.
-3. Add targeted regressions and verify CI; update checkpoint. Do not claim in-game verification.
-4. Then proceed to 1.7 personalization after playback stability checks.
+2. Verify 1.6.12 CI; fix any failure before new features. Review local queue/recovery and transition edge cases, including missing tracks and repeat behavior. Do not claim in-game verification.
+3. Proceed to 1.7 personalization: audit existing themes and profiles, then add missing custom/shareable themes and independent HUD/menu styling in grouped batches.
+4. Keep runtime feedback and release gates explicit.
 
 ## Roadmap (remaining)
 - 1.6: local playlist completion, queue/recovery/persistence, audio transition runtime checks.
