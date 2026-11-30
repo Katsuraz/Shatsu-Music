@@ -105,8 +105,8 @@ public final class SearchScreen extends Screen {
     private void action(int x,int y,int r,int b,Runnable run){if(r>x&&b>y){homeActions.add(new HomeAction(x,y,r,b,run));soundArea(x,y,r,b);}}
     private void homeButton(GuiGraphicsExtractor g,int x,int y,int r,int b,String label,int mx,int my,Runnable run){button(g,x,y,r,b,label,mx,my,true);action(x,y,r,b,run);}
     private String hitCover(Hit hit){if(!hit.artworkUrl().isBlank())return hit.artworkUrl();if(hit.kind()==MusicSearch.Kind.ARTIST)return discovery.artistCover(hit.id());return catalog(hit)?"":"https://i.ytimg.com/vi/"+hit.id()+"/hqdefault.jpg";}
-    private void homeCard(GuiGraphicsExtractor g,Hit hit,int x,int y,int r,int b,int mx,int my){
-        trackArea(x,y,r,b,asTrack(hit));boolean hovered=inside(mx,my,x,y,r,b);int c=mixColor(menuBackground(),accent,hovered?.27f:.12f);panel(g,x,y,r,b,c,mixColor(c,0xff141218,.3f));
+    private void homeCard(GuiGraphicsExtractor g,Hit hit,int x,int y,int r,int b,int mx,int my,int clipTop,int clipBottom){
+        trackArea(x,Math.max(y,clipTop),r,Math.min(b,clipBottom),asTrack(hit));boolean hovered=my>=clipTop&&my<clipBottom&&inside(mx,my,x,y,r,b);float hover=motion.hover("home:"+hit.id()+":"+x,hovered);int c=mixColor(menuBackground(),accent,.12f+.20f*hover);panel(g,x,y,r,b,c,mixColor(c,0xff141218,.3f));
         int size=Math.min(b-y-10,32),ay=y+(b-y-size)/2;String image=hitCover(hit);artwork.requestCover(image);if(!cover(g,image,x+5,ay,size))text(g,font,hit.kind()==MusicSearch.Kind.ARTIST?"♙":"♪",x+size/2-1,y+size/2,accent,true);
         tip(hit.title()+" • "+hit.artist(),x,y,r,b,mx,my);int tx=x+size+11,ty=y+(b-y-23)/2; text(g,font,trim(hit.title(),r-tx-7),tx,ty,0xfff4eff8,true);
         text(g,font,trim(catalog(hit)?(hit.artist().equals("Local history")?"History":hit.artist().equals("Local favorites")?"Favorites":hit.artist().equals("Local playlist")?"Local playlist":hit.kind().name()):hit.artist(),r-tx-5),tx,ty+12,0xffb9adc8,false);
@@ -127,18 +127,18 @@ public final class SearchScreen extends Screen {
         }
         feedCount=rows.size();feedSlots=available/rowHeight;
         if(feedSlots==0&&available>=37){rowHeight=available;feedSlots=1;}
-        feedScroll.animate(feedCount,feedSlots,scrollDt);int first=feedScroll.visualFirst(),cw=(fr-fx)/columns;
+        feedScroll.animate(feedCount,feedSlots,scrollDt);if(!menuAnimations())feedScroll.snap();int first=feedScroll.visualFirst(),cw=(fr-fx)/columns;
         if(rows.isEmpty()){text(g,font,trim(discovery.publicLoading(shelf)?"Loading your music…":"Play a song or explore music",fr-fx),fx,start+4,0xffc4b7d1,false);return;}
-        for(int row=0;row<feedSlots&&row+first<rows.size();row++){
-            var line=rows.get(row+first);int y=start+row*rowHeight;
+        int offset=feedScroll.pixelOffset(rowHeight);clip(g,fx,start,fr,end);try{for(int row=0;row<=feedSlots&&row+first<rows.size();row++){
+            var line=rows.get(row+first);int y=start+row*rowHeight-offset;if(y>=end||y+rowHeight<=start)continue;
             int labelHeight=line.heading().isEmpty()||rowHeight<48?0:12;
             if(labelHeight>0)text(g,font,trim(line.heading(),fr-fx),fx,y+1,0xfff7f1fb,true);
             for(int i=0;i<line.hits().size();i++){
-                Hit h=line.hits().get(i);int x=fx+i*cw,r=x+cw-3,t=y+labelHeight,b=Math.min(end,t+Math.min(37,rowHeight-labelHeight-2));
+                Hit h=line.hits().get(i);int x=fx+i*cw,r=x+cw-3,t=y+labelHeight,b=t+Math.min(37,rowHeight-labelHeight-2);
                 if(b-t<30)continue;
-                homeCard(g,h,x,t,r,b,mx,my);action(x,t,r,b,()->play(h));
+                homeCard(g,h,x,t,r,b,mx,my,start,end);action(x,Math.max(t,start),r,Math.min(b,end),()->play(h));
             }
-        }
+        }}finally{unclip(g);}
     }
     private void openLocalPlaylist(String id){setTab(true);nowPlaying=false;libraryTab=true;libraryTools=false;playlistsTab=true;playlistId=id;resetPlaylistRows();}
     private void openLocalFavorites(){setTab(true);nowPlaying=false;libraryTab=true;libraryTools=false;playlistsTab=false;favoritesTab=true;libraryScroll.reset();}
@@ -154,7 +154,7 @@ public final class SearchScreen extends Screen {
             homeButton(g,x,y,r,y+21,">",mx,my,()->{lyricDisplay.toggleLibraryPanel();layoutChanged();});tip("Expand library",x,y,r,y+21,mx,my);
             homeButton(g,x,y+26,r,y+47,"+",mx,my,()->openLocalPlaylist(""));tip("Create playlist",x,y+26,r,y+47,mx,my);
             homeButton(g,x,y+52,r,y+73,"♥",mx,my,this::openLocalFavorites);tip("Liked songs",x,y+52,r,y+73,mx,my);
-            homeButton(g,x,y+78,r,y+99,"≡",mx,my,this::goLibrary);tip("Open library",x,y+78,r,y+99,mx,my);
+            homeButton(g,x,y+78,r,y+99,"≡",mx,my,this::goLibrary);tip("Open library",x,y+78,r,y+99,mx,my);if(y+125<=side.bottom()){homeButton(g,x,y+104,r,y+125,"♪",mx,my,this::openOfflineMusic);tip("Offline music",x,y+104,r,y+125,mx,my);}
             sideCount=sideSlots=0;
         }else{
         text(g,font,trim("Library",side.width()-56),side.x()+7,side.y()+8,0xfff7f3fa,true);
@@ -167,16 +167,17 @@ public final class SearchScreen extends Screen {
         if(sideFilter<=1){rows.add(new Hit("youtube_music","liked",MusicSearch.Kind.PLAYLIST,"Liked songs","Local favorites",-1,""));actions.add(this::openLocalFavorites);if(sideFilter==0){rows.add(new Hit("youtube_music","history",MusicSearch.Kind.PLAYLIST,"Recently played","Local history",-1,""));actions.add(this::goLibrary);}
             for(var p:lib.playlists()){String img=p.tracks().isEmpty()?"":p.tracks().getFirst().artworkUrl();if(img.isBlank()&&!p.tracks().isEmpty())img="https://i.ytimg.com/vi/"+p.tracks().getFirst().id()+"/hqdefault.jpg";rows.add(new Hit("youtube_music",p.id(),MusicSearch.Kind.PLAYLIST,p.name(),"Local playlist",-1,img));actions.add(()->openLocalPlaylist(p.id()));}}
         for(var k:new io.github.katsuraz.shatsu.search.DiscoveryService.Shelf[]{io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.MY_PLAYLISTS,io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.MY_ARTISTS,io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.MY_ALBUMS}){int f=k==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.MY_PLAYLISTS?1:k==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.MY_ARTISTS?2:3;if(sideFilter!=0&&sideFilter!=f)continue;for(Hit h:discovery.items(k,List.of())){rows.add(h);actions.add(()->openBrowse(h));}}
-        int sy=side.y()+65;sideCount=rows.size();sideSlots=Math.max(0,(side.bottom()-sy-5)/37);sideScroll.animate(sideCount,sideSlots,scrollDt);int first=sideScroll.visualFirst();
-        for(int i=0;i<sideSlots&&i+first<rows.size();i++){int y=sy+i*37;Hit h=rows.get(first+i);homeCard(g,h,side.x()+4,y,side.right()-4,y+34,mx,my);action(side.x()+4,y,side.right()-4,y+34,actions.get(first+i));}
+        int sy=side.y()+65,se=side.bottom()-28;sideCount=rows.size();sideSlots=Math.max(0,(se-sy)/37);sideScroll.animate(sideCount,sideSlots,scrollDt);if(!menuAnimations())sideScroll.snap();int first=sideScroll.visualFirst(),offset=sideScroll.pixelOffset(37);
+        if(se>sy){clip(g,side.x()+4,sy,side.right()-4,se);try{for(int i=0;i<=sideSlots&&i+first<rows.size();i++){int y=sy+i*37-offset;if(y>=se||y+34<=sy)continue;Hit h=rows.get(first+i);homeCard(g,h,side.x()+4,y,side.right()-4,y+34,mx,my,sy,se);action(side.x()+4,Math.max(y,sy),side.right()-4,Math.min(y+34,se),actions.get(first+i));}}finally{unclip(g);}}
+        homeButton(g,side.x()+5,side.bottom()-24,side.right()-5,side.bottom()-5,"Offline music",mx,my,this::openOfflineMusic);
         if(rows.isEmpty())text(g,font,trim(discovery.personalBusy()?"Loading library…":"No saved items",side.width()-12),side.x()+6,sy+8,0xffc4b7d1,false);
         }
         int fx=feed.x()+8,fr=feed.right()-8;int chipCols=fr-fx>=335?6:3,cw=(fr-fx)/chipCols;
         for(int i=0;i<6;i++){final int n=i;int x=fx+(i%chipCols)*cw,y=feed.y()+5+(i/chipCols)*19;homeButton(g,x,y,x+cw-2,y+18,SHELF_LABELS[i],mx,my,()->homeShelf(n));if(selectedShelf()==i)fill(g,x+2,y+16,x+cw-4,y+17,accent);}
         int fy=feed.y()+30+(chipCols==3?19:0);if(shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.FOR_YOU){drawHomeSections(g,fx,fr,fy,feed.bottom()-4,mx,my,displayedHits());}else{text(g,font,trim(shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.FOR_YOU?"Recommended for you":SHELF_LABELS[shelf.ordinal()]+(shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.HITS&&discovery.chartFallback()||shelf==io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.TRENDING&&discovery.trendFallback()?" • Search":""),fr-fx),fx,fy,0xfff3edf9,true);
         var hits=displayedHits();int grid=fr-fx>=190?2:1;int rowHeight=40;int cardW=(fr-fx)/grid;int start=fy+15;
-        feedCount=(hits.size()+grid-1)/grid;feedSlots=Math.max(0,(feed.bottom()-start-4)/rowHeight);feedScroll.animate(feedCount,feedSlots,scrollDt);int ff=feedScroll.visualFirst();
-        for(int row=0;row<feedSlots;row++)for(int col=0;col<grid;col++){int i=(ff+row)*grid+col;if(i>=hits.size())break;Hit h=hits.get(i);int x=fx+col*cardW,y=start+row*rowHeight;homeCard(g,h,x,y,x+cardW-3,y+37,mx,my);action(x,y,x+cardW-3,y+37,()->play(h));}
+        feedCount=(hits.size()+grid-1)/grid;feedSlots=Math.max(0,(feed.bottom()-start-4)/rowHeight);feedScroll.animate(feedCount,feedSlots,scrollDt);if(!menuAnimations())feedScroll.snap();int ff=feedScroll.visualFirst(),offset=feedScroll.pixelOffset(rowHeight),end=feed.bottom()-4;
+        if(end>start){clip(g,fx,start,fr,end);try{for(int row=0;row<=feedSlots;row++)for(int col=0;col<grid;col++){int i=(ff+row)*grid+col;if(i>=hits.size())break;Hit h=hits.get(i);int x=fx+col*cardW,y=start+row*rowHeight-offset;if(y>=end||y+37<=start)continue;homeCard(g,h,x,y,x+cardW-3,y+37,mx,my,start,end);action(x,Math.max(y,start),x+cardW-3,Math.min(y+37,end),()->play(h));}}finally{unclip(g);}}
         if(hits.isEmpty()){boolean loading=discovery.publicLoading(shelf);text(g,font,trim(loading?"Loading music…":"No items yet • try another category",fr-fx),fx,start+5,0xffc4b7d1,false);if(loading)LoadingChrome.rows(g,fx,start+18,fr,feed.bottom()-5,feedSlots,bg,accent,atmosphereTime,lyricDisplay.animate()&&!lyricDisplay.extras().budget().reduced());}
         }
         if(detail!=null){panel(g,detail.x(),detail.y(),detail.right(),detail.bottom(),bg,bg);int dx=detail.x()+7,dr=detail.right()-7,dy=detail.y()+8;
@@ -660,6 +661,7 @@ public final class SearchScreen extends Screen {
     private int headerSearchR(){return right-154;}
     private boolean settingsPage(){return audioTab||lyricsTab&&lyricAppearance;}
     private void goHome(){setTab(false);accountPage=false;shelf=io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.FOR_YOU;query.setValue("");queryChanged("");feedScroll.reset();}
+    private void openOfflineMusic(){minecraft.gui.setScreen(new LocalMusicScreen(this,playback,sequence,stats,acoustics));}
     private void goLibrary(){setTab(true);nowPlaying=false;libraryTab=true;libraryTools=false;playlistsTab=false;libraryScroll.reset();renderedLibrary=List.of();syncPlaylistInput();}
     private void goQueue(){setTab(true);nowPlaying=false;queueTab=true;queueScroll.reset();}
     private void goLyrics(){setTab(true);nowPlaying=false;lyricsTab=true;lyricAppearance=false;versionPicker=false;plainScroll.reset();}
@@ -1558,10 +1560,10 @@ public final class SearchScreen extends Screen {
         if(background&&(p.gradient()||albumPalette!=null)){int start=menuBackground(),end=albumPalette!=null?albumEnd:p.gradientEnd();double rad=Math.toRadians(p.angle())+(p.animateGradient()&&lyricDisplay.animate()?Math.sin(atmosphereTime*.45)*.35:0);int count=lyricDisplay.extras().budget().reduced()?8:20;
             for(int i=0;i<count;i++){int xx=x+i*w/count,rr=x+(i+1)*w/count;float px=(i+.5f)/count-.5f;float t0=(float)Math.max(0,Math.min(1,.5+px*Math.cos(rad)-.5*Math.sin(rad))),t1=(float)Math.max(0,Math.min(1,.5+px*Math.cos(rad)+.5*Math.sin(rad)));int alpha=Math.round(145*(1-p.transparency()/100f));gradient(g,xx,y,rr,b,(alpha<<24)|(mixColor(start,end,t0)&0xffffff),(alpha<<24)|(mixColor(start,end,t1)&0xffffff));}}
         if(lyricDisplay.extras().blurredArtwork()&&!lyricDisplay.lightweight()&&!lyricDisplay.extras().budget().reduced()&&!displayedArt.isBlank()&&artwork.drawBlur(g,displayedArt,x,y,r,b,105))g.fill(x,y,r,b,0x55090912);
-        if(lyricStage())return;int style=festival()>=2&&ls().festiveParticles()?io.github.katsuraz.shatsu.lyrics.LyricStudio.festiveParticleStyle(festival()):p.resolvedParticles(lyricDisplay.themeName());if(style==0||!lyricDisplay.animate())return;boolean reduced=lyricDisplay.lightweight()||lyricDisplay.extras().budget().reduced();int count=background?p.particleCount(reduced):p.particleCount(reduced)/2;double t=atmosphereTime*(.25+p.speed()/65.0);double parallaxX=Math.max(-1,Math.min(1,(atmosphereMouseX-(x+r)/2.0)/w))*5,parallaxY=Math.max(-1,Math.min(1,(atmosphereMouseY-(y+b)/2.0)/h))*3;
+        int style=p.particles()==1&&festival()>=2&&ls().festiveParticles()?io.github.katsuraz.shatsu.lyrics.LyricStudio.festiveParticleStyle(festival()):p.resolvedParticles(lyricDisplay.themeName());if(style==0)return;boolean reduced=lyricDisplay.lightweight()||lyricDisplay.extras().budget().reduced();int count=background?p.particleCount(reduced):Math.min(p.particleCount(reduced),Math.max(0,p.particleCount(reduced)/2+1));double t=lyricDisplay.animate()?atmosphereTime*(.25+p.speed()/65.0):0;double parallaxX=Math.max(-1,Math.min(1,(atmosphereMouseX-(x+r)/2.0)/w))*5,parallaxY=Math.max(-1,Math.min(1,(atmosphereMouseY-(y+b)/2.0)/h))*3;
         g.enableScissor(x,y,r,b);
-        try{for(int i=0;i<count;i++){double seed=fract(Math.sin((i+1)*72.413)*43758.5453),seed2=fract(Math.sin((i+7)*23.781)*19342.71),phase=t*(.022+seed*.038);boolean rising=style==5||style==7;double py=fract(seed2+(rising?-phase:phase)),px=fract(seed+Math.sin(t*.55+i)*.035+phase*.16);int xx=x+(int)(px*w+parallaxX*(.3+seed)),yy=y+(int)(py*h+parallaxY),size=1+(int)(seed*3);int alpha=(int)(55+95*(.5+.5*Math.sin(t*1.8+i)));int color=(alpha<<24)|switch(style){case 2->0xffb7d4;case 3->i%2==0?0xffb36b:0xc86d3f;case 4->0xe4f4ff;case 5->0xe2ff9b;case 6->0xc8bbff;default->0x9bdbff;};
-            switch(style){case 2,3->{int lean=(int)Math.round(Math.sin(t*1.2+i)*2);fill(g,xx,yy,xx+size+2,yy+1,color);fill(g,xx+lean,yy+1,xx+lean+size+1,yy+3,color);fill(g,xx+lean+1,yy+3,xx+lean+size,yy+4,color);}case 4->{fill(g,xx-1,yy,xx+2,yy+1,color);fill(g,xx,yy-1,xx+1,yy+2,color);}case 5->{rounded(g,xx-3,yy-3,xx+4,yy+4,3,(alpha/5<<24)|(color&0xffffff));fill(g,xx,yy,xx+2,yy+2,color);}case 6->{fill(g,xx,yy,xx+1,yy+1,color);if(i%9==0){fill(g,xx-2,yy,xx+3,yy+1,color);fill(g,xx,yy-2,xx+1,yy+3,color);}}case 7->{int sz=size+2;stroke(g,xx,yy,xx+sz,yy,color);stroke(g,xx,yy,xx,yy+sz,color);stroke(g,xx+sz,yy,xx+sz,yy+sz,color);stroke(g,xx,yy+sz,xx+sz,yy+sz,color);}}
+        try{for(int i=0;i<count;i++){double seed=fract(Math.sin((i+1)*72.413)*43758.5453),seed2=fract(Math.sin((i+7)*23.781)*19342.71),phase=t*(.022+seed*.038);boolean rising=style==5||style==7;double py=fract(seed2+(rising?-phase:phase)),px=fract(seed+Math.sin(t*.55+i)*.035+phase*.16);int xx=x+(int)(px*w+parallaxX*(.3+seed)),yy=y+(int)(py*h+parallaxY),size=1+(int)(seed*3);int alpha=(int)(105+115*(.5+.5*Math.sin(t*1.8+i)));int color=(alpha<<24)|switch(style){case 2->0xffb7d4;case 3->i%2==0?0xffb36b:0xc86d3f;case 4->0xe4f4ff;case 5->0xe2ff9b;case 6->0xc8bbff;default->0x9bdbff;};
+            switch(style){case 2,3->{int lean=(int)Math.round(Math.sin(t*1.2+i)*2);fill(g,xx,yy,xx+size+2,yy+1,color);fill(g,xx+lean,yy+1,xx+lean+size+1,yy+3,color);fill(g,xx+lean+1,yy+3,xx+lean+size,yy+4,color);}case 4->{fill(g,xx-1,yy,xx+2,yy+1,color);fill(g,xx,yy-1,xx+1,yy+2,color);}case 5->{rounded(g,xx-3,yy-3,xx+4,yy+4,3,(alpha/5<<24)|(color&0xffffff));fill(g,xx,yy,xx+2,yy+2,color);}case 6->{fill(g,xx,yy,xx+2,yy+2,color);if(i%9==0){fill(g,xx-2,yy,xx+3,yy+1,color);fill(g,xx,yy-2,xx+1,yy+3,color);}}case 7->{int sz=size+2;stroke(g,xx,yy,xx+sz,yy,color);stroke(g,xx,yy,xx,yy+sz,color);stroke(g,xx+sz,yy,xx+sz,yy+sz,color);stroke(g,xx,yy+sz,xx+sz,yy+sz,color);}}
         }}finally{g.disableScissor();}
     }
     private static double fract(double x){return x-Math.floor(x);}
