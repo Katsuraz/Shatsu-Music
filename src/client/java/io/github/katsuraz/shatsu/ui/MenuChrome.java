@@ -1,0 +1,41 @@
+package io.github.katsuraz.shatsu.ui;
+import net.minecraft.client.Minecraft;
+import io.github.katsuraz.shatsu.core.TransportGeometry;
+import net.minecraft.client.gui.GuiGraphics;
+/** Shared native UI feedback and font-independent geometric icons. */
+final class MenuChrome {
+    private MenuChrome(){}
+    static void click(Minecraft mc){if(mc!=null)mc.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK,1f));}
+    @FunctionalInterface interface Fill {void draw(int x,int y,int r,int b,int color);}
+    static void round(GuiGraphics g,int x,int y,int r,int b,int color){round(g::fill,x,y,r,b,3,color);}
+    static void round(Fill fill,int x,int y,int r,int b,int radius,int color){if(r<=x||b<=y)return;int k=Math.max(0,Math.min(radius,Math.min((r-x)/2,(b-y)/2)));fill.draw(x,y+k,r,b-k,color);for(int i=0;i<k;i++){int inset=(int)Math.ceil(k-Math.sqrt(Math.max(0,k*k-(k-i-.5)*(k-i-.5))));fill.draw(x+inset,y+i,r-inset,y+i+1,color);fill.draw(x+inset,b-i-1,r-inset,b-i,color);}}
+    static void stroke(Fill fill,int x,int y,int r,int b,int color){int dx=Math.abs(r-x),dy=Math.abs(b-y),sx=x<r?1:-1,sy=y<b?1:-1,err=dx-dy;while(true){fill.draw(x,y,x+1,y+1,color);if(x==r&&y==b)break;int e=err*2;if(e>-dy){err-=dy;x+=sx;}if(e<dx){err+=dx;y+=sy;}}}
+    static void triangle(Fill fill,int cx,int cy,int size,boolean right,int color){for(int i=0;i<size;i++){int h=Math.max(0,(int)Math.round((size-1-i)*.8));int x=right?cx-size/2+i:cx+size/2-i;fill.draw(x,cy-h,x+1,cy+h+1,color);}}
+    /** One optical glyph renderer for all native transports. Crossfade keeps the center visible during morph. */
+    static void transport(Fill fill,String kind,int x,int y,int color,double morph){transport(fill,kind,x,y,color,morph,false);}
+    static void transport(Fill fill,String kind,int x,int y,int color,double morph,boolean one){
+        switch(kind){
+            case "play","pause","previous","next"->mask(fill,TransportGeometry.glyph(kind,morph),x,y,color);
+            case "shuffle"->{stroke(fill,x-7,y-4,x-3,y-4,color);stroke(fill,x-3,y-4,x+3,y+4,color);stroke(fill,x+3,y+4,x+7,y+4,color);stroke(fill,x-7,y+4,x-3,y+4,color);stroke(fill,x-3,y+4,x-1,y+1,color);stroke(fill,x+1,y-1,x+3,y-4,color);stroke(fill,x+3,y-4,x+7,y-4,color);for(int d:new int[]{-4,4}){stroke(fill,x+4,y+d-3,x+7,y+d,color);stroke(fill,x+7,y+d,x+4,y+d+3,color);}}
+            case "repeat"->{stroke(fill,x-6,y-4,x+6,y-4,color);stroke(fill,x+3,y-7,x+6,y-4,color);stroke(fill,x+6,y-4,x+3,y-1,color);stroke(fill,x-6,y-4,x-6,y,color);stroke(fill,x+6,y+4,x-6,y+4,color);stroke(fill,x-3,y+1,x-6,y+4,color);stroke(fill,x-6,y+4,x-3,y+7,color);stroke(fill,x+6,y,x+6,y+4,color);if(one)fill.draw(x,y-2,x+1,y+3,color);}
+        }
+    }
+    private static void mask(Fill fill,java.util.List<TransportGeometry.Span> spans,int x,int y,int color){
+        int opacity=color>>>24;
+        for(var s:spans){int alpha=(opacity*s.alpha()+127)/255;if(alpha>0)fill.draw(x+s.left(),y+s.y(),x+s.right(),y+s.y()+1,(alpha<<24)|(color&0xffffff));}
+    }
+    static void primaryCircle(Fill fill,int x,int y,int radius,int color){mask(fill,TransportGeometry.circle(radius),x,y,color);}
+    static int tint(int color,int alpha){return (Math.max(0,Math.min(255,alpha))<<24)|(color&0xffffff);}
+    /** Same backdrop for the actual HUDs and their live settings previews. Foreground opacity is independent. */
+    static void hudSurface(GuiGraphics g,io.github.katsuraz.shatsu.lyrics.LyricDisplay d,int x,int y,int r,int b,int alpha){
+        if(alpha<=0||r<=x||b<=y)return;
+        var ap=d.lyricsBox().appearance();var atmosphere=d.atmosphere();int bg=ap.background(d),accent=ap.accent(d),surface=ap.surface(d);
+        round(g::fill,x,y,r,b,4,tint(bg,alpha));
+        if(ap.gradient(d)&&r-x>8&&b-y>8){int strips=d.lightweight()?6:12,w=r-x-6;double rad=Math.toRadians(atmosphere.angle())+(atmosphere.animateGradient()&&d.animate()?Math.sin(System.nanoTime()/1e9*.45)*.35:0);for(int i=0;i<strips;i++){float px=(i+.5f)/strips-.5f,t0=(float)Math.max(0,Math.min(1,.5+px*Math.cos(rad)-.5*Math.sin(rad))),t1=(float)Math.max(0,Math.min(1,.5+px*Math.cos(rad)+.5*Math.sin(rad)));int l=x+3+i*w/strips,rr=x+3+(i+1)*w/strips;if(rr>l)g.fillGradient(l,y+3,rr,b-3,tint(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,ap.end(d),t0),alpha/2),tint(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,ap.end(d),t1),alpha/2));}}
+        if(surface>=3&&r-x>8&&b-y>8){int shine=Math.round(90*(ap.independent()?45:atmosphere.gloss())/100f);g.fillGradient(x+3,y+1,r-3,y+Math.min(13,(b-y)/2),tint(0xffffff,shine*alpha/255),0);g.fill(x+4,b-2,r-4,b-1,tint(accent,alpha/4));}
+        if(surface==2&&r-x>8&&b-y>8){int c=tint(accent,alpha);g.fill(x+3,y,r-3,y+1,c);g.fill(x+3,b-1,r-3,b,c);g.fill(x,y+3,x+1,b-3,c);g.fill(r-1,y+3,r,b-3,c);}
+    }
+    static void artistPlaceholder(GuiGraphics g,int x,int y,int size,int bg,int accent){if(size<4)return;round(g,x,y,x+size,y+size,bg);int cx=x+size/2,head=Math.max(1,size/7),cy=y+size/3;round(g::fill,cx-head,cy-head,cx+head+1,cy+head+1,head,accent);int shoulder=Math.max(2,size/4);round(g::fill,cx-shoulder,y+size*3/5,cx+shoulder+1,y+size*4/5+1,shoulder/2,accent);}
+    static void scroll(GuiGraphics g,io.github.katsuraz.shatsu.core.ScrollList s,int count,int slots,int x,int top,int bottom,int accent){if(count<=slots||bottom<=top)return;int h=bottom-top,thumb=Math.min(h,Math.max(10,h*slots/count));int y=top+(int)Math.round((h-thumb)*s.visual()/Math.max(1,s.max(count,slots)));g.fill(x,top,x+2,bottom,0x554b4358);g.fill(x,y,x+2,y+thumb,accent);}
+    static void chevron(GuiGraphics g,int x,int y,boolean right,int color){for(int i=0;i<5;i++){int xx=x+(right?2-Math.abs(i-2):Math.abs(i-2));g.fill(xx,y+i,xx+1,y+i+1,color);}}
+}

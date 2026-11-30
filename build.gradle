@@ -10,7 +10,14 @@ loom {
         }
     }
 }
+repositories { mavenCentral() }
+// Keep unmodified codec jars separate (Loom jar-in-jar), never shade their SPI entries.
+def localCodecs = ['com.googlecode.soundlibs:mp3spi:1.9.5.4','com.googlecode.soundlibs:jlayer:1.0.1.4','com.googlecode.soundlibs:jorbis:0.0.17.4','com.googlecode.soundlibs:tritonus-share:0.3.7.4','org.jflac:jflac-codec:1.5.2']
 dependencies {
+    localCodecs.each { coordinate ->
+        implementation(coordinate) { transitive = false }
+        include(coordinate) { transitive = false }
+    }
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
     implementation "org.yaml:snakeyaml:2.5"
@@ -21,6 +28,7 @@ dependencies {
 processResources {
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") { expand "version": project.version }
+    from("docs/THIRD_PARTY_REVIEW.md") { into("META-INF/shatsu") }
 }
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
@@ -166,5 +174,19 @@ sourceSets.main.resources.srcDir(tasks.named('bundleMenuFonts'))
 tasks.named('processResources') { dependsOn tasks.named('bundleMenuFonts') }
 tasks.named('sourcesJar') { dependsOn tasks.named('bundleMenuFonts') }
 
-// Unregistered world renderer is retained as reference, but not part of the legacy client build.
+ tasks.register('releaseManifestSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.ReleaseManifestSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('releaseManifestSelfTest') }
+
+tasks.register('localAudioSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.providers.local.LocalAudioSelfTest'
+    if (project.hasProperty('localCodecFixtures')) args project.property('localCodecFixtures')
+}
+tasks.named('check') { dependsOn tasks.named('localAudioSelfTest') }
+
 sourceSets.client.java.exclude('**/SkyLyrics.java')

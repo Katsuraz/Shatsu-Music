@@ -1,0 +1,145 @@
+name: Publish Shatsu to CurseForge
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Minecraft target (branch is selected automatically)
+        type: choice
+        options: ['26.3', '26.2']
+        required: true
+      version:
+        description: Exact Gradle mod version (including Minecraft suffix, if any)
+        required: true
+        type: string
+      changelog:
+        description: Release notes for this build
+        required: true
+        type: string
+      tested:
+        description: I have verified this version in game and approve submission
+        required: true
+        type: boolean
+        default: false
+      publish_on_approval:
+        description: Publish automatically after CurseForge moderation
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: shatsu-curseforge-publish
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && inputs.tested
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target == '26.3' && 'main' || 'fabric-26.2' }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify requested version
+        env:
+          EXPECTED: ${{ inputs.version }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          p = dict(s.split('=', 1) for s in Path('gradle.properties').read_text().splitlines() if '=' in s and not s.startswith('#'))
+          assert p['version'] == os.environ['EXPECTED'], 'Requested mod version does not match source'
+          assert p['minecraft_version'] == os.environ['TARGET'], 'Wrong Minecraft target'
+          PY
+      - name: Test player response filter
+        run: node src/test/js/player-filter.test.cjs
+      - name: Build and test
+        run: gradle --no-daemon clean build
+      - name: Select and validate distributable JAR
+        env:
+          EXPECTED: ${{ inputs.version }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, shutil, zipfile
+          matches = []
+          for p in pathlib.Path('build/libs').glob('*.jar'):
+              if p.name.endswith(('-sources.jar', '-dev.jar', '-javadoc.jar')):
+                  continue
+              with zipfile.ZipFile(p) as z:
+                  if 'fabric.mod.json' not in z.namelist():
+                      continue
+                  meta = json.loads(z.read('fabric.mod.json'))
+                  if meta.get('id') == 'shatsu_music' and meta.get('version') == os.environ['EXPECTED'] and 'io/github/katsuraz/shatsu/ShatsuClient.class' in z.namelist():
+                      matches.append(p)
+          assert len(matches) == 1, 'Expected exactly one matching release JAR'
+          out = pathlib.Path('release')
+          out.mkdir()
+          shutil.copyfile(matches[0], out / ('shatsu_music-' + os.environ['EXPECTED'].split('+')[0] + '+mc' + os.environ['TARGET'] + '.jar'))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curseforge-release
+          path: release/*.jar
+          if-no-files-found: error
+  submit:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: curseforge-release
+          path: release
+      - name: Submit tested JAR to CurseForge
+        env:
+          CF_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CF_PROJECT: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          TARGET: ${{ inputs.target }}
+          VERSION: ${{ inputs.version }}
+          CHANGELOG: ${{ inputs.changelog }}
+          PUBLISH: ${{ inputs.publish_on_approval }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, re, subprocess
+          token = os.environ.get('CF_TOKEN', '')
+          project = os.environ.get('CF_PROJECT', '')
+          assert token, 'Set repository secret CURSEFORGE_TOKEN'
+          assert re.fullmatch(r'[0-9]+', project), 'Set repository variable CURSEFORGE_PROJECT_ID'
+          assert os.environ['CHANGELOG'].strip(), 'Changelog is required'
+          jars = list(pathlib.Path('release').glob('*.jar'))
+          assert len(jars) == 1, 'Expected one release JAR'
+          base = 'https://minecraft.curseforge.com'
+          header = 'X-Api-Token: ' + token
+          def request(args):
+              p = subprocess.run(['curl', '--silent', '--show-error', '--fail', '--connect-timeout', '15', '--max-time', '180', '-H', header, *args], capture_output=True, text=True)
+              if p.returncode:
+                  raise SystemExit('CurseForge request failed (curl exit ' + str(p.returncode) + '); check token, project ID, and API status before retrying.')
+              return json.loads(p.stdout)
+          versions = request([base + '/api/game/versions'])
+          ids = []
+          for name in (os.environ['TARGET'], 'Fabric'):
+              found = {v['id'] for v in versions if v.get('name') == name}
+              assert len(found) == 1, 'Cannot uniquely resolve CurseForge game version: ' + name
+              ids.extend(found)
+          for name in ('Client', 'Java 25'):
+              found = {v['id'] for v in versions if v.get('name') == name}
+              if len(found) == 1:
+                  ids.extend(found)
+          version = os.environ['VERSION']
+          meta = dict(changelog=os.environ['CHANGELOG'], changelogType='markdown', displayName='Shatsu ' + version.split('+')[0] + ' | Fabric ' + os.environ['TARGET'], gameVersions=ids, releaseType='beta' if 'beta' in version else 'alpha' if 'alpha' in version else 'release', isMarkedForManualRelease=os.environ['PUBLISH'].lower() != 'true', relations={'projects': [{'slug':'fabric-api','type':'requiredDependency'},{'slug':'sound-physics-remastered','type':'optionalDependency'}]})
+          result = request(['--form-string', 'metadata=' + json.dumps(meta), '-F', 'file=@' + str(jars[0]), base + '/api/projects/' + project + '/upload-file'])
+          file_id = result.get('id')
+          assert isinstance(file_id, int) and file_id > 0, 'Upload response did not confirm file ID'
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              f.write('CurseForge file submitted: https://www.curseforge.com/minecraft/mc-mods/shatsu/files/' + str(file_id) + '\n')
+          print('Submitted file ID:', file_id, '(moderation still required)')
+          PY

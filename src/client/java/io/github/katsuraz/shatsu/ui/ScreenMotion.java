@@ -5,11 +5,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 /** Screen-local decorative motion. Never transform input coordinates or browser pixels. */
 final class ScreenMotion {
-    private final MenuMotion motion=new MenuMotion();private long last;
+    private final MenuMotion motion=new MenuMotion();private long last;private double dt=.016;
     private final Screen parent;
     ScreenMotion(Screen parent){this.parent=parent;}
-    void frame(int section){long now=System.nanoTime();double dt=last==0?.016:Math.min(.12,Math.max(0,(now-last)/1e9));last=now;motion.frame(section,dt,enabled());}
-    private boolean enabled(){return !(parent instanceof SearchScreen s)||s.menuAnimations();}
+    void frame(int section){long now=System.nanoTime();dt=last==0?.016:Math.min(.12,Math.max(0,(now-last)/1e9));last=now;if(parent instanceof SearchScreen s)dt=s.chromeDelta(dt);motion.frame(section,dt,enabled());}
+    double delta(){return dt;}
+    boolean enabled(){return !(parent instanceof SearchScreen s)||s.menuAnimations();}
     int hover(String key,boolean hot,int base,int highlight){return Artwork.mix(base,highlight,motion.hover(key,hot));}
     void reveal(GuiGraphics g,int x,int y,int r,int b,int accent){
         if(r-x<4||b-y<3||!enabled())return;float a=Math.max(motion.opening(),motion.reveal());if(a<.01f)return;

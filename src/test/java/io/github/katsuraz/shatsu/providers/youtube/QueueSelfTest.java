@@ -16,6 +16,14 @@ public final class QueueSelfTest {
         check(YoutubeQueue.decode(q,b).entries().isEmpty());
         q.addProperty("signature","stale");check(YoutubeQueue.decode(q,a).entries().isEmpty());
         check(YoutubeQueue.decode(JsonNull.INSTANCE,a).entries().isEmpty());
+        var projection=new io.github.katsuraz.shatsu.core.QueueProjection();
+        var entries2=state.entries();var next=projection.provider(entries2,state.current());
+        check(next.size()==3&&next==projection.provider(java.util.List.copyOf(entries2),state.current()));
+        check(!projection.unique(entries2,b)&&projection.unique(entries2,c));
+        check(projection.provider(entries2,"3:"+c).isEmpty());
+        var order=entries2.stream().map(io.github.katsuraz.shatsu.core.PlaybackModel.QueueEntry::track).toList();var local=projection.local(order,0);
+        check(local.size()==3&&local==projection.local(order,0)&&projection.local(order,2).size()==1);
+        check(projection.provider(java.util.List.of(),state.current()).isEmpty()&&!projection.unique(java.util.List.of(),c));
         System.out.println("Shatsu queue self-test: "+checks+" assertions passed");
     }
 }

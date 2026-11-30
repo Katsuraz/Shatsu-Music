@@ -18,7 +18,7 @@ public final class Artwork {
         @Override public int[] pixels(){return pixels.clone();}
     }
     public static String allowed(String value){
-        if(value==null||value.length()>2048)return "";
+        if(value==null||value.length()>2048)return "";value=value.strip();if(value.startsWith("//"))value="https:"+value;
         try{
             URI u=URI.create(value);String host=u.getHost();
             if("https".equals(u.getScheme())&&u.getUserInfo()==null&&u.getFragment()==null&&
@@ -30,15 +30,27 @@ public final class Artwork {
     public static Image download(String value)throws IOException{
         String safe=allowed(value);
         if(safe.isEmpty())throw new IOException("unsupported artwork origin");
-        HttpsURLConnectionAdapter connection=new HttpsURLConnectionAdapter(safe);
-        try{return decode(connection.read());}finally{connection.close();}
+        for(int hop=0;hop<=3;hop++){
+            try(var connection=new HttpsURLConnectionAdapter(safe)){
+                int status=connection.connection.getResponseCode();
+                if(status==301||status==302||status==303||status==307||status==308){
+                    String location=connection.connection.getHeaderField("Location");
+                    if(location==null)throw new IOException("missing image redirect");
+                    try{safe=allowed(URI.create(safe).resolve(location).toString());}catch(IllegalArgumentException e){throw new IOException("invalid image redirect",e);}
+                    if(safe.isEmpty())throw new IOException("unsupported artwork redirect");
+                    continue;
+                }
+                return decode(connection.read());
+            }
+        }
+        throw new IOException("image redirect limit");
     }
     private static final class HttpsURLConnectionAdapter implements AutoCloseable {
         final javax.net.ssl.HttpsURLConnection connection;
         HttpsURLConnectionAdapter(String url)throws IOException{
             connection=(javax.net.ssl.HttpsURLConnection)URI.create(url).toURL().openConnection(Proxy.NO_PROXY);
             connection.setInstanceFollowRedirects(false);connection.setConnectTimeout(4000);connection.setReadTimeout(4000);
-            connection.setUseCaches(false);connection.setRequestProperty("Accept","image/jpeg,image/png");
+            connection.setUseCaches(false);connection.setRequestProperty("Accept","image/jpeg,image/png");connection.setRequestProperty("User-Agent","ShatsuMusic/1.8");
         }
         byte[] read()throws IOException{
             if(connection.getResponseCode()!=200||connection.getContentLengthLong()>MAX_BYTES)throw new IOException("image unavailable");
@@ -78,6 +90,25 @@ public final class Artwork {
                 int[] pixels=target.getRGB(0,0,SIZE,SIZE,null,0,SIZE);
                 return new Image(pixels,accent(pixels));
             }finally{reader.dispose();}
+        }
+    }
+    /** Two separable box-blur passes on an already decoded cover, never on the render thread. */
+    public static Image blur(Image image){
+        int[] a=image.pixels(),b=new int[a.length];int radius=8;
+        for(int pass=0;pass<2;pass++){boxPass(a,b,radius,false);boxPass(b,a,radius,true);}
+        return new Image(a,image.accent());
+    }
+    /** Sliding window, preserving the original clamped-edge integer averaging exactly. */
+    private static void boxPass(int[] in,int[] out,int radius,boolean vertical){
+        int count=radius*2+1;
+        for(int row=0;row<SIZE;row++){
+            int r=0,g=0,b=0;
+            for(int k=-radius;k<=radius;k++){int at=Math.max(0,Math.min(SIZE-1,k)),c=in[vertical?at*SIZE+row:row*SIZE+at];r+=(c>>>16)&255;g+=(c>>>8)&255;b+=c&255;}
+            for(int col=0;col<SIZE;col++){
+                out[vertical?col*SIZE+row:row*SIZE+col]=0xff000000|((r/count)<<16)|((g/count)<<8)|(b/count);
+                int lo=Math.max(0,col-radius),hi=Math.min(SIZE-1,col+radius+1),old=in[vertical?lo*SIZE+row:row*SIZE+lo],next=in[vertical?hi*SIZE+row:row*SIZE+hi];
+                r+=((next>>>16)&255)-((old>>>16)&255);g+=((next>>>8)&255)-((old>>>8)&255);b+=(next&255)-(old&255);
+            }
         }
     }
     public static int accent(int[] pixels){

@@ -93,6 +93,11 @@ public final class MusicLibrary implements AutoCloseable {
             p.tracks().stream().anyMatch(x->key(x).equals(key(t))))return false;
         var tracks=new ArrayList<>(p.tracks());tracks.add(t);playlists.put(id,new Playlist(id,p.name(),tracks));changed();return true;
     }
+    /** Compare-and-move: refuse a stale drag after any concurrent playlist edit. */
+    public synchronized boolean moveTrack(String id,List<Track> expected,int from,int to){
+        Playlist p=playlists.get(id);if(!ready||closed||p==null||!p.tracks().equals(expected)||from<0||to<0||from>=expected.size()||to>=expected.size()||from==to)return false;
+        var rows=new ArrayList<>(p.tracks());rows.add(to,rows.remove(from));playlists.put(id,new Playlist(id,p.name(),rows));changed();return true;
+    }
     public synchronized boolean removeFromPlaylist(String id,Track t){
         Playlist p=playlists.get(id);if(!ready||closed||p==null||t==null)return false;
         var tracks=new ArrayList<>(p.tracks());if(!tracks.removeIf(x->key(x).equals(key(t))))return false;
@@ -173,6 +178,28 @@ public final class MusicLibrary implements AutoCloseable {
     private volatile String transferStatus="";
     private boolean transferring;
     public String transferStatus(){return transferStatus;}
+    /** Share one playlist without history, account state, favorites, or other playlists. */
+    public synchronized void exportPlaylist(String id){
+        Playlist playlist=playlists.get(id);if(!ready||closed||transferring||playlist==null)return;
+        transferring=true;transferStatus="Exporting playlist...";
+        worker.execute(()->{try{write(path.resolveSibling("playlist-export.json"),new View(true,false,List.of(),List.of(),List.of(playlist)));transferStatus="Exported playlist-export.json";}catch(Exception e){transferStatus="Playlist export failed";}finally{synchronized(this){transferring=false;}}});
+    }
+    /** Import as a new playlist, preserving local data and rejecting invalid files before mutation. */
+    public synchronized void importPlaylist(){
+        if(!ready||closed||transferring)return;transferring=true;transferStatus="Importing playlist...";
+        worker.execute(()->{try{
+            Data data=read(path.resolveSibling("playlist-import.json"));
+            if(data.playlists().size()!=1||!data.history().isEmpty()||!data.favorites().isEmpty())throw new IOException("Expected one shared playlist");
+            Playlist source=data.playlists().values().iterator().next();
+            synchronized(this){if(closed)return;int total=playlists.values().stream().mapToInt(p->p.tracks().size()).sum();
+                if(playlists.size()>=MAX_PLAYLISTS||total+source.tracks().size()>MAX_TOTAL_PLAYLIST_TRACKS){transferStatus="Playlist limit reached";return;}
+                String name=source.name();int suffix=2;
+                while(nameExists(name)){String tail=" ("+suffix++ +")";name=bounded(source.name(),48-tail.length())+tail;}
+                String id=UUID.randomUUID().toString();playlists.put(id,new Playlist(id,name,source.tracks()));changed();transferStatus="Imported "+name;
+            }
+        }catch(Exception e){transferStatus="Import failed: check playlist-import.json";}finally{synchronized(this){transferring=false;}}});
+    }
+    private boolean nameExists(String name){return playlists.values().stream().anyMatch(p->p.name().equalsIgnoreCase(name));}
     public synchronized void exportLibrary(){
         if(!ready||closed||transferring)return;transferring=true;transferStatus="Exporting…";View copy=view;
         worker.execute(()->{

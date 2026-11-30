@@ -1,0 +1,5 @@
+# Public update metadata (not a release)
+The client reads https://raw.githubusercontent.com/Katsuraz/Shatsu-Releases/main/updates.json . This is a planned public metadata-only repository, not created or populated by this change. Keep private development code and all tokens private. Only after explicit user release approval and public file moderation, add an entry to updates.json with schema 1, releases array, version (exact Fabric metadata), minecraft (exact game version), loader "fabric", channel "beta" or "stable", notes (plain text, at most 4000 chars), url (official Shatsu CurseForge project/file page or Shatsu-Releases GitHub release page). Never announce a pending, untested or private build. Include separate rows per game version. Empty feed is valid. No automatic upload or manifest publication.
+
+## Primary CurseForge file
+Minecraft Fabric 26.3 must always remain the primary/main file. Other versions are secondary. Verify the primary file in the CurseForge dashboard after any explicitly approved release; do not assume upload order alone guarantees primary selection. Never publish until the user approves a tested build.

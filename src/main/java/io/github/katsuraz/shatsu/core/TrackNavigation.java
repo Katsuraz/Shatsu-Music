@@ -6,6 +6,14 @@ import static io.github.katsuraz.shatsu.core.PlaybackModel.*;
  * are selected directly rather than relying on changing YouTube DOM control selectors. */
 public final class TrackNavigation {
     private TrackNavigation(){}
+    public enum Action {PREVIOUS,PLAY_PAUSE,NEXT,SHUFFLE,REPEAT}
+    public static Action at(PlayerLayout.Controls c,double x,double y){if(c.previous().contains(x,y))return Action.PREVIOUS;if(c.play().contains(x,y))return Action.PLAY_PAUSE;if(c.next().contains(x,y))return Action.NEXT;if(c.shuffle().contains(x,y))return Action.SHUFFLE;if(c.repeat().contains(x,y))return Action.REPEAT;return null;}
+    public static Capability toggleCapability(Snapshot s){return s!=null&&s.status()==Status.PLAYING?Capability.PAUSE:Capability.PLAY;}
+    public static boolean ready(PlaybackCoordinator.View v){return v!=null&&v.snapshot()!=null&&v.snapshot().track()!=null&&v.result().outcome()!=PlaybackCoordinator.Outcome.PENDING;}
+    public static boolean available(ProviderSession session,PlaylistSequence seq,Action action){if(action==null)return false;var v=session.view();if(!ready(v))return false;return switch(action){case PREVIOUS->available(session,seq,false);case NEXT->available(session,seq,true);case PLAY_PAUSE->v.snapshot().capabilities().contains(toggleCapability(v.snapshot()));case SHUFFLE,REPEAT->true;};}
+    public static boolean perform(ProviderSession session,PlaylistSequence seq,Action action){if(!available(session,seq,action))return false;var s=session.view().snapshot();return switch(action){case PREVIOUS->move(session,seq,false);case NEXT->move(session,seq,true);case PLAY_PAUSE->session.command(Command.simple(toggleCapability(s))).isPresent();case SHUFFLE->{if(!seq.adopt(s))yield false;seq.toggleShuffle();yield true;}case REPEAT->{if(!seq.adopt(s))yield false;seq.cycleRepeat();yield true;}};}
+    public static long seekPosition(long duration,double x,int left,int right){if(duration<=0||!Double.isFinite(x))return 0;return Math.round(duration*Math.max(0,Math.min(1,(x-left)/Math.max(1.0,right-left))));}
+    public static boolean seek(ProviderSession session,long position){var v=session.view();if(!ready(v)||!v.snapshot().capabilities().contains(Capability.SEEK)||v.snapshot().track().durationMs()<=0)return false;return session.command(Command.seek(Math.max(0,Math.min(v.snapshot().track().durationMs(),position)))).isPresent();}
     public static Track neighbor(Snapshot s,boolean next){
         if(s==null||s.track()==null||s.currentQueueEntryId().isEmpty())return null;
         var rows=s.queue();for(int i=0;i<rows.size();i++)if(rows.get(i).queueEntryId().equals(s.currentQueueEntryId())){
