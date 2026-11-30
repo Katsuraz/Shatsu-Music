@@ -34,7 +34,7 @@ public final class LocalMusicProvider implements MusicProvider {
         if(candidates.isEmpty())return;
         prefetch=loader.submit(()->{int skipped=0;for(int at:candidates){
             if(closed||Thread.currentThread().isInterrupted())throw new CancellationException();
-            try{return new Prepared(at,decode(at),skipped);}catch(java.io.IOException|UnsupportedAudioFileException e){if(Thread.currentThread().isInterrupted())throw new CancellationException();skipped++;}
+            try{return new Prepared(at,decode(at),skipped);}catch(java.io.IOException|UnsupportedAudioFileException|IllegalArgumentException e){if(Thread.currentThread().isInterrupted())throw new CancellationException();skipped++;}
         }return new Prepared(-1,null,skipped);});
     }
     private void stageReady()throws Exception{
@@ -54,7 +54,7 @@ public final class LocalMusicProvider implements MusicProvider {
         synchronized(this){if(closed)throw new CancellationException();clip.start();state=Status.PLAYING;}emit(evidence);prefetchNext();
     }
     private void poll(){if(closed||state==Status.ERROR||clip==null)return;try{
-        if(state==Status.PLAYING){stageReady();if(clip.advanceIfPlayed()){index=stagedAt;stagedAt=-1;occurrence++;track=metadata(songs.get(index),clip.duration());emit(0);prefetchNext();}clip.pump(acoustics==null?new AcousticProfile.Mix(20000,0):acoustics.mix());if(clip.ended()){if(prefetch!=null)return;if(ready!=null){var next=ready;open(next.at(),0,next.audio());if(next.skipped()>0)error="Skipped "+next.skipped()+" unreadable song(s)";return;}clip.pause();state=Status.ENDED;emit(0);return;}}long now=System.nanoTime();if(now-lastEmit>=200_000_000L){lastEmit=now;emit(0);}
+        if(state==Status.PLAYING){stageReady();if(clip.advanceIfPlayed()){index=stagedAt;stagedAt=-1;occurrence++;track=metadata(songs.get(index),clip.duration());emit(0);prefetchNext();}clip.pump(acoustics==null?new AcousticProfile.Mix(20000,0):acoustics.mix());var bands=clip.spectrum();if(!closed&&bands!=null&&acoustics!=null)acoustics.observeLocalSpectrum(track.id(),bands,System.nanoTime());if(clip.ended()){if(prefetch!=null){long now=System.nanoTime();if(now-lastEmit>=200_000_000L){lastEmit=now;emit(0);}return;}if(ready!=null){var next=ready;open(next.at(),0,next.audio());if(next.skipped()>0)error="Skipped "+next.skipped()+" unreadable song(s)";return;}clip.pause();state=Status.ENDED;emit(0);return;}}long now=System.nanoTime();if(now-lastEmit>=200_000_000L){lastEmit=now;emit(0);}
     }catch(Exception|LinkageError e){fail(e);release();}}
     private void fail(Throwable e){if(closed)return;error=e instanceof UnsupportedAudioFileException?"Unsupported or damaged audio file":e instanceof LineUnavailableException?"No available audio output device":e instanceof IllegalArgumentException?"Audio format or output unsupported":e instanceof java.io.IOException?"Cannot read audio file (size, format or access)":"Local audio unavailable";state=Status.ERROR;emit(0);}
     private void emit(long evidence){if(closed||observer==null||track==null)return;var caps=EnumSet.noneOf(Capability.class);if(clip!=null&&state!=Status.ERROR&&state!=Status.BUFFERING){caps.addAll(Set.of(Capability.PLAY,Capability.PAUSE,Capability.SEEK,Capability.SELECT_QUEUE));caps.add(Capability.VOLUME);if(manualNext()>=0)caps.add(Capability.NEXT);if(manualPrevious()>=0)caps.add(Capability.PREVIOUS);}long pos=clip==null?0:clip.position();observer.accept(new Snapshot(generation,++sequence,track,"local:"+occurrence,state,pos,clip==null?-1:volume,1,queue,"local:"+index,caps,evidence));}
@@ -63,10 +63,10 @@ public final class LocalMusicProvider implements MusicProvider {
         case PREVIOUS->{int at=manualPrevious();if(at<0)throw new IllegalArgumentException();open(at,t.id());result.complete(null);return;}
         case SELECT_QUEUE->{if(c.queueRevision()!=1)throw new IllegalArgumentException();int at=-1;for(int i=0;i<queue.size();i++)if(queue.get(i).queueEntryId().equals(c.queueEntryId())){at=i;break;}if(at<0)throw new IllegalArgumentException();open(at,t.id());result.complete(null);return;}
         case PLAY->{if(state==Status.ENDED){clip.seek(0);occurrence++;if(exhausted){clearPrefetch();prefetchNext();}}clip.start();state=Status.PLAYING;}
-        case PAUSE->{clip.pause();state=Status.PAUSED;}
-        case SEEK->{clip.seek(c.value());if(state!=Status.PLAYING)state=Status.PAUSED;}
+        case PAUSE->{clip.pause();if(acoustics!=null)acoustics.clearLocalSpectrum(track.id());state=Status.PAUSED;}
+        case SEEK->{if(acoustics!=null)acoustics.clearLocalSpectrum(track.id());clip.seek(c.value());if(state!=Status.PLAYING)state=Status.PAUSED;}
         case VOLUME->{volume=(int)c.value();clip.volume(volume);}
-        }emit(t.id());result.complete(null);}catch(Exception|LinkageError e){if(state==Status.BUFFERING){fail(e);release();}else if(e instanceof java.io.IOException||e instanceof UnsupportedAudioFileException)error="Selected song unreadable; current playback kept";result.completeExceptionally(e);}});}catch(RejectedExecutionException e){result.completeExceptionally(e);}return result;}
+        }emit(t.id());result.complete(null);}catch(Exception|LinkageError e){if(state==Status.BUFFERING){fail(e);release();}else if(e instanceof java.io.IOException||e instanceof UnsupportedAudioFileException||e instanceof IllegalArgumentException)error="Selected song unreadable; current playback kept";result.completeExceptionally(e);}});}catch(RejectedExecutionException e){result.completeExceptionally(e);}return result;}
     private void release(){clearPrefetch();if(clip!=null){try{clip.close();}finally{clip=null;}}}
     @Override public synchronized void close(){if(closed)return;closed=true;if(opening!=null)opening.cancel(true);if(connection!=null)connection.completeExceptionally(new CancellationException("Local session closed"));try{worker.execute(this::release);}catch(RejectedExecutionException ignored){}worker.shutdown();loader.shutdownNow();}
 }
