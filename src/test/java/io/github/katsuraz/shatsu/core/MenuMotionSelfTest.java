@@ -2,6 +2,7 @@ package io.github.katsuraz.shatsu.core;
 public final class MenuMotionSelfTest {
     private static void check(boolean ok){if(!ok)throw new AssertionError("menu motion");}
     public static void main(String[] args){
+        if(VisualMotion.sweep(100,30,40,.5)!=50||VisualMotion.sweep(10,8,10,1)!=10||VisualMotion.sweep(100,20,40,Double.NaN)!=20)throw new AssertionError("sweep bounds");var reactive=new VisualMotion();if(reactive.update(new float[]{1,1,1,1},.016,true)<=0||reactive.update(null,.016,true)!=0||reactive.update(new float[]{1},.016,false)!=0)throw new AssertionError("reactive measured only");
         var m=new MenuMotion();
         m.frame(0,.016,true);check(m.indicator()==0);check(m.opening()<1&&m.opening()>0);
         m.frame(3,.016,true);check(m.indicator()>0&&m.indicator()<3&&m.reveal()>0&&m.slide()>0);
