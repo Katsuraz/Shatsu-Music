@@ -29,6 +29,7 @@ final class LocalMusicScreen extends AuxiliaryScreen {
     @FunctionalInterface private interface PlaylistTask{List<LocalPlaylists.Playlist> run()throws Exception;}
     private void changePlaylists(PlaylistTask task,String select,String message){if(playlistBusy)return;playlistBusy=true;CompletableFuture.supplyAsync(()->{try{return task.run();}catch(Exception e){throw new CompletionException(e);}}).whenComplete((rows,error)->minecraft.execute(()->{playlistBusy=false;if(removed)return;if(error!=null){status="Playlist operation failed";return;}playlists=rows;playlistReady=true;if(select!=null)selectedPlaylist=select;updateRows();status=message;}));}
     private void loadPlaylists(){changePlaylists(()->LocalPlaylists.read(playlistPath()),null,"Local playlists loaded");}
+    @Override protected boolean persistentPlayer(){return false;} // existing local playback footer avoids duplicate controls
     @Override protected int minimumPanelWidth(){return 390;}@Override protected int minimumPanelHeight(){return 280;}
     private int l(){return 8;}private int r(){return vw()-l();}private int slots(){return Math.max(1,(vh()-233)/27);}
     private void label(GuiGraphicsExtractor g,String text,int x,int y,int max,int color){scrollingText(g,text,x,y,max,color,false);}
