@@ -45,7 +45,7 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 ## Next agreed batch
 1. Verify Beta 1.7.9 CI and resolve failures before changes.
-2. Group user-reported polish issues: smooth actual fractional scrolling and cross-screen transitions; uniform window geometry; restore visible vinyl/CD motion and particles; inspect Kangetsu language behavior and implement supported automatic translation/romanization with original fallback; add direct Offline Music shortcut. See docs/RUNTIME_VALIDATION.md. Keep 3D spatial lyrics disabled. Verify 1.7.9 first, then tests and runtime retest.
+2. Group user-reported polish issues: smooth actual fractional scrolling and cross-screen transitions; uniform window geometry; restore visible vinyl/CD motion and particles; inspect Kangetsu language behavior and implement supported automatic translation/romanization with original fallback; add direct Offline Music shortcut; simplify HUD editor with matching main-menu configuration UX, inherited defaults and optional independent color pickers for active/inactive lyrics, highlight and karaoke (conditional gradient). Preserve existing settings and live preview. See docs/RUNTIME_VALIDATION.md. Keep 3D spatial lyrics disabled. Verify 1.7.9 first, then tests and runtime retest.
 3. Complete exact dependency redistribution review, including source/notice obligations. Public distribution, feed publication, code license selection and 26.2 backport need owner approval and runtime validation.
 4. Keep runtime feedback explicit; user requests substantial grouped batches, not micro-updates.
 
