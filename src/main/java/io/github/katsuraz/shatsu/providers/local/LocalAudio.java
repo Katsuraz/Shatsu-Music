@@ -25,6 +25,7 @@ public final class LocalAudio {
     }
     private static Decoded decodeFile(Song song)throws IOException,UnsupportedAudioFileException{
         Path p=song.file();if(!Files.isRegularFile(p,LinkOption.NOFOLLOW_LINKS)||Files.size(p)>128L*1024*1024)throw new IOException("File missing or too large");
+        if(extension(p).equals("ogg"))return VorbisDecoder.decode(p);
         try(var raw=AudioSystem.getAudioInputStream(p.toFile())){
             var f=raw.getFormat();float rate=f.getSampleRate();int channels=f.getChannels();if(!Float.isFinite(rate)||rate<8000||rate>96000||channels<1||channels>2)throw new IOException("Unsupported audio format");
             var pcm=new AudioFormat(AudioFormat.Encoding.PCM_SIGNED,rate,16,channels,channels*2,rate,false);
