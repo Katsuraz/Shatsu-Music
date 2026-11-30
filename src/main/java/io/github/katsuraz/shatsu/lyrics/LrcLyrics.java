@@ -25,7 +25,7 @@ public final class LrcLyrics {
         return joined.toString().equals(plain)?new Line(at,plain,words):new Line(at,plain);
     }
     private static String stamp(long ms){ms=Math.max(0,ms);return String.format(Locale.ROOT,"%02d:%02d.%03d",ms/60000,ms/1000%60,ms%1000);}
-    public static String formatLine(Line line){StringBuilder out=new StringBuilder("["+stamp(line.atMs())+"]");if(line.words().isEmpty())return out.append(line.text()).toString();for(Word w:line.words())out.append("<").append(stamp(w.atMs())).append(">").append(w.text());Word last=line.words().getLast();if(last.endMs()>last.atMs())out.append("<").append(stamp(last.endMs())).append(">");return out.toString();}
+    public static String formatLine(Line line){StringBuilder out=new StringBuilder("["+stamp(line.atMs())+"]");if(line.words().isEmpty())return out.append(line.text()).toString();for(int i=0;i<line.words().size();i++){Word w=line.words().get(i);out.append("<").append(stamp(w.atMs())).append(">").append(w.text());if(w.endMs()>w.atMs()&&(i+1==line.words().size()||w.endMs()<line.words().get(i+1).atMs()))out.append("<").append(stamp(w.endMs())).append(">");}return out.toString();}
 
     public static List<Line> parse(String source){
         if(source==null||source.length()>256000)return List.of();
