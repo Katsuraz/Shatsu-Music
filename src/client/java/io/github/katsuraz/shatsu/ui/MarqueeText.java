@@ -12,12 +12,13 @@ final class MarqueeText {
     private record Key(String text,int width,int pixels){}
     private record Timing(long start,long last){}
     private final LinkedHashMap<Key,Timing> times=new LinkedHashMap<>(64,.75f,true);
-    int offset(String text,int pixels,int width,boolean animate){
+    int offset(String text,int pixels,int width,boolean animate){return (int)Math.round(offsetPixels(text,pixels,width,animate));}
+    double offsetPixels(String text,int pixels,int width,boolean animate){
         if(!animate||pixels<=width||width<=0)return 0;
         long now=System.nanoTime();var key=new Key(text,width,pixels);
         var old=times.get(key);long start=old==null||now-old.last()>750_000_000L?now:old.start();
         if(old==null&&times.size()>=256)times.remove(times.keySet().iterator().next());
-        times.put(key,new Timing(start,now));return MarqueeMotion.offset(pixels,width,(now-start)/1e9);
+        times.put(key,new Timing(start,now));return MarqueeMotion.offsetPixels(pixels,width,(now-start)/1e9);
     }
     static String truncate(Font font,Function<String,Component> style,String text,int width){
         if(width<=0)return "";if(font.width(style.apply(text))<=width)return text;
@@ -32,7 +33,7 @@ final class MarqueeText {
         Component c=style.apply(text);int pixels=font.width(c);
         if(pixels<=width){g.text(font,c,centered?x+(width-pixels)/2:x,y,color,shadow);return;}
         if(!animate){c=style.apply(truncate(font,style,text,width));g.text(font,c,centered?x+(width-font.width(c))/2:x,y,color,shadow);return;}
-        int shift=offset(text,pixels,width,true);
-        g.enableScissor(x,y-2,x+width,y+12);try{g.text(font,c,x-shift,y,color,shadow);}finally{g.disableScissor();}
+        float fit=MarqueeMotion.fitScale(pixels,width);float shift=fit<1?0:(float)offsetPixels(text,pixels,width,true);
+        g.enableScissor(x,y-2,x+width,y+12);var pose=g.pose();pose.pushMatrix();pose.translate(x-shift,0);pose.scale(fit,1);try{g.text(font,c,0,y,color,shadow);}finally{pose.popMatrix();g.disableScissor();}
     }
 }
