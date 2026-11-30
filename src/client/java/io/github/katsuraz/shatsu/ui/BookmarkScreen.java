@@ -31,7 +31,7 @@ final class BookmarkScreen extends AuxiliaryScreen {
         }finally{g.disableScissor();}
         MenuChrome.scroll(g,scroll,drawn.size(),slots(),r-5,TOP,end(),accent());
     }
-    @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){e=local(e);if(e.button()!=1)return true;double x=e.x(),y=e.y();if(x>=r()-53&&x<r()-9&&y>=12&&y<31){MenuChrome.click(minecraft);onClose();return true;}int i=scroll.rowAt(y,TOP,STRIDE);if(x>=l()+8&&x<r()-10&&y>=TOP&&y<end()&&i>=0&&i<drawn.size()&&((y-TOP+scroll.pixelOffset(STRIDE))%STRIDE)<26){var mark=drawn.get(i);MenuChrome.click(minecraft);if(x>=r()-48){marks.toggle(mark.track(),mark.position());drawn=List.of();}else{onClose();play.accept(mark);}}return true;}
+    @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){e=local(e);if(e.button()!=1)return true;if(clickPersistentPlayer(e))return true;double x=e.x(),y=e.y();if(x>=r()-53&&x<r()-9&&y>=12&&y<31){MenuChrome.click(minecraft);onClose();return true;}int i=scroll.rowAt(y,TOP,STRIDE);if(x>=l()+8&&x<r()-10&&y>=TOP&&y<end()&&i>=0&&i<drawn.size()&&((y-TOP+scroll.pixelOffset(STRIDE))%STRIDE)<26){var mark=drawn.get(i);MenuChrome.click(minecraft);if(x>=r()-48){marks.toggle(mark.track(),mark.position());drawn=List.of();}else{onClose();play.accept(mark);}}return true;}
     @Override public boolean mouseScrolled(double x,double y,double h,double v){if(localY(y)>=TOP&&localY(y)<end())scroll.wheel(v,marks.all().size(),slots());return true;}
     @Override public void onClose(){minecraft.gui.setScreen(owner);}
 }
