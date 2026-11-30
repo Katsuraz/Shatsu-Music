@@ -6,7 +6,9 @@ public final class AcousticProfile {
     public record Mix(double cutoff,double wet){}
     public record Physics(float[] coefficients,float[] gains){public Physics{coefficients=coefficients.clone();gains=gains.clone();}public float[] coefficients(){return coefficients.clone();}public float[] gains(){return gains.clone();}}
     public record Spectrum(String track,float[] bands,long at){public Spectrum{bands=bands.clone();}public float[] bands(){return bands.clone();}}
-    private volatile Spectrum spectrum,localSpectrum;
+    private volatile Spectrum spectrum,localSpectrum;private volatile boolean spectrumDemand;
+    public boolean spectrumDemand(){return spectrumDemand;}
+    public void spectrumDemand(boolean value){spectrumDemand=value;if(!value)localSpectrum=null;}
     public void observeLocalSpectrum(String track,float[] bands,long now){if(track==null||!track.matches("[0-9a-f-]{36}")||bands==null||bands.length!=12)return;for(float v:bands)if(!Float.isFinite(v)||v<0||v>1)return;localSpectrum=new Spectrum(track,bands,now);}
     public void clearLocalSpectrum(String track){var s=localSpectrum;if(s!=null&&s.track().equals(track))localSpectrum=null;}
     public void clearSpectrum(){spectrum=null;}
