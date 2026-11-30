@@ -20,6 +20,7 @@ public final class HudAppearance {
     public String paletteName(){return LyricDisplay.presetName(PALETTES[palette]);}public void cyclePalette(){palette=(palette+1)%PALETTES.length;}
     public String fontName(){return font<0?"Follow menu":LyricDisplay.fontName(font);}public void cycleFont(){font=font+1>=LyricDisplay.fontCount()?-1:font+1;}
     public String surfaceName(){return SURFACES[surface];}public void cycleSurface(){surface=(surface+1)%SURFACES.length;}
+    public static int backgroundAlpha(int transparency){return Math.round((100-Math.max(0,Math.min(100,transparency)))*2.55f);}
     public int opacity(){return opacity;}public void opacity(int value){opacity=Math.max(0,Math.min(100,value));}
     public int background(LyricDisplay d){return independent?override(5,LyricDisplay.presetBackground(PALETTES[palette])):album()?albumLook.background():d.menuLook().background();}
     public int accent(LyricDisplay d){return independent?override(2,LyricDisplay.presetAccent(PALETTES[palette])):album()?albumLook.accent():d.menuLook().accent();}
