@@ -8,27 +8,35 @@ import java.util.concurrent.*;
 import java.util.function.Consumer;
 /** Single-worker, finite local folder queue. No external provider calls. */
 public final class LocalMusicProvider implements MusicProvider {
-    private final List<LocalAudio.Song> songs;private final List<QueueEntry> queue;private final boolean advance;private final LocalEqualizer.Options effects;private final AcousticProfile acoustics;private long lastEmit;private int index;private long occurrence;
+    private final List<LocalAudio.Song> songs;private final List<QueueEntry> queue;private final boolean advance;private final LocalEqualizer.Options effects;private final AcousticProfile acoustics;private final int crossfadeMs;private long lastEmit;private int index;private long occurrence;
     private final ScheduledExecutorService worker=Executors.newSingleThreadScheduledExecutor(r->{Thread t=new Thread(r,"Shatsu local audio");t.setDaemon(true);return t;});
+    private final ExecutorService loader=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"Shatsu local prefetch");t.setDaemon(true);return t;});
+    private Future<LocalAudio.Decoded> prefetch;private LocalAudio.Decoded ready;
     private volatile CompletableFuture<Void> connection;private volatile Future<?> opening;private volatile boolean closed;private volatile String error="";private LocalOutput clip;private Consumer<Snapshot> observer;private long generation,sequence;private Track track;private Status state=Status.BUFFERING;private int volume=70;
     public LocalMusicProvider(LocalAudio.Song song){this(List.of(song),0,false);}
     public LocalMusicProvider(List<LocalAudio.Song> songs,int start,boolean advance){this(songs,start,advance,LocalEqualizer.DEFAULT);}
     public LocalMusicProvider(List<LocalAudio.Song> songs,int start,boolean advance,LocalEqualizer.Options effects){this(songs,start,advance,effects,null);}
-    public LocalMusicProvider(List<LocalAudio.Song> songs,int start,boolean advance,LocalEqualizer.Options effects,AcousticProfile acoustics){this.acoustics=acoustics;this.effects=Objects.requireNonNull(effects);if(songs.isEmpty()||songs.size()>500||start<0||start>=songs.size())throw new IllegalArgumentException("Local queue");this.songs=List.copyOf(songs);this.index=start;this.advance=advance;var rows=new ArrayList<QueueEntry>();for(int i=0;i<songs.size();i++)rows.add(new QueueEntry("local:"+i,metadata(songs.get(i),-1)));queue=List.copyOf(rows);}
+    public LocalMusicProvider(List<LocalAudio.Song> songs,int start,boolean advance,LocalEqualizer.Options effects,AcousticProfile acoustics){this(songs,start,advance,effects,acoustics,0);}
+    public LocalMusicProvider(List<LocalAudio.Song> songs,int start,boolean advance,LocalEqualizer.Options effects,AcousticProfile acoustics,int crossfadeMs){this.crossfadeMs=Math.max(0,Math.min(10000,crossfadeMs));this.acoustics=acoustics;this.effects=Objects.requireNonNull(effects);if(songs.isEmpty()||songs.size()>500||start<0||start>=songs.size())throw new IllegalArgumentException("Local queue");this.songs=List.copyOf(songs);this.index=start;this.advance=advance;var rows=new ArrayList<QueueEntry>();for(int i=0;i<songs.size();i++)rows.add(new QueueEntry("local:"+i,metadata(songs.get(i),-1)));queue=List.copyOf(rows);}
     private static Track metadata(LocalAudio.Song s,long duration){return new Track("local_audio",s.id(),s.title(),"Local file",duration);}
     public String id(){return "local_audio";}public String error(){return error;}
     public CompletionStage<Void> connect(long gen,Consumer<Snapshot> sink){
         var future=new CompletableFuture<Void>();connection=future;generation=gen;observer=sink;
         try{opening=worker.submit(()->{try{open(index,0);future.complete(null);worker.scheduleWithFixedDelay(this::poll,0,5,TimeUnit.MILLISECONDS);}catch(Exception|LinkageError e){fail(e);release();future.completeExceptionally(e);}});}catch(RejectedExecutionException e){future.completeExceptionally(e);}return future;
     }
-    private void open(int at,long evidence)throws Exception{
-        if(closed)throw new CancellationException();release();index=at;occurrence++;error="";state=Status.BUFFERING;track=metadata(songs.get(at),-1);emit(0);
-        var decoded=LocalAudio.decode(songs.get(at));LocalEqualizer.apply(decoded,effects);if(closed)throw new CancellationException();
+    private void open(int at,long evidence)throws Exception{open(at,evidence,null);}
+    private LocalAudio.Decoded decode(int at)throws Exception{var d=LocalAudio.decode(songs.get(at));LocalEqualizer.apply(d,effects);return d;}
+    private void clearPrefetch(){if(prefetch!=null)prefetch.cancel(true);prefetch=null;ready=null;}
+    private void prefetchNext(){if(!closed&&advance&&index+1<songs.size()){int at=index+1;prefetch=loader.submit(()->decode(at));}}
+    private void stageReady(){if(prefetch!=null&&prefetch.isDone()){try{ready=prefetch.get();}catch(Exception ignored){ready=null;}finally{prefetch=null;}if(ready!=null&&clip.stage(ready,crossfadeMs))ready=null;}}
+    private void open(int at,long evidence,LocalAudio.Decoded prepared)throws Exception{
+        if(closed)throw new CancellationException();clearPrefetch();release();index=at;occurrence++;error="";state=Status.BUFFERING;track=metadata(songs.get(at),-1);emit(0);
+        var decoded=prepared==null?decode(at):prepared;if(closed)throw new CancellationException();
         clip=new LocalOutput(decoded,volume);track=metadata(songs.get(at),clip.duration());
-        synchronized(this){if(closed)throw new CancellationException();clip.start();state=Status.PLAYING;}emit(evidence);
+        synchronized(this){if(closed)throw new CancellationException();clip.start();state=Status.PLAYING;}emit(evidence);prefetchNext();
     }
     private void poll(){if(closed||state==Status.ERROR||clip==null)return;try{
-        if(state==Status.PLAYING){clip.pump(acoustics==null?new AcousticProfile.Mix(20000,0):acoustics.mix());if(clip.ended()){if(advance&&index+1<songs.size()){open(index+1,0);return;}clip.pause();state=Status.ENDED;emit(0);return;}}long now=System.nanoTime();if(now-lastEmit>=200_000_000L){lastEmit=now;emit(0);}
+        if(state==Status.PLAYING){stageReady();if(clip.advanceIfPlayed()){index++;occurrence++;track=metadata(songs.get(index),clip.duration());emit(0);prefetchNext();}clip.pump(acoustics==null?new AcousticProfile.Mix(20000,0):acoustics.mix());if(clip.ended()){if(advance&&index+1<songs.size()){open(index+1,0,ready);return;}clip.pause();state=Status.ENDED;emit(0);return;}}long now=System.nanoTime();if(now-lastEmit>=200_000_000L){lastEmit=now;emit(0);}
     }catch(Exception|LinkageError e){fail(e);release();}}
     private void fail(Throwable e){if(closed)return;error=e instanceof UnsupportedAudioFileException?"Unsupported or damaged audio file":e instanceof LineUnavailableException?"No available audio output device":e instanceof IllegalArgumentException?"Audio format or output unsupported":e instanceof java.io.IOException?"Cannot read audio file (size, format or access)":"Local audio unavailable";state=Status.ERROR;emit(0);}
     private void emit(long evidence){if(closed||observer==null||track==null)return;var caps=EnumSet.noneOf(Capability.class);if(clip!=null&&state!=Status.ERROR&&state!=Status.BUFFERING){caps.addAll(Set.of(Capability.PLAY,Capability.PAUSE,Capability.SEEK,Capability.SELECT_QUEUE));caps.add(Capability.VOLUME);if(index+1<songs.size())caps.add(Capability.NEXT);if(index>0)caps.add(Capability.PREVIOUS);}long pos=clip==null?0:clip.position();observer.accept(new Snapshot(generation,++sequence,track,"local:"+occurrence,state,pos,clip==null?-1:volume,1,queue,"local:"+index,caps,evidence));}
@@ -41,6 +49,6 @@ public final class LocalMusicProvider implements MusicProvider {
         case SEEK->{clip.seek(c.value());if(state!=Status.PLAYING)state=Status.PAUSED;}
         case VOLUME->{volume=(int)c.value();clip.volume(volume);}
         }emit(t.id());result.complete(null);}catch(Exception|LinkageError e){if(state==Status.BUFFERING){fail(e);release();}result.completeExceptionally(e);}});}catch(RejectedExecutionException e){result.completeExceptionally(e);}return result;}
-    private void release(){if(clip!=null){try{clip.close();}finally{clip=null;}}}
-    @Override public synchronized void close(){if(closed)return;closed=true;if(opening!=null)opening.cancel(true);if(connection!=null)connection.completeExceptionally(new CancellationException("Local session closed"));try{worker.execute(this::release);}catch(RejectedExecutionException ignored){}worker.shutdown();}
+    private void release(){clearPrefetch();if(clip!=null){try{clip.close();}finally{clip=null;}}}
+    @Override public synchronized void close(){if(closed)return;closed=true;if(opening!=null)opening.cancel(true);if(connection!=null)connection.completeExceptionally(new CancellationException("Local session closed"));try{worker.execute(this::release);}catch(RejectedExecutionException ignored){}worker.shutdown();loader.shutdownNow();}
 }
