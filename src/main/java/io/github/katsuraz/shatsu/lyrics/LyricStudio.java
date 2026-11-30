@@ -33,7 +33,7 @@ public final class LyricStudio {
     public boolean festiveParticles(){return !hideFestiveParticles;}public void toggleFestiveParticles(){hideFestiveParticles=!hideFestiveParticles;}
     public static int festiveParticleStyle(int festival){return switch(festival){case 2->4;case 3,6->2;case 4,5->3;case 7->6;case 8->5;default->0;};}
     public boolean lights(){return !hideLights;}public boolean objects(){return !hideObjects;}public void toggleLights(){hideLights=!hideLights;}public void toggleObjects(){hideObjects=!hideObjects;}
-    public int layout(){return layout;}public void cycleLayout(){layout=(layout+1)%4;}public boolean cinematic(){return layout!=0;}
+    public void selectLayout(int n){layout=clamp(n,0,LAYOUTS.length-1);}public int layout(){return layout;}public void cycleLayout(){layout=(layout+1)%4;}public boolean cinematic(){return layout!=0;}
     public int highlight(){return highlight;}public void selectHighlight(int n){highlight=clamp(n,0,HIGHLIGHTS.length-1);}public void cycleHighlight(){highlight=(highlight+1)%7;}
     public int anchor(){return anchor;}public void cycleAnchor(){anchor=(anchor+1)%3;}
     public int motion(){return motion;}public void cycleMotion(){motion=(motion+1)%4;}
