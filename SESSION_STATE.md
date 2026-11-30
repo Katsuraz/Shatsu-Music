@@ -5,9 +5,9 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 - Active development branch: `beta-1.6.9` (branch name retained despite newer version).
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
-- Latest feature version: **0.1.0-beta.1.6.10**.
-- Last feature checkpoint commit: `1b83909870b389a6fbe2e84b2a8bf79b5866010c`.
-- Verified CI: Build Shatsu run 46455483794, success, for that feature commit. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46455483794
+- Latest feature version: **0.1.0-beta.1.6.11**.
+- Last feature checkpoint commit: `52f163c8ade44844f17f545aa8fb17d7cc96721c`.
+- Latest verified CI: Beta 1.6.10, Build Shatsu run 46455483794, success. Beta 1.6.11 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46455483794
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - Actual Minecraft/audio-device runtime testing remains pending. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -17,11 +17,13 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 - 1.6.9: prefetch, same-format gapless output, 0/2/4/6/10s crossfade for local folder queues; fallback on incompatible formats or missed prefetch.
 - 1.6.10: offline ID-only playlist store, numbered playlist creation, choose/filter, add/remove, delete confirmation, ordered local playback; separate from YouTube library.
 
+- 1.6.11: typed local playlist creation/rename, two-click reorder, saved local audio preferences, regression tests; CI and runtime pending.
+
 ## Next agreed batch
 1. Check current head and CI, inspect existing local UI/store and tests.
-2. Add custom playlist names (create/rename), reorder tracks, persistent local playback preferences (EQ, normalization, crossfade and queue mode); preserve old playlist format/data and offline-only behavior.
-3. Add regressions for validation, ordering, persistence and corrupt-file safety. Build and verify CI; update checkpoint. Do not claim in-game verification.
-4. Then finish remaining 1.6 queue/recovery improvements; next 1.7 personalization.
+2. Finish 1.6 queue/recovery improvements, starting with local shuffle/repeat and graceful recovery from missing/unreadable tracks; preserve explicit manual selections and YouTube route.
+3. Add targeted regressions and verify CI; update checkpoint. Do not claim in-game verification.
+4. Then proceed to 1.7 personalization after playback stability checks.
 
 ## Roadmap (remaining)
 - 1.6: local playlist completion, queue/recovery/persistence, audio transition runtime checks.
