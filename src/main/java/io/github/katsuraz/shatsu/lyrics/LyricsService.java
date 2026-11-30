@@ -91,8 +91,9 @@ public final class LyricsService implements AutoCloseable {
     private void rememberCache(String id,View v){cache.put(id,v);cacheMetadata.put(id,requestedMetadata);cacheExpiry.put(id,v.state()==State.NOT_FOUND?System.nanoTime()+120_000_000_000L:Long.MAX_VALUE);while(cache.size()>64){String key=cache.keySet().iterator().next();cache.remove(key);cacheMetadata.remove(key);cacheExpiry.remove(key);}}
     private void evict(String id){cache.remove(id);cacheMetadata.remove(id);cacheExpiry.remove(id);}
     private volatile View view=new View("",State.IDLE,List.of(),List.of());
-    private Track lastMetadataTrack;private String lastMetadataValue="";
+    private Track requestedTrack,lastMetadataTrack;private String lastMetadataValue="";
     private String metadata(Track t){if(t.equals(lastMetadataTrack))return lastMetadataValue;lastMetadataTrack=t;return lastMetadataValue=norm(cleanTitle(t.title()))+"|"+artistKey(t.artist())+"|"+Math.round(t.durationMs()/1000.0);}
+    static boolean sameRecording(Track a,Track b){return a!=null&&b!=null&&key(a).equals(key(b))&&norm(cleanTitle(a.title())).equals(norm(cleanTitle(b.title())))&&artistMatches(a.artist(),b.artist())&&a.durationMs()>0&&b.durationMs()>0&&Math.abs(a.durationMs()-b.durationMs())<=1500;}
     private String requested="",requestedMetadata="";private long generation,retryAt;private int errors;private boolean closed;private Future<?> pending;
     public View view(){return view;}
     public View displayView(int mode){return variants.display(view,mode);}
@@ -108,22 +109,23 @@ public final class LyricsService implements AutoCloseable {
     public synchronized void observe(Snapshot s){
         if(closed||pins!=null&&!pins.loaded())return;variants.observe(view);
         Track t=s==null||s.track()==null||!Set.of("youtube_music","local_audio").contains(s.track().providerId())?null:s.track();String id=key(t);
-        if(id.isEmpty()){if(!requested.isEmpty()){requested="";generation++;if(pending!=null)pending.cancel(true);view=new View("",State.IDLE,List.of(),List.of());}return;}
-        if(s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED||t.title().isBlank()||t.artist().isBlank()||t.durationMs()<=0)return;
-        String metadata=metadata(t);
+        if(id.isEmpty()){if(!requested.isEmpty()||!view.trackKey().isEmpty()){requested="";requestedTrack=null;generation++;if(pending!=null)pending.cancel(true);view=new View("",State.IDLE,List.of(),List.of());}return;}
+        if(s.status()!=Status.PLAYING&&s.status()!=Status.PAUSED&&s.status()!=Status.BUFFERING||t.title().isBlank()||t.artist().isBlank()||t.durationMs()<=0)return;
+        boolean same=sameRecording(requestedTrack,t);String metadata=same?requestedMetadata:metadata(t);
         if(id.equals(requested)&&metadata.equals(requestedMetadata)){
             if(view.state()==State.NOT_FOUND){if(System.nanoTime()<cacheExpiry.getOrDefault(id,Long.MAX_VALUE))return;evict(id);}else if(view.state()!=State.ERROR||System.nanoTime()<retryAt||errors>=5)return;
         }else{errors=0;if(id.equals(requested))evict(id);}
-        requested=id;requestedMetadata=metadata;long token=++generation;
+        View retained=same&&id.equals(view.trackKey())&&(view.state()==State.SYNCED||view.state()==State.PLAIN)?view:null;
+        requested=id;requestedMetadata=metadata;if(!same)requestedTrack=t;long token=++generation;
         if(pending!=null)pending.cancel(true);
         View cached=cache.get(id);if(cached!=null&&metadata.equals(cacheMetadata.get(id))&&System.nanoTime()<cacheExpiry.getOrDefault(id,0L)){view=cached;return;}if(cached!=null)evict(id);
-        view=new View(id,State.LOADING,List.of(),List.of());
+        if(retained==null)view=new View(id,State.LOADING,List.of(),List.of());
         pending=worker.submit(()->{
             View result;
             try{result=local(t);if(t.providerId().equals("local_audio")){if(result==null)result=new View(id,State.NOT_FOUND,List.of(),List.of(),"Local LRC");}else{if(result==null)result=pinned(t);if(result==null)result=fetch(t);}}catch(Exception e){result=new View(id,State.ERROR,List.of(),List.of());}
             synchronized(this){
                 if(closed||token!=generation)return;
-                if(result.state()==State.ERROR){errors++;retryAt=System.nanoTime()+Math.min(120,10L*(1L<<Math.min(4,errors-1)))*1_000_000_000L;}else errors=0;
+                if(result.state()==State.ERROR){errors++;retryAt=System.nanoTime()+Math.min(120,10L*(1L<<Math.min(4,errors-1)))*1_000_000_000L;if(retained!=null&&!result.source().equals("Invalid local LRC")){view=new View(id,retained.state(),retained.lines(),retained.plain(),"Cached lyrics • refresh unavailable");return;}}else errors=0;
                 if(result.state()!=State.ERROR)rememberCache(id,result);
                 view=result;
             }
@@ -136,15 +138,15 @@ public final class LyricsService implements AutoCloseable {
         if(path==null)return null;
         if(!java.nio.file.Files.isRegularFile(path,java.nio.file.LinkOption.NOFOLLOW_LINKS))return null;
         byte[] bytes;
-        try(InputStream in=java.nio.file.Files.newInputStream(path)){bytes=in.readNBytes(256001);}
-        if(bytes.length>256000)return empty(t,State.ERROR);
+        try(InputStream in=java.nio.file.Files.newInputStream(path,java.nio.file.LinkOption.NOFOLLOW_LINKS)){bytes=in.readNBytes(256001);}
+        if(bytes.length>256000)return new View(key(t),State.ERROR,List.of(),List.of(),"Invalid local LRC");
         String content=new String(bytes,StandardCharsets.UTF_8);
         if(content.startsWith("\ufeff"))content=content.substring(1);
         var lines=LrcLyrics.parse(content);
         if(lines.stream().anyMatch(x->!x.text().isBlank()))return new View(key(t),State.SYNCED,lines,List.of(),"Local LRC");
         return new View(key(t),State.ERROR,List.of(),List.of(),"Invalid local LRC");
     }
-    public String localFilename(Track t){return t!=null&&t.id().matches("[A-Za-z0-9_-]{11}")?t.id()+".lrc":"";}
+    public String localFilename(Track t){var p=overridePath(t);return p==null?"":p.getFileName().toString();}
     private static String enc(String s){return URLEncoder.encode(s,StandardCharsets.UTF_8);}
     private static String norm(String s){return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFKC).strip().toLowerCase(Locale.ROOT).replaceAll("\\s+"," ");}
     private static View empty(Track t,State s){return new View(key(t),s,List.of(),List.of());}
