@@ -8,7 +8,7 @@ final class ScreenMotion {
     private final MenuMotion motion=new MenuMotion();private long last;private double dt=.016;
     private final Screen parent;
     ScreenMotion(Screen parent){this.parent=parent;}
-    void frame(int section){long now=System.nanoTime();dt=last==0?.016:Math.min(.12,Math.max(0,(now-last)/1e9));last=now;motion.frame(section,dt,enabled());}
+    void frame(int section){long now=System.nanoTime();dt=last==0?.016:Math.min(.12,Math.max(0,(now-last)/1e9));last=now;if(parent instanceof SearchScreen s)dt=s.chromeDelta(dt);motion.frame(section,dt,enabled());}
     double delta(){return dt;}
     boolean enabled(){return !(parent instanceof SearchScreen s)||s.menuAnimations();}
     int hover(String key,boolean hot,int base,int highlight){return Artwork.mix(base,highlight,motion.hover(key,hot));}
