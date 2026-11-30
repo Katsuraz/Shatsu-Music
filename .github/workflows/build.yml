@@ -32,8 +32,12 @@ jobs:
           ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 -c:a libvorbis "${RUNNER_TEMP}/shatsu-codecs/tone.ogg"
       - name: Build
         run: gradle --no-daemon clean build -PlocalCodecFixtures="${RUNNER_TEMP}/shatsu-codecs"
+      - name: Verify runtime distribution
+        run: python3 scripts/check_distribution.py
       - uses: actions/upload-artifact@v4
         with:
           name: shatsu-fabric-26.3
-          path: build/libs/*.jar
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
           if-no-files-found: error
