@@ -72,6 +72,15 @@ public final class SettingsSelfTest {
             Files.writeString(profileDir.resolve("profile-2.json"),"bad");if(!profiles.slots().get(1).invalid()||profiles.saveNamed(1,"Safe",design.preferences(),true)||profiles.delete(1))throw new AssertionError("Corrupt profile preserved");
             if(!profiles.delete(10)||profiles.slots().get(10).occupied()||!profiles.delete(11)||!profiles.delete(0))throw new AssertionError("Profile deletion");
             Files.delete(profileDir.resolve("profile-2.json"));Files.delete(profileDir.resolve("export.json"));Files.delete(profileDir.resolve("import.json"));Files.delete(profileDir);
+            var budget=new io.github.katsuraz.shatsu.lyrics.VisualBudget();for(int frame=0;frame<20;frame++)budget.sample(.3,true);if(!budget.reduced())throw new AssertionError("Sustained stalls reduce quality");for(int frame=0;frame<600;frame++)budget.sample(1.0/60,true);if(budget.reduced())throw new AssertionError("Quality recovers after stable frames");
+            Path coalesced=dir.resolve("coalesced.json");
+            try(var state=new LocalState<>(coalesced,Integer.class,vv->vv>=0,4096)){
+                for(int wait=0;wait<200&&!state.ready();wait++)Thread.sleep(10);
+                if(!state.ready())throw new AssertionError("State ready");
+                for(int edit=0;edit<20;edit++){if(!state.put(edit))throw new AssertionError("State put");Thread.sleep(75);}
+                if(!Files.isRegularFile(coalesced))throw new AssertionError("Continuous changes must not starve persistence");
+            }
+            if(!Files.readString(coalesced).strip().equals("19"))throw new AssertionError("Latest state flushed");Files.delete(coalesced);
             System.out.println("Shatsu settings and acoustics self-test passed");
         }finally{Files.deleteIfExists(file);Files.deleteIfExists(dir);}
     }
