@@ -25,7 +25,7 @@ public final class MiniPlayerHud {
         var bounds=settings.miniBounds(g.guiWidth(),g.guiHeight());
         int x=bounds.x(),y=bounds.y(),w=bounds.width(),h=bounds.height(),r=x+w,b=y+h,layout=bounds.layout();if(w<64||h<24)return;
         var appearance=settings.lyricsBox().appearance();
-        String art=cover.prepare(track);settings.menuLook().update(settings,art,cover.palette(),cover.accent(),System.nanoTime());int bg=appearance.background(settings),accent=appearance.accent(settings);
+        String art=cover.prepare(track);settings.menuLook().update(settings,art,cover.palette(),cover.accent(),System.nanoTime());appearance.updateAlbum(settings,art,cover.palette(),cover.accent(),System.nanoTime());int bg=appearance.background(settings),accent=appearance.accent(settings);
         int a=appearance.alpha(settings);
         if(a>0){int lower=Math.max(0,a-23);if(!appearance.gradient(settings))MenuChrome.round(g,x,y,r,b,(a<<24)|(bg&0xffffff));else g.fillGradient(x,y,r,b,(a<<24)|(bg&0xffffff),(lower<<24)|(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,appearance.end(settings),.75f)&0xffffff));}
         if(appearance.surface(settings)==2&&a>0){g.fill(x,y,r,y+1,accent);g.fill(x,b-1,r,b,accent);g.fill(x,y,x+1,b,accent);g.fill(r-1,y,r,b,accent);}
