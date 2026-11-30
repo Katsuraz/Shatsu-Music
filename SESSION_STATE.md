@@ -5,9 +5,9 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 - Active development branch: `beta-1.6.9` (branch name retained despite newer version).
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
-- Latest feature version: **0.1.0-beta.1.7.8**.
-- Last feature checkpoint commit: `41305cf6daf62650f63a8af5d83ac45ccc460140`.
-- Latest verified CI: Beta 1.7.7, run 46469060933, success. Beta 1.7.8 original checkpoint had no returned run; metadata commit 734c01169a74099f68f183b2c1c25487e6f7f31b run 46471838406 in progress (before distribution gate). Verify latest packaging checkpoint and actual artifact before new features. Previous download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46469060933/artifacts/15403085977
+- Latest feature version: **0.1.0-beta.1.7.9**.
+- Last feature checkpoint commit: `c27a9563c4cd7fa6760a4b57993c761303791c57`.
+- Latest verified CI: Beta 1.7.8 packaging, run 46471914773, success including distribution check. Beta 1.7.9 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46471914773/artifacts/15404620452
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - Actual Minecraft/audio-device runtime testing remains pending. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -37,13 +37,15 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 - 1.7.7: optimized artwork blur, bounded HUD cache and worker cleanup, coalesced persistence and retry, resize/input and stale search fixes, ambient adaptive quality, reduced visual load, regression tests and runtime checklist. CI passed; runtime pending.
 
-- 1.7.8: 54 curated themes, 21 independent HUD palettes, 10 quick setups, searchable gallery, multi-term settings search, basic/advanced grouping, improved compact geometry and profile resize, regression tests. CI/runtime pending.
+- 1.7.8: 54 curated themes, 21 independent HUD palettes, 10 quick setups, searchable gallery, multi-term settings search, basic/advanced grouping, improved compact geometry and profile resize, regression tests. CI passed; runtime pending.
 
-- 1.7.8 release audit: current README, mod metadata, roadmap, third-party preliminary inventory and distribution validation; runtime-only CI artifact. Full packaging CI and license/runtime validation pending. Version unchanged.
+- 1.7.8 release audit: current README, mod metadata, roadmap, third-party preliminary inventory and distribution validation; runtime-only CI artifact. Packaging CI passed; license/runtime validation pending. Version unchanged.
+
+- 1.7.9: same-recording lyric continuity and refresh recovery, local LRC safety, same-video metadata retention, malformed response backoff, release held browser input on blur, account identity invalidation, regression tests. CI/runtime pending.
 
 ## Next agreed batch
-1. Verify latest Beta 1.7.8 packaging checkpoint CI, including distribution gate; fix failures first. If no run returned, inspect workflow and actual PR state, do not claim success.
-2. Bundle remaining runtime-supported bug fixes after CI (review lyrics continuity and input/account edge cases, do not add speculative features); update runtime checklist based on real evidence.
+1. Verify Beta 1.7.9 CI and resolve failures before changes.
+2. Prioritize in-game validation of consolidated 1.7.9 features; audit remaining concrete bugs and release blockers, not speculative feature churn. No runtime claims without evidence.
 3. Complete exact dependency redistribution review, including source/notice obligations. Public distribution, feed publication, code license selection and 26.2 backport need owner approval and runtime validation.
 4. Keep runtime feedback explicit; user requests substantial grouped batches, not micro-updates.
 
