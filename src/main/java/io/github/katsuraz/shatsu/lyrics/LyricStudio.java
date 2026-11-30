@@ -48,6 +48,7 @@ public final class LyricStudio {
     public boolean separator(){return !hideSeparator;}public void toggleSeparator(){hideSeparator=!hideSeparator;}
     public boolean shadow(){return !noShadow;}public void toggleShadow(){noShadow=!noShadow;}
     public boolean glow(){return !noGlow;}public void toggleGlow(){noGlow=!noGlow;}
+    public boolean customPalette(){return customPalette;}
     public int color(int i,int accent){return !customPalette&&i==3?accent:colors[clamp(i,0,7)];}
     public void color(int i,int c,int accent){if(!customPalette)colors[3]=0xff000000|accent;colors[clamp(i,0,7)]=0xff000000|c;customPalette=true;}
     public void resetColors(){for(int i=0;i<8;i++)colors[i]=DEFAULTS.get(i);customPalette=false;}
