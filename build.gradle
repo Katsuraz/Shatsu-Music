@@ -10,7 +10,14 @@ loom {
         }
     }
 }
+repositories { mavenCentral() }
+// Keep unmodified codec jars separate (Loom jar-in-jar), never shade their SPI entries.
+def localCodecs = ['com.googlecode.soundlibs:mp3spi:1.9.5.4','com.googlecode.soundlibs:jlayer:1.0.1.4','com.googlecode.soundlibs:vorbisspi:1.0.3.3','com.googlecode.soundlibs:jorbis:0.0.17.4','com.googlecode.soundlibs:tritonus-share:0.3.7.4','org.jflac:jflac-codec:1.5.2']
 dependencies {
+    localCodecs.each { coordinate ->
+        implementation(coordinate) { transitive = false }
+        include(coordinate) { transitive = false }
+    }
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "org.yaml:snakeyaml:2.5"
     include "org.yaml:snakeyaml:2.5"
@@ -176,5 +183,6 @@ tasks.register('localAudioSelfTest', JavaExec) {
     dependsOn tasks.named('testClasses')
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'io.github.katsuraz.shatsu.providers.local.LocalAudioSelfTest'
+    if (project.hasProperty('localCodecFixtures')) args project.property('localCodecFixtures')
 }
 tasks.named('check') { dependsOn tasks.named('localAudioSelfTest') }

@@ -10,6 +10,7 @@ public final class LocalAudioSelfTest {
             Files.writeString(folder.resolve("ignore.txt"),"ignore");var songs=LocalAudio.scan(folder);if(songs.size()!=1||!songs.getFirst().title().equals("Test"))throw new AssertionError("scan");
             var data=LocalAudio.decode(songs.getFirst());if(data.pcm().length!=3200||data.format().getSampleRate()!=16000)throw new AssertionError("PCM decode");
         }finally{Files.deleteIfExists(file);Files.deleteIfExists(folder.resolve("ignore.txt"));Files.deleteIfExists(folder);}
+        if(args.length>0){Path fixtures=Path.of(args[0]);for(String ext:new String[]{"mp3","flac","ogg"}){Path audio=fixtures.resolve("tone."+ext);if(!Files.isRegularFile(audio))throw new AssertionError("Missing codec fixture "+ext);var data=LocalAudio.decode(new LocalAudio.Song(audio,"Tone",ext));if(data.pcm().length<1000||data.format().getChannels()!=1)throw new AssertionError("Codec decode "+ext);boolean audible=false;for(byte value:data.pcm())if(value!=0){audible=true;break;}if(!audible)throw new AssertionError("Silent codec output "+ext);System.out.println("Decoded "+ext+" "+data.pcm().length+" bytes");}}
         System.out.println("LocalAudioSelfTest passed");
     }
 }

@@ -23,8 +23,15 @@ jobs:
           node-version: '22'
       - name: Test player response filter
         run: node src/test/js/player-filter.test.cjs
+      - name: Generate original codec test tones
+        run: |
+          mkdir -p "${RUNNER_TEMP}/shatsu-codecs"
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 "${RUNNER_TEMP}/shatsu-codecs/tone.mp3"
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 "${RUNNER_TEMP}/shatsu-codecs/tone.flac"
+          ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 -c:a libvorbis "${RUNNER_TEMP}/shatsu-codecs/tone.ogg"
       - name: Build
-        run: gradle --no-daemon clean build
+        run: gradle --no-daemon clean build -PlocalCodecFixtures="${RUNNER_TEMP}/shatsu-codecs"
       - uses: actions/upload-artifact@v4
         with:
           name: shatsu-fabric-26.3
