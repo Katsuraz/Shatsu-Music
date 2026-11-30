@@ -5,9 +5,9 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 - Active development branch: `beta-1.6.9` (branch name retained despite newer version).
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
-- Latest feature version: **0.1.0-beta.1.8.2**.
-- Last feature checkpoint commit: `1eec307b4f7f3025a855ca789f5beb88ffba6a81`.
-- Latest verified marquee code CI 46486926952 passed (artifact version label 1.8, contains 1.8.1 fixes): https://github.com/Katsuraz/Shatsu-Music/actions/runs/46486926952/artifacts/15409059850. Beta 1.8.2 intermediate CI 46490580837 failed old integer wheel assertion; updated fractional tests. Final version commit 4bb38f560a1bc0479781a157ff87ca2fa5ae630e CI pending.
+- Latest feature version: **0.1.0-beta.1.8.3**.
+- Last feature checkpoint commit: `994e977731fafda7ac5fa71d65e184113861e82f`.
+- Beta 1.8.2 code run 46490944772 passed; intermediate 1.8.3 Ambient code run 46495329280 passed. Full 1.8.3 code/tests run 46495682213 pending; version commit 62a0571beefa265b700b10baff757e2293420947 pending.
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - User runtime report 2026-12-01: 67/69 applicable checks marked tested; exact installed version unspecified, later user reported motion, inconsistent menu sizes, translation/romanization, non-rotating disc and invisible particles. Latest verified offered build 1.7.8; 1.7.9-specific validation remains pending. See active branch docs/RUNTIME_VALIDATION.md. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -49,9 +49,11 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 - 1.8.2: true fractional, critically damped scrolling, fixed version list hitboxes and reduced-motion snap; softer menu easing; three quick setups (Cinematic/Normal/Minimal), album artwork lyric layout, shared Looks editor reached from HUD and mini-player with actual style sample, optional advanced separate HUD styling retained. CI/runtime pending.
 
+- 1.8.3: native shared HUD Looks page, color modes including independent album colors, background-only transparency and actual HUD layout/behavior controls; direct placement overlay. Fullscreen album lyric redesign and aligned transport, settings subtabs, dropdown metadata, song cards and mini player. Regression tests added. Runtime screenshots and auxiliary font scaling still need verification.
+
 ## Next agreed batch
-1. Verify Beta 1.8.2 CI and fix failures before new features; verify actual artifact.
-2. User retest: continuous wheel/trackpad scrolling and clicks, three quick setups, album artwork lyrics on compact and wide menus, shared Looks from HUD, shared colors and retained independent customization; marquee full text, start/end holds, static short labels and reduced motion; smooth scrolling/clicks, menu sizes and input at different GUI scales, HUD/mini colors and presets, loading/intro/instrumental indicators, particles, vinyl/CD, offline shortcut. Investigate Kangetsu translation/romanization with actual supplied reference or documented supported API; don't claim automatic translation yet. Keep disabled spatial lyrics disabled.
+1. Verify Beta 1.8.3 CI and fix failures before new features; verify actual artifact.
+2. User retest: HUD Looks native dropdowns and sliders, album colors with menu theme disabled, transparency endpoints, placement return, fullscreen responsive album layout, centered controls, settings and list alignment; continuous wheel/trackpad scrolling and clicks, three quick setups, album artwork lyrics on compact and wide menus, shared Looks from HUD, shared colors and retained independent customization; marquee full text, start/end holds, static short labels and reduced motion; smooth scrolling/clicks, menu sizes and input at different GUI scales, HUD/mini colors and presets, loading/intro/instrumental indicators, particles, vinyl/CD, offline shortcut. Investigate Kangetsu translation/romanization with actual supplied reference or documented supported API; don't claim automatic translation yet. Keep disabled spatial lyrics disabled.
 3. Complete exact dependency redistribution review, including source/notice obligations. Public distribution, feed publication, code license selection and 26.2 backport need owner approval and runtime validation.
 4. Keep runtime feedback explicit; user requests substantial grouped batches, not micro-updates.
 
