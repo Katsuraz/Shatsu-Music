@@ -42,11 +42,25 @@ public final class LocalAudioSelfTest {
             var song2=new LocalAudio.Song(listsDir.resolve("two.wav"),"Two",id2);
             if(!LocalPlaylists.resolve(saved.getFirst(),java.util.List.of(song1,song2)).equals(java.util.List.of(song2,song1)))throw new AssertionError("Playlist playback order");
             if(!LocalPlaylists.resolve(saved.getFirst(),java.util.List.of(song1)).equals(java.util.List.of(song1)))throw new AssertionError("Missing song handling");
-            LocalPlaylists.toggle(lists,"Road trip",id2);if(!LocalPlaylists.read(lists).getFirst().ids().equals(java.util.List.of(id1)))throw new AssertionError("Remove membership");
+            LocalPlaylists.rename(lists,"Road trip","Night drive");
+            if(!LocalPlaylists.read(lists).getFirst().name().equals("Night drive"))throw new AssertionError("Rename");
+            try{LocalPlaylists.rename(lists,"Night drive","favorites");throw new AssertionError("Duplicate names");}catch(IOException expected){}
+            LocalPlaylists.move(lists,"Night drive",java.util.List.of(id2,id1),id2,id1);
+            if(!LocalPlaylists.read(lists).getFirst().ids().equals(java.util.List.of(id1,id2)))throw new AssertionError("Reorder");
+            try{LocalPlaylists.move(lists,"Night drive",java.util.List.of(id2,id1),id1,id2);throw new AssertionError("Stale move");}catch(IOException expected){}
+            LocalPlaylists.toggle(lists,"Night drive",id2);if(!LocalPlaylists.read(lists).getFirst().ids().equals(java.util.List.of(id1)))throw new AssertionError("Remove membership");
             LocalPlaylists.delete(lists,"Favorites");if(LocalPlaylists.read(lists).size()!=1)throw new AssertionError("Delete playlist");
             Files.writeString(lists,"broken");try{LocalPlaylists.create(lists,"Another");throw new AssertionError("Corrupt store must reject edits");}catch(IOException expected){}
             if(!Files.readString(lists).equals("broken"))throw new AssertionError("Corrupt store preservation");
         }finally{Files.deleteIfExists(lists);Files.deleteIfExists(listsDir);}
+        Path prefsDir=Files.createTempDirectory("shatsu-local-prefs");Path prefs=prefsDir.resolve("prefs.txt");try{
+            if(!LocalPreferences.read(prefs).equals(LocalPreferences.DEFAULT))throw new AssertionError("Preferences defaults");
+            var values=new LocalPreferences.Values(new LocalEqualizer.Options(LocalEqualizer.Preset.WARM,true),6000,false);
+            LocalPreferences.save(prefs,values).get(3,java.util.concurrent.TimeUnit.SECONDS);
+            if(!LocalPreferences.load(prefs).get(3,java.util.concurrent.TimeUnit.SECONDS).equals(values))throw new AssertionError("Preferences roundtrip");
+            Files.writeString(prefs,"broken");try{LocalPreferences.write(prefs,values);throw new AssertionError("Corrupt preferences overwritten");}catch(IOException expected){}
+            if(!Files.readString(prefs).equals("broken"))throw new AssertionError("Corrupt preferences preservation");
+        }finally{Files.deleteIfExists(prefs);Files.deleteIfExists(prefsDir);}
         System.out.println("LocalAudioSelfTest passed");
     }
 }
