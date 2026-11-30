@@ -15,6 +15,7 @@ public final class PlayerExtras {
     public boolean smartShuffle(){return smartShuffle;}public void toggleShuffle(){smartShuffle=!smartShuffle;}
     public boolean autoQuality(){return autoQuality;}public void toggleAutoQuality(){autoQuality=!autoQuality;}
     public static final String[] VISUALIZERS={"Spectrum","Dots","Mirrored","Off","Circular"};
+    public void reactiveAccents(boolean value){reactiveAccents=value;}public void blurredArtwork(boolean value){blurredArtwork=value;}
     public boolean reactiveAccents(){return reactiveAccents;}public void toggleReactive(){reactiveAccents=!reactiveAccents;}
     public boolean blurredArtwork(){return blurredArtwork;}public void toggleBlur(){blurredArtwork=!blurredArtwork;}
     public int visualizer(){return visualizer;}public void visualizer(int n){visualizer=Math.max(0,Math.min(4,n));}
