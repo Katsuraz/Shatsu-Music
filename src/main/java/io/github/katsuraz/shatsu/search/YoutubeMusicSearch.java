@@ -84,12 +84,32 @@ public final class YoutubeMusicSearch implements MusicSearch {
     static final String ARTIST_IMAGE_SCRIPT="""
         (()=>{
             const id=location.pathname.split('/').at(-1);if(!/^UC[A-Za-z0-9_-]{22}$/.test(id||''))return null;
-            const nodes=[...document.querySelectorAll('ytmusic-immersive-header-renderer,ytmusic-visual-header-renderer,ytmusic-detail-header-renderer,ytmusic-responsive-header-renderer')];
-            for(const h of nodes){const d=h.data||h.__data?.data||{};const thumbs=d.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails||d.thumbnail?.thumbnails||d.foregroundThumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails||d.background?.musicThumbnailRenderer?.thumbnail?.thumbnails||[];
-                const image=[...thumbs].reverse().find(x=>x.url?.startsWith('https://'))?.url||[...h.querySelectorAll('img')].map(x=>x.currentSrc||x.src).find(x=>x?.startsWith('https://'))||'';
-                const name=d.title?.runs?.map(x=>x.text).join('')||h.querySelector('#title,.title')?.textContent||'';
-                if(image&&name)return [{id,title:name.trim(),artist:'Artist',duration:-1,artwork:image,kind:'ARTIST'}];
-            }return null;
+            const valid=u=>typeof u==='string'&&/^(https:)?[/][/](lh[0-9]+[.]googleusercontent[.]com|yt3[.]ggpht[.]com|yt3[.]googleusercontent[.]com)([/]|$)/i.test(u);
+            const url=u=>u.startsWith('//')?'https:'+u:u;
+            const imageOf=d=>{
+                const candidates=[],stack=[d],seen=new WeakSet();let budget=180;
+                while(stack.length&&budget-->0){const x=stack.pop();if(!x||typeof x!=='object'||seen.has(x))continue;seen.add(x);
+                    if(valid(x.url))candidates.push(x);
+                    for(const [k,v] of Object.entries(x))if(v&&typeof v==='object'&&(/thumbnail|avatar|foreground|background|image/i.test(k)||Array.isArray(x)||k==='thumbnails'))stack.push(v);
+                }
+                candidates.sort((a,b)=>Math.abs((a.width||240)-240)-Math.abs((b.width||240)-240));
+                return candidates.length?url(candidates[0].url):'';
+            };
+            const title=d=>d?.title?.simpleText||d?.title?.runs?.map(x=>x.text).join('')||d?.name?.simpleText||d?.name?.runs?.map(x=>x.text).join('')||'';
+            const result=(image,name)=>[{id,title:(name||'Artist').trim()||'Artist',artist:'Artist',duration:-1,artwork:image,kind:'ARTIST'}];
+            const selectors='ytmusic-immersive-header-renderer,ytmusic-visual-header-renderer,ytmusic-detail-header-renderer,ytmusic-responsive-header-renderer,ytmusic-header-renderer,ytmusic-editable-playlist-detail-header-renderer';
+            for(const h of document.querySelectorAll(selectors)){const d=h.data||h.__data?.data||{};const image=imageOf(d)||[...h.querySelectorAll('img')].flatMap(x=>[x.currentSrc,x.src,x.getAttribute('data-src')]).filter(valid).map(url)[0]||'';
+                if(image)return result(image,title(d)||h.querySelector('#title,.title')?.textContent);
+            }
+            // New browse pages may expose the header in response data before the DOM renders it.
+            const stack=[window.ytInitialData,...[...document.querySelectorAll('ytmusic-browse-response')].map(x=>x.data||x.__data?.data)],seen=new WeakSet();let budget=2200;
+            while(stack.length&&budget-->0){const x=stack.pop();if(!x||typeof x!=='object'||seen.has(x))continue;seen.add(x);
+                for(const [k,v] of Object.entries(x)){if(!v||typeof v!=='object')continue;
+                    if(/^music(Immersive|Visual|Detail|Responsive|Header).*HeaderRenderer$/i.test(k)||k==='musicHeaderRenderer'){const image=imageOf(v);if(image)return result(image,title(v));}
+                    if(!/account|auth|credential|token|tracking|responseContext/i.test(k))stack.push(v);
+                }
+            }
+            return null;
         })()
         """;
     // Only rows under provider-labelled trending shelves qualify; never relabel arbitrary Explore rows.
@@ -179,7 +199,7 @@ public final class YoutubeMusicSearch implements MusicSearch {
         finally{
             synchronized(this){
                 if(browser==b)browser=null;
-                if(active==result){active=null;if(hits!=null&&!result.isCancelled()&&!personal(url)&&!url.contains("/playlist?")){cache.put(url,new Cached(hits,System.nanoTime()));while(cache.size()>24)cache.remove(cache.keySet().iterator().next());}}
+                if(active==result){active=null;if(hits!=null&&!result.isCancelled()&&!personal(url)&&!url.contains("/playlist?")&&!url.contains("#shatsu-artist-image")){cache.put(url,new Cached(hits,System.nanoTime()));while(cache.size()>24)cache.remove(cache.keySet().iterator().next());}}
             }
             if(b!=null)try{b.close();}catch(RuntimeException ignored){}
         }
