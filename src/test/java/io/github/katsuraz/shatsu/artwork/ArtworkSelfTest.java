@@ -11,6 +11,11 @@ public final class ArtworkSelfTest {
     public static void main(String[] args)throws Exception{
         check(!Artwork.allowed("https://i.ytimg.com/a.jpg").isEmpty());
         check(!Artwork.allowed("https://lh3.googleusercontent.com/a").isEmpty());
+        check(Artwork.allowed("  //yt3.googleusercontent.com/a  ").equals("https://yt3.googleusercontent.com/a"));
+        check(Artwork.allowed("//yt3.ggpht.com/a").equals("https://yt3.ggpht.com/a"));
+        check(Artwork.allowed("//yt3.googleusercontent.com.evil.test/a").isEmpty());
+        check(Artwork.allowed("//yt3.ggpht.com@evil.test/a").isEmpty());
+        check(Artwork.allowed("https://yt3.googleusercontent.com/a#secret").isEmpty());
         check(Artwork.allowed("https://i.ytimg.com.evil.test/a").isEmpty());
         check(Artwork.allowed("https://i.ytimg.com@evil.test/a").isEmpty());
         check(Artwork.allowed("https://i.ytimg.com:444/a").isEmpty());
