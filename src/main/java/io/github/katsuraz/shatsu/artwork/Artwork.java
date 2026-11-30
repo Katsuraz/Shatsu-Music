@@ -18,7 +18,7 @@ public final class Artwork {
         @Override public int[] pixels(){return pixels.clone();}
     }
     public static String allowed(String value){
-        if(value==null||value.length()>2048)return "";
+        if(value==null||value.length()>2048)return "";value=value.strip();if(value.startsWith("//"))value="https:"+value;
         try{
             URI u=URI.create(value);String host=u.getHost();
             if("https".equals(u.getScheme())&&u.getUserInfo()==null&&u.getFragment()==null&&
@@ -30,15 +30,27 @@ public final class Artwork {
     public static Image download(String value)throws IOException{
         String safe=allowed(value);
         if(safe.isEmpty())throw new IOException("unsupported artwork origin");
-        HttpsURLConnectionAdapter connection=new HttpsURLConnectionAdapter(safe);
-        try{return decode(connection.read());}finally{connection.close();}
+        for(int hop=0;hop<=3;hop++){
+            try(var connection=new HttpsURLConnectionAdapter(safe)){
+                int status=connection.connection.getResponseCode();
+                if(status==301||status==302||status==303||status==307||status==308){
+                    String location=connection.connection.getHeaderField("Location");
+                    if(location==null)throw new IOException("missing image redirect");
+                    try{safe=allowed(URI.create(safe).resolve(location).toString());}catch(IllegalArgumentException e){throw new IOException("invalid image redirect",e);}
+                    if(safe.isEmpty())throw new IOException("unsupported artwork redirect");
+                    continue;
+                }
+                return decode(connection.read());
+            }
+        }
+        throw new IOException("image redirect limit");
     }
     private static final class HttpsURLConnectionAdapter implements AutoCloseable {
         final javax.net.ssl.HttpsURLConnection connection;
         HttpsURLConnectionAdapter(String url)throws IOException{
             connection=(javax.net.ssl.HttpsURLConnection)URI.create(url).toURL().openConnection(Proxy.NO_PROXY);
             connection.setInstanceFollowRedirects(false);connection.setConnectTimeout(4000);connection.setReadTimeout(4000);
-            connection.setUseCaches(false);connection.setRequestProperty("Accept","image/jpeg,image/png");
+            connection.setUseCaches(false);connection.setRequestProperty("Accept","image/jpeg,image/png");connection.setRequestProperty("User-Agent","ShatsuMusic/1.8");
         }
         byte[] read()throws IOException{
             if(connection.getResponseCode()!=200||connection.getContentLengthLong()>MAX_BYTES)throw new IOException("image unavailable");
