@@ -737,6 +737,7 @@ public final class SearchScreen extends Screen {
         if(libraryTools){
             if(!statsPage&&inside(x,y,right-100,bottom-24,right-12,bottom-7)){minecraft.gui.setScreen(new LocalMusicScreen(this,playback,sequence,stats,acoustics));return true;}
             if(inside(x,y,right-75,top+31,right-12,top+48)){statsPage=!statsPage;return true;}
+            if(statsPage&&right-left>=370&&inside(x,y,right-94,top+49,right-12,top+65)){if(clearStatsArmed){stats.resetTotals();clearStatsArmed=false;}else clearStatsArmed=true;return true;}
             if(statsPage&&right-left>=270&&inside(x,y,right-205,bottom-24,right-109,bottom-7)){minecraft.gui.setScreen(new LocalMusicScreen(this,playback,sequence,stats,acoustics));return true;}
             if(statsPage&&inside(x,y,right-105,bottom-24,right-12,bottom-7)){resumeLast();return true;}
             if(inside(x,y,left+12,bottom-24,left+60,bottom-7)){libraryTools=false;statsPage=false;syncPlaylistInput();}
@@ -771,6 +772,7 @@ public final class SearchScreen extends Screen {
         if(top+160<bottom-25)text(g,font,trim(library.transferStatus(),right-left-28),left+14,top+148,0xffe5cbff,false);
         button(g,left+12,bottom-24,left+60,bottom-7,"Back",mx,my,true);button(g,right-100,bottom-24,right-12,bottom-7,"Local music",mx,my,true);
     }
+    private boolean clearStatsArmed;
     private void drawStats(GuiGraphicsExtractor g,int mx,int my){
         var data=stats.view();
         text(g,font,"Estimated listening: "+(data.playedMillis()/60000)+" min",left+14,top+52,0xffe5cbff,true);
@@ -778,6 +780,7 @@ public final class SearchScreen extends Screen {
         text(g,font,"Today: "+stats.recentDays(1)/60000+" min  /  Last 7 days: "+stats.recentDays(7)/60000+" min",left+14,top+80,0xffd5c4e7,false);
         text(g,font,"YouTube: "+data.providers().getOrDefault("youtube_music",0L)/60000+" min  /  Local: "+data.providers().getOrDefault("local_audio",0L)/60000+" min",left+14,top+94,0xffd5c4e7,false);
         text(g,font,"Provider and daily totals since this update",left+14,top+108,0xffbaa9ce,false);
+        if(right-left>=370)button(g,right-94,top+49,right-12,top+65,clearStatsArmed?"Confirm reset":"Reset stats",mx,my,stats.ready());
         var ranked=data.artists().entrySet().stream().sorted(java.util.Map.Entry.<String,Long>comparingByValue().reversed()).limit(5).toList();
         for(int i=0;i<ranked.size()&&top+126+i*19<bottom-52;i++){
             var a=ranked.get(i);text(g,font,trim(a.getKey(),right-left-98),left+14,top+126+i*19,0xffe5cbff,false);
