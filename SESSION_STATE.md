@@ -6,8 +6,8 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
 - Latest feature version: **0.1.0-beta.1.7.8**.
-- Last feature checkpoint commit: `27bad3d479123ec16fc3791c20e1f852c6125804`.
-- Latest verified CI: Beta 1.7.7, run 46469060933, success. Beta 1.7.8 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46469060933/artifacts/15403085977
+- Last feature checkpoint commit: `41305cf6daf62650f63a8af5d83ac45ccc460140`.
+- Latest verified CI: Beta 1.7.7, run 46469060933, success. Beta 1.7.8 original checkpoint had no returned run; metadata commit 734c01169a74099f68f183b2c1c25487e6f7f31b run 46471838406 in progress (before distribution gate). Verify latest packaging checkpoint and actual artifact before new features. Previous download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46469060933/artifacts/15403085977
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - Actual Minecraft/audio-device runtime testing remains pending. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -39,10 +39,12 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 - 1.7.8: 54 curated themes, 21 independent HUD palettes, 10 quick setups, searchable gallery, multi-term settings search, basic/advanced grouping, improved compact geometry and profile resize, regression tests. CI/runtime pending.
 
+- 1.7.8 release audit: current README, mod metadata, roadmap, third-party preliminary inventory and distribution validation; runtime-only CI artifact. Full packaging CI and license/runtime validation pending. Version unchanged.
+
 ## Next agreed batch
-1. Verify Beta 1.7.8 CI and fix failures before features.
-2. Audit remaining roadmap and actual implementation, dependency licenses and redistribution, release-readiness docs and runtime test coverage. Bundle missing related improvements where supported; preserve YouTube Music and audio behavior.
-3. Prioritize actual runtime checks in docs/RUNTIME_VALIDATION.md. Do not claim runtime verification without evidence. No public release or 26.2 backport until approved.
+1. Verify latest Beta 1.7.8 packaging checkpoint CI, including distribution gate; fix failures first. If no run returned, inspect workflow and actual PR state, do not claim success.
+2. Bundle remaining runtime-supported bug fixes after CI (review lyrics continuity and input/account edge cases, do not add speculative features); update runtime checklist based on real evidence.
+3. Complete exact dependency redistribution review, including source/notice obligations. Public distribution, feed publication, code license selection and 26.2 backport need owner approval and runtime validation.
 4. Keep runtime feedback explicit; user requests substantial grouped batches, not micro-updates.
 
 ## Roadmap (remaining)
