@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 final class LyricsBoxEditor extends Screen {
     private final Screen parent;private final ProviderSession playback;private final LyricsService lyrics;private final LyricDisplay display;private final ScreenMotion motion;
     private LyricsBoxHud preview;private MiniPlayerHud miniPreview;private MenuViewport canvas=MenuViewport.fit(640,360);
-    private final ScrollList layoutScroll=new ScrollList(),behaviorScroll=new ScrollList(),appearanceScroll=new ScrollList();
+    private final MarqueeText marquee=new MarqueeText();private final ScrollList layoutScroll=new ScrollList(),behaviorScroll=new ScrollList(),appearanceScroll=new ScrollList();
     private int page,drag=-1,initialWidth,initialRows;private double grabX,grabY,resizeX,resizeY;private boolean placement,confirmReset,snapping=true;private int colorSlot=-1,colorDrag;private float hue,saturation,value;private net.minecraft.client.gui.components.EditBox hex;
     private Integer guideX,guideY;private float[] knobs=new float[4];private boolean knobsReady;
     private static final int STEP=30;private int rowTop(){return panelTop()+54;}
@@ -26,7 +26,7 @@ final class LyricsBoxEditor extends Screen {
     private int surface(float blend){return Artwork.mix(bg(),accent(),blend);}
     private boolean inside(double x,double y,int l,int t,int r,int b){return x>=l&&x<r&&y>=t&&y<b;}
     private void label(GuiGraphicsExtractor g,String s,int x,int y,int color){g.text(font,MenuTypography.component(s,display.effectiveFont()),x,y,color,false);}
-    private void btn(GuiGraphicsExtractor g,String s,int x,int y,int r,int b,int mx,int my,boolean selected){int col=selected?surface(.34f):motion.hover("btn:"+s,inside(mx,my,x,y,r,b),surface(.12f),surface(.28f));MenuChrome.round(g,x,y,r,b,col);var c=MenuTypography.component(s,display.effectiveFont());g.text(font,c,x+(r-x-font.width(c))/2,(y+b-9)/2,0xfff5eff8,false);}
+    private void btn(GuiGraphicsExtractor g,String s,int x,int y,int r,int b,int mx,int my,boolean selected){int col=selected?surface(.34f):motion.hover("btn:"+s,inside(mx,my,x,y,r,b),surface(.12f),surface(.28f));MenuChrome.round(g,x,y,r,b,col);marquee.draw(g,font,v->MenuTypography.component(v,display.effectiveFont()),s,x+3,(y+b-9)/2,r-x-6,0xfff5eff8,false,true,display.animate());}
     private void toggle(GuiGraphicsExtractor g,String name,boolean on,int y,int mx,int my){int x=left()+12,r=right()-12;label(g,name,x,y+11,0xffede5f1);int cy=y+15,l=r-32;MenuChrome.round(g,l,cy-6,r,cy+7,on?accent():surface(.15f));int k=on?r-8:l+8;MenuChrome.round(g,k-5,cy-5,k+5,cy+6,0xfff6f1fa);}
     private void slider(GuiGraphicsExtractor g,String name,int val,int min,int max,int idx,int y){int x=left()+12,r=right()-12,l=(x+r)/2;label(g,name,x,y+8,0xffede5f1);label(g,Integer.toString(val),r-27,y+8,0xffede5f1);float target=(val-min)/(float)(max-min);knobs[idx]=knobsReady?MenuMotion.approach(knobs[idx],target,motion.delta(),20,display.animate()&&drag!=idx+2):target;int k=l+Math.round((r-34-l)*knobs[idx]);MenuChrome.round(g,l,y+23,r-34,y+26,surface(.13f));MenuChrome.round(g,l,y+23,k,y+26,accent());MenuChrome.round(g,k-3,y+20,k+4,y+29,0xfff5eff8);}
     private void outline(GuiGraphicsExtractor g,int x,int y,int w,int h,int col){g.fill(x,y,x+w,y+1,col);g.fill(x,y+h-1,x+w,y+h,col);g.fill(x,y,x+1,y+h,col);g.fill(x+w-1,y,x+w,y+h,col);}
