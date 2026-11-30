@@ -26,7 +26,7 @@ final class BookmarkScreen extends AuxiliaryScreen {
             for(int i=0;i<=slots()&&scroll.visualFirst()+i<drawn.size();i++){
                 var mark=drawn.get(scroll.visualFirst()+i);int y=TOP+i*STRIDE-scroll.pixelOffset(STRIDE);
                 MenuChrome.round(g,l+8,y,r-10,y+26,entrance.hover("row:"+mark.track().id()+":"+mark.position(),mx>=l+8&&mx<r-10&&my>=Math.max(TOP,y)&&my<Math.min(end(),y+26),Artwork.mix(background(),accent(),.10f),Artwork.mix(background(),accent(),.27f)));
-                text(g,trim(mark.track().title(),r-l-100),l+13,y+4,0xfff5edf8);text(g,trim(mark.track().artist()+" • "+time(mark.position()),r-l-100),l+13,y+15,0xffc0b4d0);text(g,"Play",r-78,y+9,accent());text(g,"Remove",r-45,y+9,0xffd8aab7);
+                scrollingText(g,mark.track().title(),l+13,y+4,r-l-100,0xfff5edf8,false);scrollingText(g,mark.track().artist()+" • "+time(mark.position()),l+13,y+15,r-l-100,0xffc0b4d0,false);text(g,"Play",r-78,y+9,accent());text(g,"Remove",r-45,y+9,0xffd8aab7);
             }
         }finally{g.disableScissor();}
         MenuChrome.scroll(g,scroll,drawn.size(),slots(),r-5,TOP,end(),accent());
