@@ -2,7 +2,7 @@ package io.github.katsuraz.shatsu.lyrics;
 /** Optional independent HUD styling. Shared mode retains all existing rendering behavior. */
 public final class HudAppearance {
     public record Preferences(boolean independent,int palette,int font,int surface,int opacity){}
-    private static final int[] PALETTES={1,2,3,4,7,21,30,34,40};
+    private static final int[] PALETTES={1,2,3,4,7,21,30,34,40,42,43,44,45,46,47,48,49,50,51,52,53};
     public static final String[] SURFACES={"Solid","Glass","Outline","None"};
     private boolean independent;private int palette,font=-1,surface=1,opacity=78;
     public Preferences preferences(){return new Preferences(independent,palette,font,surface,opacity);}
