@@ -103,3 +103,7 @@ Preserve working YouTube Music playback, ad protection, existing audio/lyrics fu
 ## Fabric 26.2 Beta 1.9 backport
 
 Fabric 26.2 Beta 1.9 backport requested 2026-12-01. Source snapshot: accepted 26.3 runtime commit 869239bd52801dbae95a76e168a3603f872a0319; public submission 9939005 remains untouched. Full source tree and tests ported, preserving 26.2 GLFW key codes (F6/F8 etc.), left/right mouse values across native UI, GLFW edit key forwarding, browser texture filter namespace and focused-screen input behavior. Fabric API 0.155.2+26.2; Java 25; version 0.1.0-beta.1.9+mc26.2. Native SPR capture remains disabled by exact-version gate, with fallback acoustic processing retained. Separate 26.2 CI with full tests, codec fixtures and distribution check. No CurseForge submission until 26.2 runtime validation and packaging review. No changes to 26.3 runtime or release.
+
+## 26.2 backport checkpoint
+
+Fabric 26.2 Beta 1.9 full backport committed to fabric-26.2 at 9263c088af898d782b8ea482858fff9cad6b7256; exact CI https://github.com/Katsuraz/Shatsu-Music/actions/runs/46522421138 currently in progress. Version 0.1.0-beta.1.9+mc26.2, source 869239bd52801dbae95a76e168a3603f872a0319. GLFW keys/clicks and browser adaptations restored, all 1.9 runtime code/features otherwise copied. Native SPR capture gated off on 26.2. User-approved backport; verify CI and fix compatibility errors, then user runtime test before secondary CurseForge file. No changes to 26.3 submitted file 9939005.
