@@ -3,6 +3,7 @@ import javax.sound.sampled.*;
 import java.io.*;
 import java.nio.file.*;
 public final class LocalAudioSelfTest {
+    private static int peak(byte[] data){int peak=0;for(int i=0;i<data.length;i+=2)peak=Math.max(peak,Math.abs((short)((data[i]&255)|(data[i+1]<<8))));return peak;}
     public static void main(String[] args)throws Exception{
         Path folder=Files.createTempDirectory("shatsu-local-test");Path file=folder.resolve("Test.wav");try{
             var format=new AudioFormat(16000,16,1,true,false);byte[] pcm=new byte[3200];
@@ -12,6 +13,11 @@ public final class LocalAudioSelfTest {
             var data=LocalAudio.decode(songs.getFirst());if(data.pcm().length!=3200||data.format().getSampleRate()!=16000)throw new AssertionError("PCM decode");
         }finally{Files.deleteIfExists(file);Files.deleteIfExists(folder.resolve("ignore.txt"));Files.deleteIfExists(folder);}
         if(args.length>0){Path fixtures=Path.of(args[0]);for(String ext:new String[]{"mp3","flac","ogg"}){Path audio=fixtures.resolve("tone."+ext);if(!Files.isRegularFile(audio))throw new AssertionError("Missing codec fixture "+ext);var data=LocalAudio.decode(new LocalAudio.Song(audio,"Tone",ext));if(data.pcm().length<1000||data.format().getChannels()!=1)throw new AssertionError("Codec decode "+ext);boolean audible=false;for(byte value:data.pcm())if(value!=0){audible=true;break;}if(!audible)throw new AssertionError("Silent codec output "+ext);System.out.println("Decoded "+ext+" "+data.pcm().length+" bytes");}}
+        var f=new AudioFormat(16000,16,2,true,false);byte[] tone=new byte[16000*4];for(int i=0;i<16000;i++){int v=(int)(1000*Math.sin(i*2*Math.PI*80/16000));tone[i*4]=(byte)v;tone[i*4+1]=(byte)(v>>8);}
+        byte[] unchanged=tone.clone();LocalEqualizer.apply(new LocalAudio.Decoded(f,unchanged),LocalEqualizer.DEFAULT);if(!java.util.Arrays.equals(tone,unchanged))throw new AssertionError("flat bypass");
+        byte[] boosted=tone.clone();LocalEqualizer.apply(new LocalAudio.Decoded(f,boosted),new LocalEqualizer.Options(LocalEqualizer.Preset.BASS,false));if(peak(boosted)<=peak(tone)*1.4)throw new AssertionError("bass boost");
+        byte[] normalized=tone.clone();LocalEqualizer.apply(new LocalAudio.Decoded(f,normalized),new LocalEqualizer.Options(LocalEqualizer.Preset.FLAT,true));if(peak(normalized)<=peak(tone)||peak(normalized)>32000)throw new AssertionError("normalize");
+        for(int i=2;i<boosted.length;i+=4)if(boosted[i]!=0||boosted[i+1]!=0)throw new AssertionError("channel isolation");
         System.out.println("LocalAudioSelfTest passed");
     }
 }

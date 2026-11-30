@@ -7,11 +7,12 @@ import java.util.concurrent.*;
 import java.util.function.Consumer;
 /** Single-worker, finite local folder queue. No external provider calls. */
 public final class LocalMusicProvider implements MusicProvider {
-    private final List<LocalAudio.Song> songs;private final List<QueueEntry> queue;private final boolean advance;private int index;private long occurrence;
+    private final List<LocalAudio.Song> songs;private final List<QueueEntry> queue;private final boolean advance;private final LocalEqualizer.Options effects;private int index;private long occurrence;
     private final ScheduledExecutorService worker=Executors.newSingleThreadScheduledExecutor(r->{Thread t=new Thread(r,"Shatsu local audio");t.setDaemon(true);return t;});
     private volatile CompletableFuture<Void> connection;private volatile Future<?> opening;private volatile boolean closed;private volatile String error="";private Clip clip;private Consumer<Snapshot> observer;private long generation,sequence;private Track track;private Status state=Status.BUFFERING;private int volume=70;private boolean gain;
     public LocalMusicProvider(LocalAudio.Song song){this(List.of(song),0,false);}
-    public LocalMusicProvider(List<LocalAudio.Song> songs,int start,boolean advance){if(songs.isEmpty()||songs.size()>500||start<0||start>=songs.size())throw new IllegalArgumentException("Local queue");this.songs=List.copyOf(songs);this.index=start;this.advance=advance;var rows=new ArrayList<QueueEntry>();for(int i=0;i<songs.size();i++)rows.add(new QueueEntry("local:"+i,metadata(songs.get(i),-1)));queue=List.copyOf(rows);}
+    public LocalMusicProvider(List<LocalAudio.Song> songs,int start,boolean advance){this(songs,start,advance,LocalEqualizer.DEFAULT);}
+    public LocalMusicProvider(List<LocalAudio.Song> songs,int start,boolean advance,LocalEqualizer.Options effects){this.effects=Objects.requireNonNull(effects);if(songs.isEmpty()||songs.size()>500||start<0||start>=songs.size())throw new IllegalArgumentException("Local queue");this.songs=List.copyOf(songs);this.index=start;this.advance=advance;var rows=new ArrayList<QueueEntry>();for(int i=0;i<songs.size();i++)rows.add(new QueueEntry("local:"+i,metadata(songs.get(i),-1)));queue=List.copyOf(rows);}
     private static Track metadata(LocalAudio.Song s,long duration){return new Track("local_audio",s.id(),s.title(),"Local file",duration);}
     public String id(){return "local_audio";}public String error(){return error;}
     public CompletionStage<Void> connect(long gen,Consumer<Snapshot> sink){
@@ -20,7 +21,7 @@ public final class LocalMusicProvider implements MusicProvider {
     }
     private void open(int at,long evidence)throws Exception{
         if(closed)throw new CancellationException();release();index=at;occurrence++;gain=false;error="";state=Status.BUFFERING;track=metadata(songs.get(at),-1);emit(0);
-        var decoded=LocalAudio.decode(songs.get(at));if(closed)throw new CancellationException();
+        var decoded=LocalAudio.decode(songs.get(at));LocalEqualizer.apply(decoded,effects);if(closed)throw new CancellationException();
         clip=AudioSystem.getClip();clip.open(decoded.format(),decoded.pcm(),0,decoded.pcm().length);track=metadata(songs.get(at),clip.getMicrosecondLength()/1000);
         gain=clip.isControlSupported(FloatControl.Type.MASTER_GAIN);if(gain)setVolume(volume);
         synchronized(this){if(closed)throw new CancellationException();clip.start();state=Status.PLAYING;}emit(evidence);
