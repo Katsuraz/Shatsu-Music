@@ -5,9 +5,9 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 - Active development branch: `beta-1.6.9` (branch name retained despite newer version).
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
-- Latest feature version: **0.1.0-beta.1.6.12**.
-- Last feature checkpoint commit: `c70b80f4f8d555ec13599e96adf68d382c55cadb`.
-- Latest verified CI: Beta 1.6.12, Build Shatsu run 46457503339, success for feature commit above. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46457503339/artifacts/15395573400
+- Latest feature version: **0.1.0-beta.1.7**.
+- Last feature checkpoint commit: `417e478abbbd5fd30a3700d884e762215a0a067e`.
+- Latest verified CI: Beta 1.6.12, Build Shatsu run 46457503339, success for 1.6.12. Beta 1.7 CI pending. Download: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46457503339/artifacts/15395573400
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - Actual Minecraft/audio-device runtime testing remains pending. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -21,10 +21,12 @@ Updated 2026-11-30. Repository: Katsuraz/Shatsu-Music.
 
 - 1.6.12: local shuffle, repeat off/all/one, preferences v1 migration, bounded automatic unreadable-song skipping; manual selection remains explicit. Standalone queue test and full CI passed; runtime pending.
 
+- 1.7: native custom theme library, 12 named slots, save/load/rename/delete with confirmations, named import/export, legacy compatibility, async filesystem operations; CI and runtime pending.
+
 ## Next agreed batch
-1. Check current head and CI, inspect existing local UI/store and tests.
-2. Verify 1.6.12 CI; fix any failure before new features. Review local queue/recovery and transition edge cases, including missing tracks and repeat behavior. Do not claim in-game verification.
-3. Proceed to 1.7 personalization: audit existing themes and profiles, then add missing custom/shareable themes and independent HUD/menu styling in grouped batches.
+1. Verify Beta 1.7 CI and resolve failures before feature work.
+2. Implement optional independent HUD/menu appearance with shared default; inspect actual HUD renderers and preferences before editing, preserve current themes and lyrics.
+3. Add mini-player layouts and keyboard controls in subsequent grouped batches; additional presets only after stability.
 4. Keep runtime feedback and release gates explicit.
 
 ## Roadmap (remaining)
