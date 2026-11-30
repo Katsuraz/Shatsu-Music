@@ -348,7 +348,7 @@ public final class SearchScreen extends Screen {
     @Override protected void init(){
         resetTransition();widthCache.clear();trimCache.clear();if(artwork==null)artwork=new ArtworkTextures(minecraft);
         removed=false;if(usable()){discovery.checkAccount();if(refreshAfterBrowser){refreshAfterBrowser=false;refreshAccount();}else discovery.refreshHome();}
-        String old=query==null?"":query.getValue();
+        String old=query==null?"":query.getValue(),oldPlaylist=playlistName==null?"":playlistName.getValue();boolean playlistFocused=playlistName!=null&&playlistName.isFocused(),settingsFocused=settingsQuery!=null&&settingsQuery.isFocused();
         viewport=io.github.katsuraz.shatsu.core.MenuViewport.fit(width,height);clickSounds.clear();
         int panelWidth=io.github.katsuraz.shatsu.core.PlayerLayout.menuWidth(viewport.width(),lyricDisplay.atmosphere().menuSize());
         int panelHeight=io.github.katsuraz.shatsu.core.PlayerLayout.menuHeight(viewport.height(),lyricDisplay.atmosphere().menuSize());
@@ -360,16 +360,16 @@ public final class SearchScreen extends Screen {
         query.setMaxLength(120);query.setValue(old);query.setBordered(false);query.setHint(Component.literal("Search songs or artists…"));addRenderableWidget(query);
         query.setResponder(this::queryChanged);
         playlistName=new EditBox(font,left+16,top+57,Math.max(20,panelWidth-104),18,Component.literal("Playlist name"));
-        playlistName.setBordered(false);playlistName.setMaxLength(48);playlistName.setHint(Component.literal("New playlist name…"));addRenderableWidget(playlistName);playlistName.visible=playlistOverview();
+        playlistName.setBordered(false);playlistName.setMaxLength(48);playlistName.setValue(oldPlaylist);playlistName.setHint(Component.literal("New playlist name…"));addRenderableWidget(playlistName);playlistName.visible=playlistOverview();
         hexColor=new EditBox(font,pickerX()+13,pickerY()+140,70,16,Component.literal("HEX color"));hexColor.setMaxLength(7);hexColor.setBordered(false);addRenderableWidget(hexColor);hexColor.visible=false;if(pickerOpen)pickerRead();
         settingsQuery=new EditBox(font,left+14,top+33,Math.max(35,right-left-130),14,Component.literal("Search settings"));settingsQuery.setHint(Component.literal("Search settings…"));settingsQuery.setMaxLength(60);settingsQuery.setBordered(false);settingsQuery.setValue(settingsTerm);settingsQuery.setResponder(this::filterSettings);addRenderableWidget(settingsQuery);settingsQuery.visible=false;
         query.visible=!nowPlaying&&!queueTab&&!libraryTab&&!lyricsTab&&!audioTab;
-        if(!nowPlaying&&!queueTab&&!libraryTab&&!lyricsTab&&!audioTab)setInitialFocus(query);
+        if(playlistFocused&&playlistName.visible)setInitialFocus(playlistName);else if(settingsFocused&&lyricsTab&&lyricAppearance&&!pickerOpen){settingsQuery.visible=true;setInitialFocus(settingsQuery);}else if(!nowPlaying&&!queueTab&&!libraryTab&&!lyricsTab&&!audioTab)setInitialFocus(query);
     }
     private boolean usable(){return mcefPresent;}
     private boolean homeMode(){return browseId.isEmpty()&&(query==null||query.getValue().isBlank());}
     private boolean predictionMode(){return browseId.isEmpty()&&!homeMode()&&!query.getValue().strip().equals(submittedQuery);}
-    private void queryChanged(String value){resultFilter=0;
+    private void queryChanged(String value){resultFilter=0;searchRequest++;searching=false;
         browseBack.clear();browseId="";browseTitle="";
         searchScroll.reset();renderedSearchStart=-1;renderedHits=List.of();renderedPredictions=List.of();
         localPredictions=discovery.local(value,library.view(),results);
@@ -1041,7 +1041,7 @@ public final class SearchScreen extends Screen {
     }
     private void drawLyricFragments(GuiGraphicsExtractor g,List<io.github.katsuraz.shatsu.lyrics.LrcLyrics.Line> lines,int active,int start,int end){
         if(!ls().cinematic()||ls().layout()==2||!ls().fragments()||ls().fragmentOpacity()==0||active<0||right-left<220||end-start<55)return;
-        int count=Math.min(ls().fragmentCount(),lyricDisplay.lightweight()?2:6);double time=lyricDisplay.animate()?atmosphereTime:0;
+        int count=Math.min(ls().fragmentCount(),lyricDisplay.lightweight()||lyricDisplay.extras().budget().reduced()?2:6);double time=lyricDisplay.animate()?atmosphereTime:0;
         for(int i=0;i<count;i++){int index=active+(i%2==0?-1:1)*(1+i/2);if(index<0||index>=lines.size())continue;String original=lines.get(index).text();if(original.isBlank())continue;
             String[] words=original.strip().split("\\s+");StringBuilder frag=new StringBuilder();for(int n=0;n<Math.min(4,words.length);n++){if(n>0)frag.append(' ');frag.append(words[n]);}
             float scale=1.15f+ls().fragmentSize()/100f*1.65f;int ink=lyricInk(4,Math.round(ls().fragmentOpacity()*ls().overlayOpacity()/100f));if((ink>>>24)<4)continue;
@@ -1638,5 +1638,5 @@ public final class SearchScreen extends Screen {
     }
     @Override public boolean isPauseScreen(){return false;}
     @Override public void onClose(){minecraft.gui.setScreen(parent);}
-    @Override public void removed(){resetTransition();removed=true;cancelDrag();volumeSlider.cancel();discovery.cancelPredictions();if(artwork!=null){artwork.close();artwork=null;}}
+    @Override public void removed(){resetTransition();removed=true;searchRequest++;searching=false;cancelPlaylistDrag();cancelDrag();volumeSlider.cancel();discovery.cancelPredictions();if(artwork!=null){artwork.close();artwork=null;}}
 }
