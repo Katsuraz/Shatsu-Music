@@ -35,6 +35,8 @@ public final class LyricDisplay {
     public String miniSizeName(){return switch(miniSize){case 1->"Compact";case 2->"Wide";default->"Normal";};}
     public void cycleMiniSize(){miniSize=(miniSize+1)%3;}
     public int miniWidth(int width){return Math.max(64,Math.min(switch(miniSize){case 1->116;case 2->204;default->158;},width/2-10));}
+    public record MiniBounds(int x,int y,int width,int height,int layout){}
+    public MiniBounds miniBounds(int sw,int sh){int layout=extras.miniLayout();if(sh<90&&layout==2)layout=0;int h=layout==1?24:layout==2?66:38;h=Math.min(h,Math.max(1,sh-8));int w=Math.min(miniWidth(sw),Math.max(1,sw-8));return new MiniBounds(Math.max(0,Math.min(sw-w,miniX(sw,w))),Math.max(0,Math.min(sh-h,miniY(sh,h))),w,h,layout);}
     public int miniAlpha(){return switch(miniOpacity){case 1->112;case 2->245;default->204;};}
     public String miniOpacityName(){return switch(miniOpacity){case 1->"Soft";case 2->"Solid";default->"Medium";};}
     public void cycleMiniOpacity(){miniOpacity=(miniOpacity+1)%3;}
