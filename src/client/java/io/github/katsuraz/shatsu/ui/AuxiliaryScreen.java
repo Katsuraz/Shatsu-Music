@@ -7,6 +7,8 @@ import net.minecraft.network.chat.Component;
 /** Shared logical canvas for native auxiliary pages. HUD placement remains in real GUI units. */
 abstract class AuxiliaryScreen extends Screen {
     protected final Screen owner;
+    protected final MarqueeText marquee=new MarqueeText();
+    protected void scrollingText(GuiGraphicsExtractor g,String text,int x,int y,int width,int color,boolean centered){marquee.draw(g,font,this::styled,text,x,y,width,color,false,centered,motion());}
     protected MenuViewport canvas=MenuViewport.fit(640,360);
     AuxiliaryScreen(Component title,Screen owner){super(title);this.owner=owner;}
     private float originX,originY;
