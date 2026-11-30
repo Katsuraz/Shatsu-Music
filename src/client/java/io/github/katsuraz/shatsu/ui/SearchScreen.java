@@ -1086,6 +1086,7 @@ public final class SearchScreen extends Screen {
                 else{int opacity=ls().overlayOpacity();if(ls().layout()==1)opacity=(int)(opacity*Math.max(.25,1-distance*.12));else if(ls().layout()==3)opacity=(int)(opacity*Math.max(.65,1-distance*.055));lyricText(g,line,tx,y,lyricInk(idx<active?2:1,opacity),false);}
             }
             unclip(g);
+            if(gap){int cy=(start+end)/2;rounded(g,cx-55,cy-13,cx+55,cy+17,5,0xe5000000|(menuBackground()&0xffffff));LyricWaiting.draw(g,cx,cy-4,accent,menuAnimations());String label=active<0?"Intro":"Instrumental";text(g,font,label,cx-textWidth(label)/2,cy+5,0xffe0d4ee,false);}
         }else if(same&&l.state()==io.github.katsuraz.shatsu.lyrics.LyricsService.State.PLAIN&&count>0){
             count=Math.max(0,(end-start)/17);plainScroll.animate(l.plain().size(),count,scrollDt);int from=plainScroll.visualFirst(),pixel=plainScroll.pixelOffset(17);
             scrollBar(g,plainScroll,l.plain().size(),count,start,bottom-32);
@@ -1096,6 +1097,7 @@ public final class SearchScreen extends Screen {
             }
             unclip(g);
         }
+        if(s!=null&&s.track()!=null&&(!same||l.state()!=io.github.katsuraz.shatsu.lyrics.LyricsService.State.SYNCED&&l.state()!=io.github.katsuraz.shatsu.lyrics.LyricsService.State.PLAIN)){String label=LyricWaiting.label(l,same,-1,true);int cy=(start+end)/2;if(LyricWaiting.animated(label))LyricWaiting.draw(g,cx,cy-8,accent,menuAnimations());text(g,font,label,cx-textWidth(label)/2,cy+5,0xffd9c4eb,false);}
         int y=bottom-27;
         boolean plain=same&&l.state()==io.github.katsuraz.shatsu.lyrics.LyricsService.State.PLAIN;
         if(!plain){button(g,left+12,y,left+45,y+18,"-0.1",mx,my,true);
