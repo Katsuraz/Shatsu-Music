@@ -23,6 +23,15 @@ public final class LocalAudioSelfTest {
         for(int i=0;i<high.length;i+=640){byte[] a=new byte[640],b=new byte[640];open.render(high,i,a,640,dryMix,100);water.render(high,i,b,640,waterMix,100);System.arraycopy(a,0,dry,i,640);System.arraycopy(b,0,wet,i,640);}
         if(!java.util.Arrays.equals(high,dry)||peak(java.util.Arrays.copyOfRange(wet,32000,wet.length))>=peak(dry)*.5)throw new AssertionError("live underwater response");
         for(int i=2;i<wet.length;i+=4)if(wet[i]!=0||wet[i+1]!=0)throw new AssertionError("live stereo isolation");
+        byte[] a={0,64,0,64,0,64}, b={0,0,0,0,0,0}, blend=new byte[6];
+        LocalTransition.mix(a,0,b,0,blend,6,2,0,3);
+        if(!java.util.Arrays.equals(blend,new byte[]{0,64,0,32,0,0}))throw new AssertionError("Crossfade endpoints");
+        if(LocalTransition.overlap(48000,48000,96000,4,1000)!=47999)throw new AssertionError("Short incoming track reserve");
+        if(LocalTransition.overlap(48000,96000,10,4,1000)!=10)throw new AssertionError("Late prefetch bound");
+        if(LocalTransition.overlap(48000,96000,96000,4,0)!=0)throw new AssertionError("Gapless overlap");
+        byte[] stereo={0,64,0,0,0,64,0,0,0,64,0,0}, stereoIn={0,0,0,64,0,0,0,64,0,0,0,64}, stereoMix=new byte[12];
+        LocalTransition.mix(stereo,0,stereoIn,0,stereoMix,12,4,0,3);
+        if(!java.util.Arrays.equals(stereoMix,new byte[]{0,64,0,0,0,32,0,32,0,0,0,64}))throw new AssertionError("Frame-aligned stereo fade");
         System.out.println("LocalAudioSelfTest passed");
     }
 }
