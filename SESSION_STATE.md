@@ -123,3 +123,7 @@ See release/CANDIDATE_1.9.md and release/RELEASE_NOTES_1.9.md. No new features p
 ## CurseForge submission confirmed
 
 2026-12-01: CurseForge upload confirmed by GitHub Actions run 46521258537, job 142210331477, returned file ID 9939005. Exact verified final JAR from artifact 15427751200 retained, cumulative Beta 1.3–1.9 changelog, version 0.1.0-beta.1.9, gameVersionNames 26.3/Fabric/Client/Java 25, held for manual release after moderation. File URL https://www.curseforge.com/minecraft/mc-mods/shatsu/files/9939005 (may not be publicly accessible pending approval). No update feed publication, merge or backport. Do not submit again.
+
+## 26.2 backport checkpoint
+
+Fabric 26.2 Beta 1.9 full backport committed to fabric-26.2 at 9263c088af898d782b8ea482858fff9cad6b7256; exact CI https://github.com/Katsuraz/Shatsu-Music/actions/runs/46522421138 currently in progress. Version 0.1.0-beta.1.9+mc26.2, source 869239bd52801dbae95a76e168a3603f872a0319. GLFW keys/clicks and browser adaptations restored, all 1.9 runtime code/features otherwise copied. Native SPR capture gated off on 26.2. User-approved backport; verify CI and fix compatibility errors, then user runtime test before secondary CurseForge file. No changes to 26.3 submitted file 9939005.
