@@ -5,9 +5,9 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 - Active development branch: `beta-1.6.9` (branch name retained despite newer version).
 - Active draft PR: https://github.com/Katsuraz/Shatsu-Music/pull/1
 - Primary target: Fabric 26.3, Java 25. Main branch remains Beta 1.6.8; do NOT restart from it.
-- Latest feature version: **0.1.0-beta.1.8.4**.
-- Last feature checkpoint commit: `6aeee1243ad604c96e214d3cc781e2e81c746941`..
-- Beta 1.8.3 corrected CI 46496243700 passed (artifact 15414237021). Beta 1.8.4 intermediate code CI 46504586652 passed (older 1.8.3 version label). Exact 1.8.4 latest code/artist recovery test run 46505070791 pending; commit 6aeee1243ad604c96e214d3cc781e2e81c746941. Verify exact artifact.
+- Latest feature version: **0.1.0-beta.1.8.5**.
+- Last feature checkpoint commit: `f6d618c887816972911656b931f434972d8e51a1`..
+- Beta 1.8.4 exact run 46505070791 passed, artifact 15420096516. Beta 1.8.5 intermediate regression run 46506586781 passed (older label); final version commit f6d618c887816972911656b931f434972d8e51a1 pending.
 - 1.6.9 CI also passed: https://github.com/Katsuraz/Shatsu-Music/actions/runs/46454190862
 - User runtime report 2026-12-01: 67/69 applicable checks marked tested; exact installed version unspecified, later user reported motion, inconsistent menu sizes, translation/romanization, non-rotating disc and invisible particles. Latest verified offered build 1.7.8; 1.7.9-specific validation remains pending. See active branch docs/RUNTIME_VALIDATION.md. No public release approved.
 - Handoff-only documentation commits may be newer than the last feature commit; check current head and CI.
@@ -55,7 +55,7 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 ## Agreed UI roadmap — Beta 1.8.4 through 1.9 (2026-12-01)
 
-Status: Beta 1.8.4 implemented, full CI/runtime pending. Remaining three batches planned. Supersedes unassigned UI roadmap entries above; keep existing stability, runtime validation and distribution gates. Only these four version batches, group related work and audit already-existing implementations instead of duplicating them.
+Status: Beta 1.8.4 verified; 1.8.5 implemented, final CI/runtime pending. Two feature batches remain. Supersedes unassigned UI roadmap entries above; keep existing stability, runtime validation and distribution gates. Only these four version batches, group related work and audit already-existing implementations instead of duplicating them.
 
 - **1.8.4 — UI consistency and artist artwork:** audit all screens at different GUI scales; center play/pause and transport icons using actual visual bounds; fix misaligned controls, padding, list rows, labels, dropdowns and settings; adaptive typography, shared layout and component primitives; diagnose missing artist pictures (some load, others blank), use actual artist artwork where available, safe bounded caching/retry and graceful fallback for missing images, not fabricated artist images.
 - **1.8.5 — unified player and appearance:** use the same playback actions, state and reusable controls across full player, mini player, persistent player and other views; add persisted mini-player opacity/transparency slider with live preview; unify shared Looks/HUD/menu settings, retaining intentional independent overrides; album-derived lyric HUD colors with menu theme disabled, album artwork lyric layout, clear controls and consistent background-only transparency. Persistent compact player across navigation where appropriate.
@@ -71,8 +71,10 @@ Preserve working YouTube Music playback, ad protection, existing audio/lyrics fu
 
 - Beta 1.8.4: artist image URL/cache/recovery fixes, shared geometry/rounding/transport glyphs, responsive auxiliary panels, common auxiliary button renderer, dropdown label clearance and regression tests. Intermediate float/double compile error corrected. Real provider/artwork and optical alignment not tested in game. Full CI pending.
 
+- Beta 1.8.5: persisted independent mini transparency 0–100, shared HUD surface/preview and Looks slider, common transport actions/glyphs, persistent compact dock on theme library/lyric editor/bookmark/context playlist/update pages. Existing local player, fullscreen and browser/placement retain intentional layouts. Intermediate tests passed; final version CI and runtime pending. No audio changes.
+
 ## Next agreed batch
-1. Verify Beta 1.8.4 CI and fix any failures before new features; verify actual artifact. Then 1.8.5 unified player/appearance, persistent mini player, dedicated mini-player transparency.
+1. Verify exact Beta 1.8.5 CI and fix failures before 1.8.6 HUD editor improvements, live preview, drag/resize, snapping and lyric customization.
 2. User retest: artist images (loaded, missing, failed and recovered), shared button/glyph alignment, narrow/large GUI scales, dropdown labels; HUD Looks native dropdowns and sliders, album colors with menu theme disabled, transparency endpoints, placement return, fullscreen responsive album layout, centered controls, settings and list alignment; continuous wheel/trackpad scrolling and clicks, three quick setups, album artwork lyrics on compact and wide menus, shared Looks from HUD, shared colors and retained independent customization; marquee full text, start/end holds, static short labels and reduced motion; smooth scrolling/clicks, menu sizes and input at different GUI scales, HUD/mini colors and presets, loading/intro/instrumental indicators, particles, vinyl/CD, offline shortcut. Investigate Kangetsu translation/romanization with actual supplied reference or documented supported API; don't claim automatic translation yet. Keep disabled spatial lyrics disabled.
 3. Complete exact dependency redistribution review, including source/notice obligations. Public distribution, feed publication, code license selection and 26.2 backport need owner approval and runtime validation.
 4. Keep runtime feedback explicit; user requests substantial grouped batches, not micro-updates.
