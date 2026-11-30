@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 final class LyricsBoxEditor extends Screen {
     private final Screen parent;private final ProviderSession playback;private final LyricsService lyrics;private final LyricDisplay display;private final ScreenMotion motion;
     private LyricsBoxHud preview;private MenuViewport canvas=MenuViewport.fit(640,360);
-    private final ScrollList layoutScroll=new ScrollList(),behaviorScroll=new ScrollList();
+    private final ScrollList layoutScroll=new ScrollList(),behaviorScroll=new ScrollList(),appearanceScroll=new ScrollList();
     private int page,drag=-1,initialWidth,initialRows;private double grabX,grabY,resizeX,resizeY;private boolean placement,confirmReset,snapping=true;
     private Integer guideX,guideY;private float[] knobs=new float[4];private boolean knobsReady;
     private static final int TOP=64,STEP=32;
@@ -21,7 +21,7 @@ final class LyricsBoxEditor extends Screen {
     @Override protected void init(){canvas=MenuViewport.fit(width,height);if(preview==null)preview=new LyricsBoxHud(minecraft,playback,lyrics,display);}
     @Override public void extractBackground(GuiGraphicsExtractor g,int x,int y,float partial){}
     private int right(){return canvas.width()-10;}private int left(){return Math.max(8,right()-300);}private int end(){return canvas.height()-43;}private int slots(){return Math.max(1,(end()-TOP)/STEP);}
-    private int count(){return page==0?9:3;}private ScrollList scroll(){return page==0?layoutScroll:behaviorScroll;}
+    private int count(){return page==0?9:page==1?3:5;}private ScrollList scroll(){return page==0?layoutScroll:page==1?behaviorScroll:appearanceScroll;}
     private int bg(){return display.menuLook().background();}private int accent(){return display.menuLook().accent();}
     private int surface(float blend){return Artwork.mix(bg(),accent(),blend);}
     private boolean inside(double x,double y,int l,int t,int r,int b){return x>=l&&x<r&&y>=t&&y<b;}
@@ -33,7 +33,7 @@ final class LyricsBoxEditor extends Screen {
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
         canvas=MenuViewport.fit(width,height);motion.frame(placement?2:page);if(preview!=null)preview.render(g,true);
         var b=p().bounds(width,height);int mw=display.miniWidth(width),xx=display.miniX(width,mw),yy=display.miniY(height,38);
-        if(placement||display.miniPlayer()){MenuChrome.round(g,xx,yy,xx+mw,yy+38,0xde211e2a);g.fill(xx+5,yy+5,xx+29,yy+29,surface(.25f));label(g,"Mini player",xx+35,yy+7,0xffeee5f9);label(g,"Now playing",xx+35,yy+19,0xffc2b3d2);g.fill(xx+5,yy+32,xx+mw-5,yy+34,accent());}
+        if(placement||display.miniPlayer()){var ap=p().appearance();int bg=ap.independent()?ap.background(display):0xff211e2a,ac=ap.independent()?ap.accent(display):accent(),a=ap.independent()?ap.alpha(display):222;if(a>0)MenuChrome.round(g,xx,yy,xx+mw,yy+38,(a<<24)|(bg&0xffffff));g.fill(xx+5,yy+5,xx+29,yy+29,Artwork.mix(bg,ac,.25f));g.text(font,MenuTypography.component("Mini player",ap.font(display)),xx+35,yy+7,0xffeee5f9,false);g.text(font,MenuTypography.component("Now playing",ap.font(display)),xx+35,yy+19,0xffc2b3d2,false);g.fill(xx+5,yy+32,xx+mw-5,yy+34,ac);}
         if(placement){outline(g,b.x(),b.y(),b.width(),b.height(),accent());outline(g,xx,yy,mw,38,accent());g.fill(b.x()+b.width()-7,b.y()+b.height()-7,b.x()+b.width(),b.y()+b.height(),accent());if(guideX!=null)g.fill(guideX,0,guideX+1,height,0x99000000|(accent()&0xffffff));if(guideY!=null)g.fill(0,guideY,width,guideY+1,0x99000000|(accent()&0xffffff));}
         var pose=g.pose();pose.pushMatrix();pose.scale(canvas.scale(),canvas.scale());try{drawControls(g,canvas.pixel(mx),canvas.pixel(my));}finally{pose.popMatrix();}
     }
@@ -41,7 +41,7 @@ final class LyricsBoxEditor extends Screen {
         if(placement){int w=Math.min(320,canvas.width()-16),x=(canvas.width()-w)/2,y=canvas.height()-52;MenuChrome.round(g,x,y,x+w,y+44,0xf5000000|(bg()&0xffffff));label(g,"Drag HUD • resize lyrics at corner",x+9,y+7,0xffeee5f9);btn(g,snapping?"Snap: On":"Snap: Off",x+6,y+20,x+w/2-2,y+39,mx,my,snapping);btn(g,"Done",x+w/2+2,y+20,x+w-6,y+39,mx,my,true);return;}
         int l=left(),r=right();MenuChrome.round(g,l,10,r,canvas.height()-10,0xf5000000|(bg()&0xffffff));motion.reveal(g,l,10,r,48,accent());
         label(g,"HUD editor",l+12,19,0xfff8f1fa);btn(g,"Back",r-58,14,r-8,33,mx,my,false);
-        int mid=(l+r)/2;btn(g,"Layout",l+8,39,mid-3,59,mx,my,page==0);btn(g,"Behavior",mid+3,39,r-8,59,mx,my,page==1);
+        int mid=(l+r)/2,tabW=(r-l-16)/3;btn(g,"Layout",l+8,39,l+8+tabW-3,59,mx,my,page==0);btn(g,"Behavior",l+8+tabW,39,l+8+2*tabW-3,59,mx,my,page==1);btn(g,"Appearance",l+8+2*tabW,39,r-8,59,mx,my,page==2);
         var s=scroll();s.animate(count(),slots(),motion.delta());if(!display.animate())s.snap();
         g.enableScissor(l+6,TOP,r-5,end());try{for(int j=0;j<=slots()&&s.visualFirst()+j<count();j++){int i=s.visualFirst()+j,y=TOP+j*STEP-s.pixelOffset(STEP);if(y+STEP<TOP)continue;g.fill(l+12,y+STEP-1,r-12,y+STEP,0x22000000|(accent()&0xffffff));if(page==0)switch(i){
             case 0->toggle(g,"Show lyrics HUD",p().enabled(),y,mx,my);
@@ -53,8 +53,8 @@ final class LyricsBoxEditor extends Screen {
             case 6->toggle(g,"Cover art",p().artwork(),y,mx,my);
             case 7->toggle(g,"Mini player",display.miniPlayer(),y,mx,my);
             case 8->{label(g,"Restore defaults",l+12,y+10,0xffede5f1);btn(g,"Reset",mid,y+4,r-12,y+26,mx,my,false);}
-        }else switch(i){case 0->toggle(g,"Smooth lyrics",p().smooth(),y,mx,my);case 1->toggle(g,"Keep lyrics with F1",p().showWhenHidden(),y,mx,my);case 2->toggle(g,"Snap placement",snapping,y,mx,my);}}}finally{g.disableScissor();}
-        knobsReady=true;MenuChrome.scroll(g,s,count(),slots(),r-5,TOP,end(),accent());label(g,"Live preview • appearance follows menu",l+12,canvas.height()-29,0xffc8bed2);
+        }else if(page==1)switch(i){case 0->toggle(g,"Smooth lyrics",p().smooth(),y,mx,my);case 1->toggle(g,"Keep lyrics with F1",p().showWhenHidden(),y,mx,my);case 2->toggle(g,"Snap placement",snapping,y,mx,my);}else{var ap=p().appearance();if(i==0)toggle(g,"Independent HUD",ap.independent(),y,mx,my);else{String[] names={"","Palette","Font","Surface","Opacity"};String[] values={"",ap.paletteName(),ap.fontName(),ap.surfaceName(),ap.opacity()+"%"};label(g,names[i],l+12,y+10,ap.independent()?0xffede5f1:0xff887e90);btn(g,values[i],mid,y+4,r-12,y+26,mx,my,false);}}}}finally{g.disableScissor();}
+        knobsReady=true;MenuChrome.scroll(g,s,count(),slots(),r-5,TOP,end(),accent());label(g,p().appearance().independent()?"Live preview • independent HUD":"Live preview • appearance follows menu",l+12,canvas.height()-29,0xffc8bed2);
         if(confirmReset){int y=canvas.height()/2-40;MenuChrome.round(g,l+8,y,r-8,y+77,0xff211e29);label(g,"Reset HUD layout and preferences?",l+16,y+12,0xfff7edf9);btn(g,"Cancel",l+16,y+43,mid-3,y+66,mx,my,false);btn(g,"Reset",mid+3,y+43,r-16,y+66,mx,my,true);}
     }
     private void click(){MenuChrome.click(minecraft);}
@@ -63,9 +63,9 @@ final class LyricsBoxEditor extends Screen {
         if(e.button()!=1)return true;double x=canvas.logical(e.x()),y=canvas.logical(e.y());int l=left(),r=right(),mid=(l+r)/2;
         if(placement){int w=Math.min(320,canvas.width()-16),a=(canvas.width()-w)/2,t=canvas.height()-52;if(inside(x,y,a+6,t+20,a+w-6,t+39)){click();if(x<a+w/2)snapping=!snapping;else{placement=false;drag=-1;guideX=guideY=null;}return true;}var b=p().bounds(width,height);int mw=display.miniWidth(width),xx=display.miniX(width,mw),yy=display.miniY(height,38);if(inside(e.x(),e.y(),xx,yy,xx+mw,yy+38)){drag=12;grabX=e.x()-xx;grabY=e.y()-yy;}else if(b.contains(e.x(),e.y())){drag=e.x()>=b.x()+b.width()-10&&e.y()>=b.y()+b.height()-10?11:10;grabX=e.x()-b.x();grabY=e.y()-b.y();resizeX=e.x();resizeY=e.y();initialWidth=p().width();initialRows=p().rows();}return true;}
         if(confirmReset){int t=canvas.height()/2-40;if(inside(x,y,l+16,t+43,mid-3,t+66)){click();confirmReset=false;}else if(inside(x,y,mid+3,t+43,r-16,t+66)){click();p().reset();display.extras().resetMini();confirmReset=false;knobsReady=false;}return true;}
-        if(inside(x,y,r-58,14,r-8,33)){click();onClose();return true;}if(inside(x,y,l+8,39,r-8,59)){click();page=x<mid?0:1;return true;}
+        if(inside(x,y,r-58,14,r-8,33)){click();onClose();return true;}if(inside(x,y,l+8,39,r-8,59)){click();page=Math.min(2,Math.max(0,(int)((x-l-8)*3/(r-l-16))));return true;}
         int i=scroll().rowAt(y,TOP,STEP);if(x<l+8||x>=r-8||y<TOP||y>=end()||i<0||i>=count())return true;
-        if(page==0){if(i>=2&&i<=4&&x<mid)return true;click();switch(i){case 0->p().toggle();case 1->placement=true;case 2,3,4->{drag=i;slide(x);}case 5->p().toggleTitle();case 6->p().toggleArtwork();case 7->display.toggleMiniPlayer();case 8->confirmReset=true;}}else{click();switch(i){case 0->p().toggleSmooth();case 1->p().toggleHidden();case 2->snapping=!snapping;}}return true;
+        if(page==0){if(i>=2&&i<=4&&x<mid)return true;click();switch(i){case 0->p().toggle();case 1->placement=true;case 2,3,4->{drag=i;slide(x);}case 5->p().toggleTitle();case 6->p().toggleArtwork();case 7->display.toggleMiniPlayer();case 8->confirmReset=true;}}else if(page==1){click();switch(i){case 0->p().toggleSmooth();case 1->p().toggleHidden();case 2->snapping=!snapping;}}else{var ap=p().appearance();if(i==0){click();ap.toggle();}else if(ap.independent()&&x>=mid){click();switch(i){case 1->ap.cyclePalette();case 2->ap.cycleFont();case 3->ap.cycleSurface();case 4->ap.opacity(ap.opacity()>=100?0:Math.min(100,ap.opacity()+10));}}}return true;
     }
     private double snap(double value,int size,int total,boolean horizontal){Integer line=null;double best=value,dist=7;int[] anchors={6,total/2,total-6};double[] starts={6,(total-size)/2.0,total-6-size};if(snapping)for(int i=0;i<3;i++){double d=Math.abs(value-starts[i]);if(d<dist){dist=d;best=starts[i];line=anchors[i];}}if(horizontal)guideX=line;else guideY=line;return best;}
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){if(drag==12){int w=display.miniWidth(width);display.extras().placeMini(snap(e.x()-grabX,w,width,true),snap(e.y()-grabY,38,height,false),width,height,w,38);}else if(drag==10){var b=p().bounds(width,height);p().place(snap(e.x()-grabX,b.width(),width,true),snap(e.y()-grabY,b.height(),height,false),width,height);}else if(drag==11){p().width(initialWidth+(int)Math.round(e.x()-resizeX));p().rows(initialRows+(int)Math.round((e.y()-resizeY)/Math.max(12,p().bounds(width,height).step())));}else if(drag>=0)slide(canvas.logical(e.x()));return true;}
