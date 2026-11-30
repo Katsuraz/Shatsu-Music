@@ -47,6 +47,14 @@ public final class SettingsSelfTest {
             try(var rules=new io.github.katsuraz.shatsu.core.ContextPlaylists(contextFile)){for(int i=0;i<200&&!rules.ready();i++)Thread.sleep(10);if(!rules.enabled()||!rules.assigned("World: Test").equals("world"))throw new AssertionError("context persistence");}
             Files.deleteIfExists(contextFile);
             var design=new LyricDisplay();if(LyricDisplay.themeCount()!=42)throw new AssertionError("preset count");for(int i=0;i<LyricDisplay.themeCount();i++){design.applyDisplayPreset(i);if(design.presetIndex()!=i||design.themeBackground()!=LyricDisplay.presetBackground(i)||design.atmosphere().albumTheme()!=(i==0))throw new AssertionError("preset identity");}
+            var hud=design.lyricsBox().appearance();if(hud.independent()||hud.background(design)!=design.menuLook().background())throw new AssertionError("Shared HUD defaults");
+            int menu=design.themeBackground();hud.toggle();hud.cyclePalette();hud.cycleFont();hud.cycleSurface();hud.opacity(35);
+            if(hud.background(design)!=LyricDisplay.presetBackground(2)||design.themeBackground()!=menu||hud.font(design)!=0||hud.surface(design)!=2||hud.alpha(design)!=89)throw new AssertionError("Independent HUD styling");
+            var restored=new LyricDisplay();restored.restore(design.preferences());if(!restored.lyricsBox().appearance().preferences().equals(hud.preferences()))throw new AssertionError("HUD preferences roundtrip");
+            hud.cycleSurface();if(hud.alpha(design)!=0)throw new AssertionError("Transparent HUD");
+            hud.toggle();if(hud.independent()||hud.font(design)!=design.effectiveFont())throw new AssertionError("Shared HUD restore");
+            restored.lyricsBox().appearance().restore(null);if(restored.lyricsBox().appearance().independent())throw new AssertionError("Legacy HUD defaults");
+            hud.toggle();
             Path profileDir=dir.resolve("profiles");var profiles=new DesignProfiles(profileDir);if(!profiles.exportCurrent(design.preferences()))throw new AssertionError("export");Files.copy(profileDir.resolve("export.json"),profileDir.resolve("import.json"));if(!design.preferences().equals(profiles.importCurrent()))throw new AssertionError("import roundtrip");Files.writeString(profileDir.resolve("import.json"),"invalid");if(profiles.importCurrent()!=null)throw new AssertionError("invalid import");Files.copy(profileDir.resolve("export.json"),profileDir.resolve("profile-1.json"));
             if(!profiles.slots().getFirst().occupied()||!profiles.slots().getFirst().name().equals("Profile 1")||!design.preferences().equals(profiles.load(0)))throw new AssertionError("Legacy profile migration");
             if(profiles.slots().size()!=12||!profiles.saveNamed(11,"Night theme",design.preferences(),false))throw new AssertionError("Named theme slots");
