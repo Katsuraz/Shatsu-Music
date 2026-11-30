@@ -56,6 +56,7 @@ public final class SettingsSelfTest {
             hud.toggle();if(hud.independent()||hud.font(design)!=design.effectiveFont())throw new AssertionError("Shared HUD restore");
             restored.lyricsBox().appearance().restore(null);if(restored.lyricsBox().appearance().independent())throw new AssertionError("Legacy HUD defaults");
             hud.toggle();
+            var newHud=new io.github.katsuraz.shatsu.lyrics.HudAppearance();newHud.toggle();for(int pIndex=0;pIndex<20;pIndex++)newHud.cyclePalette();if(!newHud.paletteName().equals("Forest Rain"))throw new AssertionError("New HUD palette IDs");var hudCopy=new io.github.katsuraz.shatsu.lyrics.HudAppearance();hudCopy.restore(newHud.preferences());if(!hudCopy.paletteName().equals(newHud.paletteName()))throw new AssertionError("HUD palette persistence");
             var miniDesign=new LyricDisplay();if(miniDesign.miniBounds(640,360).height()!=38)throw new AssertionError("Legacy mini layout");
             miniDesign.extras().cycleMiniLayout();if(miniDesign.miniBounds(640,360).height()!=24)throw new AssertionError("Slim layout");
             miniDesign.extras().cycleMiniLayout();var card=miniDesign.miniBounds(640,360);if(card.height()!=66||card.layout()!=2)throw new AssertionError("Artwork card");
