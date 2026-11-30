@@ -26,6 +26,7 @@ public final class SongToast implements AutoCloseable {
             int elapsed=(int)Math.round((w-12)*Math.max(0,1-age/4.5));if(elapsed>0)g.fill(x+6,y+h-2,x+6+elapsed,y+h-1,accent);
         }finally{g.disableScissor();}
     }
-    private void text(GuiGraphicsExtractor g,String s,int x,int y,int w,int color){int font=settings.lyricsBox().appearance().font(settings);var c=MenuTypography.component(s,font);if(mc.font.width(c)>w){int lo=0,hi=s.codePointCount(0,s.length());while(lo<hi){int mid=(lo+hi+1)/2;String q=s.substring(0,s.offsetByCodePoints(0,mid))+"…";if(mc.font.width(MenuTypography.component(q,font))<=w)lo=mid;else hi=mid-1;}c=MenuTypography.component(lo==0?"":s.substring(0,s.offsetByCodePoints(0,lo))+"…",font);}g.text(mc.font,c,x,y,color,false);}
+    private final MarqueeText marquee=new MarqueeText();
+    private void text(GuiGraphicsExtractor g,String s,int x,int y,int w,int color){int font=settings.lyricsBox().appearance().font(settings);marquee.draw(g,mc.font,v->MenuTypography.component(v,font),s,x,y,w,color,false,false,settings.animate());}
     @Override public void close(){cover.close();}
 }
