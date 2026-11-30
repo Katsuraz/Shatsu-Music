@@ -63,8 +63,10 @@ public final class AccountProfile {
             if(state==State.GUEST){name="";avatar="";}
             else if(name.isEmpty()&&!avatar.isEmpty()&&avatar.equals(old.avatar())&&old.state()==state)name=old.name();
             var next=new View(state,name,avatar);
-            if(source==Source.CATALOG&&old.state()!=State.UNKNOWN&&(old.state()!=state||state==State.SIGNED_IN&&((!old.name().isBlank()&&!name.isBlank()&&!old.name().equals(name))||(!old.avatar().isBlank()&&!avatar.isBlank()&&!old.avatar().split("=")[0].equals(avatar.split("=")[0])))))librarySession++;
-            if(source==Source.BROWSER&&(conflicts(next,source(Source.CATALOG))||conflicts(next,source(Source.PLAYBACK)))){observations.remove(Source.CATALOG);observations.remove(Source.PLAYBACK);epoch++;librarySession++;revision++;}
+            // Compare the last identity even if its display freshness expired.
+            Evidence previous=observations.get(source);View prior=previous==null?UNKNOWN:previous.view();
+            if(source==Source.CATALOG&&conflicts(next,prior)){librarySession++;observations.remove(Source.PLAYBACK);revision++;}
+            if(source==Source.BROWSER&&(conflicts(next,prior)||conflicts(next,source(Source.CATALOG))||conflicts(next,source(Source.PLAYBACK)))){observations.remove(Source.CATALOG);observations.remove(Source.PLAYBACK);epoch++;librarySession++;revision++;}
             observations.put(source,new Evidence(next,System.nanoTime()));
             if(!next.equals(old)){revision++;org.slf4j.LoggerFactory.getLogger("Shatsu").info("Account evidence: {} {}",source,state);}
             return true;
