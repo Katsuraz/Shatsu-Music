@@ -203,7 +203,7 @@ public final class SearchScreen extends Screen {
     private final io.github.katsuraz.shatsu.core.SettingsMotion settingsMotion=new io.github.katsuraz.shatsu.core.SettingsMotion();
     private int styleTab,hintedStyleTab=-1;
     private static final String[] STYLE_TABS={"Themes","Style","Colors","HUD","Lyrics","Advanced","Effects","Fonts","Playback","Profiles"};
-    private static final String[] SETTINGS_CATEGORIES={"Look","Lyrics","Playback","Effects","Advanced"};
+    private static final String[] SETTINGS_CATEGORIES={"Looks","Lyrics","Playback","Effects","Advanced"};
     private static final int[][] SETTINGS_PAGES={{1,0,9},{4,3},{8},{6},{5}};
     private int settingsCategory(){for(int i=0;i<SETTINGS_PAGES.length;i++)for(int tab:SETTINGS_PAGES[i])if(tab==styleTab)return i;return 0;}
     private int choiceItem=-1;private final io.github.katsuraz.shatsu.core.ScrollList choiceScroll=new io.github.katsuraz.shatsu.core.ScrollList();private String[] choiceValues=new String[0];
@@ -1234,7 +1234,7 @@ public final class SearchScreen extends Screen {
     private void drawStudioPreview(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.SettingsStudio.Appearance s){
         if(!s.preview())return;int x=s.previewLeft(),r=s.previewRight(),y=s.contentTop(),b=s.contentBottom(),bg=menuBackground(),ac=lyricDisplay.themeAccent(accent);
         rounded(g,x,y,r,b,6,mixColor(bg,0xff292831,.6f));text(g,font,"Live preview",x+8,y+8,0xfff5eef9,true);
-        int previewHeight=Math.min(104,Math.max(45,b-y-75));themeMock(g,x+8,y+23,r-8,y+23+previewHeight,bg,ac);
+        int previewHeight=Math.min(104,Math.max(45,b-y-75));if(styleTab==1&&previewHeight>=56){var ap=lyricDisplay.lyricsBox().appearance();int l=x+8,rr=r-8,py=y+23;rounded(g,l,py,rr,py+previewHeight,5,(ap.alpha(lyricDisplay)<<24)|(ap.background(lyricDisplay)&0xffffff));var style=(java.util.function.Function<String,Component>)(v->MenuTypography.component(v,ap.font(lyricDisplay)));marquee.draw(g,font,style,"Lyrics HUD",l+5,py+6,rr-l-10,ap.lyric(lyricDisplay,0,100),false,true,false);marquee.draw(g,font,style,"This is our moment",l+5,py+20,rr-l-10,ap.lyric(lyricDisplay,3,100),false,true,false);marquee.draw(g,font,style,"Next lyric",l+5,py+32,rr-l-10,ap.lyric(lyricDisplay,1,100),false,true,false);if(previewHeight>=68){rounded(g,l+5,py+46,rr-5,py+previewHeight-5,4,mixColor(bg,ac,.2f));marquee.draw(g,font,style,"♪ Mini player",l+9,py+50,rr-l-18,ap.lyric(lyricDisplay,0,100),false,false,false);}}else themeMock(g,x+8,y+23,r-8,y+23+previewHeight,bg,ac);
         int yy=y+previewHeight+30;if(styleTab==6&&festival()>=2&&b-yy>=30){FestiveArt.strip(g,x+7,r-7,yy,b-4,festival(),ls(),atmosphereTime,lyricDisplay.animate());return;}if(yy+53<b){panel(g,x+8,yy+31,r-8,yy+50,mixColor(bg,ac,.25f),bg);text(g,font,trim(lyricDisplay.finishName(),r-x-24),x+13,yy+36,0xfff5effb,true);}if(yy+11<b)text(g,font,trim(lyricDisplay.themeName(),r-x-16),x+8,yy,0xfff1eaf7,true);
         if(yy+25<b){rounded(g,x+8,yy+15,x+20,yy+27,3,ac);rounded(g,x+25,yy+15,x+37,yy+27,3,bg);text(g,font,trim(lyricDisplay.fontName(),r-x-51),x+43,yy+17,0xffc8bed1,false);}
     }
