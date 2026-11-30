@@ -7,10 +7,12 @@ on:
         type: choice
         options: ['26.3', '26.2']
         required: true
+        default: '26.3'
       version:
         description: Exact Gradle mod version (including Minecraft suffix, if any)
         required: true
         type: string
+        default: '0.1.0-beta.1.9'
       changelog:
         description: Release notes for this build
         required: true
@@ -20,18 +22,98 @@ on:
         required: true
         type: boolean
         default: false
+      redistribution_reviewed:
+        description: Third-party redistribution review complete (required to submit)
+        type: boolean
+        default: false
       publish_on_approval:
         description: Publish automatically after CurseForge moderation
         type: boolean
         default: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: shatsu-curseforge-publish
   cancel-in-progress: false
 jobs:
+  candidate:
+    if: github.ref == 'refs/heads/main' && inputs.target == '26.3' && inputs.version == '0.1.0-beta.1.9' && inputs.tested
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download exact previously tested runtime artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: shatsu-fabric-26.3
+          run-id: 46514385870
+          github-token: ${{ github.token }}
+          path: candidate
+      - name: Download verified upstream source evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: shatsu-release-audit
+          run-id: 46517893265
+          github-token: ${{ github.token }}
+          path: evidence
+      - name: Assemble candidate without changing runtime entries
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, zipfile, io
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+          jars = list(pathlib.Path('candidate').glob('*.jar'))
+          assert len(jars) == 1
+          original = jars[0].read_bytes()
+          assert sha(original) == '13d9b241ca2b4a785882d134cf11a1962855cf836df27985b1e07f954b61f58d'
+          evidence = pathlib.Path('evidence')
+          report = json.loads((evidence / 'report.json').read_text())
+          assert not report['errors'] and report['version'] == '0.1.0-beta.1.9'
+          out = pathlib.Path('release')
+          out.mkdir(exist_ok=True)
+          dest = out / 'shatsu_music-0.1.0-beta.1.9+mc26.3.jar'
+          prefix = 'META-INF/shatsu/third-party/'
+          with zipfile.ZipFile(io.BytesIO(original)) as src, zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as dst:
+              meta = json.loads(src.read('fabric.mod.json'))
+              assert meta['id'] == 'shatsu_music' and meta['version'] == report['version']
+              assert meta['depends']['minecraft'] == '~26.3'
+              assert len(report['dependencies']) == 6
+              for row in report['dependencies']:
+                  _, name, version = row['coordinate'].split(':')
+                  stem = name + '-' + version
+                  paths = [j['file'] for j in meta['jars'] if pathlib.PurePosixPath(j['file']).name == stem + '.jar']
+                  assert len(paths) == 1
+                  assert sha(src.read(paths[0])) == row['nested_sha256'] and row['class_bytes_match']
+                  sources = evidence / stem / (stem + '-sources.jar')
+                  assert sha(sources.read_bytes()) == row['sources_sha256']
+              for item in src.infolist():
+                  dst.writestr(item, src.read(item))
+              for item in evidence.rglob('*'):
+                  if item.is_file():
+                      dst.write(item, prefix + item.relative_to(evidence).as_posix())
+              dst.writestr(prefix + 'README.txt', '\n'.join([
+                  'Shatsu 1.9 — separately nested third-party libraries.',
+                  'License texts, upstream source archives, POMs and audit report are included here.',
+                  'The original source headers retain the upstream copyright notices.',
+                  'Soundlibs and jFLAC use the GNU Library/Lesser General Public License; see individual source headers.',
+                  'SnakeYAML uses Apache 2.0; font notices remain in the original resource entries.',
+                  'Upstream build projects: https://github.com/pdudits/soundlibs and https://github.com/nguillaumin/jflac',
+                  'Library paths appear in fabric.mod.json under jars. On a copy, replace a compatible rebuilt',
+                  'nested JAR at its original path, retaining required Fabric metadata and all other entries.',
+                  'Third-party license rights remain unaffected; debugging modifications to LGPL libraries is permitted.',
+                  'This is evidence packaging, not a substitute for complete redistribution review.'
+              ]) + '\n')
+          with zipfile.ZipFile(io.BytesIO(original)) as src, zipfile.ZipFile(dest) as dst:
+              for item in src.infolist():
+                  assert src.read(item) == dst.read(item.filename), item.filename
+          print('Exact candidate runtime preserved; packaged SHA-256:', sha(dest.read_bytes()))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: curseforge-release
+          path: release/*.jar
+          if-no-files-found: error
   build:
-    if: github.ref == 'refs/heads/main' && inputs.tested
+    if: github.ref == 'refs/heads/main' && inputs.tested && !(inputs.target == '26.3' && inputs.version == '0.1.0-beta.1.9')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -108,7 +190,8 @@ jobs:
           path: release/*.jar
           if-no-files-found: error
   submit:
-    needs: build
+    needs: [candidate, build]
+    if: always() && inputs.tested && inputs.redistribution_reviewed && (needs.candidate.result == 'success' || needs.build.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
