@@ -98,7 +98,7 @@ public final class SearchScreen extends Screen {
     private int sideFilter,sideCount,sideSlots,feedCount,feedSlots;
     private boolean desktopHome(){return !secondaryPage()&&!nowPlaying&&homeMode()&&!accountPage&&right-left>=340&&panelBottom-top>=220;}
     private io.github.katsuraz.shatsu.core.HomeLayout.Columns homeColumns(){return io.github.katsuraz.shatsu.core.HomeLayout.columns(left+8,right-8,cleanChrome()?top+32:top+56,panelBottom-51-festiveReserve(),lyricDisplay.libraryCollapsed(),lyricDisplay.playingCollapsed());}
-    private void action(int x,int y,int r,int b,Runnable run){if(r>x&&b>y)homeActions.add(new HomeAction(x,y,r,b,run));}
+    private void action(int x,int y,int r,int b,Runnable run){if(r>x&&b>y){homeActions.add(new HomeAction(x,y,r,b,run));soundArea(x,y,r,b);}}
     private void homeButton(GuiGraphicsExtractor g,int x,int y,int r,int b,String label,int mx,int my,Runnable run){button(g,x,y,r,b,label,mx,my,true);action(x,y,r,b,run);}
     private String hitCover(Hit hit){if(!hit.artworkUrl().isBlank())return hit.artworkUrl();if(hit.kind()==MusicSearch.Kind.ARTIST)return discovery.artistCover(hit.id());return catalog(hit)?"":"https://i.ytimg.com/vi/"+hit.id()+"/hqdefault.jpg";}
     private void homeCard(GuiGraphicsExtractor g,Hit hit,int x,int y,int r,int b,int mx,int my){
@@ -322,6 +322,11 @@ public final class SearchScreen extends Screen {
     private Object homeIdentity,libraryIdentity;
     private final boolean mcefPresent=McefTransport.available();
     private int left, right, top, bottom, panelBottom, rowsY, pageSize;
+    private io.github.katsuraz.shatsu.core.MenuViewport viewport=io.github.katsuraz.shatsu.core.MenuViewport.fit(640,360);
+    private final java.util.ArrayList<io.github.katsuraz.shatsu.core.PlayerLayout.Rect> clickSounds=new java.util.ArrayList<>(128);
+    private void soundArea(int x,int y,int r,int b){if(r>x&&b>y)clickSounds.add(new io.github.katsuraz.shatsu.core.PlayerLayout.Rect(x,y,r,b));}
+    private void menuClick(){minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK,1.0f));}
+    private MouseButtonEvent logicalEvent(MouseButtonEvent e){return new MouseButtonEvent(viewport.logical(e.x()),viewport.logical(e.y()),e.buttonInfo());}
     private boolean secondaryPage(){return queueTab||libraryTab||lyricsTab||audioTab;}
     private boolean dockVisible(){return !nowPlaying&&(!secondaryPage()||io.github.katsuraz.shatsu.core.PlayerLayout.secondaryDock(panelBottom-top,true)&&(!audioTab||panelBottom-top>=270));}
     private void updateBody(){bottom=io.github.katsuraz.shatsu.core.PlayerLayout.bodyBottom(panelBottom,top,secondaryPage()&&(!audioTab||panelBottom-top>=270));}
@@ -337,9 +342,10 @@ public final class SearchScreen extends Screen {
         resetTransition();widthCache.clear();trimCache.clear();if(artwork==null)artwork=new ArtworkTextures(minecraft);
         removed=false;if(usable()){discovery.checkAccount();if(refreshAfterBrowser){refreshAfterBrowser=false;refreshAccount();}else discovery.refreshHome();}
         String old=query==null?"":query.getValue();
-        int panelWidth=io.github.katsuraz.shatsu.core.PlayerLayout.menuWidth(width,lyricDisplay.atmosphere().menuSize());
-        int panelHeight=io.github.katsuraz.shatsu.core.PlayerLayout.menuHeight(height,lyricDisplay.atmosphere().menuSize());
-        left=(width-panelWidth)/2;right=left+panelWidth;top=(height-panelHeight)/2;panelBottom=top+panelHeight;updateBody();
+        viewport=io.github.katsuraz.shatsu.core.MenuViewport.fit(width,height);clickSounds.clear();
+        int panelWidth=io.github.katsuraz.shatsu.core.PlayerLayout.menuWidth(viewport.width(),lyricDisplay.atmosphere().menuSize());
+        int panelHeight=io.github.katsuraz.shatsu.core.PlayerLayout.menuHeight(viewport.height(),lyricDisplay.atmosphere().menuSize());
+        left=(viewport.width()-panelWidth)/2;right=left+panelWidth;top=(viewport.height()-panelHeight)/2;panelBottom=top+panelHeight;updateBody();
         rowsY=top+79;pageSize=Math.max(0,(bottom-67-rowsY)/32);
         if(bottom-67-rowsY>=29)pageSize=Math.max(1,pageSize);
         searchScroll.clamp(results.size(),pageSize);
@@ -426,6 +432,10 @@ public final class SearchScreen extends Screen {
     }
     @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float partial){}
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial){
+        clickSounds.clear();var pose=g.pose();pose.pushMatrix();pose.scale(viewport.scale(),viewport.scale());
+        try{extractScaled(g,viewport.pixel(mx),viewport.pixel(my),partial);}finally{pose.popMatrix();}
+    }
+    private void extractScaled(GuiGraphicsExtractor g,int mx,int my,float partial){
         guardAccountSession();updateBody();trackAreas.clear();tipCandidate="";if(hexColor!=null)hexColor.visible=false;if(settingsQuery!=null)settingsQuery.visible=lyricsTab&&lyricAppearance&&!pickerOpen&&choiceItem<0;
         var view=playback.view();var snap=view.snapshot();
         String art=snap!=null&&snap.track()!=null?snap.track().artworkUrl():"";
@@ -580,7 +590,7 @@ public final class SearchScreen extends Screen {
         for(int i=0;i<size;i++){int h=size-1-i,x=right?cx-size/2+i:cx+size/2-i;fill(g,x,cy-h,x+1,cy+h+1,color);}
     }
     private void transportIcon(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.PlayerLayout.Rect r,String kind,int mx,int my,boolean enabled,boolean active,boolean one){
-        int x=(r.x()+r.right())/2,y=(r.y()+r.bottom())/2;String hint=switch(kind){case "play"->"Play";case "pause"->"Pause";case "previous"->"Previous / restart";case "next"->"Next track";case "shuffle"->active?"Shuffle: on":"Shuffle: off";case "repeat"->one?"Repeat: one":active?"Repeat: all":"Repeat: off";default->kind;};tip(hint,r.x(),r.y(),r.right(),r.bottom(),mx,my);boolean hover=enabled&&r.contains(mx,my);float h=motion.hover("transport:"+kind+":"+r.x()+":"+r.y(),hover);boolean primary=kind.equals("play")||kind.equals("pause");
+        if(enabled)soundArea(r.x(),r.y(),r.right(),r.bottom());int x=(r.x()+r.right())/2,y=(r.y()+r.bottom())/2;String hint=switch(kind){case "play"->"Play";case "pause"->"Pause";case "previous"->"Previous / restart";case "next"->"Next track";case "shuffle"->active?"Shuffle: on":"Shuffle: off";case "repeat"->one?"Repeat: one":active?"Repeat: all":"Repeat: off";default->kind;};tip(hint,r.x(),r.y(),r.right(),r.bottom(),mx,my);boolean hover=enabled&&r.contains(mx,my);float h=motion.hover("transport:"+kind+":"+r.x()+":"+r.y(),hover);boolean primary=kind.equals("play")||kind.equals("pause");
         int color=enabled?(active?accent:mixColor(0xffc4c1ce,0xffffffff,h)):0xff65636d;
         if(primary){int radius=Math.min(r.width(),r.bottom()-r.y())/2-1;int bg=enabled?mixColor(0xffe9e7ee,0xffffffff,h):0xff777580;rounded(g,x-radius,y-radius,x+radius+1,y+radius+1,radius,bg);color=0xff17171c;}
         else if(h>.01f)rounded(g,x-10,y-10,x+10,y+10,7,mixColor(menuBackground(),accent,.09f+.12f*h));
@@ -666,7 +676,7 @@ public final class SearchScreen extends Screen {
     private int navStart(){return left+(right-left>=425?62:10);}
     private int navStep(){return Math.min(58,Math.max(8,(right-30-navStart())/6));}
     private void navButton(GuiGraphicsExtractor g,int x,int w,String label,int mx,int my,boolean active){
-        boolean hover=inside(mx,my,x,top+5,x+w-3,top+24);
+        soundArea(x,top+5,x+w-3,top+24);boolean hover=inside(mx,my,x,top+5,x+w-3,top+24);
         int base=menuBackground();
         float a=motion.hover("nav:"+label,active||hover);
         if(a>.005f)panel(g,x,top+5,x+w-3,top+24,mixColor(base,accent,a*(active?.35f:.18f)),mixColor(base,accent,a*(active?.16f:.07f)));
@@ -1213,14 +1223,14 @@ public final class SearchScreen extends Screen {
         try{drawStudioPreview(g,s);if(searchingSettings()&&total==0)text(g,font,"No matching settings",s.left()+5,y+5,0xffd8cce6,false);
         if(styleTab==0&&!searchingSettings()){
             for(int row=0;row<slots&&first+row<total;row++)for(int k=0;k<presetCols();k++){
-                int i=(first+row)*presetCols()+k;if(i>=io.github.katsuraz.shatsu.lyrics.LyricDisplay.themeCount())break;var p=s.theme(k,row);
+                int i=(first+row)*presetCols()+k;if(i>=io.github.katsuraz.shatsu.lyrics.LyricDisplay.themeCount())break;var p=s.theme(k,row);soundArea(p.x(),p.y(),p.right(),p.bottom());
                 int bg=io.github.katsuraz.shatsu.lyrics.LyricDisplay.presetBackground(i),ac=io.github.katsuraz.shatsu.lyrics.LyricDisplay.presetAccent(i);String name=io.github.katsuraz.shatsu.lyrics.LyricDisplay.presetName(i);boolean selected=i==lyricDisplay.presetIndex();
                 rounded(g,p.x(),p.y(),p.right(),p.bottom(),5,selected?mixColor(bg,ac,.35f):mixColor(bg,0xff5b5560,p.contains(mx,my)?.28f:.13f));
                 themeMock(g,p.x()+4,p.y()+4,p.right()-4,p.bottom()-15,bg,ac);
                 text(g,font,trim(name,p.width()-10),p.x()+5,p.bottom()-11,0xfff5edf8,false);if(selected)fill(g,p.x()+4,p.bottom()-2,p.right()-4,p.bottom()-1,ac);tip(name,p.x(),p.y(),p.right(),p.bottom(),mx,my);
             }
         }else for(int row=0;row<slots&&first+row<total;row++){
-            int i=studioItem(first+row);var p=s.row(row);var c=s.control(row);int bg=mixColor(menuBackground(),0xff26242e,.65f);
+            int i=studioItem(first+row);var p=s.row(row);var c=s.control(row);soundArea(c.x(),c.y(),c.right(),c.bottom());int bg=mixColor(menuBackground(),0xff26242e,.65f);
             float rowHover=motion.hover("setting-row:"+i,p.contains(mx,my));if(rowHover>.01f)rounded(g,p.x(),p.y(),p.right(),p.bottom(),3,mixColor(menuBackground(),accent,.18f*rowHover));fill(g,p.x()+5,p.bottom()-1,p.right()-5,p.bottom(),0x22000000|(accent&0xffffff));text(g,font,trim(itemLabel(i),c.x()-p.x()-13),p.x()+7,(p.y()+p.bottom()-9)/2,0xfff3edf9,false);
             tip(itemHelp(i),p.x(),p.y(),c.x(),p.bottom(),mx,my);
             if(i>=100){String sample="Aa • Shatsu";var comp=MenuTypography.component(sample,i-100);studioChoice(g,c,"",lyricDisplay.fontChoice()==i-100,mx,my);g.text(font,comp,c.x()+(c.width()-font.width(comp))/2,(c.y()+c.bottom()-9)/2,0xfff2eafa,false);}
@@ -1282,6 +1292,7 @@ public final class SearchScreen extends Screen {
         renderedQueue=List.of();renderedLibrary=List.of();renderedPlaylists=List.of();renderedSearchStart=-1;
     }
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
+        x=viewport.logical(x);y=viewport.logical(y);
         if(pickerOpen)return true;if(choiceItem>=0){choiceFirst=Math.max(0,Math.min(Math.max(0,choiceValues.length-choiceSlots()),choiceFirst+(int)Math.copySign(3,-vertical)));return true;}
         var s=activeScroll();
         if(transition.active())return true;
@@ -1306,6 +1317,7 @@ public final class SearchScreen extends Screen {
     private void beginSeek(Snapshot s,double x,int l,int r){stats.cancelResume();seeking=true;seekGeneration=s.generation();seekId=s.track().id();seekDuration=s.track().durationMs();seekStart=l;seekEnd=r;seekAt(x);}
     private void seekAt(double x){seekPreview=Math.round(seekDuration*Math.max(0,Math.min(1,(x-seekStart)/(double)Math.max(1,seekEnd-seekStart))));}
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy){
+        e=logicalEvent(e);dx=viewport.logical(dx);dy=viewport.logical(dy);
         if(pickerDrag>0){pickAt(e.x(),e.y());return true;}
         if(colorDrag>=0){colorAt(e.x());return true;}
         if(queueDrag>=0){queueDropAt(e.y());return true;}
@@ -1314,6 +1326,7 @@ public final class SearchScreen extends Screen {
         if(draggingScroll){seekScroll(e.y());return true;}return super.mouseDragged(e,dx,dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent e){
+        e=logicalEvent(e);
         if(pickerDrag>0){pickAt(e.x(),e.y());pickerDrag=0;return true;}
         if(colorDrag>=0){colorAt(e.x());colorDrag=-1;return true;}
         if(queueDrag>=0){queueDropAt(e.y());finishQueueDrag(queueDrag>=0&&e.x()>=left+10&&e.x()<right-10&&e.y()>=top+63&&e.y()<bottom-26);return true;}
@@ -1519,7 +1532,7 @@ public final class SearchScreen extends Screen {
     }
     private static int mixColor(int a,int b,float t){return 0xff000000|(io.github.katsuraz.shatsu.artwork.Artwork.mix(a,b,t)&0xffffff);}
     private void button(GuiGraphicsExtractor g,int x,int y,int r,int b,String text,int mx,int my,boolean enabled){
-        boolean hover=enabled&&inside(mx,my,x,y,r,b);
+        if(enabled)soundArea(x,y,r,b);boolean hover=enabled&&inside(mx,my,x,y,r,b);
         int base=menuBackground();
         float a=motion.hover("button:"+text+":"+x+":"+y+":"+r+":"+b,hover);
         if(lyricDisplay.glossy()){glossPanel(g,x,y,r,b,mixColor(base,accent,.20f+.22f*a),mixColor(base,0xff101015,.3f));}else if(lyricDisplay.modern()){rounded(g,x,y,r,b,Math.min(6,(b-y)/2),mixColor(mixColor(base,0xff17171c,.55f),accent,enabled?.12f+.17f*a:.035f));}else panel(g,x,y,r,b,mixColor(base,accent,enabled?.24f+.19f*a:.08f),mixColor(base,accent,enabled?.12f+.10f*a:.03f));
@@ -1535,7 +1548,13 @@ public final class SearchScreen extends Screen {
         if(!nowPlaying&&!queueTab&&!libraryTab&&!lyricsTab&&!audioTab&&event.isConfirmation()){submit();return true;}
         return super.keyPressed(event);
     }
+    @Override public void mouseMoved(double x,double y){super.mouseMoved(viewport.logical(x),viewport.logical(y));}
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){
+        e=logicalEvent(e);final double x=e.x(),y=e.y();
+        boolean sound=e.button()==1&&!transition.active()&&(clickSounds.stream().anyMatch(a->a.contains(x,y))||trackAreas.stream().anyMatch(a->inside(x,y,a.x(),a.y(),a.r(),a.b())));
+        boolean handled=clickScaled(e,doubled);if(sound&&handled)menuClick();return handled;
+    }
+    private boolean clickScaled(MouseButtonEvent e,boolean doubled){
         // Minecraft 26.3 MouseButtonEvent uses SDL button values (left = 1).
         if(pickerOpen)return e.button()==1?clickPicker(e,doubled):true;if(choiceItem>=0)return e.button()==1?clickChoice(e.x(),e.y()):true;
         if(e.button()==3)return rightClick(e.x(),e.y());if(e.button()!=1)return super.mouseClicked(e,doubled);if(clickPopup(e.x(),e.y()))return true;
