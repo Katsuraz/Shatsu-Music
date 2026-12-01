@@ -32,6 +32,10 @@
     {
       "config": "shatsu_music.album.mixins.json",
       "environment": "client"
+    },
+    {
+      "config": "shatsu_music.overlay.mixins.json",
+      "environment": "client"
     }
   ]
 }

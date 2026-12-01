@@ -1,0 +1,11 @@
+{
+  "required": false,
+  "package": "io.github.katsuraz.shatsu.ui.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "MiniPlayerMouseMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
