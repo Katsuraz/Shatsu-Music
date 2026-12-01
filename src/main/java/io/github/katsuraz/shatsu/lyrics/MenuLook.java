@@ -14,8 +14,11 @@ public final class MenuLook {
         float blend=!d.animate()||d.extras().budget().reduced()||dt==0?1:(float)(1-Math.exp(-d.animationDelta(dt)*7));
         if(!albumEnabled||art==null||art.isBlank())target=null;
         else if(palette!=null){target=palette;}
-        if(target==null){bg=ease(bg,d.themeBackground(),blend);end=ease(end,p.gradientEnd(),blend);}else{bg=ease(bg,target.background(),blend);end=ease(end,target.end(),blend);}
-        accent=ease(accent,target==null?d.themeAccent(artworkAccent):target.accent(),blend);
+        // A manual theme or missing-art fallback is authoritative immediately.
+        // Only valid album palettes interpolate; disabling Album Colors must not leave stale colors.
+        if(target==null){bg=d.themeBackground();end=p.gradientEnd();accent=d.themeAccent(artworkAccent);return;}
+        bg=ease(bg,target.background(),blend);end=ease(end,target.end(),blend);
+        accent=ease(accent,target.accent(),blend);
     }
     private static int ease(int from,int to,float blend){int result=0xff000000;for(int shift=0;shift<=16;shift+=8){int a=from>>shift&255,b=to>>shift&255;int next=Math.round(a+(b-a)*blend);if(Math.abs(a-b)<=4)next=b;result|=next<<shift;}return result;}
     public boolean album(){return target!=null;}

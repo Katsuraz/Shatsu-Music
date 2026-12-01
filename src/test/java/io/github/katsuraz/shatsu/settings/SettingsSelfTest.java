@@ -14,6 +14,15 @@ public final class SettingsSelfTest {
             var gray=io.github.katsuraz.shatsu.artwork.AlbumPalette.extract(new int[]{0xffffffff,0xff000000});
             if(red==null||gray==null||red.background()==red.end()||red.accent()==gray.accent()||io.github.katsuraz.shatsu.artwork.AlbumPalette.extract(new int[]{0})!=null)throw new AssertionError("album palette");
             var look=d.menuLook();look.update(d,"red",red,red.accent(),1);if(!look.album()||look.palette()!=red)throw new AssertionError("shared album look");look.update(d,"",null,0xffb89be6,2);if(look.album()||look.background()!=d.themeBackground())throw new AssertionError("manual theme fallback");
+            var transitions=new LyricDisplay();transitions.atmosphere().albumTheme(true);
+            var animated=transitions.menuLook();animated.update(transitions,"red",red,red.accent(),1L);
+            int redBg=animated.background();animated.update(transitions,"gray",gray,gray.accent(),50_000_001L);
+            if(!animated.album()||animated.palette()!=gray||animated.background()==redBg||animated.background()==gray.background())throw new AssertionError("Album-to-album color transition");
+            transitions.atmosphere().albumTheme(false);animated.update(transitions,"gray",gray,gray.accent(),100_000_001L);
+            if(animated.album()||animated.background()!=transitions.themeBackground()||animated.end()!=transitions.atmosphere().gradientEnd()||animated.accent()!=transitions.themeAccent(gray.accent()))throw new AssertionError("Immediate manual theme restore");
+            transitions.atmosphere().albumTheme(true);animated.update(transitions,"gray",gray,gray.accent(),150_000_001L);
+            animated.update(transitions,"",null,0xffb89be6,200_000_001L);
+            if(animated.album()||animated.background()!=transitions.themeBackground()||animated.end()!=transitions.atmosphere().gradientEnd()||animated.accent()!=transitions.themeAccent(0xffb89be6))throw new AssertionError("Missing art clears all album colors");
             int ink=io.github.katsuraz.shatsu.artwork.AlbumPalette.ink(0xff202020,red.accent(),red.background(),red.end());
             if(io.github.katsuraz.shatsu.artwork.AlbumPalette.contrast(ink,red.background())<4.5||io.github.katsuraz.shatsu.artwork.AlbumPalette.contrast(ink,red.end())<4.5)throw new AssertionError("album contrast");
             var saved=new SettingsStore.Settings(1,d.preferences(),false,false,AcousticProfile.Preset.BALANCED,true);
