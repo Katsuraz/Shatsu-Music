@@ -24,15 +24,26 @@ public final class MiniPlayerHud {
     private boolean interactionMode;
     private boolean restoreMouseOnExit;
 
+    /** Settings-screen preview instance; it never owns or intercepts gameplay input. */
+    public MiniPlayerHud(Minecraft mc, ProviderSession playback, LyricDisplay settings) {
+        this(mc, playback, null, settings, () -> {}, false);
+    }
+
+    /** Live gameplay instance with explicit mouse interaction support. */
     public MiniPlayerHud(Minecraft mc, ProviderSession playback, PlaylistSequence sequence,
                          LyricDisplay settings, Runnable openOverlay) {
+        this(mc, playback, sequence, settings, openOverlay, true);
+    }
+
+    private MiniPlayerHud(Minecraft mc, ProviderSession playback, PlaylistSequence sequence,
+                          LyricDisplay settings, Runnable openOverlay, boolean inputOwner) {
         this.mc = mc;
         this.playback = playback;
         this.sequence = sequence;
         this.settings = settings;
         this.openOverlay = openOverlay == null ? () -> {} : openOverlay;
         this.cover = new HudCover(mc);
-        active = this;
+        if (inputOwner) active = this;
     }
 
     /** Called only from the optional MouseHandler mixin; mode stays unavailable without it. */
