@@ -25,6 +25,7 @@ public final class ShatsuClient implements ClientModInitializer {
         KeyMapping open=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.open_player",
             InputConstants.Type.KEYBOARD,65,category));
         KeyMapping quickSearch=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.quick_search",InputConstants.Type.KEYBOARD,63,category)); // SDL F6
+        KeyMapping openNowPlaying=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.open_now_playing",InputConstants.Type.KEYBOARD,64,category)); // SDL F7
         KeyMapping lyricsToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.lyrics_box",InputConstants.Type.KEYBOARD,0,category));
         KeyMapping miniToggle=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.mini_player",InputConstants.Type.KEYBOARD,66,category));
         KeyMapping playPause=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.play_pause",InputConstants.Type.KEYBOARD,67,category));
@@ -38,7 +39,7 @@ public final class ShatsuClient implements ClientModInitializer {
         KeyMapping seekForward=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.seek_forward",InputConstants.Type.KEYBOARD,0,category));
         KeyMapping seekBack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.seek_back",InputConstants.Type.KEYBOARD,0,category));
         KeyMapping layout=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.mini_layout",InputConstants.Type.KEYBOARD,0,category));
-        KeyMapping[] shortcuts={open,quickSearch,lyricsToggle,miniToggle,playPause,nextTrack,previousTrack,shuffle,repeat,autoplay,volumeUp,volumeDown,seekForward,seekBack,layout};
+        KeyMapping[] shortcuts={open,quickSearch,openNowPlaying,lyricsToggle,miniToggle,playPause,nextTrack,previousTrack,shuffle,repeat,autoplay,volumeUp,volumeDown,seekForward,seekBack,layout};
         ProviderSession playback=new ProviderSession();
         io.github.katsuraz.shatsu.api.NowPlaying.bind(playback);
         var lyricDisplay=new io.github.katsuraz.shatsu.lyrics.LyricDisplay();
@@ -105,6 +106,10 @@ public final class ShatsuClient implements ClientModInitializer {
             settings.observe(new io.github.katsuraz.shatsu.settings.SettingsStore.Settings(1,lyricDisplay.preferences(),protection.view().enabled(),discovery.online(),acoustics.preset(),acoustics.mediaCompatibility(),lyricDisplay.albumSync().preferences()));
             while(quickSearch.consumeClick()){
                 if(game.gui.screen()==null)game.gui.setScreen(new SearchScreen(null,search,playback,protection,library,lyrics,discovery,lyricDisplay,acoustics,sequence,sleep,stats,queueMemory,bookmarks,contextRules,musicContext).quickMode());
+            }
+            while(openNowPlaying.consumeClick()){
+                if(game.gui.screen() instanceof SearchScreen screen)screen.showQuickNowPlaying();
+                else if(game.gui.screen()==null)game.gui.setScreen(new SearchScreen(null,search,playback,protection,library,lyrics,discovery,lyricDisplay,acoustics,sequence,sleep,stats,queueMemory,bookmarks,contextRules,musicContext).quickNowPlayingMode());
             }
             while(open.consumeClick()){
                 if(game.gui.screen() instanceof SearchScreen s)s.onClose();
