@@ -676,7 +676,7 @@ public final class SearchScreen extends Screen {
         text(g,font,trim(track.title(),detail.width()),detail.x(),detail.y()+8,0xfff7f2fa,true);
         text(g,font,trim(track.artist(),detail.width()),detail.x(),detail.y()+23,0xffc7bbd4,false);
         String state=snap.status()==Status.PLAYING?"Playing":snap.status()==Status.PAUSED?"Paused":snap.status()==Status.BUFFERING?"Buffering":snap.status()==Status.ERROR?"Playback unavailable":snap.status()==Status.ENDED?"Ended":"Ready";
-        text(g,font,state,detail.x(),detail.y()+40,snap.status()==Status.ERROR?0xffe3a6a6:accent,false);
+        int stateY=Math.min(detail.y()+40,detail.bottom()-9);text(g,font,state,detail.x(),stateY,snap.status()==Status.ERROR?0xffe3a6a6:accent,false);
         var queue=layout.queue();homeButton(g,queue.x(),queue.y(),queue.right(),queue.bottom(),"Queue",mx,my,()->{setQuickNowPlaying(false);goQueue();});
         var lyricsAction=layout.lyrics();homeButton(g,lyricsAction.x(),lyricsAction.y(),lyricsAction.right(),lyricsAction.bottom(),"Lyrics",mx,my,()->{expandQuick();goLyrics();});
         drawTransport(g,layout.controls(),mx,my,view);
@@ -1557,6 +1557,7 @@ public final class SearchScreen extends Screen {
     }
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
         x=inputX(x);y=inputY(y);
+        if(quickMode&&quickNowPlaying)return true;
         if(pickerOpen)return true;if(choiceItem>=0){choiceScroll.wheel(vertical,choiceValues.length,choiceSlots());return true;}
         var s=activeScroll();
         if(transition.active())return true;
