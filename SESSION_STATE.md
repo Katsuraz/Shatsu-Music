@@ -147,3 +147,7 @@ See release/CANDIDATE_1.9.md and release/RELEASE_NOTES_1.9.md. No new features p
 ## CurseForge submission confirmed
 
 2026-12-01: CurseForge upload confirmed by GitHub Actions run 46521258537, job 142210331477, returned file ID 9939005. Exact verified final JAR from artifact 15427751200 retained, cumulative Beta 1.3–1.9 changelog, version 0.1.0-beta.1.9, gameVersionNames 26.3/Fabric/Client/Java 25, held for manual release after moderation. File URL https://www.curseforge.com/minecraft/mc-mods/shatsu/files/9939005 (may not be publicly accessible pending approval). No update feed publication, merge or backport. Do not submit again.
+
+
+## 2026-12-01 — gameplay overlay roadmap amendment
+Updated docs/BETA_2.0_PLAN.md on beta-1.6.9 to integrate the reference-inspired optional gameplay mini-player, expandable overlay, shared queue controls, compact context-aware behavior, HUD customization, shared album-style design, accessibility and acceptance tests. Planning/docs-only; no Java/runtime changes, build, JAR, release or in-game verification. Added to Batch B/C/D in the existing dependency order. See amendment section in the plan for details.
