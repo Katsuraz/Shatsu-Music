@@ -43,6 +43,29 @@ public final class AlbumSyncSelfTest {
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.OptionsScreen"),"options allowlist");
         check(!AlbumSync.menu("other.mod.OptionsScreen")&&!AlbumSync.menu("net.minecraft.client.gui.screens.inventory.InventoryScreen"),"unknown and unverified screen excluded");
         check(AlbumSync.widget("net.minecraft.client.gui.components.Button")&&!AlbumSync.widget("other.mod.Button"),"widget allowlist");
+        sync.enabled(true);sync.source(2);sync.menus(false);sync.widgets(false);
+        check(sync.style(d).container()==0&&sync.style(d).hotbar()==0&&sync.style(d).chat()==0&&sync.style(d).scoreboard()==0,"new surfaces default off");
+        sync.containers(true);sync.hotbar(true);sync.chat(true);sync.scoreboard(true);
+        var chrome=sync.style(d);
+        check(chrome.container()!=0&&chrome.hotbar()!=0&&chrome.selection()!=0&&chrome.chat()!=0&&chrome.scoreboard()!=0,"independent game surfaces");
+        check(chrome.background()==0&&chrome.border()==0,"menu preferences independent");
+        check(sync.style(d)==chrome,"cached immutable style");
+        int original=0x75000000;
+        int tinted=AlbumSync.backgroundTint(original,chrome.chat());
+        check((tinted>>>24)==0x75&&tinted!=original,"preserve native chat alpha");
+        check(AlbumSync.backgroundTint(0x75ff5555,chrome.chat())==0x75ff5555,"preserve semantic warning");
+        check(AlbumSync.backgroundTint(0,chrome.chat())==0,"invisible background remains invisible");
+        check(AlbumSync.backgroundTint(original,0)==original,"disabled background pass-through");
+        sync.opacity(0);check(sync.style(d).container()==0&&sync.style(d).hotbar()==0,"zero opacity all surfaces");
+        sync.opacity(65);sync.enabled(false);check(sync.style(d).chat()==0&&sync.style(d).scoreboard()==0,"master off all surfaces");
+        check(AlbumSync.container("net.minecraft.client.gui.screens.inventory.InventoryScreen")&&AlbumSync.container("net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen"),"inventory allowlist");
+        check(!AlbumSync.container("modded.InventoryScreen")&&!AlbumSync.container(null),"unknown container excluded");
+        check(AlbumSync.containerTexture("minecraft:textures/gui/container/inventory.png")&&AlbumSync.containerTexture("minecraft:textures/gui/container/generic_54.png"),"known decorative textures");
+        check(!AlbumSync.containerTexture("other:textures/gui/container/inventory.png")&&!AlbumSync.containerTexture("minecraft:textures/item/diamond.png")&&!AlbumSync.containerTexture("minecraft:textures/gui/container/unknown.png"),"unrelated textures excluded");
+        check(AlbumSync.hotbarSprite("minecraft:hud/hotbar")==1&&AlbumSync.hotbarSprite("minecraft:hud/hotbar_selection")==2,"hotbar sprite identity");
+        check(AlbumSync.hotbarSprite("minecraft:hud/food_full")==0&&AlbumSync.hotbarSprite("minecraft:hud/hotbar_attack_indicator_progress")==0,"semantic status sprites untouched");
+        var migrated=new AlbumSync.Preferences(true,0,65,65,true,true,false,0x123456);
+        check(!Boolean.TRUE.equals(migrated.containers())&&!Boolean.TRUE.equals(migrated.hotbar()),"older preferences default new surfaces off");
         System.out.println("Album Sync checks: "+checks);
     }
 }

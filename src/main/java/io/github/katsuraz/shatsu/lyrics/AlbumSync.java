@@ -6,10 +6,11 @@ import io.github.katsuraz.shatsu.artwork.Artwork;
 /** Local, opt-in decorative styling. Independent from shareable Shatsu themes. */
 public final class AlbumSync {
     public static final String[] SOURCES={"Album colors","Shatsu theme","Custom color","Vanilla"};
-    public record Preferences(boolean enabled,int source,int intensity,int opacity,boolean menus,boolean widgets,boolean fallback,int color){
+    public record Preferences(boolean enabled,int source,int intensity,int opacity,boolean menus,boolean widgets,boolean fallback,int color,Boolean containers,Boolean hotbar,Boolean chat,Boolean scoreboard){
+        public Preferences(boolean enabled,int source,int intensity,int opacity,boolean menus,boolean widgets,boolean fallback,int color){this(enabled,source,intensity,opacity,menus,widgets,fallback,color,false,false,false,false);}
         public Preferences {
             source=Math.max(0,Math.min(3,source));intensity=percent(intensity);opacity=percent(opacity);
-            color=0xff000000|(color&0xffffff);
+            color=0xff000000|(color&0xffffff);containers=Boolean.TRUE.equals(containers);hotbar=Boolean.TRUE.equals(hotbar);chat=Boolean.TRUE.equals(chat);scoreboard=Boolean.TRUE.equals(scoreboard);
         }
     }
     public static final Preferences DEFAULT=new Preferences(false,0,65,65,true,true,false,0xffb89be6);
@@ -27,23 +28,31 @@ public final class AlbumSync {
     public boolean widgets(){return prefs.widgets();}
     public boolean fallback(){return prefs.fallback();}
     public int color(){return prefs.color();}
-    public void enabled(boolean v){prefs=new Preferences(v,source(),intensity(),opacity(),menus(),widgets(),fallback(),color());}
-    public void source(int v){prefs=new Preferences(enabled(),v,intensity(),opacity(),menus(),widgets(),fallback(),color());}
-    public void intensity(int v){prefs=new Preferences(enabled(),source(),v,opacity(),menus(),widgets(),fallback(),color());}
-    public void opacity(int v){prefs=new Preferences(enabled(),source(),intensity(),v,menus(),widgets(),fallback(),color());}
-    public void menus(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),v,widgets(),fallback(),color());}
-    public void widgets(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),v,fallback(),color());}
-    public void fallback(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),v,color());}
-    public void color(int v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),v);}
+    public void enabled(boolean v){prefs=new Preferences(v,source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
+    public void source(int v){prefs=new Preferences(enabled(),v,intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
+    public void intensity(int v){prefs=new Preferences(enabled(),source(),v,opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
+    public void opacity(int v){prefs=new Preferences(enabled(),source(),intensity(),v,menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
+    public void menus(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),v,widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
+    public void widgets(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),v,fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
+    public void fallback(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),v,color(),containers(),hotbar(),chat(),scoreboard());}
+    public void color(int v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),v,containers(),hotbar(),chat(),scoreboard());}
+    public boolean containers(){return Boolean.TRUE.equals(prefs.containers());}
+    public boolean hotbar(){return Boolean.TRUE.equals(prefs.hotbar());}
+    public boolean chat(){return Boolean.TRUE.equals(prefs.chat());}
+    public boolean scoreboard(){return Boolean.TRUE.equals(prefs.scoreboard());}
+    public void containers(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),v,hotbar(),chat(),scoreboard());}
+    public void hotbar(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),v,chat(),scoreboard());}
+    public void chat(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),v,scoreboard());}
+    public void scoreboard(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),v);}
     public int channel(int i){return color()>>((2-Math.floorMod(i,3))*8)&255;}
     public void channel(int i,int v){int shift=(2-Math.floorMod(i,3))*8;color((color()&~(255<<shift))|(Math.max(0,Math.min(255,v))<<shift));}
-    public record Style(int background,int border,int focused){}
-    private static final Style OFF=new Style(0,0,0);
+    public record Style(int background,int border,int focused,int container,int hotbar,int selection,int chat,int scoreboard){}
+    private static final Style OFF=new Style(0,0,0,0,0,0,0,0);
     private static int alpha(int rgb,int a){return a<=0?0:(Math.min(255,a)<<24)|(rgb&0xffffff);}
     private Preferences cachedPreferences;private int cachedBg,cachedAccent;private Style cached=OFF;
     /** One small immutable snapshot; do not modify vanilla text or gameplay colors. */
     public Style style(LyricDisplay d){
-        if(!enabled()||source()==3||intensity()==0||opacity()==0||!menus()&&!widgets())return OFF;
+        if(!enabled()||source()==3||intensity()==0||opacity()==0||!menus()&&!widgets()&&!containers()&&!hotbar()&&!chat()&&!scoreboard())return OFF;
         MenuLook look=source()==0&&d.albumLook().album()?d.albumLook():d.menuLook();
         if(source()==0&&!d.albumLook().album()&&!fallback())return OFF;
         int ac=source()==2?color():look.accent();
@@ -53,7 +62,45 @@ public final class AlbumSync {
         float strength=intensity()/100f*opacity()/100f;
         return cached=new Style(menus()?alpha(bg,Math.round(150*strength)):0,
             widgets()?alpha(ac,Math.round(155*strength)):0,
-            widgets()?alpha(ac,Math.round(245*strength)):0);
+            widgets()?alpha(ac,Math.round(245*strength)):0,
+            containers()?alpha(Artwork.mix(0xffeeeeee,ac,.48f),Math.round(85*strength)):0,
+            hotbar()?alpha(ac,Math.round(105*strength)):0,
+            hotbar()?alpha(ac,Math.round(210*strength)):0,
+            chat()?alpha(ac,Math.round(100*strength)):0,
+            scoreboard()?alpha(ac,Math.round(100*strength)):0);
+    }
+    /** Only recolor neutral black backgrounds, retaining vanilla fade/opacity and dark contrast. */
+    public static int backgroundTint(int original,int tint){
+        if(tint==0||(original>>>24)==0||(original&0xffffff)!=0)return original;
+        int rgb=Artwork.mix(0xff000000,0xff000000|(tint&0xffffff),(tint>>>24)/255f);
+        return (original&0xff000000)|(rgb&0xffffff);
+    }
+    private static final Set<String> CONTAINERS=Set.of(
+        "net.minecraft.client.gui.screens.inventory.InventoryScreen",
+        "net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen",
+        "net.minecraft.client.gui.screens.inventory.ContainerScreen",
+        "net.minecraft.client.gui.screens.inventory.CraftingScreen",
+        "net.minecraft.client.gui.screens.inventory.FurnaceScreen",
+        "net.minecraft.client.gui.screens.inventory.BlastFurnaceScreen",
+        "net.minecraft.client.gui.screens.inventory.SmokerScreen",
+        "net.minecraft.client.gui.screens.inventory.MerchantScreen",
+        "net.minecraft.client.gui.screens.inventory.AnvilScreen",
+        "net.minecraft.client.gui.screens.inventory.EnchantmentScreen");
+    private static final Set<String> TEXTURES=Set.of(
+        "minecraft:textures/gui/container/inventory.png",
+        "minecraft:textures/gui/container/generic_54.png",
+        "minecraft:textures/gui/container/crafting_table.png",
+        "minecraft:textures/gui/container/furnace.png",
+        "minecraft:textures/gui/container/blast_furnace.png",
+        "minecraft:textures/gui/container/smoker.png",
+        "minecraft:textures/gui/container/villager.png",
+        "minecraft:textures/gui/container/anvil.png",
+        "minecraft:textures/gui/container/enchanting_table.png");
+    public static boolean container(String type){return type!=null&&CONTAINERS.contains(type);}
+    public static boolean containerTexture(String id){return id!=null&&(TEXTURES.contains(id)||id.startsWith("minecraft:textures/gui/container/creative_inventory/tab_")&&id.endsWith(".png"));}
+    public static int hotbarSprite(String id){
+        if(id==null)return 0;
+        return switch(id){case "minecraft:hud/hotbar","minecraft:hud/hotbar_offhand_left","minecraft:hud/hotbar_offhand_right"->1;case "minecraft:hud/hotbar_selection"->2;default->0;};
     }
     private static final Set<String> MENUS=Set.of(
         "net.minecraft.client.gui.screens.PauseScreen",

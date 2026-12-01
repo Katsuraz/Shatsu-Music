@@ -10,7 +10,11 @@ import net.minecraft.client.gui.screens.Screen;
 /** Scoped Fabric screen callbacks: no mixin, geometry/input mutation or replacement UI. */
 public final class VanillaAlbumChrome {
     private VanillaAlbumChrome(){}
+    private static LyricDisplay display;
+    private static final AlbumSync.Style OFF=new AlbumSync.Style(0,0,0,0,0,0,0,0);
+    public static AlbumSync.Style style(){return display==null?OFF:display.albumSync().style(display);}
     public static void register(LyricDisplay display){
+        VanillaAlbumChrome.display=display;
         ScreenEvents.AFTER_INIT.register((client,screen,w,h)->{
             if(!AlbumSync.menu(screen.getClass().getName()))return;
             ScreenEvents.afterBackground(screen).register((s,g,mx,my,dt)->background(g,display.albumSync().style(display)));

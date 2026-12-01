@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "package": "io.github.katsuraz.shatsu.ui.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "AlbumContainerMixin",
+    "AlbumHudMixin",
+    "AlbumChatMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
