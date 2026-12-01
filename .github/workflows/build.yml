@@ -4,6 +4,12 @@ on:
     branches: [main, beta-1.6.9]
   pull_request:
   workflow_dispatch:
+    inputs:
+      package_jar:
+        description: 'Create the final test JAR (owner approval required)'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -30,11 +36,21 @@ jobs:
           ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 "${RUNNER_TEMP}/shatsu-codecs/tone.mp3"
           ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 "${RUNNER_TEMP}/shatsu-codecs/tone.flac"
           ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 -c:a libvorbis "${RUNNER_TEMP}/shatsu-codecs/tone.ogg"
+      - name: Compile and run all automated checks (no mod JAR)
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.package_jar == true) }}
+        run: |
+          gradle --no-daemon clean compileClientJava check -x jar -x sourcesJar -PlocalCodecFixtures="${RUNNER_TEMP}/shatsu-codecs"
+          if [ -d build/libs ] && find build/libs -type f -name '*.jar' -print -quit | grep -q .; then
+            echo "Unexpected intermediate mod JAR"; exit 1
+          fi
       - name: Build
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.package_jar == true }}
         run: gradle --no-daemon clean build -PlocalCodecFixtures="${RUNNER_TEMP}/shatsu-codecs"
       - name: Verify runtime distribution
+        if: github.event_name == 'workflow_dispatch' && inputs.package_jar == true
         run: python3 scripts/check_distribution.py
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.package_jar == true
         with:
           name: shatsu-fabric-26.3
           path: |
@@ -42,10 +58,10 @@ jobs:
             !build/libs/*-sources.jar
           if-no-files-found: error
       - name: Collect dependency redistribution evidence
-        if: github.event_name == 'pull_request' && github.head_ref == 'beta-1.6.9'
+        if: github.event_name == 'workflow_dispatch' && inputs.package_jar == true
         run: python3 scripts/audit_release_dependencies.py
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name == 'pull_request' && github.head_ref == 'beta-1.6.9'
+        if: github.event_name == 'workflow_dispatch' && inputs.package_jar == true
         with:
           name: shatsu-release-audit
           path: build/release-audit/
