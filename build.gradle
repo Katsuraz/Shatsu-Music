@@ -208,3 +208,11 @@ tasks.register('albumSyncSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.core.AlbumSyncSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('albumSyncSelfTest') }
+
+
+tasks.register('miniPlayerLayoutSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.MiniPlayerLayoutSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('miniPlayerLayoutSelfTest') }
