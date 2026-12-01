@@ -3,6 +3,9 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 ## Current priority — Beta 2.0
 
+Beta 2.0 dev.2 Batch B runtime commit b8a83d54eec99c924a3e79b41698f8ff2eade320 — exact build run 46594855848 (https://github.com/Katsuraz/Shatsu-Music/actions/runs/46594855848) started, still in progress at checkpoint. Batch A verified green. Music split player and shared artwork/palette lifecycle committed; actual Minecraft UI Album Sync adapters not implemented yet. Verify exact dev.2 CI before any further UI work. No public release, backport or in-game test.
+
+
 2026-12-01: reviewed owner's 198.1s showcase from sampled frames, added reference-inspired compact split-view/persistent player, unified settings, optional glass and focused 2D lyrics/queue, plus explicitly requested optional Minecraft-wide Album Sync to docs/BETA_2.0_PLAN.md (revised scope). Album Sync default OFF, shared confirmed-track palette lifecycle, vanilla pause/settings/widgets/container/HUD decorative adapters, per-surface controls, intensity/opacity, reduced motion, fallback and compatibility gates. Preserve vanilla input/item/status semantics, skip unsupported mod screens; no world/shader recoloring or re-enable dormant sky renderer. Batch A exact CI 46584452777 PASSED at ec19bc2a68a3516da5384d1ea8197439ae56e28a; artifact 15456178184; no runtime confirmation. Next B reference-inspired music views/motion + shared palette lifecycle, then C settings/all surfaces/Album Sync, D acceptance. 2.1–2.5 unchanged. Documentation-only; no release/backport/Java changes.
 
 
