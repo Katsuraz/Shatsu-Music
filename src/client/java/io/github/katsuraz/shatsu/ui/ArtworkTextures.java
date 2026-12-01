@@ -19,6 +19,22 @@ final class ArtworkTextures implements AutoCloseable {
     private static final LinkedHashMap<String,Prepared> HOT=new LinkedHashMap<>(96,.75f,true);
     private static synchronized Prepared hot(String url){return HOT.get(url);}
     private static synchronized void remember(String url,Prepared image){HOT.put(url,image);while(HOT.size()>96)HOT.remove(HOT.keySet().iterator().next());}
+    // Deduplicate concurrent catalog requests across menu, HUD and palette feed.
+    // Only bounded artwork workers enter this path, never the client render thread.
+    private static final ConcurrentHashMap<String,CompletableFuture<Prepared>> LOADING=new ConcurrentHashMap<>();
+    private static Prepared prepareCover(String url) throws Exception {
+        Prepared ready=hot(url);if(ready!=null)return ready;
+        var mine=new CompletableFuture<Prepared>();
+        var existing=LOADING.putIfAbsent(url,mine);
+        if(existing!=null)return existing.get();
+        try{
+            ready=hot(url);
+            if(ready==null){Artwork.Image image=DISK.get(url);if(image==null){image=Artwork.download(url);DISK.put(url,image);}
+                ready=new Prepared(image,io.github.katsuraz.shatsu.artwork.AlbumPalette.extract(image.pixels()));remember(url,ready);}
+            mine.complete(ready);return ready;
+        }catch(Exception|Error failure){mine.completeExceptionally(failure);throw failure;}
+        finally{LOADING.remove(url,mine);}
+    }
     private final Minecraft mc;
     private final ThreadPoolExecutor workers;
     private record Entry(Identifier id,int accent,io.github.katsuraz.shatsu.artwork.AlbumPalette palette){}
@@ -26,9 +42,10 @@ final class ArtworkTextures implements AutoCloseable {
     private final Set<String> pending=new HashSet<>();private final Map<String,Long> failed=new HashMap<>();
     private volatile boolean closed;
     private volatile long generation;
-    private final int capacity;
+    private final int capacity;private final boolean paletteOnly;
     ArtworkTextures(Minecraft mc){this(mc,128,2);}
-    ArtworkTextures(Minecraft mc,int capacity,int concurrency){this.mc=mc;this.capacity=Math.max(4,Math.min(128,capacity));workers=new ThreadPoolExecutor(concurrency,concurrency,15,TimeUnit.SECONDS,new ArrayBlockingQueue<>(24),r->{Thread t=new Thread(r,"Shatsu artwork");t.setDaemon(true);return t;});workers.allowCoreThreadTimeOut(true);}
+    ArtworkTextures(Minecraft mc,int capacity,int concurrency){this(mc,capacity,concurrency,false);}
+    ArtworkTextures(Minecraft mc,int capacity,int concurrency,boolean paletteOnly){this.mc=mc;this.paletteOnly=paletteOnly;this.capacity=Math.max(4,Math.min(128,capacity));workers=new ThreadPoolExecutor(concurrency,concurrency,15,TimeUnit.SECONDS,new ArrayBlockingQueue<>(24),r->{Thread t=new Thread(r,"Shatsu artwork");t.setDaemon(true);return t;});workers.allowCoreThreadTimeOut(true);}
     void request(String raw){request(raw,false);}
     void requestCover(String raw){request(raw,true);}
     private void request(String raw,boolean catalogCover){
@@ -39,7 +56,7 @@ final class ArtworkTextures implements AutoCloseable {
         if(catalogCover){Prepared cached=hot(url);if(cached!=null){finish(url,epoch,cached);return;}}
         try{workers.execute(()->{
             Prepared completed=null;
-            try{if(closed||epoch!=generation)return;Artwork.Image image=catalogCover?DISK.get(url):null;if(image==null){image=Artwork.download(url);if(catalogCover&&!closed&&epoch==generation)DISK.put(url,image);}if(closed||epoch!=generation)return;completed=new Prepared(image,io.github.katsuraz.shatsu.artwork.AlbumPalette.extract(image.pixels()));if(catalogCover)remember(url,completed);}catch(Exception ignored){}
+            try{if(closed||epoch!=generation)return;if(catalogCover){completed=prepareCover(url);}else{Artwork.Image image=Artwork.download(url);completed=new Prepared(image,io.github.katsuraz.shatsu.artwork.AlbumPalette.extract(image.pixels()));}if(closed||epoch!=generation)return;}catch(Exception ignored){}
             Prepared result=completed;
             mc.execute(()->finish(url,epoch,result));
         });}catch(RejectedExecutionException e){pending.remove(url);}
@@ -48,6 +65,10 @@ final class ArtworkTextures implements AutoCloseable {
         if(closed||epoch!=generation)return;
         pending.remove(url);
         if(prepared==null){if(failed.size()>=128)failed.clear();failed.put(url,System.nanoTime()+30_000_000_000L);return;}
+        if(paletteOnly){
+            failed.remove(url);entries.put(url,new Entry(null,prepared.image().accent(),prepared.palette()));
+            while(entries.size()>capacity)entries.remove(entries.keySet().iterator().next());return;
+        }
         Identifier id=Identifier.fromNamespaceAndPath("shatsu_music","artwork/"+IDS.incrementAndGet());
         NativeImage nativeImage=null;DynamicTexture texture=null;
         try{
@@ -66,7 +87,7 @@ final class ArtworkTextures implements AutoCloseable {
     }
     /** Reuse decoded catalog covers; no extra network request or per-frame image processing. */
     boolean drawBlur(GuiGraphicsExtractor g,String raw,int x,int y,int r,int b,int alpha){
-        String url=Artwork.allowed(raw);if(closed||url.isEmpty()||r<=x||b<=y)return false;
+        String url=Artwork.allowed(raw);if(paletteOnly||closed||url.isEmpty()||r<=x||b<=y)return false;
         String key="blur:"+url;Entry e=entries.get(key);
         if(e==null){
             if(!pending.contains(key)&&pending.size()<24&&System.nanoTime()>=failed.getOrDefault(key,0L)){
@@ -82,6 +103,7 @@ final class ArtworkTextures implements AutoCloseable {
     boolean unavailable(String url){String key=Artwork.allowed(url);return !key.isEmpty()&&System.nanoTime()<failed.getOrDefault(key,0L);}
     boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size){return draw(g,url,x,y,size,255);}
     boolean draw(GuiGraphicsExtractor g,String url,int x,int y,int size,int alpha){
+        if(paletteOnly||closed)return false;
         Entry e=entries.get(Artwork.allowed(url));
         if(e==null){requestCover(url);return false;}
         g.blit(RenderPipelines.GUI_TEXTURED,e.id(),x,y,0f,0f,size,size,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,Artwork.SIZE,(Math.max(0,Math.min(255,alpha))<<24)|0xffffff);
@@ -91,7 +113,7 @@ final class ArtworkTextures implements AutoCloseable {
     int accent(String url){Entry e=entries.get(Artwork.allowed(url));return e==null?0xffb89be6:e.accent();}
     void clear(){
         generation++;workers.getQueue().clear();pending.clear();failed.clear();
-        for(Entry e:entries.values())mc.getTextureManager().release(e.id());
+        for(Entry e:entries.values())if(e.id()!=null)mc.getTextureManager().release(e.id());
         entries.clear();
     }
     @Override public void close(){if(closed)return;closed=true;workers.shutdownNow();clear();}

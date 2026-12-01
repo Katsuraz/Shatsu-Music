@@ -18,6 +18,30 @@ public final class PlayerLayout {
     public static Rect headerTab(int l,int r,int top,int count,int index){
         return column(l,Math.max(l,r),top,top+19,count,index,3);
     }
+    /** Responsive Now Playing geometry shared by drawing and input. */
+    public record PlayerSplit(Rect track,Rect details,Rect artwork,int titleY,Rect action) {
+        public Rect tab(int i){return headerTab(details.x()+5,details.right()-5,details.y()+3,3,i);}
+        public Rect lyrics(int mode){
+            if(mode==2)return null;
+            int y=details.y()+26,b=details.bottom()-5;
+            return new Rect(details.x()+7,y,details.right()-7,mode==0?Math.min(b,y+48):b);
+        }
+        public Rect queue(int mode){
+            if(mode==1)return null;
+            int y=mode==0?details.y()+76:details.y()+26;
+            return new Rect(details.x()+7,Math.min(y,details.bottom()-5),details.right()-7,details.bottom()-5);
+        }
+    }
+    public static PlayerSplit playerSplit(int l,int r,int y,int b){
+        int w=r-l,h=b-y;if(w<440||h<115)return null;
+        int mid=l+Math.min(210,Math.max(150,w*38/100));
+        Rect track=new Rect(l,y,mid,b),details=new Rect(mid+8,y,r,b);
+        int size=Math.min(100,Math.min(track.width()-16,h-65));
+        int ax=centered(l,mid,size);Rect art=new Rect(ax,y+5,ax+size,y+5+size);
+        return new PlayerSplit(track,details,art,art.bottom()+4,new Rect(l+7,b-19,Math.min(mid-7,l+81),b-3));
+    }
+    public static int previewRows(Rect q){return Math.max(0,(q.bottom()-q.y()-16)/25);}
+    public static Rect previewRow(Rect q,int index){int y=q.y()+16+index*25;return new Rect(q.x(),y,q.right(),y+23);}
     public record Controls(Rect previous,Rect play,Rect next,Rect shuffle,Rect repeat){}
     public static Controls controls(int left,int right,int y){
         int cx=(left+right)/2,half=Math.min(74,Math.max(24,(right-left-28)/3)),primary=Math.min(29,Math.max(13,half/2-3));

@@ -194,3 +194,10 @@ tasks.register('menuShellSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.core.MenuShellSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('menuShellSelfTest') }
+
+tasks.register('albumExperienceSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.AlbumExperienceSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('albumExperienceSelfTest') }

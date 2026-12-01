@@ -25,7 +25,7 @@ public final class MiniPlayerHud {
         var bounds=settings.miniBounds(g.guiWidth(),g.guiHeight());
         int x=bounds.x(),y=bounds.y(),w=bounds.width(),h=bounds.height(),r=x+w,b=y+h,layout=bounds.layout();if(w<64||h<24)return;
         var appearance=settings.lyricsBox().appearance();
-        String art=cover.prepare(track);settings.menuLook().update(settings,art,cover.palette(),cover.accent(),System.nanoTime());appearance.updateAlbum(settings,art,cover.palette(),cover.accent(),System.nanoTime());int bg=appearance.background(settings),accent=appearance.accent(settings);
+        cover.prepare(track);int bg=appearance.background(settings),accent=appearance.accent(settings);
         MenuChrome.hudSurface(g,settings,x,y,r,b,settings.miniAlpha());
         String symbol=status==Status.PLAYING?"♪":status==Status.BUFFERING?"…":status==Status.ERROR?"!":"II";
         int side=settings.miniArt(),size=Math.min(layout==2?46:layout==1?16:27,layout==2?Math.max(22,w/3):settings.artPixels());
