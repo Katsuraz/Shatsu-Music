@@ -3,6 +3,9 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 ## Current priority — Beta 2.0
 
+Dev.4 Album Sync container/hotbar/chat/scoreboard adapters committed at 96d28956cce8098f8bca8ccd54e778959e818c47; exact no-JAR checks run 46600667176 in_progress. Dev.3 exact CI 46597768602 passed. New per-surface defaults OFF, scoped vanilla decorative calls, migration and alpha pass-through regression tests; runtime applicability and rendering remain unverified. No intermediate JAR or release/backport. Next verify exact checks, finish UI consistency and remaining safe decorative adapters before Beta 2.0 polish.
+
+
 Dev.3 Batch C first Album Sync/settings group committed at da2671ada5fa869a9434ba0c7398933fe49830d5; exact no-JAR checks run 46597768602 in_progress. Previous no-JAR CI 46596587733 green. Looks > Minecraft UI: opt-in, album/Shatsu/custom/vanilla sources, intensity/opacity, background/button controls, RGB, reset, preview, independent migration-safe persistence/undo. First scoped Fabric pause/options background and button border adapter, no inventory/HUD adapters yet. No runtime testing or intermediate jar, release/backport. Next verify exact checks, then container/HUD decorative integration and remaining interface polish.
 
 
