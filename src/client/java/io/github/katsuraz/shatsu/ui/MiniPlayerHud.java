@@ -101,6 +101,7 @@ public final class MiniPlayerHud {
         var snapshot = playback.view().snapshot();
         return settings.miniPlayer() && mc.player != null && mc.level != null
             && mc.gui.screen() == null && !mc.gui.hud.isHidden()
+            && mc.getWindow().getGuiScaledWidth() >= 170
             && snapshot != null && snapshot.track() != null;
     }
 
