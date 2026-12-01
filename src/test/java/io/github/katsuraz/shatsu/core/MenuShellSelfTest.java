@@ -40,6 +40,8 @@ public final class MenuShellSelfTest {
                 check(LyricsFit.contrast(style.buttonText(surface,true),surface)>=4.5,"button contrast");
                 check((surface>>>24)==255,"opaque semantic surface");
             }
+            check(style.button(false,true,0)!=style.button(false,true,1),"shared row hover feedback");
+            check(style.button(true,true,0)!=style.button(false,true,0),"shared selected row state");
             int disabled=style.button(false,false,1);
             check(disabled==style.button(false,false,0),"disabled ignores hover");
         }
