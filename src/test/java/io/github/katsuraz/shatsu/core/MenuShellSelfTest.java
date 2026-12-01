@@ -45,6 +45,17 @@ public final class MenuShellSelfTest {
             int disabled=style.button(false,false,1);
             check(disabled==style.button(false,false,0),"disabled ignores hover");
         }
+        for(int width:new int[]{220,260,350,480})for(int height:new int[]{145,170,220}){
+            int l=13,r=l+width,t=17,b=t+height;var quick=PlayerLayout.quickPlayer(l,r,t,b);
+            check(quick!=null,"quick player fits supported viewport");
+            check(quick.artwork().x()>=l&&quick.artwork().right()<=r&&quick.artwork().y()>=t&&quick.artwork().bottom()<=b,"quick artwork bounds");
+            check(quick.details().x()>=quick.artwork().right()&&quick.details().right()<=r,"quick details bounds");
+            check(quick.queue().y()>=quick.artwork().bottom()&&quick.lyrics().y()==quick.queue().y()&&quick.lyrics().right()<=quick.details().right(),"quick action bounds");
+            check(quick.controls().previous().y()>=quick.queue().bottom()&&quick.controls().play().bottom()<quick.seek().y(),"quick transport and seek separation");
+            check(quick.seek().x()>=l&&quick.seek().right()<=r&&quick.statusY()+10<=b,"quick seek and status bounds");
+        }
+        check(PlayerLayout.quickPlayer(0,219,0,180)==null,"quick player rejects narrow viewport");
+        check(PlayerLayout.quickPlayer(0,350,0,144)==null,"quick player rejects short viewport");
         var scroll=new ScrollList();scroll.restore(8.75);
         check(scroll.visual()==8.75&&scroll.visualFirst()==8,"fractional restore");
         scroll.animate(5,3,0);
