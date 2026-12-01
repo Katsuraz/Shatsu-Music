@@ -113,6 +113,8 @@ public final class SearchScreen extends Screen {
     private boolean accountPage,refreshAfterBrowser,quickMode,quickNowPlaying;
     private long quickOpenedAt;private QuickOpenMotion.Frame quickFrame=QuickOpenMotion.IDENTITY;
     public SearchScreen quickMode(){quickMode=true;quickNowPlaying=false;quickOpenedAt=0;return this;}
+    public SearchScreen quickNowPlayingMode(){quickMode=true;quickNowPlaying=true;quickOpenedAt=0;return this;}
+    public void showQuickNowPlaying(){quickMode=true;quickNowPlaying=true;quickOpenedAt=0;quickFrame=QuickOpenMotion.IDENTITY;resetTransition();resizeMenu();}
     private int quickStart(){return top+76;}private int quickEnd(){return panelBottom-50;}private int quickListTop(){return quickStart()+(browseId.isEmpty()?0:16);}private int quickSlots(){return Math.max(0,(quickEnd()-quickListTop())/34);}
     private void moodSearch(int index){setTab(false);accountPage=false;shelf=io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.FOR_YOU;query.setValue(io.github.katsuraz.shatsu.search.DiscoveryService.Mood.values()[index].query());submit();}
     private void expandQuick(){quickNowPlaying=false;quickMode=false;quickFrame=QuickOpenMotion.IDENTITY;resetTransition();resizeMenu();}
