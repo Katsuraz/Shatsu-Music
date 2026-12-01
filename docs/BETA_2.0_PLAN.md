@@ -134,3 +134,14 @@ The first gameplay overlay slice is now implemented on `beta-1.6.9`: the existin
 ## 2026-12-01 — Dev.5 F7 entry follow-up
 Added the direct F7 (SDL scancode 64) **Open Shatsu Now Playing Overlay** binding, with an English control label. It opens the compact Now Playing panel from gameplay or switches an already-open Shatsu screen to that panel; the binding is included in the existing text-entry shortcut suppression list. Added geometry/input assertions proving previous, play/pause, next, shuffle and repeat control rectangles map to their corresponding TrackNavigation actions.
 Exact latest code commit `e94addb72d1318b36a6fc1a1d22a0538c4715ae5`; Java 25 no-JAR compile/check workflow [46641426934](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46641426934) PASSED. JAR build, distribution validation, artifact upload and redistribution evidence steps were skipped. No runtime/in-game verification. The F7 entry is a keyboard path to the overlay, not yet a clickable HUD widget; passive mini-player interaction and full overlay/HUD acceptance remain outstanding.
+
+
+## Implementation checkpoint — Dev.6 interactive gameplay mini-player (2026-12-01)
+
+The existing gameplay mini-player now has an optional mouse-interaction mode. `MiniPlayerLayout` supplies shared responsive render/hit bounds for narrow, medium and wide layouts. A new unbound Controls key activates mouse mode only when a live track/world is present and the optional 26.3 `MouseHandler` hook has initialized. While active, left-click on the panel body opens the existing F6 Now Playing overlay; previous, play/pause and next invoke existing `TrackNavigation` actions. Other clicks and wheel input are contained to avoid accidental block/entity interaction or hotbar changes. Clicking outside returns to normal gameplay input. The overlay reuses the existing playback session and queue.
+
+The lyric-editor sample preview remains a preview-only `MiniPlayerHud` instance and cannot replace the live HUD's static input owner. Test-first geometry assertions cover responsive control allocation, containment, non-overlap, hit routing, body activation and narrow/invalid bounds.
+
+Exact latest source commit: `7533e39930d28c54878ce82c8c31ab73d8db1ca6`. Java 25 check-only CI [46649508119](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46649508119) passed; `MiniPlayerLayoutSelfTest` reports 18 checks passed. Packaging and artifact steps were skipped. No in-game/runtime validation has been performed.
+
+**Still open:** the floating HUD is not yet the complete queue/expanded overlay described in the roadmap. Full queue-in-overlay actions and polish, transition/focus polish, all planned HUD/settings surfaces, Album Sync acceptance and the full Beta 2.0 gate remain unfinished. This checkpoint must not be treated as feature or release acceptance.
