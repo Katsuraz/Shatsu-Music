@@ -3,6 +3,9 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 ## Current priority — Beta 2.0
 
+Beta 2.0 Batch A internal candidate 0.1.0-beta.2.0-dev.1 committed at db2a107ccd9943634f1380099dc0b8561a269a11 on beta-1.6.9; root navigation/history, shared responsive header/controls and semantic palette integrated, MenuShellSelfTest registered. Draft PR title updated. Exact CI has not appeared yet; do not use earlier 1.9 artifact. Runtime not tested, local Java unavailable. Verify exact CI and fix errors before Batch B. Published/submitted Beta 1.9 unchanged; no merge/backport/release.
+
+
 Beta 2.0 roadmap received 2026-12-01. Supersedes previous 1.9 feature freeze and stale next-batch entries for future primary development only. Read docs/BETA_2.0_PLAN.md before coding. Static audit at dd49c27dcf868e6892b9839e9f374c35c649be24; source baseline 869239bd52801dbae95a76e168a3603f872a0319 CI 46514385870 passed; latest listed primary CI 46519306792 passed, no exact ECC-head CI and no Java runtime diff after tested baseline. Latest 1.21.11 CI 46578265421 passed (runtime unverified). Next: grouped Beta 2.0 batch A, shared design tokens, navigation/shell, layout/actions, tests; then music views/motion, settings/all surfaces, regression/performance. Use sequential vendored ECC definitions, not independent agents. Later 2.1 audio, 2.2 karaoke, 2.3 timeline, 2.4 rooms, 2.5 polish deferred. No runtime edit, release, backport or version bump in plan checkpoint. CurseForge 1.9 file 9939005 untouched.
 
 ## Resume here
