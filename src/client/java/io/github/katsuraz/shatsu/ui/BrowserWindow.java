@@ -139,7 +139,10 @@ public final class BrowserWindow extends Screen {
         marquee.draw(g,font,Component::literal,flag+" • Account: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER)+" • "+status,left+9,bottom-17,Math.max(10,right-left-20),0xffdac8ed,false,false,entrance.enabled());
     }
     private int hoverX,hoverY;
-    private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){boolean hot=hoverX>=x&&hoverX<r&&hoverY>=y&&hoverY<y+20;g.fillGradient(x,y,r,y+20,entrance.hover(s,hot,io.github.katsuraz.shatsu.artwork.Artwork.mix(bg(),accent(),.20f),io.github.katsuraz.shatsu.artwork.Artwork.mix(bg(),accent(),.42f)),bg());marquee.draw(g,font,Component::literal,s,x+3,y+6,r-x-6,0xfff5eaff,false,true,entrance.enabled());}
+    private void button(GuiGraphicsExtractor g,int x,int y,int r,String s){
+        var style=parent instanceof SearchScreen main?main.chromeStyle():io.github.katsuraz.shatsu.core.MenuStyle.of(bg(),accent(),0xfff5eaff);
+        MenuChrome.button(g,font,label->parent instanceof SearchScreen main?main.chromeText(label):Component.literal(label),marquee,style,entrance,new io.github.katsuraz.shatsu.core.PlayerLayout.Rect(x,y,r,y+20),s,hoverX,hoverY,true,false);
+    }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubled){
         e=logical(e);
         if(e.y()>=top+5&&e.y()<top+25&&(e.button()==1||e.button()==0)){

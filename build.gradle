@@ -187,3 +187,10 @@ tasks.register('localAudioSelfTest', JavaExec) {
     if (project.hasProperty('localCodecFixtures')) args project.property('localCodecFixtures')
 }
 tasks.named('check') { dependsOn tasks.named('localAudioSelfTest') }
+
+tasks.register('menuShellSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.MenuShellSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('menuShellSelfTest') }

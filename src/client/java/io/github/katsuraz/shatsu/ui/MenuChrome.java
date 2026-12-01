@@ -1,6 +1,11 @@
 package io.github.katsuraz.shatsu.ui;
 import net.minecraft.client.Minecraft;
 import io.github.katsuraz.shatsu.core.TransportGeometry;
+import io.github.katsuraz.shatsu.core.MenuStyle;
+import io.github.katsuraz.shatsu.core.PlayerLayout;
+import java.util.function.Function;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 /** Shared native UI feedback and font-independent geometric icons. */
 final class MenuChrome {
@@ -9,6 +14,15 @@ final class MenuChrome {
     @FunctionalInterface interface Fill {void draw(int x,int y,int r,int b,int color);}
     static void round(GuiGraphicsExtractor g,int x,int y,int r,int b,int color){round(g::fill,x,y,r,b,3,color);}
     static void round(Fill fill,int x,int y,int r,int b,int radius,int color){if(r<=x||b<=y)return;int k=Math.max(0,Math.min(radius,Math.min((r-x)/2,(b-y)/2)));fill.draw(x,y+k,r,b-k,color);for(int i=0;i<k;i++){int inset=(int)Math.ceil(k-Math.sqrt(Math.max(0,k*k-(k-i-.5)*(k-i-.5))));fill.draw(x+inset,y+i,r-inset,y+i+1,color);fill.draw(x+inset,b-i-1,r-inset,b-i,color);}}
+    /** Common native button, with identical bounds for its caller's hit test. */
+    static void button(GuiGraphicsExtractor g,Font font,Function<String,Component> typography,MarqueeText marquee,
+                       MenuStyle style,ScreenMotion motion,PlayerLayout.Rect rect,String label,int mx,int my,boolean enabled,boolean selected){
+        if(rect.width()<=0||rect.bottom()<=rect.y())return;
+        float hover=motion.amount("button:"+label+":"+rect.x()+":"+rect.y(),enabled&&rect.contains(mx,my));
+        int surface=style.button(selected,enabled,hover);
+        round(g::fill,rect.x(),rect.y(),rect.right(),rect.bottom(),MenuStyle.RADIUS,surface);
+        marquee.draw(g,font,typography,label,rect.x()+4,(rect.y()+rect.bottom()-9)/2,Math.max(0,rect.width()-8),style.buttonText(surface,enabled),false,true,motion.enabled());
+    }
     static void stroke(Fill fill,int x,int y,int r,int b,int color){int dx=Math.abs(r-x),dy=Math.abs(b-y),sx=x<r?1:-1,sy=y<b?1:-1,err=dx-dy;while(true){fill.draw(x,y,x+1,y+1,color);if(x==r&&y==b)break;int e=err*2;if(e>-dy){err-=dy;x+=sx;}if(e<dx){err+=dx;y+=sy;}}}
     static void triangle(Fill fill,int cx,int cy,int size,boolean right,int color){for(int i=0;i<size;i++){int h=Math.max(0,(int)Math.round((size-1-i)*.8));int x=right?cx-size/2+i:cx+size/2-i;fill.draw(x,cy-h,x+1,cy+h+1,color);}}
     /** One optical glyph renderer for all native transports. Crossfade keeps the center visible during morph. */

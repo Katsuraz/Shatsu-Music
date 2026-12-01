@@ -11,7 +11,8 @@ final class ScreenMotion {
     void frame(int section){long now=System.nanoTime();dt=last==0?.016:Math.min(.12,Math.max(0,(now-last)/1e9));last=now;if(parent instanceof SearchScreen s)dt=s.chromeDelta(dt);motion.frame(section,dt,enabled());}
     double delta(){return dt;}
     boolean enabled(){return !(parent instanceof SearchScreen s)||s.menuAnimations();}
-    int hover(String key,boolean hot,int base,int highlight){return Artwork.mix(base,highlight,motion.hover(key,hot));}
+    float amount(String key,boolean hot){return motion.hover(key,hot);}
+    int hover(String key,boolean hot,int base,int highlight){return Artwork.mix(base,highlight,amount(key,hot));}
     void reveal(GuiGraphicsExtractor g,int x,int y,int r,int b,int accent){
         if(r-x<4||b-y<3||!enabled())return;float a=Math.max(motion.opening(),motion.reveal());if(a<.01f)return;
         int alpha=Math.round(100*a),mid=(x+r)/2,half=Math.round((r-x-4)*(1-a*.7f)/2);

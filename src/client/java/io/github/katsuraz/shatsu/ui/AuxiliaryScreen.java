@@ -1,5 +1,7 @@
 package io.github.katsuraz.shatsu.ui;
 import io.github.katsuraz.shatsu.core.MenuViewport;
+import io.github.katsuraz.shatsu.core.MenuStyle;
+import io.github.katsuraz.shatsu.core.PlayerLayout;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -17,7 +19,10 @@ abstract class AuxiliaryScreen extends Screen {
     protected boolean persistentPlayer(){return !fullscreen()&&owner instanceof SearchScreen;}
     protected boolean clickPersistentPlayer(MouseButtonEvent e){return persistentPlayer()&&owner instanceof SearchScreen parent&&parent.clickAuxiliaryPlayer(e.x(),e.y(),8,vw()-8,vh()-5);}
     protected int minimumPanelWidth(){return 320;}protected int minimumPanelHeight(){return 260;}
-    protected void nativeButton(GuiGraphicsExtractor g,ScreenMotion entrance,String label,int x,int y,int r,int b,int mx,int my){int bg=io.github.katsuraz.shatsu.artwork.Artwork.mix(background(),accent(),.12f),hover=io.github.katsuraz.shatsu.artwork.Artwork.mix(background(),accent(),.28f);MenuChrome.round(g,x,y,r,b,entrance.hover("button:"+label+":"+x+":"+y,mx>=x&&mx<r&&my>=y&&my<b,bg,hover));scrollingText(g,label,x+4,(y+b-9)/2,Math.max(1,r-x-8),0xfff6eff9,true);}
+    protected MenuStyle style(){return owner instanceof SearchScreen parent?parent.chromeStyle():MenuStyle.of(background(),accent(),0xfff6eff9);}
+    protected void nativeButton(GuiGraphicsExtractor g,ScreenMotion entrance,String label,int x,int y,int r,int b,int mx,int my){
+        MenuChrome.button(g,font,this::styled,marquee,style(),entrance,new PlayerLayout.Rect(x,y,r,b),label,mx,my,true,false);
+    }
     protected final void fitCanvas(){var base=MenuViewport.fit(width,height);if(fullscreen()){canvas=base;originX=originY=0;return;}int size=owner instanceof SearchScreen parent?parent.chromeMenuSize():0;canvas=MenuViewport.panel(width,height,size,minimumPanelWidth(),minimumPanelHeight()+(persistentPlayer()?46:0));originX=(width-canvas.width()*canvas.scale())/2;originY=(height-canvas.height()*canvas.scale())/2;}
     protected double localX(double x){return canvas.logical(x-originX);}protected double localY(double y){return canvas.logical(y-originY);}
     protected int vw(){return canvas.width();} protected int vh(){return canvas.height()-(persistentPlayer()?46:0);}

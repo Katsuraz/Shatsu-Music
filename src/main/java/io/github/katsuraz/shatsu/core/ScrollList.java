@@ -19,6 +19,8 @@ public final class ScrollList {
     public void snap(){visual=target;velocity=0;}
     public void jump(int row,int total,int visible){target=row;clamp(total,visible);snap();}
     public int rowAt(double y,int top,int stride){return visualFirst()+(int)Math.floor((y-top+pixelOffset(stride))/stride);}
+    /** Restore a presentation-only scroll position; the next layout clamps it to current data. */
+    public void restore(double position){target=visual=Double.isFinite(position)?Math.max(0,Math.min(Integer.MAX_VALUE,position)):0;velocity=0;}
     public void reset(){target=visual=velocity=0;}
     public int max(int total,int visible){return Math.max(0,total-Math.max(1,visible));}
     public int clamp(int total,int visible){target=Math.max(0,Math.min(max(total,visible),target));return first();}

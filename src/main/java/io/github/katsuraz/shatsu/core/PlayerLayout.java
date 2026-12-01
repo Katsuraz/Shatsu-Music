@@ -14,6 +14,10 @@ public final class PlayerLayout {
     public static Rect inset(Rect r,int horizontal,int vertical){int x=Math.min(Math.max(0,horizontal),Math.max(0,r.width()/2)),y=Math.min(Math.max(0,vertical),Math.max(0,(r.bottom()-r.y())/2));return new Rect(r.x()+x,r.y()+y,r.right()-x,r.bottom()-y);}
     /** Equal outer gutters and gaps even when the available width does not divide evenly. */
     public static Rect column(int left,int right,int top,int bottom,int count,int index,int gap){count=Math.max(1,count);index=Math.max(0,Math.min(count-1,index));gap=Math.max(0,Math.min(gap,Math.max(0,(right-left)/count)));int space=Math.max(0,right-left-gap*(count-1));return new Rect(left+index*gap+index*space/count,top,left+index*gap+(index+1)*space/count,bottom);}
+    /** Shared header cells for painting and input. All bounds are half-open. */
+    public static Rect headerTab(int l,int r,int top,int count,int index){
+        return column(l,Math.max(l,r),top,top+19,count,index,3);
+    }
     public record Controls(Rect previous,Rect play,Rect next,Rect shuffle,Rect repeat){}
     public static Controls controls(int left,int right,int y){
         int cx=(left+right)/2,half=Math.min(74,Math.max(24,(right-left-28)/3)),primary=Math.min(29,Math.max(13,half/2-3));
