@@ -23,6 +23,18 @@ final class MenuChrome {
         round(g::fill,rect.x(),rect.y(),rect.right(),rect.bottom(),MenuStyle.RADIUS,surface);
         marquee.draw(g,font,typography,label,rect.x()+4,(rect.y()+rect.bottom()-9)/2,Math.max(0,rect.width()-8),style.buttonText(surface,enabled),false,true,motion.enabled());
     }
+    /** Shared translucent page surface used by native auxiliary screens. */
+    static void panel(GuiGraphicsExtractor g,MenuStyle style,PlayerLayout.Rect rect){
+        if(rect.width()<=0||rect.bottom()<=rect.y())return;
+        round(g::fill,rect.x(),rect.y(),rect.right(),rect.bottom(),MenuStyle.RADIUS,tint(style.background(),245));
+    }
+    /** Shared semantic list row. The same bounds drive hover feedback and caller hit testing. */
+    static void row(GuiGraphicsExtractor g,MenuStyle style,ScreenMotion motion,PlayerLayout.Rect rect,
+                    String key,int mx,int my,boolean enabled,boolean selected){
+        if(rect.width()<=0||rect.bottom()<=rect.y())return;
+        float hover=motion.amount("row:"+key,enabled&&rect.contains(mx,my));
+        round(g::fill,rect.x(),rect.y(),rect.right(),rect.bottom(),MenuStyle.RADIUS,style.button(selected,enabled,hover));
+    }
     static void stroke(Fill fill,int x,int y,int r,int b,int color){int dx=Math.abs(r-x),dy=Math.abs(b-y),sx=x<r?1:-1,sy=y<b?1:-1,err=dx-dy;while(true){fill.draw(x,y,x+1,y+1,color);if(x==r&&y==b)break;int e=err*2;if(e>-dy){err-=dy;x+=sx;}if(e<dx){err+=dx;y+=sy;}}}
     static void triangle(Fill fill,int cx,int cy,int size,boolean right,int color){for(int i=0;i<size;i++){int h=Math.max(0,(int)Math.round((size-1-i)*.8));int x=right?cx-size/2+i:cx+size/2-i;fill.draw(x,cy-h,x+1,cy+h+1,color);}}
     /** One optical glyph renderer for all native transports. Crossfade keeps the center visible during morph. */
