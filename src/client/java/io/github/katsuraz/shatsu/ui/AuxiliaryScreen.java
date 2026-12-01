@@ -23,6 +23,13 @@ abstract class AuxiliaryScreen extends Screen {
     protected void nativeButton(GuiGraphicsExtractor g,ScreenMotion entrance,String label,int x,int y,int r,int b,int mx,int my){
         MenuChrome.button(g,font,this::styled,marquee,style(),entrance,new PlayerLayout.Rect(x,y,r,b),label,mx,my,true,false);
     }
+    protected void nativePanel(GuiGraphicsExtractor g,int x,int y,int r,int b){
+        MenuChrome.panel(g,style(),new PlayerLayout.Rect(x,y,r,b));
+    }
+    protected void nativeRow(GuiGraphicsExtractor g,ScreenMotion entrance,String key,int x,int y,int r,int b,
+                             int mx,int my,boolean selected){
+        MenuChrome.row(g,style(),entrance,new PlayerLayout.Rect(x,y,r,b),key,mx,my,true,selected);
+    }
     protected final void fitCanvas(){var base=MenuViewport.fit(width,height);if(fullscreen()){canvas=base;originX=originY=0;return;}int size=owner instanceof SearchScreen parent?parent.chromeMenuSize():0;canvas=MenuViewport.panel(width,height,size,minimumPanelWidth(),minimumPanelHeight()+(persistentPlayer()?46:0));originX=(width-canvas.width()*canvas.scale())/2;originY=(height-canvas.height()*canvas.scale())/2;}
     protected double localX(double x){return canvas.logical(x-originX);}protected double localY(double y){return canvas.logical(y-originY);}
     protected int vw(){return canvas.width();} protected int vh(){return canvas.height()-(persistentPlayer()?46:0);}
