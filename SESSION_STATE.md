@@ -3,6 +3,9 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 ## Current priority — Beta 2.0
 
+Owner requests no intermediate mod JARs or manual runtime testing until current planned development is finished. Active branch beta-1.6.9 now defaults to compileClientJava/check (no mod jar or sourcesJar) with all existing automated tests; explicit approved manual package_jar=true dispatch is required for consolidated final test artifact, distribution and redistribution checks. Workflow commit f8c6a43737afdc23987544389cca6843bc0afbb1; exact check run 46596587733 in_progress. Previous Dev 2 repair run 46595496869 PASSED all checks and packaging. No runtime changes in this checkpoint; next Batch C. No release/backport.
+
+
 Beta 2.0 dev.2 repair ee85aee487d43a40e319aeeedf12a93c1f6613ff at run 46595496869 (https://github.com/Katsuraz/Shatsu-Music/actions/runs/46595496869): previous run 46594855848 failed manual-theme fallback regression; Java compiled, 410 album/layout assertions and codec tests passed. MenuLook now restores manual colors immediately when album source cleared or disabled, keeps valid album transitions, existing tests retained and expanded. Retry in progress at checkpoint; verify exact CI before further features. No release or backport, runtime unverified.
 
 
