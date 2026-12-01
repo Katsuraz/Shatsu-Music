@@ -670,7 +670,7 @@ public final class SearchScreen extends Screen {
         var track=snap.track();var artRect=layout.artwork();
         if(!coverTransition(g,art,artRect.x(),artRect.y(),artRect.width())){
             panel(g,artRect.x(),artRect.y(),artRect.right(),artRect.bottom(),mixColor(menuBackground(),accent,.24f),mixColor(menuBackground(),0xff101016,.55f));
-            text(g,font,"♪",artRect.x()+artRect.width()/2-4,artRect.y()+artRect.height()/2-5,accent,true);
+            text(g,font,"♪",artRect.x()+artRect.width()/2-4,artRect.y()+(artRect.bottom()-artRect.y())/2-5,accent,true);
         }
         var detail=layout.details();
         text(g,font,trim(track.title(),detail.width()),detail.x(),detail.y()+8,0xfff7f2fa,true);
