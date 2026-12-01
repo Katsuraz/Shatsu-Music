@@ -53,6 +53,12 @@ public final class MenuShellSelfTest {
             check(quick.queue().y()>=quick.artwork().bottom()&&quick.lyrics().y()==quick.queue().y()&&quick.lyrics().right()<=quick.details().right(),"quick action bounds");
             check(quick.controls().previous().y()>=quick.queue().bottom()&&quick.controls().play().bottom()<quick.seek().y(),"quick transport and seek separation");
             check(quick.seek().x()>=l&&quick.seek().right()<=r&&quick.statusY()+10<=b,"quick seek and status bounds");
+            var controls=quick.controls();int cy=controls.play().y()+controls.play().bottom();cy/=2;
+            check(TrackNavigation.at(controls,controls.previous().x(),cy)==TrackNavigation.Action.PREVIOUS,"quick previous hit mapping");
+            check(TrackNavigation.at(controls,controls.play().x(),cy)==TrackNavigation.Action.PLAY_PAUSE,"quick play hit mapping");
+            check(TrackNavigation.at(controls,controls.next().x(),cy)==TrackNavigation.Action.NEXT,"quick next hit mapping");
+            check(TrackNavigation.at(controls,controls.shuffle().x(),cy)==TrackNavigation.Action.SHUFFLE,"quick shuffle hit mapping");
+            check(TrackNavigation.at(controls,controls.repeat().x(),cy)==TrackNavigation.Action.REPEAT,"quick repeat hit mapping");
         }
         check(PlayerLayout.quickPlayer(0,219,0,180)==null,"quick player rejects narrow viewport");
         check(PlayerLayout.quickPlayer(0,350,0,144)==null,"quick player rejects short viewport");
