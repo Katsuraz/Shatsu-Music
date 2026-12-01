@@ -2,6 +2,7 @@ package io.github.katsuraz.shatsu.settings;
 
 import com.google.gson.*;
 import io.github.katsuraz.shatsu.lyrics.LyricDisplay;
+import io.github.katsuraz.shatsu.lyrics.AlbumSync;
 import io.github.katsuraz.shatsu.audio.AcousticProfile;
 import java.nio.file.*;
 import java.nio.charset.StandardCharsets;
@@ -9,7 +10,9 @@ import java.util.concurrent.*;
 import java.io.*;
 
 public final class SettingsStore implements AutoCloseable {
-    public record Settings(int version,LyricDisplay.Preferences lyrics,boolean filter,boolean predictions,AcousticProfile.Preset audio,boolean mediaCompatible){
+    public record Settings(int version,LyricDisplay.Preferences lyrics,boolean filter,boolean predictions,AcousticProfile.Preset audio,boolean mediaCompatible,AlbumSync.Preferences albumSync){
+        public Settings { if(albumSync==null)albumSync=AlbumSync.DEFAULT; }
+        public Settings(int version,LyricDisplay.Preferences lyrics,boolean filter,boolean predictions,AcousticProfile.Preset audio,boolean mediaCompatible){this(version,lyrics,filter,predictions,audio,mediaCompatible,AlbumSync.DEFAULT);}
         public Settings(int version,LyricDisplay.Preferences lyrics,boolean filter,boolean predictions,AcousticProfile.Preset audio){this(version,lyrics,filter,predictions,audio,false);}
     }
     private static final Gson GSON=new GsonBuilder().setPrettyPrinting().create();
