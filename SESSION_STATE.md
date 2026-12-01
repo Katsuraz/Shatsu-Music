@@ -3,6 +3,9 @@ Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
 
 ## Current priority — Beta 2.0
 
+Dev.3 Batch C first Album Sync/settings group committed at da2671ada5fa869a9434ba0c7398933fe49830d5; exact no-JAR checks run 46597768602 in_progress. Previous no-JAR CI 46596587733 green. Looks > Minecraft UI: opt-in, album/Shatsu/custom/vanilla sources, intensity/opacity, background/button controls, RGB, reset, preview, independent migration-safe persistence/undo. First scoped Fabric pause/options background and button border adapter, no inventory/HUD adapters yet. No runtime testing or intermediate jar, release/backport. Next verify exact checks, then container/HUD decorative integration and remaining interface polish.
+
+
 Owner requests no intermediate mod JARs or manual runtime testing until current planned development is finished. Active branch beta-1.6.9 now defaults to compileClientJava/check (no mod jar or sourcesJar) with all existing automated tests; explicit approved manual package_jar=true dispatch is required for consolidated final test artifact, distribution and redistribution checks. Workflow commit f8c6a43737afdc23987544389cca6843bc0afbb1; exact check run 46596587733 in_progress. Previous Dev 2 repair run 46595496869 PASSED all checks and packaging. No runtime changes in this checkpoint; next Batch C. No release/backport.
 
 
