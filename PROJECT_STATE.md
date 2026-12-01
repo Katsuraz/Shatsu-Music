@@ -1,11 +1,22 @@
 # Shatsu project state
 
+## Active status — Beta 2.0 (2026-12-01)
+
+- Active repository branch: `beta-1.6.9`; target Fabric 26.3 / Java 25. Beta 1.9's submitted artifact remains untouched.
+- Latest Dev.6 source checkpoint: `30eecd4fab9a23660f4c974bb431153533e2201c`. The optional gameplay mini-player mouse mode uses shared responsive hitboxes, the existing playback session/queue and an opt-in unbound Controls binding. It refuses activation below the widget's 170-pixel GUI render threshold.
+- Exact Java 25 `compileClientJava` + full check-only CI [46650382966](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46650382966) passed; `MiniPlayerLayoutSelfTest` reports 18 checks. JAR/build/distribution/artifact steps were skipped. No in-game/runtime mouse test has been performed.
+- Current next: finish the expanded gameplay overlay's actual queue interactions and polish, then complete remaining settings/HUD surfaces and safe Album Sync coverage before the full Beta 2.0 acceptance gate. Follow `SESSION_STATE.md` and `docs/BETA_2.0_PLAN.md`; the earlier Alpha sections below are historical development notes, not the current task list.
+- Keep JAR packaging deferred until the planned work is complete and the owner requests the consolidated test build. No release, merge or backport is authorized by this checkpoint.
+
+---
+
+
 - Native search preview CI passed (46269137318, commit 5097b12). Actual MCEF search and playback remain unverified.
 - Alpha.2 adds bounded artwork retrieval/decoding, per-screen texture cache and cleanup, cover thumbnails, artwork-based animated accents, playback cover and seek progress bar. Artwork uses HTTPS allowlisted CDN hosts, no redirects, no browser credentials, bounded dimensions and download size; JPEG/PNG only. Unsupported artwork falls back to a music-note tile or YouTube video thumbnail.
 - Alpha.2 CI succeeded (46269481543). User runtime log: Shatsu initialized; world-entry crash in InputConstants.isKeyDown -> KeyMapping.setAll. Raw -1 keyboard registration is the leading cause. Alpha.2.1 changes default to SDL F8 scancode 65, changes binding ID to avoid old saved invalid value, and replaces GLFW confirmation key codes with KeyEvent.isConfirmation(). New CI and runtime retest pending.
 - Target Fabric 26.3 / Java 25 / shatsu_music. Install matching MCEF Modern and press F8 or change Open Shatsu Music in Controls.
 
-## Next
+## Historical next — Alpha.2
 1. Verify alpha.2 CI, live search/audio/rendering and GUI scaling.
 2. Improve provider queue and local history; song context menus and favorites.
 3. Add synchronized lyrics, search categories and richer UI navigation.
@@ -481,6 +492,6 @@ Exact latest code commit `e94addb72d1318b36a6fc1a1d22a0538c4715ae5`; Java 25 no-
 - In interaction mode, left-click on the HUD body opens the existing F6 Now Playing overlay; previous/play-pause/next use the existing `TrackNavigation`, `ProviderSession` and `PlaylistSequence`. Other mouse buttons and scrolling are consumed so block use/attack and hotbar changes do not leak through. Clicking outside the widget exits and restores camera control. Opening a Shatsu screen exits without re-grabbing the cursor over that screen.
 - Kept the Lyrics Box Editor's sample mini-player preview on the old three-argument constructor; preview instances do not become the static gameplay input owner.
 - Test-first sequence: `7b4ff8c846c9fbdc4dfd503ec5fbded8f88b30d2` added the initially failing geometry test; `4c9c175b855df0efda54f9fc5c458f9ca40e4280` implemented the responsive geometry; `6de7df57cbee83b82d7109ae9ca81b0c4ca78174` added the interaction path; `7533e39930d28c54878ce82c8c31ab73d8db1ca6` isolated editor-preview input ownership.
-- Geometry CI [46648372880](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46648372880) passed. Initial integrated CI [46649159577](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46649159577) exposed the editor preview constructor compatibility issue; it was fixed. Exact latest Java 25 `compileClientJava` + full check-only CI [46649508119](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46649508119) passed, including **18 MiniPlayerLayoutSelfTest assertions**. JAR build, distribution check and artifact uploads were skipped.
+- Geometry CI [46648372880](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46648372880) passed. Initial integrated CI [46649159577](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46649159577) exposed the editor preview constructor compatibility issue; it was fixed. Exact latest Java 25 `compileClientJava` + full check-only CI [46650382966](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46650382966) passed at `30eecd4fab9a23660f4c974bb431153533e2201c`, including **18 MiniPlayerLayoutSelfTest assertions**. Final guard also prevents mouse mode from activating below the mini-player's 170 GUI-pixel render threshold. JAR build, distribution check and artifact uploads were skipped.
 - No JAR was created in this batch. No in-game/runtime mouse or cursor test has been performed. Compilation and pure geometry tests are green, but actual mouse capture, input routing and overlay transition still need Minecraft runtime acceptance.
 - This is the clickable-interaction foundation, not the completed floating player: full queue-in-overlay interactions and polish, settings/HUD integration, remaining Album Sync surfaces and the Beta 2.0 acceptance gate remain open. Continue Batch B without adding another playback session or queue.
