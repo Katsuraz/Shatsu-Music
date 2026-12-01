@@ -182,3 +182,9 @@ Exact latest code commit `e94addb72d1318b36a6fc1a1d22a0538c4715ae5`; Java 25 no-
 - Geometry CI [46648372880](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46648372880) passed. Initial integrated CI [46649159577](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46649159577) exposed the editor preview constructor compatibility issue; it was fixed. Exact latest Java 25 `compileClientJava` + full check-only CI [46650382966](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46650382966) passed at `30eecd4fab9a23660f4c974bb431153533e2201c`, including **18 MiniPlayerLayoutSelfTest assertions**. Final guard also prevents mouse mode from activating below the mini-player's 170 GUI-pixel render threshold. JAR build, distribution check and artifact uploads were skipped.
 - No JAR was created in this batch. No in-game/runtime mouse or cursor test has been performed. Compilation and pure geometry tests are green, but actual mouse capture, input routing and overlay transition still need Minecraft runtime acceptance.
 - This is the clickable-interaction foundation, not the completed floating player: full queue-in-overlay interactions and polish, settings/HUD integration, remaining Album Sync surfaces and the Beta 2.0 acceptance gate remain open. Continue Batch B without adding another playback session or queue.
+
+## 2026-12-02 — icon correction and crisp UI plan amendment
+
+- Replaced the previous icon rendering with the user-supplied Shatsu artwork. It was re-encoded as a compact PNG palette image for the repository; the original composition/design was not redrawn.
+- Added a Beta 2.0 plan item to reduce pixelation across every Shatsu-owned menu, icon, control, dialog and HUD surface. Target is crisp/high-resolution or vector-like assets, smooth rendering, scaling fidelity and multi-GUI-scale acceptance, not a global Minecraft UI replacement.
+- No JAR or in-game/runtime validation.

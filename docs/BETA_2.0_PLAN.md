@@ -145,3 +145,17 @@ The lyric-editor sample preview remains a preview-only `MiniPlayerHud` instance 
 Exact latest source commit: `30eecd4fab9a23660f4c974bb431153533e2201c`. Java 25 check-only CI [46650382966](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46650382966) passed; `MiniPlayerLayoutSelfTest` reports 18 checks passed. The final guard also prevents activating mouse mode below the mini-player's 170 GUI-pixel render threshold. Packaging and artifact steps were skipped. No in-game/runtime validation has been performed.
 
 **Still open:** the floating HUD is not yet the complete queue/expanded overlay described in the roadmap. Full queue-in-overlay actions and polish, transition/focus polish, all planned HUD/settings surfaces, Album Sync acceptance and the full Beta 2.0 gate remain unfinished. This checkpoint must not be treated as feature or release acceptance.
+
+
+## Amendment — crisp, high-resolution Shatsu menus and icons (2026-12-02)
+
+Owner-requested visual quality improvement: reduce the intentionally pixelated/rough appearance of Shatsu's own interface so the menus and icons look crisp and polished at every GUI scale.
+
+- Audit **all Shatsu-owned menus, screens, submenus, dialogs, settings rows, navigation controls, buttons, icons, mini-player and lyrics/HUD controls** for low-resolution assets, hard pixel edges, blurred/stretching, inconsistent stroke weights and scaling artifacts.
+- Replace or redraw low-resolution Shatsu icon assets with high-resolution/vector-like assets or smooth custom rendering. Do not upscale small raster icons as a substitute; use resolution-appropriate sources, careful atlas sizing and filtering.
+- Improve anti-aliasing and clean geometry on Shatsu-owned panels, borders, rounded corners, separators, hover/selection states and icon silhouettes. Keep text sharp, legible and consistent with adaptive typography; avoid blur being used to mask jagged edges.
+- Make the interface resolution-independent: icons and controls should retain crisp detail at small, normal and large GUI scales and on different viewport sizes. Test resource reloads, texture lifecycle and scaling; avoid per-frame allocations and unnecessary shader/GPU cost.
+- Apply one consistent crisp asset/rendering approach across the Shatsu UI rather than fixing isolated screens. Preserve the current style, user fonts/themes and customization options; this is a polish/quality pass, not a redesign of the logo or a global Minecraft pixel-art replacement.
+- Acceptance: visually review every Shatsu menu/HUD surface at multiple GUI scales and screen sizes, verify icon clarity and alignment, confirm no blurred or pixelated asset upscaling, check contrast/hover states, and ensure no regressions to navigation, controls or performance.
+
+This is a planned work item for the remaining Beta 2.0 polish and acceptance; no rendering implementation or runtime validation is claimed in this amendment.
