@@ -43,6 +43,26 @@ public final class PlayerLayout {
     public static int previewRows(Rect q){return Math.max(0,(q.bottom()-q.y()-16)/25);}
     public static Rect previewRow(Rect q,int index){int y=q.y()+16+index*25;return new Rect(q.x(),y,q.right(),y+23);}
     public record Controls(Rect previous,Rect play,Rect next,Rect shuffle,Rect repeat){}
+    /** Shared geometry for the F6 compact Now Playing overlay and its pointer hit targets. */
+    public record QuickPlayer(Rect artwork,Rect details,Rect queue,Rect lyrics,Controls controls,Rect seek,int statusY){}
+    public static QuickPlayer quickPlayer(int left,int right,int top,int bottom){
+        int width=right-left,height=bottom-top;
+        if(width<220||height<145)return null;
+        int size=Math.min(76,Math.min((width-40)/4,height*38/100));
+        if(size<40)return null;
+        Rect art=new Rect(left+10,top+5,left+10+size,top+5+size);
+        Rect details=new Rect(art.right()+10,top+5,right-10,top+size+5);
+        int actionY=art.bottom()+7,buttonWidth=Math.min(68,(details.width()-6)/2);
+        if(buttonWidth<54)return null;
+        Rect queue=new Rect(details.x(),actionY,details.x()+buttonWidth,actionY+19);
+        Rect lyrics=new Rect(queue.right()+6,actionY,queue.right()+6+buttonWidth,actionY+19);
+        Controls controls=controls(left+10,right-10,actionY+25);
+        int seekY=controls.play().bottom()+7;
+        Rect seek=new Rect(left+16,seekY,right-16,seekY+3);
+        int statusY=seek.bottom()+5;
+        if(statusY+10>bottom)return null;
+        return new QuickPlayer(art,details,queue,lyrics,controls,seek,statusY);
+    }
     public static Controls controls(int left,int right,int y){
         int cx=(left+right)/2,half=Math.min(74,Math.max(24,(right-left-28)/3)),primary=Math.min(29,Math.max(13,half/2-3));
         return new Controls(new Rect(cx-half,y,cx-primary-4,y+21),new Rect(cx-primary,y,cx+primary,y+21),new Rect(cx+primary+4,y,cx+half,y+21),new Rect(left+12,y,cx-half-5,y+21),new Rect(cx+half+5,y,right-12,y+21));
