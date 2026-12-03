@@ -3,9 +3,12 @@ Updated 2026-12-04. Repository: Katsuraz/Shatsu-Music.
 
 ## Current priority — Beta 2.0
 
+### Beta 2.0 Dev.8 — compact overlay drag-to-seek
+- Code commit: 5443aef1c1f5cf06c9c9bdd8fd1910a7cd3e8a11. Compact Now Playing seek bar now starts the shared guarded seek-preview flow on press, supports drag updates through existing mouse handling, and displays preview time/progress until release. Existing generation/track identity checks protect against stale seek completion. CI pending; no JAR/artifact or in-game test.
+
 ### Beta 2.0 Dev.7 — scrollable Now Playing queue preview
-- Code commit: 49aaed7e615f9485ab02fd7960a07650e417ea4c. The split Now Playing queue preview now supports fractional wheel scrolling, animated row offsets, scroll-aware hitboxes, and stale-entry checks against the absolute queue index. Scroll resets when provider generation, queue revision, or current entry changes.
-- Java 25 check-only CI run 47187620732 is pending at checkpoint time. No JAR/artifact or in-game test.
+- Code commit: c383e57669db91da75198d75f36f8080eec2f5da. The split Now Playing queue preview now supports fractional wheel scrolling, animated row offsets, scroll-aware hitboxes, and stale-entry checks against the absolute queue index. Scroll resets when provider generation, queue revision, or current entry changes.
+- Exact Java 25 check-only CI run [47187783714](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47187783714) PASSED on the final commit. No JAR/artifact or in-game test.
 - Next: finish gameplay mini-player queue/overlay interaction polish, then remaining settings/HUD and Album Sync coverage. Keep packaging deferred.
  
 ### Hotfix — YouTube Music volume resets on track changes (2026-12-04)
