@@ -193,3 +193,11 @@ The compact Now Playing overlay now supports drag-to-seek with live preview prog
 7. Run final Beta 2.0 automated acceptance/performance/regression checks. Only after all agreed work is done, wait for owner authorization before making a consolidated test JAR; no release/merge/backport is authorized.
 
 Owner workflow update (2026-12-04): every development turn must leave a complete GitHub checkpoint. Commit completed code, update `SESSION_STATE.md`, `PROJECT_STATE.md` and this roadmap with exact SHAs, CI/test status, completed work, every known remaining task, runtime limitations and the exact next task. Chat history must not be the only record.
+
+
+## Dev.9 CI correction — 2026-12-04
+
+- Initial Dev.9 check-only run [47193483079](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47193483079) FAILED only at `playlistSequenceSelfTest`, line 30. Compilation and earlier self-tests passed. The play-next test correctly moved the queue from `[a,b,c,d]` to `[a,d,b,c]`; removing index 2 then leaves `[a,d,c]`. The test incorrectly expected `[a,d,b]`. This was a stale assertion, not a production queue-removal defect.
+- Corrected the expected post-removal order to `[a,d,c]`. Fix commit: `0c366ac991c56326d7c01cf277c257354caf4eca`.
+- Exact Java 25 check-only CI rerun [47194080628](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47194080628) is in progress; do not claim pass until the run completes. No JAR, artifact, or in-game test.
+- Next: verify run 47194080628. If green, resume compact overlay interaction/focus/resize polish; if red, inspect the first failing diagnostic and fix before feature work. Remaining Beta 2.0 work remains: compact queue audit, overlay expansion/collapse and focus/input polish, remaining settings/auxiliary/HUD consistency, safe Album Sync coverage/fallback, crisp high-resolution UI/icon pass, final automated acceptance/performance/regression gate, and owner-authorized consolidated test JAR only after all planned work. No release, merge, or backport authorized.
