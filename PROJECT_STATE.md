@@ -513,3 +513,10 @@ Exact latest code commit `e94addb72d1318b36a6fc1a1d22a0538c4715ae5`; Java 25 no-
 - Volume slider and keyboard shortcuts now report explicit user choices immediately, before the next browser poll. This prevents a fast track change from losing the new preference. Local audio volume behavior remains separate.
 - Regression coverage includes new-song defaults, automatic transitions, same-ID/new-generation document reloads, manual adjustments during pending restoration, immediate slider intent, bounded retries and local-audio isolation. Exact Java 25 check-only CI passed on `581bec34dff8ea992dab20e8849d40268048c0ad`: run [47184811017](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47184811017); `VolumeSelfTest` reports 29 assertions passed.
 - No JAR/artifact was built (per the current packaging gate). In-game YouTube Music testing remains pending; no release, merge or backport.
+
+
+## 2026-12-04 — Beta 2.0 Dev.8 compact overlay seek polish
+
+- Compact Now Playing seek interaction now uses the existing shared seek lifecycle: press begins a generation/track-bound preview, drag updates the preview, and release submits only if the same track generation is still active. The rendered progress and elapsed label follow the preview while dragging; normal playback estimate resumes otherwise.
+- No separate playback state, provider session, or seek implementation was introduced. Existing global drag/release handling and stale-generation guard are reused.
+- Code commit: `5443aef1c1f5cf06c9c9bdd8fd1910a7cd3e8a11`. Exact Java 25 check-only CI pending. No JAR/artifact or in-game runtime test.
