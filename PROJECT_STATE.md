@@ -537,3 +537,11 @@ Exact latest code commit `e94addb72d1318b36a6fc1a1d22a0538c4715ae5`; Java 25 no-
 - No JAR/artifact and no in-game/runtime validation. Owner has instructed that every development turn must commit all completed code and update GitHub progress records with completed work, exact SHAs/CI, all unfinished tasks, blockers and the next precise task.
 - Open work: (1) compact-overlay shared queue display and safe play-next/reorder/remove/select interactions; (2) overlay expansion/collapse, focus/cursor/input/resize/reduced-motion polish; (3) remaining settings/auxiliary/HUD consistency; (4) safe Album Sync coverage; (5) crisp high-resolution Shatsu UI pass at multiple GUI scales; (6) final automated acceptance/performance/regression gate. Then await owner request before consolidated test JAR; in-game acceptance remains pending.
 - Exact next: check Dev.8 CI run 47189662346. Fix CI failures before new feature work; if green, continue with compact-overlay shared queue interactions.
+
+
+## Dev.9 CI correction — 2026-12-04
+
+- Initial Dev.9 check-only run [47193483079](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47193483079) FAILED only at `playlistSequenceSelfTest`, line 30. Compilation and earlier self-tests passed. The play-next test correctly moved the queue from `[a,b,c,d]` to `[a,d,b,c]`; removing index 2 then leaves `[a,d,c]`. The test incorrectly expected `[a,d,b]`. This was a stale assertion, not a production queue-removal defect.
+- Corrected the expected post-removal order to `[a,d,c]`. Fix commit: `0c366ac991c56326d7c01cf277c257354caf4eca`.
+- Exact Java 25 check-only CI rerun [47194080628](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47194080628) is in progress; do not claim pass until the run completes. No JAR, artifact, or in-game test.
+- Next: verify run 47194080628. If green, resume compact overlay interaction/focus/resize polish; if red, inspect the first failing diagnostic and fix before feature work. Remaining Beta 2.0 work remains: compact queue audit, overlay expansion/collapse and focus/input polish, remaining settings/auxiliary/HUD consistency, safe Album Sync coverage/fallback, crisp high-resolution UI/icon pass, final automated acceptance/performance/regression gate, and owner-authorized consolidated test JAR only after all planned work. No release, merge, or backport authorized.
