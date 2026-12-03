@@ -40,6 +40,8 @@ public final class QueueMemory implements AutoCloseable {
             volume.attempted(now);
         });
     }
+    /** Capture an explicit volume choice immediately, even before the next provider poll. */
+    public void rememberVolume(int value){loadVolumePreference();volume.remember(value);}
     public boolean available(){var s=saved();return s!=null&&!s.order().isEmpty();}
     public void observe(PlaylistSequence sequence,long now){observe(sequence,null,now);}
     public void observe(PlaylistSequence sequence,PlaybackModel.Snapshot snapshot,long now){
