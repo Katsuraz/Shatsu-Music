@@ -1,13 +1,13 @@
 # Shatsu project state
 
-## Active status — Beta 2.0 (2026-12-01)
+## Active status — Beta 2.0 (updated 2026-12-04)
 
 - Active repository branch: `beta-1.6.9`; target Fabric 26.3 / Java 25. Beta 1.9's submitted artifact remains untouched.
-- Latest Dev.7 source checkpoint: `49aaed7e615f9485ab02fd7960a07650e417ea4c`.
-- Latest Dev.7 change: Now Playing split-view queue preview supports animated wheel scrolling with offset-aware row hitboxes and stale queue/generation guards (commit 49aaed7e615f9485ab02fd7960a07650e417ea4c). CI run [47187620732](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47187620732) was pending at checkpoint time; no JAR or runtime test.
+- Latest code checkpoint: Dev.8 `5443aef1c1f5cf06c9c9bdd8fd1910a7cd3e8a11`; compact Now Playing drag-to-seek implemented.
+- Dev.8 adds compact Now Playing drag-to-seek with live progress/time preview and generation/track-bound release validation. Exact Java 25 check-only CI [47189662346](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47189662346) PASSED; all automated checks passed, package/runtime/artifact steps skipped. No JAR or in-game test. Dev.7 final commit `c383e57669db91da75198d75f36f8080eec2f5da`, exact CI [47187783714](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47187783714) PASSED.
 - Previous Dev.6 source checkpoint: `30eecd4fab9a23660f4c974bb431153533e2201c`. The optional gameplay mini-player mouse mode uses shared responsive hitboxes, the existing playback session/queue and an opt-in unbound Controls binding. It refuses activation below the widget's 170-pixel GUI render threshold.
 - Exact Java 25 `compileClientJava` + full check-only CI [46650382966](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46650382966) passed; `MiniPlayerLayoutSelfTest` reports 18 checks. JAR/build/distribution/artifact steps were skipped. No in-game/runtime mouse test has been performed.
-- Current next: finish the expanded gameplay overlay's actual queue interactions and polish, then complete remaining settings/HUD surfaces and safe Album Sync coverage before the full Beta 2.0 acceptance gate. Follow `SESSION_STATE.md` and `docs/BETA_2.0_PLAN.md`; the earlier Alpha sections below are historical development notes, not the current task list.
+- Current next: audit the compact overlay's existing quick queue actions for missing play-next/narrow-layout affordances, then finish overlay focus/resize/transition polish, remaining settings/HUD surfaces, safe Album Sync coverage and Beta 2.0 acceptance. Follow `SESSION_STATE.md` and `docs/BETA_2.0_PLAN.md`; the earlier Alpha sections below are historical development notes, not the current task list.
 - Keep JAR packaging deferred until the planned work is complete and the owner requests the consolidated test build. No release, merge or backport is authorized by this checkpoint.
 
 ---
