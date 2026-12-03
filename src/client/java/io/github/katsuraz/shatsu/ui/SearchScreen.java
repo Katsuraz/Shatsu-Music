@@ -683,8 +683,10 @@ public final class SearchScreen extends Screen {
         var lyricsAction=layout.lyrics();homeButton(g,lyricsAction.x(),lyricsAction.y(),lyricsAction.right(),lyricsAction.bottom(),"Lyrics",mx,my,()->{expandQuick();goLyrics();});
         drawTransport(g,layout.controls(),mx,my,view);
         var seek=layout.seek();fill(g,seek.x(),seek.y(),seek.right(),seek.bottom(),0x664b4358);
-        long duration=track.durationMs(),position=Math.max(0,view.estimatedPositionMs());
-        if(duration>0){float progress=(float)Math.max(0,Math.min(1,position/(double)duration));int end=seek.x()+Math.round(seek.width()*motion.progress(track.id(),progress,false));if(end>seek.x())fill(g,seek.x(),seek.y(),end,seek.bottom(),accent);}
+        long duration=track.durationMs();
+        boolean previewingSeek=seeking&&seekGeneration==snap.generation()&&track.id().equals(seekId);
+        long position=Math.max(0,previewingSeek?seekPreview:view.estimatedPositionMs());
+        if(duration>0){float progress=(float)Math.max(0,Math.min(1,position/(double)duration));int end=seek.x()+Math.round(seek.width()*motion.progress(track.id(),progress,previewingSeek));if(end>seek.x())fill(g,seek.x(),seek.y(),end,seek.bottom(),accent);}
         if(duration>0&&snap.capabilities().contains(Capability.SEEK))soundArea(seek.x()-4,seek.y()-5,seek.right()+4,seek.bottom()+5);
         String elapsed=time(position),total=time(duration);text(g,font,elapsed,seek.x(),layout.statusY(),0xffc7bbd4,false);text(g,font,total,seek.right()-textWidth(total),layout.statusY(),0xffc7bbd4,false);
     }
@@ -704,7 +706,7 @@ public final class SearchScreen extends Screen {
         var seek=layout.seek();
         if(snap.track().durationMs()>0&&snap.capabilities().contains(Capability.SEEK)
             &&inside(x,y,seek.x()-4,seek.y()-5,seek.right()+4,seek.bottom()+5)){
-            stats.cancelResume();TrackNavigation.seek(playback,TrackNavigation.seekPosition(snap.track().durationMs(),x,seek.x(),seek.right()));
+            beginSeek(snap,x,seek.x(),seek.right());
         }
         return true;
     }
