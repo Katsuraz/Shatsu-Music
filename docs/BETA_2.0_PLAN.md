@@ -159,3 +159,9 @@ Owner-requested visual quality improvement: reduce the intentionally pixelated/r
 - Acceptance: visually review every Shatsu menu/HUD surface at multiple GUI scales and screen sizes, verify icon clarity and alignment, confirm no blurred or pixelated asset upscaling, check contrast/hover states, and ensure no regressions to navigation, controls or performance.
 
 This is a planned work item for the remaining Beta 2.0 polish and acceptance; no rendering implementation or runtime validation is claimed in this amendment.
+
+
+## Dev.7 — Now Playing queue preview scrolling (2026-12-04)
+- Added fractional, animated wheel scrolling to the split Now Playing queue preview. Visible rows use the same offset for drawing and pointer hit-testing; selection revalidates the absolute queue index and entry identity against the current queue revision/generation. Scroll position resets when the provider generation, queue revision, or current entry changes.
+- Commit: 49aaed7e615f9485ab02fd7960a07650e417ea4c. Java 25 check-only CI run 47187620732 pending at checkpoint. No JAR, artifact, or in-game validation.
+- Remaining: finish gameplay mini-player queue/overlay interaction and polish; complete remaining settings/HUD surfaces and safe Album Sync coverage; then run the Beta 2.0 acceptance gate.
