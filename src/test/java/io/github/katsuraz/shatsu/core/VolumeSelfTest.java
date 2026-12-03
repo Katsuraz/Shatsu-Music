@@ -1,7 +1,11 @@
 package io.github.katsuraz.shatsu.core;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.function.Consumer;
 import static io.github.katsuraz.shatsu.core.PlaybackModel.*;
 
 public final class VolumeSelfTest {
@@ -10,6 +14,15 @@ public final class VolumeSelfTest {
     private static Snapshot snapshot(long generation,String provider,String id,int volume){
         return new Snapshot(generation,1,new Track(provider,id,id,"",120_000),"1",Status.PLAYING,0,volume,0,List.of(),"",Set.of(Capability.VOLUME),0);
     }
+    private static final class FakeVolumeProvider implements MusicProvider {
+        long generation;
+        Consumer<Snapshot> observer;
+        public String id(){return "youtube_music";}
+        public CompletionStage<Void> connect(long generation,Consumer<Snapshot> observer){this.generation=generation;this.observer=observer;return CompletableFuture.completedFuture(null);}
+        public CompletionStage<Void> dispatch(Ticket ticket){return CompletableFuture.completedFuture(null);}
+        public void close(){}
+        void publish(Snapshot snapshot){observer.accept(snapshot);}
+    }
     public static void main(String[] args){
         var slider=new VolumeSlider();
         check(VolumeSlider.percent(80,20,60)==100&&VolumeSlider.percent(0,20,60)==0&&VolumeSlider.percent(40,20,60)==50,"slider clamp");
@@ -17,6 +30,18 @@ public final class VolumeSelfTest {
         check(slider.display()>20&&slider.display()<80&&slider.shown(20)==80,"smooth preview");
         slider.drag(0);slider.release();check(!slider.dragging()&&slider.shown(20)==0,"release");
         slider.cancel();check(!slider.previewing()&&slider.shown(20)==20,"cancel");
+
+        var session=new ProviderSession();
+        var provider=new FakeVolumeProvider();
+        session.connect(provider).toCompletableFuture().join();
+        provider.publish(snapshot(provider.generation,"youtube_music","slider-track",80));
+        var requested=new ArrayList<Integer>();
+        var notifyingSlider=new VolumeSlider();
+        notifyingSlider.onVolumeRequested(requested::add);
+        notifyingSlider.begin(provider.generation,40);
+        notifyingSlider.update(session,100);
+        check(requested.equals(List.of(40)),"slider immediately reports accepted volume choice");
+        session.close();
 
         var memory=new TrackVolumeMemory();
         memory.seed(42);
@@ -40,12 +65,18 @@ public final class VolumeSelfTest {
         check(memory.preferred()==31&&!memory.restoring(),"manual adjustment can replace pending restore");
         memory.observe(snapshot(2,"youtube_music","track-d",100),9);
         check(memory.target("track-d",Status.PLAYING,9)==31,"new track uses latest adjustment");
+        memory.remember(24);
+        check(memory.preferred()==24&&!memory.restoring(),"explicit volume choice is remembered before provider polling");
+        memory.observe(snapshot(2,"youtube_music","track-d",100),10);
+        check(memory.preferred()==24,"stale observation cannot overwrite a newly chosen value");
+        memory.observe(snapshot(2,"youtube_music","track-e",100),11);
+        check(memory.target("track-e",Status.PLAYING,11)==24,"next track restores the immediate choice");
 
         var retries=new TrackVolumeMemory();
         retries.seed(18);
-        retries.observe(snapshot(1,"youtube_music","first",18),10);
-        retries.observe(snapshot(1,"youtube_music","second",100),11);
-        long now=11;
+        retries.observe(snapshot(1,"youtube_music","first",18),12);
+        retries.observe(snapshot(1,"youtube_music","second",100),13);
+        long now=13;
         for(int i=0;i<8;i++){
             check(retries.target("second",Status.PLAYING,now)==18,"restore attempt "+i);
             retries.attempted(now);
