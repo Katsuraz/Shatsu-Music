@@ -1,7 +1,15 @@
 # Shatsu — live session handoff
-Updated 2026-12-01. Repository: Katsuraz/Shatsu-Music.
+Updated 2026-12-04. Repository: Katsuraz/Shatsu-Music.
 
 ## Current priority — Beta 2.0
+
+### Hotfix — YouTube Music volume resets on track changes (2026-12-04)
+- Active branch `beta-1.6.9`; hotfix head `581bec34dff8ea992dab20e8849d40268048c0ad`.
+- Added track/document-aware volume memory. It retains the last user-selected YouTube Music volume when a new page reports its default, then reapplies it when the new player is PLAYING or PAUSED. Retry is bounded to 8 attempts within a 45-second window.
+- QueueMemory now loads/saves the preference without replacing it with a new track's initial 100%; slider and keyboard volume choices are recorded immediately. Same-track volume adjustments update the preference. Local audio remains independent.
+- Exact Java 25 no-JAR CI `47184811017` PASSED; `VolumeSelfTest` reports 29 assertions passed. Build/check only: no JAR or artifact generated.
+- In-game YouTube Music transition testing remains pending. No release, merge or backport.
+
 
 
 **Latest checkpoint — Dev.6:** the gameplay mini-player now has an optional, explicitly enabled mouse-interaction mode, responsive shared hitboxes and an expandable entry into the existing F6 Now Playing view. Previous/play-pause/next route through the existing player/queue; mouse input is contained while the cursor is released, and narrow GUI widths cannot activate the mode. Exact Java 25 no-JAR CI passed on `30eecd4fab9a23660f4c974bb431153533e2201c` (run [46650382966](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46650382966)); the new layout test reports 18 assertions passed. No JAR/artifact or in-game/runtime test. Remaining: full queue-in-overlay interactions and polish, settings/HUD coverage, remaining Album Sync surfaces and the Beta 2.0 acceptance gate.
