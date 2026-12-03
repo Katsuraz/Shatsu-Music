@@ -11,7 +11,7 @@ public final class VolumeSlider {
     private long generation=-1,ticket,lastSend;
     private double display=-1,activity;
     private IntConsumer preferenceListener=value->{};
-    public void onVolumeRequested(IntConsumer listener){preferenceListener=listener==null?value->{}:listener;}
+    public void onVolumeRequested(IntConsumer listener){if(listener==null)preferenceListener=value->{};else preferenceListener=listener;}
     public boolean dragging(){return dragging;}
     public boolean previewing(){return desired>=0;}
     public double display(){return display;}
