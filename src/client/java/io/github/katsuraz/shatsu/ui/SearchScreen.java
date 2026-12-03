@@ -1563,7 +1563,7 @@ public final class SearchScreen extends Screen {
         if(pickerOpen)return true;if(choiceItem>=0){choiceScroll.wheel(vertical,choiceValues.length,choiceSlots());return true;}
         if(!quickMode&&nowPlaying()){
             var split=playerSplit();var view=playback.view();var q=split==null?null:split.queue(playerDetailMode);
-            if(q!=null&&q.contains(x,y)){
+            if(q!=null&&q.contains(x,y)&&y>=q.y()+16){
                 var upcoming=upcoming(view.snapshot());previewQueueScroll.wheel(vertical,upcoming.size(),PlayerLayout.previewRows(q));return true;
             }
         }
@@ -1795,7 +1795,7 @@ public final class SearchScreen extends Screen {
         if(local.active()!=(previewLocalIndex>=0)||local.active()&&(local.index()!=previewLocalIndex||!local.order().equals(previewLocalOrder)))return true;
         for(int i=0;i<Math.min(previewQueue.size(),previewQueueVisible);i++){
             var base=PlayerLayout.previewRow(q,i);var row=new PlayerLayout.Rect(base.x(),base.y()-previewQueueOffset,base.right(),base.bottom()-previewQueueOffset);
-            if(row.contains(x,y)){
+            if(row.contains(x,y)&&y>=q.y()+16&&y<q.bottom()){
             var entry=previewQueue.get(i);var fresh=upcoming(snap);int absolute=previewQueueStart+i;
             if(absolute>=fresh.size()||!entry.equals(fresh.get(absolute)))return true;if(queueClickable(snap,entry)){
                 if(local.active())sequence.jump(Integer.parseInt(entry.queueEntryId().substring(6)));
