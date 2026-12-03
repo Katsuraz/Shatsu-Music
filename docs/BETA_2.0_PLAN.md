@@ -165,3 +165,8 @@ This is a planned work item for the remaining Beta 2.0 polish and acceptance; no
 - Added fractional, animated wheel scrolling to the split Now Playing queue preview. Visible rows use the same offset for drawing and pointer hit-testing; selection revalidates the absolute queue index and entry identity against the current queue revision/generation. Scroll position resets when the provider generation, queue revision, or current entry changes.
 - Commit: 49aaed7e615f9485ab02fd7960a07650e417ea4c. Java 25 check-only CI run 47187620732 pending at checkpoint. No JAR, artifact, or in-game validation.
 - Remaining: finish gameplay mini-player queue/overlay interaction and polish; complete remaining settings/HUD surfaces and safe Album Sync coverage; then run the Beta 2.0 acceptance gate.
+
+
+## Implementation checkpoint — Dev.8 compact overlay seek polish (2026-12-04)
+
+The compact Now Playing overlay now supports drag-to-seek with live preview progress/time. It reuses the existing generation-bound seek lifecycle and release-time stale-track validation rather than submitting a seek on initial click. Exact code commit: `5443aef1c1f5cf06c9c9bdd8fd1910a7cd3e8a11`. Java 25 check-only CI pending. No JAR/artifact or in-game test. Dev.7 queue-preview scrolling passed exact CI on `c383e57669db91da75198d75f36f8080eec2f5da` (run [47187783714](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47187783714)).
