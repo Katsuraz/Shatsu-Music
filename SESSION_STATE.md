@@ -3,6 +3,11 @@ Updated 2026-12-04. Repository: Katsuraz/Shatsu-Music.
 
 ## Current priority — Beta 2.0
 
+### Beta 2.0 Dev.7 — scrollable Now Playing queue preview
+- Code commit: 49aaed7e615f9485ab02fd7960a07650e417ea4c. The split Now Playing queue preview now supports fractional wheel scrolling, animated row offsets, scroll-aware hitboxes, and stale-entry checks against the absolute queue index. Scroll resets when provider generation, queue revision, or current entry changes.
+- Java 25 check-only CI run 47187620732 is pending at checkpoint time. No JAR/artifact or in-game test.
+- Next: finish gameplay mini-player queue/overlay interaction polish, then remaining settings/HUD and Album Sync coverage. Keep packaging deferred.
+ 
 ### Hotfix — YouTube Music volume resets on track changes (2026-12-04)
 - Active branch `beta-1.6.9`; hotfix head `581bec34dff8ea992dab20e8849d40268048c0ad`.
 - Added track/document-aware volume memory. It retains the last user-selected YouTube Music volume when a new page reports its default, then reapplies it when the new player is PLAYING or PAUSED. Retry is bounded to 8 attempts within a 45-second window.
