@@ -520,3 +520,12 @@ Exact latest code commit `e94addb72d1318b36a6fc1a1d22a0538c4715ae5`; Java 25 no-
 - Compact Now Playing seek interaction now uses the existing shared seek lifecycle: press begins a generation/track-bound preview, drag updates the preview, and release submits only if the same track generation is still active. The rendered progress and elapsed label follow the preview while dragging; normal playback estimate resumes otherwise.
 - No separate playback state, provider session, or seek implementation was introduced. Existing global drag/release handling and stale-generation guard are reused.
 - Code commit: `5443aef1c1f5cf06c9c9bdd8fd1910a7cd3e8a11`. Exact Java 25 check-only CI pending. No JAR/artifact or in-game runtime test.
+
+
+## 2026-12-04 — Beta 2.0 Dev.7/Dev.8 and mandatory handoff state
+
+- Dev.7: split Now Playing queue preview gained fractional animated wheel scrolling, matching draw/hit offsets, absolute entry validation and queue-generation/revision/current-entry reset behavior. Final code commit `c383e57669db91da75198d75f36f8080eec2f5da`; exact Java 25 check-only CI [47187783714](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47187783714) PASSED. Supersedes intermediate `49aaed7e615f9485ab02fd7960a07650e417ea4c`.
+- Dev.8: compact Now Playing seek bar now starts the shared generation/track-bound preview lifecycle and renders live preview progress/time during drag; release uses existing stale-track validation. Code commit `5443aef1c1f5cf06c9c9bdd8fd1910a7cd3e8a11`; Java 25 check-only CI [47189662346](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47189662346) was still running at this checkpoint.
+- No JAR/artifact and no in-game/runtime validation. Owner has instructed that every development turn must commit all completed code and update GitHub progress records with completed work, exact SHAs/CI, all unfinished tasks, blockers and the next precise task.
+- Open work: (1) compact-overlay shared queue display and safe play-next/reorder/remove/select interactions; (2) overlay expansion/collapse, focus/cursor/input/resize/reduced-motion polish; (3) remaining settings/auxiliary/HUD consistency; (4) safe Album Sync coverage; (5) crisp high-resolution Shatsu UI pass at multiple GUI scales; (6) final automated acceptance/performance/regression gate. Then await owner request before consolidated test JAR; in-game acceptance remains pending.
+- Exact next: check Dev.8 CI run 47189662346. Fix CI failures before new feature work; if green, continue with compact-overlay shared queue interactions.
