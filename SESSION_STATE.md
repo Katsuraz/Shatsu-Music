@@ -204,3 +204,29 @@ Exact latest code commit `e94addb72d1318b36a6fc1a1d22a0538c4715ae5`; Java 25 no-
 - Replaced the previous icon rendering with the user-supplied Shatsu artwork. It was re-encoded as a compact PNG palette image for the repository; the original composition/design was not redrawn.
 - Added a Beta 2.0 plan item to reduce pixelation across every Shatsu-owned menu, icon, control, dialog and HUD surface. Target is crisp/high-resolution or vector-like assets, smooth rendering, scaling fidelity and multi-GUI-scale acceptance, not a global Minecraft UI replacement.
 - No JAR or in-game/runtime validation.
+
+
+## 2026-12-04 — mandatory GitHub progress checkpoint and current handoff
+
+Owner instruction: save all completed work and remaining work to GitHub every development turn. Each implementation batch must be committed to `beta-1.6.9`, followed by updates to this file, `PROJECT_STATE.md`, and the relevant roadmap. Record exact code/docs SHAs, tests/CI status, unverified runtime behavior, blockers, all open work and the precise next task. Chat history is not the source of truth.
+
+### Completed since the prior checkpoint
+- **Dev.7 queue preview scrolling:** fractional animated scrolling in the split Now Playing queue preview; row rendering and pointer hit-testing share offsets; selection validates current queue identity/revision/generation; scroll resets on provider/queue/current-entry changes. Final code commit: `c383e57669db91da75198d75f36f8080eec2f5da`. Exact Java 25 check-only CI [47187783714](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47187783714) PASSED. Earlier intermediate commit `49aaed7e615f9485ab02fd7960a07650e417ea4c` was superseded; do not cite its CI as final.
+- **Dev.8 compact overlay drag-to-seek:** compact Now Playing seek bar enters the shared generation/track-bound preview flow; preview progress and elapsed time render during dragging; release uses the existing stale-track guard. Code commit: `5443aef1c1f5cf06c9c9bdd8fd1910a7cd3e8a11`. Exact Java 25 check-only CI run [47189662346](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47189662346) was IN PROGRESS at this checkpoint. No pass is claimed until the run concludes.
+- Documentation/workflow rule updated in this checkpoint to require full GitHub handoff records every development turn.
+
+### Current verification and constraints
+- Active branch: `beta-1.6.9`; target Fabric 26.3 / Java 25.
+- No JAR, distribution artifact, release, merge or backport. Do not build the consolidated test JAR until all agreed planned work is complete and the owner explicitly requests it.
+- No Minecraft in-game/runtime test has been performed for Dev.7 or Dev.8. CI compile/self-tests do not establish runtime behavior.
+
+### Remaining Beta 2.0 work
+1. Finish gameplay mini-player/compact overlay queue interaction: bring the actual shared queue into the compact overlay, implement only supported play-next/reorder/remove/select actions, and handle pending/stale queue mutations safely.
+2. Polish overlay expansion/collapse, focus/cursor restoration, input routing, resize/narrow-screen behavior, and transitions/reduced-motion fallback.
+3. Complete remaining settings, auxiliary-screen and HUD consistency; preserve user settings and existing actions.
+4. Complete safe Album Sync surfaces and verify it does not override unsupported/custom screens or break resource reloads.
+5. Complete the crisp/high-resolution Shatsu UI pass across menus, icons, controls and HUD at multiple GUI scales; avoid costly per-frame allocations.
+6. Run the final Beta 2.0 automated acceptance/performance/regression gate, then wait for owner authorization before producing one consolidated test JAR. Runtime acceptance remains pending until the owner can test.
+
+### Exact next task
+Check the conclusion of CI run `47189662346` for Dev.8. If it fails, fix the first root diagnostic and re-run checks before new feature work. If it passes, record the exact result, then inspect and implement the next compact-overlay queue interaction slice. Keep this handoff synchronized with `PROJECT_STATE.md` and `docs/BETA_2.0_PLAN.md`.
