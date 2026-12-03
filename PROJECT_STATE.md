@@ -7,8 +7,16 @@
 - Dev.8 adds compact Now Playing drag-to-seek with live progress/time preview and generation/track-bound release validation. Exact Java 25 check-only CI [47189662346](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47189662346) PASSED; all automated checks passed, package/runtime/artifact steps skipped. No JAR or in-game test. Dev.7 final commit `c383e57669db91da75198d75f36f8080eec2f5da`, exact CI [47187783714](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47187783714) PASSED.
 - Previous Dev.6 source checkpoint: `30eecd4fab9a23660f4c974bb431153533e2201c`. The optional gameplay mini-player mouse mode uses shared responsive hitboxes, the existing playback session/queue and an opt-in unbound Controls binding. It refuses activation below the widget's 170-pixel GUI render threshold.
 - Exact Java 25 `compileClientJava` + full check-only CI [46650382966](https://github.com/Katsuraz/Shatsu-Music/actions/runs/46650382966) passed; `MiniPlayerLayoutSelfTest` reports 18 checks. JAR/build/distribution/artifact steps were skipped. No in-game/runtime mouse test has been performed.
-- Current next: audit the compact overlay's existing quick queue actions for missing play-next/narrow-layout affordances, then finish overlay focus/resize/transition polish, remaining settings/HUD surfaces, safe Album Sync coverage and Beta 2.0 acceptance. Follow `SESSION_STATE.md` and `docs/BETA_2.0_PLAN.md`; the earlier Alpha sections below are historical development notes, not the current task list.
+- Current next: verify Dev.9 CI [47193483079](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47193483079), fix any failure, then audit the compact overlay's existing quick queue actions for missing play-next/narrow-layout affordances, then finish overlay focus/resize/transition polish, remaining settings/HUD surfaces, safe Album Sync coverage and Beta 2.0 acceptance. Follow `SESSION_STATE.md` and `docs/BETA_2.0_PLAN.md`; the earlier Alpha sections below are historical development notes, not the current task list.
 - Keep JAR packaging deferred until the planned work is complete and the owner requests the consolidated test build. No release, merge or backport is authorized by this checkpoint.
+
+---
+
+## Dev.9 — compact queue play-next
+- Added a dedicated `Next` action to provider queue rows in the compact queue view at widths of at least 300 GUI pixels. It adopts the currently observed queue and moves the selected unique upcoming track immediately after the current entry using `PlaylistSequence.move`; narrower layouts keep the existing Play/selection behavior.
+- Added regression coverage to `PlaylistSequenceSelfTest` for adopting a provider queue and moving a later entry to the next position.
+- Test commit `e74356c6a4cd9e8f8ee2b2fbe85ab8f08a44bd04`; code commit `80848c1af665abf13943cc9aeee76ab3f7c0c9d4`.
+- Exact Java 25 check-only CI [47193483079](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47193483079) is in progress. No JAR or in-game validation.
 
 ---
 
