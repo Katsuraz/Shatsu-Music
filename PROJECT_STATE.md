@@ -501,3 +501,13 @@ Exact latest code commit `e94addb72d1318b36a6fc1a1d22a0538c4715ae5`; Java 25 no-
 - The official mod icon now uses the user's supplied artwork, restored without a design redraw and re-encoded as a compact PNG palette image. Fabric metadata still points to `assets/shatsu_music/icon.png`.
 - Added a remaining Beta 2.0 visual-quality task: de-pixelate all Shatsu-owned menu/icon/control/HUD surfaces with high-resolution or vector-like assets, crisp anti-aliased rendering, responsive scaling and visual acceptance at multiple GUI scales. This is scoped to Shatsu's UI, not a global replacement of Minecraft's pixel-art interface.
 - No JAR or in-game/runtime validation is claimed.
+
+
+## 2026-12-04 — YouTube Music volume persistence hotfix
+
+- Root cause: the previous queue-memory path captured the current snapshot volume without distinguishing a user adjustment from a newly loaded track's default. Its restore target was also tied to the startup-restored track, so later track/document changes were not restored.
+- Added `TrackVolumeMemory`: seeds from persisted queue state, distinguishes track ID and provider-generation changes, preserves the preference across a new player's initial volume, updates it on same-track volume changes, and provides bounded restoration retries (8 attempts, 1.2-second retry spacing, 45-second window).
+- `QueueMemory.tickVolume` now watches each client tick, restores the preference on every observed YouTube Music track/document change, waits for an available PLAYING/PAUSED player and VOLUME capability, and retries failed submissions. Queue capture/clear preserve the preference instead of saving a new track's default.
+- Volume slider and keyboard shortcuts now report explicit user choices immediately, before the next browser poll. This prevents a fast track change from losing the new preference. Local audio volume behavior remains separate.
+- Regression coverage includes new-song defaults, automatic transitions, same-ID/new-generation document reloads, manual adjustments during pending restoration, immediate slider intent, bounded retries and local-audio isolation. Exact Java 25 check-only CI passed on `581bec34dff8ea992dab20e8849d40268048c0ad`: run [47184811017](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47184811017); `VolumeSelfTest` reports 29 assertions passed.
+- No JAR/artifact was built (per the current packaging gate). In-game YouTube Music testing remains pending; no release, merge or backport.
