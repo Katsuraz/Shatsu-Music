@@ -1,6 +1,7 @@
 package io.github.katsuraz.shatsu.core;
 
 import java.util.Optional;
+import java.util.function.IntConsumer;
 import static io.github.katsuraz.shatsu.core.PlaybackModel.*;
 
 /** A responsive local preview; actual volume is acknowledged by the existing coordinator. */
@@ -9,6 +10,8 @@ public final class VolumeSlider {
     private int desired=-1,sent=-1;
     private long generation=-1,ticket,lastSend;
     private double display=-1,activity;
+    private IntConsumer preferenceListener=value->{};
+    public void onVolumeRequested(IntConsumer listener){preferenceListener=listener==null?value->{}:listener;}
     public boolean dragging(){return dragging;}
     public boolean previewing(){return desired>=0;}
     public double display(){return display;}
@@ -39,7 +42,7 @@ public final class VolumeSlider {
         if(desired==sent||view.result().outcome()==PlaybackCoordinator.Outcome.PENDING||
            lastSend!=0&&now-lastSend<150_000_000L)return;
         Optional<Ticket> command=session.command(Command.volume(desired));
-        if(command.isPresent()){ticket=command.get().id();sent=desired;lastSend=now;}
+        if(command.isPresent()){ticket=command.get().id();sent=desired;lastSend=now;preferenceListener.accept(desired);}
     }
     public void animate(int observed,boolean hovered,double dt){
         int target=shown(observed);
