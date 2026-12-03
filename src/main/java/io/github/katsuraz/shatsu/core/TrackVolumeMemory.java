@@ -95,6 +95,14 @@ public final class TrackVolumeMemory {
             retryAt = now + RETRY_DELAY_NANOS;
     }
 
+    /** Record an explicit Shatsu volume choice before the next provider poll arrives. */
+    public void remember(int value) {
+        if (value < 0 || value > 100)
+            return;
+        preferred = value;
+        clearRestore();
+    }
+
     public Integer preferred() {
         return preferred;
     }
