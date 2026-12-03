@@ -1561,6 +1561,12 @@ public final class SearchScreen extends Screen {
         x=inputX(x);y=inputY(y);
         if(quickMode&&quickNowPlaying)return true;
         if(pickerOpen)return true;if(choiceItem>=0){choiceScroll.wheel(vertical,choiceValues.length,choiceSlots());return true;}
+        if(!quickMode&&nowPlaying()){
+            var split=playerSplit();var view=playback.view();var q=split==null?null:split.queue(playerDetailMode);
+            if(q!=null&&q.contains(x,y)){
+                var upcoming=upcoming(view.snapshot());previewQueueScroll.wheel(vertical,upcoming.size(),PlayerLayout.previewRows(q));return true;
+            }
+        }
         var s=activeScroll();
         if(transition.active())return true;
         if(desktopHome()){var cols=homeColumns();if(cols.library().contains(x,y)){sideScroll.wheel(vertical,sideCount,sideSlots);return true;}if(cols.feed().contains(x,y)){feedScroll.wheel(vertical,feedCount,feedSlots);return true;}return super.mouseScrolled(x,y,horizontal,vertical);}
@@ -1681,6 +1687,10 @@ public final class SearchScreen extends Screen {
     }
     private int playerDetailMode;
     private List<QueueEntry> previewQueue=List.of();
+    private final ScrollList previewQueueScroll=new ScrollList();
+    private int previewQueueStart,previewQueueOffset,previewQueueVisible;
+    private long previewScrollGeneration=-1,previewScrollRevision=-1;
+    private String previewScrollCurrentEntry="";
     private List<Track> previewLocalOrder=List.of();
     private int previewLocalIndex=-1;
     private long previewGeneration=-1,previewRevision=-1;
@@ -1746,13 +1756,24 @@ public final class SearchScreen extends Screen {
         var snap=view.snapshot();var local=sequence.view();var upcoming=upcoming(snap);
         previewGeneration=snap==null?-1:snap.generation();previewRevision=snap==null?-1:snap.queueRevision();previewCurrentEntry=snap==null?"":snap.currentQueueEntryId();
         previewLocalIndex=local.active()?local.index():-1;previewLocalOrder=local.active()?local.order():List.of();
+        if(previewScrollGeneration!=previewGeneration||previewScrollRevision!=previewRevision
+            ||!java.util.Objects.equals(previewScrollCurrentEntry,previewCurrentEntry)){
+            previewQueueScroll.reset();previewScrollGeneration=previewGeneration;previewScrollRevision=previewRevision;
+            previewScrollCurrentEntry=previewCurrentEntry;
+        }
         text(g,font,trim("Up next • "+upcoming.size(),q.width()-55),q.x(),q.y()+2,0xffbdb1c7,true);
         button(g,q.right()-49,q.y(),q.right(),q.y()+14,"Open",mx,my,true);
-        int count=Math.min(upcoming.size(),PlayerLayout.previewRows(q));
-        previewQueue=List.copyOf(upcoming.subList(0,count));
-        if(count==0&&q.bottom()-q.y()>=30){text(g,font,trim(upcoming.isEmpty()?"No upcoming songs":"Open full queue",q.width()),q.x(),q.y()+18,0xffbdb1c7,false);}
-        for(int i=0;i<count;i++){
-            var entry=previewQueue.get(i);var row=PlayerLayout.previewRow(q,i);
+        int slots=PlayerLayout.previewRows(q);
+        previewQueueScroll.animate(upcoming.size(),slots,scrollDt);if(!menuAnimations())previewQueueScroll.snap();
+        previewQueueStart=previewQueueScroll.visualFirst();previewQueueOffset=previewQueueScroll.pixelOffset(25);previewQueueVisible=slots;
+        int end=Math.min(upcoming.size(),previewQueueStart+slots+(previewQueueOffset>0?1:0));
+        previewQueue=List.copyOf(upcoming.subList(Math.min(previewQueueStart,upcoming.size()),end));
+        if(upcoming.isEmpty()&&q.bottom()-q.y()>=30)text(g,font,"No upcoming songs",q.x(),q.y()+18,0xffbdb1c7,false);
+        clip(g,q.x(),q.y()+16,q.right(),q.bottom());
+        for(int i=0;i<previewQueue.size();i++){
+            var entry=previewQueue.get(i);var base=PlayerLayout.previewRow(q,i);
+            var row=new PlayerLayout.Rect(base.x(),base.y()-previewQueueOffset,base.right(),base.bottom()-previewQueueOffset);
+            if(row.bottom()<=q.y()+16||row.y()>=q.bottom())continue;
             boolean enabled=TrackNavigation.ready(view)&&queueClickable(snap,entry);float hover=motion.hover("preview:"+entry.queueEntryId(),enabled&&row.contains(mx,my));
             rowSurface(g,row.x(),row.y(),row.right(),row.bottom(),hover);
             int xx=row.x()+4;
@@ -1762,6 +1783,7 @@ public final class SearchScreen extends Screen {
             text(g,font,enabled?"▶":"—",row.right()-13,row.y()+8,enabled?accent:0xff91829e,false);
             if(enabled)soundArea(row.x(),row.y(),row.right(),row.bottom());
         }
+        unclip(g);
     }
     private boolean clickSplitPlayer(PlayerLayout.PlayerSplit split,double x,double y,PlaybackCoordinator.View view){
         for(int i=0;i<3;i++)if(split.tab(i).contains(x,y)){playerDetailMode=i;previewQueue=List.of();return true;}
@@ -1771,11 +1793,15 @@ public final class SearchScreen extends Screen {
         var snap=view.snapshot();var local=sequence.view();if(!TrackNavigation.ready(view))return true;
         if(snap.generation()!=previewGeneration||snap.queueRevision()!=previewRevision||!java.util.Objects.equals(snap.currentQueueEntryId(),previewCurrentEntry))return true;
         if(local.active()!=(previewLocalIndex>=0)||local.active()&&(local.index()!=previewLocalIndex||!local.order().equals(previewLocalOrder)))return true;
-        for(int i=0;i<Math.min(previewQueue.size(),PlayerLayout.previewRows(q));i++)if(PlayerLayout.previewRow(q,i).contains(x,y)){
-            var entry=previewQueue.get(i);var fresh=upcoming(snap);if(i>=fresh.size()||!entry.equals(fresh.get(i)))return true;if(queueClickable(snap,entry)){
+        for(int i=0;i<Math.min(previewQueue.size(),previewQueueVisible);i++){
+            var base=PlayerLayout.previewRow(q,i);var row=new PlayerLayout.Rect(base.x(),base.y()-previewQueueOffset,base.right(),base.bottom()-previewQueueOffset);
+            if(row.contains(x,y)){
+            var entry=previewQueue.get(i);var fresh=upcoming(snap);int absolute=previewQueueStart+i;
+            if(absolute>=fresh.size()||!entry.equals(fresh.get(absolute)))return true;if(queueClickable(snap,entry)){
                 if(local.active())sequence.jump(Integer.parseInt(entry.queueEntryId().substring(6)));
                 else playback.command(Command.select(entry.queueEntryId(),previewRevision));
             }return true;
+            }
         }return true;
     }
     private static int playerCover(boolean wide,int available){return Math.min(wide?112:57,Math.max(0,available-8));}
