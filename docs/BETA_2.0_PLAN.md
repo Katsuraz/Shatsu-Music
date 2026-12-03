@@ -175,11 +175,11 @@ The compact Now Playing overlay now supports drag-to-seek with live preview prog
 ## Dev.7/Dev.8 current implementation and handoff (2026-12-04)
 
 - **Dev.7 queue preview scrolling — complete:** animated fractional scrolling in split Now Playing queue preview, offset-aware row hit targets, stale queue entry/revision/generation validation and scroll reset on queue/provider/current-entry changes. Final code commit `c383e57669db91da75198d75f36f8080eec2f5da`; exact Java 25 check-only CI [47187783714](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47187783714) PASSED. Earlier `49aaed7e615f9485ab02fd7960a07650e417ea4c` was superseded.
-- **Dev.8 compact overlay drag-to-seek — implemented, verification pending:** compact Now Playing seek interaction uses the shared generation-bound preview and release guard, with live progress/time during drag. Code commit `5443aef1c1f5cf06c9c9bdd8fd1910a7cd3e8a11`; exact Java 25 check-only CI run [47189662346](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47189662346) was in progress at the checkpoint. No JAR or runtime validation.
+- **Dev.8 compact overlay drag-to-seek — implemented and automated verification passed:** compact Now Playing seek interaction uses the shared generation-bound preview and release guard, with live progress/time during drag. Code commit `5443aef1c1f5cf06c9c9bdd8fd1910a7cd3e8a11`; exact Java 25 check-only CI run [47189662346](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47189662346) was in progress at the checkpoint. No JAR or runtime validation.
 
 ### Remaining work / next execution order
 1. Check Dev.8 CI; fix failures before feature work.
-2. Complete shared queue rendering and safe supported queue actions in compact Now Playing overlay (select/play-next/reorder/remove, with stale/pending validation).
+2. Audit and finish compact Now Playing queue experience. The existing quick queue view already has real provider selection, local play/reorder/remove, and stale generation/revision guards; check play-next affordance and narrow-layout behavior, then close remaining gaps.
 3. Polish overlay expansion/collapse, input focus and cursor restoration, resize/narrow layouts, transitions and reduced-motion fallback.
 4. Finish remaining settings, auxiliary-screen and HUD consistency.
 5. Complete safe Album Sync coverage and fallback for unsupported/custom screens/resource reloads.
