@@ -92,7 +92,7 @@ public final class ShatsuClient implements ClientModInitializer {
             if(typing)for(var key:shortcuts)while(key.consumeClick()){}
             int dv=0,ds=0;while(volumeUp.consumeClick())dv++;while(volumeDown.consumeClick())dv--;while(seekForward.consumeClick())ds++;while(seekBack.consumeClick())ds--;
             var cap=io.github.katsuraz.shatsu.core.PlaybackModel.Capability.VOLUME;
-            if(snapshot!=null&&dv!=0&&snapshot.volume()>=0&&snapshot.capabilities().contains(cap))playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.volume(Math.max(0,Math.min(100,snapshot.volume()+dv*5))));
+            if(snapshot!=null&&dv!=0&&snapshot.volume()>=0&&snapshot.capabilities().contains(cap)){int target=Math.max(0,Math.min(100,snapshot.volume()+dv*5));playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.volume(target)).ifPresent(ticket->queueMemory.rememberVolume(target));}
             if(snapshot!=null&&ds!=0&&snapshot.track()!=null&&snapshot.track().durationMs()>0&&snapshot.capabilities().contains(io.github.katsuraz.shatsu.core.PlaybackModel.Capability.SEEK))playback.command(io.github.katsuraz.shatsu.core.PlaybackModel.Command.seek(Math.max(0,Math.min(snapshot.track().durationMs(),playback.view().estimatedPositionMs()+ds*10000L))));
             while(layout.consumeClick())lyricDisplay.extras().cycleMiniLayout();
             while(shuffle.consumeClick()){if(snapshot==null||snapshot.track()==null||sequence.adopt(snapshot))sequence.toggleShuffle();}
