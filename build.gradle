@@ -244,3 +244,10 @@ tasks.register('quickPanelInputPolicySelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.core.QuickPanelInputPolicySelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('quickPanelInputPolicySelfTest') }
+
+tasks.register('responsiveAcceptanceSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.ResponsiveAcceptanceSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('responsiveAcceptanceSelfTest') }
