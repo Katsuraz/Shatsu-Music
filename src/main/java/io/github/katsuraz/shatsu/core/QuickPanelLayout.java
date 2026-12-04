@@ -39,7 +39,7 @@ public final class QuickPanelLayout {
             int cursor = innerRight;
             int closeWidth = Math.min(16, available);
             close = rect(cursor - closeWidth, headerTop, cursor, headerBottom);
-            cursor = close.x() - 2;
+            cursor = Math.max(innerLeft, close.x() - (closeWidth > 0 ? 2 : 0));
             int remaining = Math.max(0, cursor - innerLeft);
             int fullWidth = remaining >= target ? target : 0;
             full = rect(cursor - fullWidth, headerTop, cursor, headerBottom);
