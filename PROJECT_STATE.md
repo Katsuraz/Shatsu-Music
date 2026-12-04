@@ -10,6 +10,7 @@
 - Dev.21 antialiased transport/chevron icons: Java 25 check-only CI [47325210639](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47325210639) **PASSED** at code commit `3ff21a6cd2bb5828e6846ba8f62f58815675e333`. Test-first commit `6ae88b2af5be3ed94ee7a90cf039462ae1ba1768` produced the expected red [CI 47324964705](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47324964705) because shuffle/repeat masks were not implemented yet; the final source commit resolves that assertion.
 - Final workflow ran Java 25 `compileClientJava` and `check`; `CoreSelfTest` passed 1,961 assertions and all other automated checks passed. JAR build, runtime distribution, artifact upload and redistribution-evidence steps were skipped. No JAR or Minecraft runtime test.
 - Previous documentation checkpoint commit: `16eeed05ff4dc229de0353cb485f93ef84f16d29`.
+- Dev.21 documentation content commit: `21dad6c296dd506df107a1108c5e4fb8cc979561`; exact docs-head Java 25 check-only CI [47325901178](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47325901178) **PASSED**.
 
 ### Dev.19 implementation recorded
 
