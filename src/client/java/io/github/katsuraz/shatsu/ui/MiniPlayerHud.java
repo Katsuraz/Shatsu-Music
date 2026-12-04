@@ -397,7 +397,7 @@ public final class MiniPlayerHud {
             if ("preview".equals(track.providerId())) {
                 MenuChrome.round(g, artX, artY, artX + size, artY + size,
                     io.github.katsuraz.shatsu.artwork.Artwork.mix(bg, accent, .35f));
-                if(size>=8)MenuChrome.musicNote(g,artX+size/2,artY+size/2,Math.min(16,size-4),accent);
+                if(size>=8)MenuChrome.musicNote(g,artX+size/2,artY+size/2,Math.max(6,Math.min(16,size-4)),accent);
             } else {
                 cover.draw(g, track, artX, artY, size, settings.animate(), bg);
             }

@@ -693,7 +693,7 @@ public final class SearchScreen extends Screen {
         var track=snap.track();var artRect=layout.artwork();
         if(!coverTransition(g,art,artRect.x(),artRect.y(),artRect.width())){
             panel(g,artRect.x(),artRect.y(),artRect.right(),artRect.bottom(),mixColor(menuBackground(),accent,.24f),mixColor(menuBackground(),0xff101016,.55f));
-            musicGlyph(g,artRect.x()+artRect.width()/2,artRect.y()+(artRect.bottom()-artRect.y())/2,24,accent);
+            musicGlyph(g,artRect.x()+artRect.width()/2,artRect.y()+(artRect.bottom()-artRect.y())/2,Math.min(24,artRect.width()-4),accent);
         }
         var detail=layout.details();
         text(g,font,trim(track.title(),detail.width()),detail.x(),detail.y()+8,0xfff7f2fa,true);
@@ -1668,7 +1668,7 @@ public final class SearchScreen extends Screen {
             boolean loaded=coverTransition(g,art,x,y,cover);
             if(!loaded){
                 panel(g,x,y,x+cover,y+cover,mixColor(menuBackground(),accent,.23f),0xff30263d);
-                musicGlyph(g,x+cover/2,y+cover/2,24,0xfff8efff);
+                musicGlyph(g,x+cover/2,y+cover/2,Math.min(24,cover-4),0xfff8efff);
             }
             String key=snap==null||snap.track()==null?"":snap.track().id()+":"+art;
             int fade=Math.round(185*motion.cover(key,loaded));
@@ -1742,7 +1742,7 @@ public final class SearchScreen extends Screen {
         panel(g,d.x(),d.y(),d.right(),d.bottom(),style.surface(),style.background());
         if(!coverTransition(g,art,a.x(),a.y(),a.width())){
             rounded(g,a.x(),a.y(),a.right(),a.bottom(),5,style.button(false,true,0));
-            musicGlyph(g,a.x()+a.width()/2,a.y()+a.width()/2,24,accent);
+            musicGlyph(g,a.x()+a.width()/2,a.y()+a.width()/2,Math.min(24,a.width()-4),accent);
         }
         int tx=t.x()+7,tw=t.width()-14,ty=split.titleY();
         String title=snap!=null&&snap.track()!=null?snap.track().title():selected.isEmpty()?"Nothing playing":"Opening selected song…";
