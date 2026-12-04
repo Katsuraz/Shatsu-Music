@@ -342,3 +342,11 @@ Audit found the quick Now Playing confirmation-key path could fall through to hi
 
 ## Dev.14 CI verification — 2026-12-04
 Corrected Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47293074201) completed SUCCESS at code head `3b6dfb5333fb308c1a9cee13d007e47367260d9c`. Compile and automated checks passed; packaging, distribution, artifacts and redistribution evidence were skipped. No JAR or in-game validation. Next: audit mini-player and Lyrics Box HUD semantic roles, manual/missing-art fallback and track palette transitions, then continue Album Sync and GUI-scale/performance acceptance. This supersedes the earlier in-progress status.
+
+
+## Dev.15 — mini-player / Lyrics HUD semantic-role audit (2026-12-04)
+- Active mini-player and Lyrics Box HUD already share `LyricsBoxSettings.appearance()` and the AlbumThemeController palette lifecycle. Lyrics Box consumes semantic body, karaoke and progress roles; mini-player progress previously reused the accent role.
+- Mini-player progress rail/fill now use semantic role 6. The unregistered legacy `LyricsHud` remains unchanged.
+- Added DisplaySelfTest coverage for shared semantic roles, palette interpolation between tracks, missing-art/manual theme fallback and custom HUD color precedence.
+- Code commit: `6488eeadf104d36e9c886658c694751c362632ba`. Exact Java 25 check-only CI pending; no JAR or Minecraft runtime validation.
+- Next: verify this exact CI run, then finish safe Album Sync fallback/coverage, crisp UI/icon pass and final GUI-scale/performance acceptance. No release, merge or backport.

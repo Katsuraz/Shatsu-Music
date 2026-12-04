@@ -690,3 +690,7 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 
 ## Dev.14 CI verification — 2026-12-04
 The corrected exact Java 25 check-only workflow [47293074201](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47293074201) completed SUCCESS at code head `3b6dfb5333fb308c1a9cee13d007e47367260d9c`. Compile and all automated checks passed; packaging, distribution and artifact steps were skipped. No JAR or Minecraft runtime test. Continue Dev.15 semantic color-role audit of the mini-player and Lyrics Box HUD.
+
+
+## Dev.15 — mini-player / Lyrics HUD semantic-role audit (2026-12-04)
+Audit confirmed the active MiniPlayerHud and LyricsBoxHud already share `LyricsBoxSettings.appearance()` and the same AlbumThemeController palette lifecycle. LyricsBoxHud consumes body, karaoke and progress semantic roles; MiniPlayerHud was incorrectly using the accent for its progress indicator. Changed both progress rail and filled portion to use role 6. The old standalone LyricsHud class is not registered by ShatsuClient and was not modified. Added DisplaySelfTest regression coverage for semantic role parity, track palette interpolation, missing-art/manual-theme fallback and custom HUD override precedence. Code commit `6488eeadf104d36e9c886658c694751c362632ba`; exact Java 25 check-only CI pending. No JAR and no in-game runtime validation. Next: verify exact CI, then continue safe Album Sync fallback/coverage, crisp UI/icon pass, and final GUI-scale/performance acceptance. No release, merge or backport.
