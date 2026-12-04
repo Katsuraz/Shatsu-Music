@@ -1,3 +1,12 @@
+## Dev.18 — responsive GUI-scale and visual-budget acceptance matrix (2026-12-04)
+
+- Added `ResponsiveAcceptanceSelfTest` to the Java 25 `check` workflow. It exercises logical viewport transforms and panel bounds across a broad resolution/aspect-ratio matrix and all three menu sizes, verifies settings content/control containment across narrow-to-wide panel widths and short-to-tall heights, and checks adaptive visual-budget invalid-sample handling, downshift/recovery hysteresis and disabled-state reset.
+- Existing source audit found the main menu already uses one `MenuViewport` transform for render/input, panel geometry derives from `PlayerLayout`, settings use shared `SettingsLayout`, and optional visual effects already use the bounded `VisualBudget`. No production defect was established in this static audit, so this batch adds acceptance coverage rather than changing rendering behavior.
+- Code commit: `75ff5815779df33aa10508d04de6ad4d5939e98e` — responsive GUI and visual-budget acceptance matrix. Files: `ResponsiveAcceptanceSelfTest.java`, `build.gradle`.
+- Exact Java 25 check-only CI run [47302215544](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302215544) is IN PROGRESS at code head `75ff5815779df33aa10508d04de6ad4d5939e98e`; no pass is claimed yet. Packaging, runtime distribution, artifact upload and dependency audit remain skipped by the branch workflow.
+- Static code review: test uses pure geometry and the existing visual-budget state machine only; no game state, provider/session, persistence, dependencies, network, credentials or production UI code changed. In-game GUI scale, cursor alignment, actual display readability, FPS and mod compatibility remain unverified.
+- Exact next task: verify CI run 47302215544; if it fails, fix the first diagnostic and rerun on the exact corrected commit. If green, complete the Beta 2.0 requirement-by-requirement acceptance review and record remaining Minecraft-only checks. No JAR until all planned work is complete and the owner explicitly requests the consolidated test JAR; no release, merge or backport.
+
 # Shatsu Music — Beta 2.0 UI/UX overhaul
 Status: approved direction from owner; Beta 2.0 implementation is in progress on `beta-1.6.9`. This document contains the original static audit, grouped plan and subsequent implementation checkpoints; it is not a release or acceptance statement. No public release, merge or backport is authorized.
 Target: Fabric 26.3 / Java 25; active branch beta-1.6.9 and draft PR #1. Keep submitted Beta 1.9 immutable.
