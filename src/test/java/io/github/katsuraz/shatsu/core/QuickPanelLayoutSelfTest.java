@@ -17,11 +17,11 @@ public final class QuickPanelLayoutSelfTest {
         var panel = layout.panel();
         check(panel.x() >= 0 && panel.y() >= 0 && panel.right() <= width && panel.bottom() <= height,
             "panel stays inside viewport " + width + "x" + height);
-        check(panel.width() >= 0 && panel.height() >= 0, "panel dimensions never invert");
+        check(panel.width() >= 0 && panel.bottom() - panel.y() >= 0, "panel dimensions never invert");
         for (var r : new PlayerLayout.Rect[] {layout.title(), layout.now(), layout.queue(),
                 layout.fullMenu(), layout.close(), layout.searchInput(), layout.searchButton(), layout.list()}) {
             check(r.x() >= panel.x() && r.y() >= panel.y() && r.right() <= panel.right()
-                    && r.bottom() <= panel.bottom() && r.width() >= 0 && r.height() >= 0,
+                    && r.bottom() <= panel.bottom() && r.width() >= 0 && r.bottom() - r.y() >= 0,
                 "child geometry remains inside panel " + width + "x" + height);
         }
         check(!overlap(layout.now(), layout.queue()) && !overlap(layout.queue(), layout.fullMenu())
@@ -48,7 +48,7 @@ public final class QuickPanelLayoutSelfTest {
     }
 
     private static boolean overlap(PlayerLayout.Rect a, PlayerLayout.Rect b) {
-        return a.width() > 0 && b.width() > 0 && a.height() > 0 && b.height() > 0
+        return a.width() > 0 && b.width() > 0 && a.bottom() > a.y() && b.bottom() > b.y()
             && a.x() < b.right() && b.x() < a.right() && a.y() < b.bottom() && b.y() < a.bottom();
     }
 
