@@ -282,3 +282,10 @@ Dev.11 exact Java 25 check-only CI run [47270811916](https://github.com/Katsuraz
 - Queue narrow-width polish commit: `eb593373a3352a73b0bf6596faabac70dadb6698` (compact count/title spacing, hide Add Mix below 240 px, prevent title text overlapping queue row controls).
 - Exact Java 25 check-only CI [47284625547](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284625547) is QUEUED for corrected head `739b3551b8efed85d2962d1d91096ffdca658336`; no green result claimed. The earlier run [47284569187](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284569187) targets pre-fix head `eb593373a3352a73b0bf6596faabac70dadb6698` and is not authoritative.
 - Runtime remains untested; JAR/artifact packaging skipped. Exact next task: verify 47284625547; fix the first new diagnostic if it fails before adding features. No release, merge or backport.
+
+
+## Dev.12 test compile correction — rectangle dimensions (2026-12-04)
+
+- Corrected Dev.12 production compile issue in commit `739b3551b8efed85d2962d1d91096ffdca658336` (panel height now uses `bottom() - y()`). The next exact Java 25 run [47284625547](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284625547) compiled main and client sources successfully, then FAILED compiling the new self-test because `PlayerLayout.Rect` also has no `height()` method.
+- Replaced all test-only rectangle height checks with `bottom() - y()` / bottom-vs-y comparisons. Fix commit: `5ee84e7004f4a7cf74e037d4be3eb8692f1566e3`.
+- Latest exact Java 25 check-only CI is not yet verified for this test correction. No JAR/artifact or runtime test. Next: verify the new run for head `5ee84e7004f4a7cf74e037d4be3eb8692f1566e3`; if red, fix its first diagnostic before continuing.
