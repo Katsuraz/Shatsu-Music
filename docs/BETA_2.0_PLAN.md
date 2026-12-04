@@ -292,3 +292,10 @@ Dev.11 exact Java 25 check-only CI run [47270811916](https://github.com/Katsuraz
 
 
 Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284802962) targets corrected code head `5ee84e7004f4a7cf74e037d4be3eb8692f1566e3` and remains IN PROGRESS at this checkpoint. Verify this exact run; don't substitute docs-only runs. JAR build, distribution and artifact steps are configured to skip.
+
+
+## Dev.12 second test compile fix (2026-12-04)
+
+- Exact run [47284802962](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284802962) compiled main/client code, then failed `compileTestJava` because one additional assertion in `QuickPanelLayoutSelfTest` still called unsupported `Rect.height()`. Replaced the remaining call with `bottom() - y()`.
+- Fix/current code head: `f7787872f5921978fe54d22d5cbe567ab56c43a0`.
+- Exact Java 25 check-only run [47284978912](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284978912) is IN PROGRESS for that code head. Verify this run; no pass claimed. JAR/artifact and runtime validation remain skipped/pending.
