@@ -7,6 +7,7 @@
 - Dev.18 responsive GUI/visual-budget checks: corrected [CI 47302469780](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302469780) passed at `5ed24535c1db29d06b87741e944404d3b3acaecc`.
 - Dev.19 expandable gameplay HUD and queue preview: [CI 47309889132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47309889132) **PASSED** at code commit `086944f82dad4066d163929481314d9ba5d8d5df`.
 - Exact workflow ran Java 25 `compileClientJava` and `check`; `MiniPlayerLayoutSelfTest` passed 36 checks, all automated checks passed, and Gradle reported BUILD SUCCESSFUL. JAR build, runtime distribution, artifact upload and redistribution-evidence steps were skipped. No JAR was built and no Minecraft runtime test was performed.
+- Documentation checkpoint commit: `c8ed7f76e04b31f790e3e7d289d7e106db402a3a` (all four checkpoint files updated).
 
 ### Dev.19 implementation recorded
 
@@ -53,10 +54,6 @@
 - Last exact CI: [47309889132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47309889132), SUCCESS.
 - Next: all-surface Settings/HUD/auxiliary consistency, then crisp/high-resolution rendering and icon audit.
 - Packaging remains deferred until all planned source work is complete and the owner explicitly authorizes a consolidated test JAR.
-
-
-
-## Active status — Beta 2.0 (updated 2026-12-04)
 
 
 ## Dev.12 — responsive compact quick-panel geometry (2026-12-04)
