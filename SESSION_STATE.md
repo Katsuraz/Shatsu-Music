@@ -399,3 +399,12 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Fix commit: `891ffbd8040be9344e22c1cc1299b876355cf8ea`. Verify the new exact Java 25 CI run before further work. No JAR or Minecraft runtime validation.
 
 - Corrected fix-head check-only workflow: [47297357732](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47297357732), head `891ffbd8040be9344e22c1cc1299b876355cf8ea`; status IN PROGRESS at checkpoint. Do not claim green until complete.
+
+
+## Dev.16 — Album Sync fallback and surface-isolation coverage (2026-12-04)
+
+- Verified Dev.15 corrected Java 25 check-only CI [47297357732](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47297357732) completed SUCCESS at code head `891ffbd8040be9344e22c1cc1299b876355cf8ea`. Compilation and automated checks passed; build/package, runtime distribution and artifact steps were skipped.
+- Expanded `AlbumSyncSelfTest` with independent container-only, hotbar-only, chat-only and scoreboard-only assertions; explicit missing-art behavior with fallback disabled/enabled; Shatsu-theme source without album art; and matching alpha scaling for intensity versus opacity.
+- Test-only code commit: `731350be754f57ba7bcfea1b9b7e61d6728caf7b`. Exact Java 25 check-only CI [47298314928](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47298314928) is QUEUED for that exact commit. Do not claim green until completed.
+- No production behavior changed, no JAR/artifact, no Minecraft runtime test, no release, merge or backport.
+- Exact next task: verify run 47298314928. If it fails, fix the first failing diagnostic before adding more features. If it passes, continue the crisp UI/icon pass and final GUI-scale/performance acceptance gate, then audit remaining Beta 2.0 requirements. Final consolidated JAR still requires explicit owner authorization after all planned work.
