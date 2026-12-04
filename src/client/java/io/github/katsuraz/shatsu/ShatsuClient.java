@@ -114,7 +114,7 @@ public final class ShatsuClient implements ClientModInitializer {
                     var pos=eye.above(dy);
                     var state=game.level.getBlockState(pos);
                     if(state.is(net.minecraft.tags.BlockTags.LEAVES)){leafCanopy=true;break;}
-                    if(state.isSolidRender(game.level,pos))break;
+                    if(state.isSolidRender())break;
                 }
                 acoustics.environment(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(
                     game.player.isUnderWater(),game.level.canSeeSky(eye),leafCanopy));
