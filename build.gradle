@@ -216,3 +216,10 @@ tasks.register('miniPlayerLayoutSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.core.MiniPlayerLayoutSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('miniPlayerLayoutSelfTest') }
+
+tasks.register('quickOpenMotionSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.QuickOpenMotionSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('quickOpenMotionSelfTest') }
