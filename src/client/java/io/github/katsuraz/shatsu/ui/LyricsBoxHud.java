@@ -79,7 +79,7 @@ public final class LyricsBoxHud implements AutoCloseable {
             if(mode==1||mode==2)DiscArt.draw(g,cover,track,cx,cy,radius,mode==2,fallbackAngle,animated,bg,accent);
             else{
                 int bars=5,gap=Math.max(2,radius/3),bar=Math.max(1,gap-1);
-                for(int i=0;i<bars;i++){double pulse=animated&&playing?.35+.65*Math.pow(Math.sin(fallbackAngle*2+i*.83),2):.35;int h=Math.max(2,(int)Math.round(radius*pulse));int x=cx+(i-2)*gap;MenuChrome.round(g::fill,x,cy-h,x+bar,cy+h+1,accent);}
+                for(int i=0;i<bars;i++){double pulse=animated&&playing?.35+.65*Math.pow(Math.sin(fallbackAngle*2+i*.83),2):.35;int h=Math.max(2,(int)Math.round(radius*pulse));int x=cx+(i-2)*gap;MenuChrome.round(g,x,cy-h,x+bar,cy+h+1,accent);}
             }
             int tx=cx+radius+7,tw=Math.max(1,r-tx-3);
             String title=trim(track.title(),tw),artist=trim(track.artist(),tw);
