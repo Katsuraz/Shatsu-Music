@@ -656,8 +656,14 @@ public final class SearchScreen extends Screen {
     }
     private void setQuickNowPlaying(boolean enabled){
         quickNowPlaying=enabled;homeActions.clear();
-        if(query!=null){boolean visible=!enabled&&!nowPlaying()&&!queueTab()&&!libraryTab()&&!lyricsTab()&&!audioTab();query.visible=visible;if(!visible)query.setFocused(false);}
-        if(enabled)setFocused(null);
+        if(query!=null){
+            boolean visible=!enabled&&!nowPlaying()&&!queueTab()&&!libraryTab()&&!lyricsTab()&&!audioTab();
+            query.visible=visible;
+            boolean restoreFocus=io.github.katsuraz.shatsu.core.QuickSearchFocus.shouldFocus(quickMode,enabled,visible);
+            query.setFocused(restoreFocus);
+            if(restoreFocus)setFocused(query);
+            else if(enabled)setFocused(null);
+        }
     }
     private PlayerLayout.QuickPlayer quickPlayerLayout(){return PlayerLayout.quickPlayer(left+8,right-8,top+31,panelBottom-10);}
     private void drawQuickNowPlaying(GuiGraphicsExtractor g,int mx,int my,PlaybackCoordinator.View view,String art){
