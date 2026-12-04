@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Centered, coverage-antialiased transport masks. Rasterize once; draw horizontal spans only. */
+/** Centered, coverage-antialiased UI glyph masks. Rasterize once; draw horizontal spans only. */
 public final class TransportGeometry {
     private TransportGeometry(){}
     public record Span(int left,int y,int right,int alpha){}
