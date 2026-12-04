@@ -453,6 +453,6 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 
 - Verified Dev.16 exact Java 25 check-only run [47298314928](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47298314928) SUCCESS at code head `731350be754f57ba7bcfea1b9b7e61d6728caf7b`. Compilation and automated checks passed; Build, runtime distribution, and artifact steps were skipped.
 - Audited the shared geometric transport icon renderer. Added regression assertions to `CoreSelfTest` for 16px mask bounds, span ordering/non-overlap, valid antialias coverage, play/pause morph clamping and NaN handling, unknown glyph behavior, exact previous/next mirroring, and circle-mask bounds/clamping.
-- Test-only code commit: `f33e0b5f7e6f3b7b716d707074c1937cf998096a`. Exact Java 25 check-only CI [47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) is IN PROGRESS for that exact code head.
+- Test-only code commit: `f33e0b5f7e6f3b7b716d707074c1937cf998096a`. Exact Java 25 check-only CI [47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) PASSED at that exact code head. Build, distribution and artifact steps were skipped; no Minecraft runtime test.
 - No production rendering changes were justified by this audit. No JAR, runtime test, release, merge or backport.
-- Next: verify exact run 47300211687. If green, proceed to final GUI-scale/responsive-layout and performance acceptance audit; if red, fix first diagnostic before further edits.
+- Dev.17 CI is verified green. Current next task: finish the persistent/expandable HUD and queue-overlay source work, then complete the all-surface settings/HUD and crisp-rendering sweep.
