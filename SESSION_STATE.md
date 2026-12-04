@@ -1,3 +1,13 @@
+## Beta 2.0 latest checkpoint — Dev.24 Phase 1
+
+**Status: Phase 1 source changes prepared. Exact Java 25 CI and Minecraft runtime acceptance pending.**
+
+- Active branch: `beta-1.6.9`; parent source head: `92181673a0cefc2812b4f4440f5f9c63bdaf89a5`; target Fabric 26.3 / Java 25.
+- Removed Play/Pause from both compact gameplay mini-player and expanded floating player, including its geometry and hit target. Previous/next and open/expand remain; main Shatsu player transport is unchanged.
+- Hardened `TrackNavigation` for a missing optional `PlaylistSequence`. The placement editor preview intentionally constructs a mini-player without a gameplay sequence; previous/next are drawn disabled there, and provider fallback navigation no longer dereferences a missing sequence.
+- Updated `MiniPlayerLayoutSelfTest` for compact/expanded control geometry without a playback-toggle hit target.
+- Exact Java 25 CI and runtime editor verification are pending. No JAR has been built; no release, merge or backport is authorized.
+
 ## Beta 2.0 latest checkpoint — Dev.23 (2026-12-04)
 
 **Status: Dev.23 gameplay HUD and library visual redesign source changes are complete. Exact Java 25 automated checks passed. Minecraft runtime acceptance remains pending.**

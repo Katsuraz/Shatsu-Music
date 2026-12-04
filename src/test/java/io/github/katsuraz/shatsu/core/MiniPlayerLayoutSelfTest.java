@@ -22,22 +22,21 @@ public final class MiniPlayerLayoutSelfTest {
     private static void wideControlsAndHitTargets() {
         var panel = new PlayerLayout.Rect(20, 30, 260, 68);
         var controls = MiniPlayerLayout.controls(panel);
-        check(controls.previous() != null && controls.play() != null
-            && controls.next() != null && controls.open() != null,
-            "wide panel exposes previous, play/pause, expand and open");
-        check(inside(panel, controls.previous()) && inside(panel, controls.play())
-            && inside(panel, controls.next()) && inside(panel, controls.open()),
+        check(controls.previous() != null && controls.next() != null && controls.open() != null,
+            "wide panel exposes previous, next and open without playback toggle");
+        check(inside(panel, controls.previous()) && inside(panel, controls.next())
+            && inside(panel, controls.open()),
             "wide control bounds stay inside the panel");
-        check(!overlaps(controls.previous(), controls.play())
-            && !overlaps(controls.play(), controls.next())
+        check(!overlaps(controls.previous(), controls.next())
             && !overlaps(controls.next(), controls.open()),
             "wide hit targets do not overlap");
         check(controls.contentRight() <= controls.previous().x(),
             "track text is reserved before the first control");
         check(hit(controls, panel, controls.previous()) == MiniPlayerLayout.Action.PREVIOUS,
             "previous hit target maps to previous");
-        check(hit(controls, panel, controls.play()) == MiniPlayerLayout.Action.PLAY_PAUSE,
-            "play hit target maps to play/pause");
+        check(MiniPlayerLayout.hit(controls, panel, controls.next().x() + 2,
+            controls.next().y() + 2) == MiniPlayerLayout.Action.NEXT,
+            "next hit target remains distinct from open");
         check(hit(controls, panel, controls.next()) == MiniPlayerLayout.Action.NEXT,
             "next hit target maps to next");
         check(hit(controls, panel, controls.open()) == MiniPlayerLayout.Action.EXPAND,
@@ -51,25 +50,23 @@ public final class MiniPlayerLayoutSelfTest {
     private static void mediumControlsStayCompact() {
         var panel = new PlayerLayout.Rect(0, 0, 180, 38);
         var controls = MiniPlayerLayout.controls(panel);
-        check(controls.previous() == null && controls.next() == null,
-            "medium panel omits side transport actions");
-        check(controls.play() != null && controls.open() != null,
-            "medium panel keeps play/pause and expand");
-        check(!overlaps(controls.play(), controls.open()), "medium targets do not overlap");
+        check(controls.previous() == null && controls.next() != null,
+            "medium panel exposes next without a play/pause control");
+        check(controls.open() != null, "medium panel keeps the expand affordance");
+        check(!overlaps(controls.next(), controls.open()), "medium targets do not overlap");
     }
 
     private static void leadingControlsStayInside() {
         var panel = new PlayerLayout.Rect(12, 20, 252, 58);
         var controls = MiniPlayerLayout.controls(panel, true);
         check(controls.open() != null && controls.previous() != null
-            && controls.play() != null && controls.next() != null,
-            "leading artwork mode keeps all transport controls");
+            && controls.next() != null,
+            "leading artwork mode keeps previous, next and open controls");
         check(inside(panel, controls.open()) && inside(panel, controls.previous())
-            && inside(panel, controls.play()) && inside(panel, controls.next()),
+            && inside(panel, controls.next()),
             "leading transport bounds stay inside the panel");
         check(controls.open().right() <= controls.previous().x()
-            && controls.previous().right() <= controls.play().x()
-            && controls.play().right() <= controls.next().x(),
+            && controls.previous().right() <= controls.next().x(),
             "leading controls preserve consistent gaps");
     }
 
@@ -83,7 +80,7 @@ public final class MiniPlayerLayoutSelfTest {
             && inside(leftPanel, left.artist()) && inside(leftPanel, left.progress()),
             "standard HUD visual regions stay inside the panel");
         check(left.artwork().right() <= left.title().x()
-            && left.title().right() <= left.controls().play().x(),
+            && left.title().right() <= left.controls().next().x(),
             "left artwork, metadata and right transport do not overlap");
 
         var rightPanel = new PlayerLayout.Rect(8, 8, 248, 46);
@@ -108,7 +105,7 @@ public final class MiniPlayerLayoutSelfTest {
     private static void narrowControlsKeepAnExpandTarget() {
         var panel = new PlayerLayout.Rect(0, 0, 120, 24);
         var controls = MiniPlayerLayout.controls(panel);
-        check(controls.previous() == null && controls.play() == null && controls.next() == null,
+        check(controls.previous() == null && controls.next() == null,
             "narrow panel avoids cramped transport buttons");
         check(controls.open() != null && inside(panel, controls.open()),
             "narrow panel keeps one usable expand target");
@@ -134,8 +131,7 @@ public final class MiniPlayerLayoutSelfTest {
             && inside(top.panel(), top.artist()) && inside(top.panel(), top.status())
             && inside(top.panel(), top.collapse()) && inside(top.panel(), top.queueButton())
             && inside(top.panel(), top.seek()) && inside(top.panel(), top.controls().previous())
-            && inside(top.panel(), top.controls().play()) && inside(top.panel(), top.controls().next())
-            && inside(top.panel(), top.queueViewport()),
+            && inside(top.panel(), top.controls().next()) && inside(top.panel(), top.queueViewport()),
             "expanded content stays inside the panel");
         check(top.queueRows().size() >= 1 && top.queueRows().size() <= 3,
             "expanded queue preview is bounded to one through three rows");

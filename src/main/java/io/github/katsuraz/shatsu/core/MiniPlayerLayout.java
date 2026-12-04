@@ -7,17 +7,16 @@ import java.util.List;
 public final class MiniPlayerLayout {
     private MiniPlayerLayout() {}
 
-    public enum Action { NONE, OPEN, EXPAND, PREVIOUS, PLAY_PAUSE, NEXT }
+    public enum Action { NONE, OPEN, EXPAND, PREVIOUS, NEXT }
 
-    public record Controls(PlayerLayout.Rect previous, PlayerLayout.Rect play,
-                           PlayerLayout.Rect next, PlayerLayout.Rect open, int contentRight) {}
+    public record Controls(PlayerLayout.Rect previous, PlayerLayout.Rect next,
+                           PlayerLayout.Rect open, int contentRight) {}
 
     public record Compact(PlayerLayout.Rect artwork, PlayerLayout.Rect title,
                           PlayerLayout.Rect artist, PlayerLayout.Rect status,
                           PlayerLayout.Rect progress, Controls controls) {}
 
-    public record ExpandedControls(PlayerLayout.Rect previous, PlayerLayout.Rect play,
-                                   PlayerLayout.Rect next) {}
+    public record ExpandedControls(PlayerLayout.Rect previous, PlayerLayout.Rect next) {}
 
     public record Expanded(PlayerLayout.Rect panel, PlayerLayout.Rect artwork,
                            PlayerLayout.Rect title, PlayerLayout.Rect artist, PlayerLayout.Rect status,
@@ -25,12 +24,12 @@ public final class MiniPlayerLayout {
                            PlayerLayout.Rect seek, ExpandedControls controls,
                            PlayerLayout.Rect queueViewport, List<PlayerLayout.Rect> queueRows) {}
 
-    /** Controls can sit on either edge so artwork placement never collides with transport. */
+    /** Previous/next and open affordances; transport never controls playback state. */
     public static Controls controls(PlayerLayout.Rect panel) { return controls(panel, false); }
 
     public static Controls controls(PlayerLayout.Rect panel, boolean leading) {
         if (panel == null || panel.width() < 42 || panel.bottom() - panel.y() < 18) {
-            return new Controls(null, null, null, null, panel == null ? 0 : panel.right());
+            return new Controls(null, null, null, panel == null ? 0 : panel.right());
         }
         int buttonHeight = Math.min(18, panel.bottom() - panel.y() - 4);
         int top = panel.y() + (panel.bottom() - panel.y() - buttonHeight) / 2;
@@ -38,32 +37,29 @@ public final class MiniPlayerLayout {
             int x = panel.x() + 4;
             PlayerLayout.Rect open = new PlayerLayout.Rect(x, top, x + 16, top + buttonHeight);
             x = open.right() + 4;
-            PlayerLayout.Rect previous = null, play = null, next = null;
+            PlayerLayout.Rect previous = null, next = null;
             if (panel.width() >= 220) {
                 previous = new PlayerLayout.Rect(x, top, x + 16, top + buttonHeight);
                 x = previous.right() + 4;
-                play = new PlayerLayout.Rect(x, top, x + 16, top + buttonHeight);
-                x = play.right() + 4;
-                next = new PlayerLayout.Rect(x, top, x + 16, top + buttonHeight);
-            } else if (panel.width() >= 150) {
-                play = new PlayerLayout.Rect(x, top, x + 16, top + buttonHeight);
             }
-            return new Controls(previous, play, next, open, panel.right() - 4);
+            if (panel.width() >= 150) {
+                next = new PlayerLayout.Rect(x, top, x + 16, top + buttonHeight);
+            }
+            return new Controls(previous, next, open, panel.right() - 4);
         }
         int right = panel.right() - 4;
         PlayerLayout.Rect open = new PlayerLayout.Rect(right - 16, top, right, top + buttonHeight);
-        PlayerLayout.Rect previous = null, play = null, next = null;
+        PlayerLayout.Rect next = null, previous = null;
         int contentRight = open.x() - 4;
         if (panel.width() >= 150) {
-            play = new PlayerLayout.Rect(open.x() - 20, top, open.x() - 4, top + buttonHeight);
-            contentRight = play.x() - 4;
+            next = new PlayerLayout.Rect(open.x() - 20, top, open.x() - 4, top + buttonHeight);
+            contentRight = next.x() - 4;
         }
         if (panel.width() >= 220) {
-            next = new PlayerLayout.Rect(play.x() - 20, top, play.x() - 4, top + buttonHeight);
             previous = new PlayerLayout.Rect(next.x() - 20, top, next.x() - 4, top + buttonHeight);
             contentRight = previous.x() - 4;
         }
-        return new Controls(previous, play, next, open, contentRight);
+        return new Controls(previous, next, open, contentRight);
     }
 
     /** Menu-like artwork, metadata, status and progress regions for the compact HUD. */
@@ -78,7 +74,6 @@ public final class MiniPlayerLayout {
         if (controls != null) {
             if (side == 2) {
                 PlayerLayout.Rect last = controls.next() != null ? controls.next()
-                    : controls.play() != null ? controls.play()
                     : controls.previous() != null ? controls.previous() : controls.open();
                 if (last != null) left = Math.max(left, last.right() + 4);
             } else {
@@ -139,9 +134,8 @@ public final class MiniPlayerLayout {
 
         int center = left + width / 2;
         ExpandedControls controls = new ExpandedControls(
-            new PlayerLayout.Rect(center - 47, top + 96, center - 25, top + 118),
-            new PlayerLayout.Rect(center - 15, top + 93, center + 15, top + 121),
-            new PlayerLayout.Rect(center + 25, top + 96, center + 47, top + 118));
+            new PlayerLayout.Rect(center - 25, top + 96, center - 3, top + 118),
+            new PlayerLayout.Rect(center + 3, top + 96, center + 25, top + 118));
 
         PlayerLayout.Rect queueButton = new PlayerLayout.Rect(right - 82, top + 128, right - 12, top + 147);
         PlayerLayout.Rect queueViewport = new PlayerLayout.Rect(left + 10, top + 151, right - 10, bottom - 8);
@@ -169,7 +163,6 @@ public final class MiniPlayerLayout {
         }
         if (controls.open().contains(x, y)) return Action.EXPAND;
         if (controls.previous() != null && controls.previous().contains(x, y)) return Action.PREVIOUS;
-        if (controls.play() != null && controls.play().contains(x, y)) return Action.PLAY_PAUSE;
         if (controls.next() != null && controls.next().contains(x, y)) return Action.NEXT;
         return Action.OPEN;
     }

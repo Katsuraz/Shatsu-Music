@@ -170,7 +170,6 @@ public final class MiniPlayerHud {
                 } else {
                     TrackNavigation.Action command = switch (hit) {
                         case PREVIOUS -> TrackNavigation.Action.PREVIOUS;
-                        case PLAY_PAUSE -> TrackNavigation.Action.PLAY_PAUSE;
                         case NEXT -> TrackNavigation.Action.NEXT;
                         default -> null;
                     };
@@ -209,7 +208,6 @@ public final class MiniPlayerHud {
         var controls = layout.controls();
         TrackNavigation.Action command = controls.previous().contains(mx, my)
             ? TrackNavigation.Action.PREVIOUS
-            : controls.play().contains(mx, my) ? TrackNavigation.Action.PLAY_PAUSE
             : controls.next().contains(mx, my) ? TrackNavigation.Action.NEXT : null;
         if (command != null) {
             if (TrackNavigation.perform(playback, sequence, command)) MenuChrome.click(mc);
@@ -463,13 +461,10 @@ public final class MiniPlayerHud {
         double mx = mc.mouseHandler.getScaledXPos(mc.getWindow());
         double my = mc.mouseHandler.getScaledYPos(mc.getWindow());
         drawControl(g, controls.previous(), "previous",
-            TrackNavigation.available(playback, sequence, TrackNavigation.Action.PREVIOUS),
+            sequence != null && TrackNavigation.available(playback, sequence, TrackNavigation.Action.PREVIOUS),
             accent, mx, my, false, interactive, leading);
-        drawControl(g, controls.play(), status == Status.PLAYING ? "pause" : "play",
-            TrackNavigation.available(playback, sequence, TrackNavigation.Action.PLAY_PAUSE),
-            accent, mx, my, true, interactive, leading);
         drawControl(g, controls.next(), "next",
-            TrackNavigation.available(playback, sequence, TrackNavigation.Action.NEXT),
+            sequence != null && TrackNavigation.available(playback, sequence, TrackNavigation.Action.NEXT),
             accent, mx, my, false, interactive, leading);
         drawControl(g, controls.open(), "open", true, accent, mx, my, false, interactive, leading);
     }
@@ -542,13 +537,10 @@ public final class MiniPlayerHud {
 
         var controls = layout.controls();
         drawExpandedControl(g, controls.previous(), "previous",
-            TrackNavigation.available(playback, sequence, TrackNavigation.Action.PREVIOUS),
+            sequence != null && TrackNavigation.available(playback, sequence, TrackNavigation.Action.PREVIOUS),
             accent, mx, my, false);
-        drawExpandedControl(g, controls.play(), status == Status.PLAYING ? "pause" : "play",
-            TrackNavigation.available(playback, sequence, TrackNavigation.Action.PLAY_PAUSE),
-            accent, mx, my, true);
         drawExpandedControl(g, controls.next(), "next",
-            TrackNavigation.available(playback, sequence, TrackNavigation.Action.NEXT),
+            sequence != null && TrackNavigation.available(playback, sequence, TrackNavigation.Action.NEXT),
             accent, mx, my, false);
 
         g.text(mc.font, "UP NEXT  •  " + expandedQueue.size(),
