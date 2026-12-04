@@ -493,3 +493,13 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Expanded the explicit vanilla screen allowlist to include Title, Death, Select World, Create World and Join Multiplayer screens. Existing scoped background/widget rendering is reused; unknown/modded screens remain excluded. Added allowlist regression assertions.
 - Code commit: `132d45520450f17f0edfe993f7e65cafc8abd10b`. Exact Java 25 check-only CI has not yet appeared for this commit; do not claim green until verified. No JAR or runtime test.
 - Next: verify CI; then continue the actual gameplay HUD surface audit and fix sheltered-environment detection that incorrectly treats tree canopies as enclosed spaces. Keep JAR packaging deferred until all planned work is complete and the owner explicitly requests it.
+
+
+## Dev.26 — leaf-canopy environment classification (2026-12-05)
+
+- Added a pure environment classifier: underwater has priority, visible sky is open air, and a detected leaf canopy is also treated as open air rather than an enclosed room.
+- The client samples upward for the first canopy/solid obstruction, stopping at a solid roof before considering leaves above it. This prevents tree leaves overhead from automatically applying the sheltered-room acoustic profile while preserving enclosed-roof detection.
+- Added four regression assertions for open sky, leaf canopy, solid roof and underwater precedence. This addresses the reported false cave-like reverb under trees; actual sound balance and indoor reverberation still require Minecraft runtime listening.
+- Code commit: `8bf05f46322ae7ee00657c8be676d82498d2409e`. Exact Java 25 check-only CI has not yet appeared for this commit. No JAR or runtime test.
+- Dev.25 album-screen allowlist code commit `132d45520450f17f0edfe993f7e65cafc8abd10b` passed exact Java 25 check-only CI [47396021245](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47396021245); all automated checks passed and packaging/artifacts were skipped.
+- Next: verify the exact Dev.26 CI, then continue reviewing gameplay HUD surfaces and acoustic tuning. Keep all packaging deferred until the planned work is complete and the owner explicitly requests it.
