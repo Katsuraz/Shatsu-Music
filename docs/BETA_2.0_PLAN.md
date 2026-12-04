@@ -368,3 +368,12 @@ Corrected Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shats
 - Exact check-only CI [47298314928](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47298314928) is QUEUED for this commit. Do not mark this batch complete until the exact run finishes successfully.
 - Remaining Beta 2.0 work: crisp UI/icon pass at multiple GUI scales; final GUI-scale/responsive layout, performance and regression acceptance; review all planned requirements and known runtime-only items. Album Sync rendering and palette transitions still require Minecraft testing.
 - No JAR, packaging, distribution or artifact upload until all planned work is complete and the owner explicitly authorizes a consolidated test JAR. No release, merge or backport.
+
+
+## Dev.17 — crisp transport icon geometry regression pass (2026-12-04)
+
+- Dev.16 exact Java 25 check-only run [47298314928](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47298314928) passed at code head `731350be754f57ba7bcfea1b9b7e61d6728caf7b`.
+- Audited centralized transport icon rasterization; existing shared 16px antialiased geometry retained. Added regression coverage for bounds, span ordering, alpha coverage, morph boundaries/non-finite values, unknown glyphs, mirrored previous/next controls, and circle radius limits.
+- Test-only commit: `f33e0b5f7e6f3b7b716d707074c1937cf998096a`.
+- Exact check-only CI [47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) is IN PROGRESS. Verify this exact run before marking Dev.17 complete.
+- Next: final responsive GUI-scale and performance acceptance audit, then review all planned Beta 2.0 items and runtime-only validation. Do not build a JAR until all planned work is complete and the owner explicitly authorizes the consolidated test JAR.
