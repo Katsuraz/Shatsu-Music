@@ -32,6 +32,15 @@ public final class ArtworkSelfTest {
         try{Artwork.decode(new byte[]{1,2,3});throw new AssertionError();}catch(IOException ok){n++;}
         check(Artwork.blur(result).pixels()[0]==0xffd02040);int[] stripes=new int[Artwork.SIZE*Artwork.SIZE];for(int y=0;y<Artwork.SIZE;y++)for(int x=0;x<Artwork.SIZE;x++)stripes[y*Artwork.SIZE+x]=x<48?0xff000000:0xffffffff;var blurred=Artwork.blur(new Artwork.Image(stripes,0xff888888));int middle=blurred.pixels()[48]&255;check(middle>0&&middle<255);check(stripes[48]==0xffffffff);
         check(Artwork.mix(0xff000000,0xffffffff,0.5f)==0xff808080);
+        int[] mosaic=new int[1000];for(int i=0;i<700;i++)mosaic[i]=0xffe03030;for(int i=700;i<900;i++)mosaic[i]=0xff3040e0;for(int i=900;i<1000;i++)mosaic[i]=0xff30c050;
+        var multi=AlbumPalette.extract(mosaic);
+        check(multi!=null&&multi.primaryShare()>multi.secondaryShare()&&multi.secondaryShare()>multi.tertiaryShare(),"palette shares follow cover pixel prevalence");
+        check(Math.abs(multi.primaryShare()+multi.secondaryShare()+multi.tertiaryShare()-100)<.01,"palette shares normalize to 100 percent");
+        check(multi.secondary()!=multi.accent()&&multi.progress()!=multi.highlight(),"semantic album colors remain distinct");
+        check(AlbumPalette.contrast(multi.lyric(),multi.background())>=4.5&&AlbumPalette.contrast(multi.highlight(),multi.background())>=4.5,"body and karaoke colors retain readable contrast");
+        int[] mono=new int[256];java.util.Arrays.fill(mono,0xff777777);var fallback=AlbumPalette.extract(mono);
+        check(fallback!=null&&fallback.primaryShare()==100&&fallback.secondaryShare()==0&&fallback.tertiaryShare()==0,"monochrome fallback uses deterministic shares");
+        check(AlbumPalette.contrast(fallback.lyric(),fallback.background())>=4.5,"monochrome fallback preserves lyric contrast");
         check(Artwork.accent(new int[]{0,0xff000000,0xffffffff})==0xffb89be6);
         var root=java.nio.file.Files.createTempDirectory("shatsu-cover-test");try{var cache=new CoverCache(root);String url="https://i.ytimg.com/vi/aaaaaaaaaaa/hqdefault.jpg";check(cache.get(url)==null);cache.put(url,result);var stored=new CoverCache(root).get(url);check(stored!=null&&stored.pixels()[0]==result.pixels()[0]&&stored.accent()==result.accent());check(cache.get("https://evil.test/a")==null);try(var entries=java.nio.file.Files.list(root)){for(var p:entries.toList())java.nio.file.Files.deleteIfExists(p);}}finally{java.nio.file.Files.deleteIfExists(root);}
         int[] random=new int[Artwork.SIZE*Artwork.SIZE];var rng=new java.util.Random(19);for(int i=0;i<random.length;i++)random[i]=rng.nextInt();
