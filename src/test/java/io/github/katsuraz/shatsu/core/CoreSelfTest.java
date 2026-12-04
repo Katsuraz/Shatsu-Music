@@ -89,9 +89,18 @@ public final class CoreSelfTest {
         var repeatOneMask=TransportGeometry.glyph("repeat-one",0);
         var chevronLeft=TransportGeometry.glyph("chevron-left",0);
         var chevronRight=TransportGeometry.glyph("chevron-right",0);
+        var musicSmall=TransportGeometry.glyph("music-note-small",0);
+        var musicMedium=TransportGeometry.glyph("music-note-medium",0);
+        var musicNote=TransportGeometry.glyph("music-note",0);
+        var musicLarge=TransportGeometry.glyph("music-note-large",0);
+        var musicNotesMedium=TransportGeometry.glyph("music-notes-medium",0);
+        var musicNotes=TransportGeometry.glyph("music-notes",0);
         check(!playMask.isEmpty()&&!pauseMask.isEmpty()&&!previousMask.isEmpty()&&!nextMask.isEmpty(),"transport glyph masks exist");
         check(!shuffleMask.isEmpty()&&!repeatMask.isEmpty()&&!repeatOneMask.isEmpty(),"shuffle and repeat masks exist");
         check(!chevronLeft.isEmpty()&&!chevronRight.isEmpty(),"chevron masks exist");
+        var musicMasks=List.of(musicSmall,musicMedium,musicNote,musicLarge,musicNotesMedium,musicNotes);
+        check(musicMasks.stream().noneMatch(List::isEmpty),"music fallback masks exist at all UI sizes");
+        check(!musicNote.equals(musicNotes)&&!musicMedium.equals(musicNotesMedium),"playlist double-note mask is distinct");
         check(!repeatMask.equals(repeatOneMask),"repeat-one adds a distinct center marker");
         for(var mask:List.of(playMask,pauseMask,previousMask,nextMask,shuffleMask,repeatMask,repeatOneMask,chevronLeft,chevronRight)){
             int lastY=Integer.MIN_VALUE,lastRight=Integer.MIN_VALUE;
@@ -116,6 +125,16 @@ public final class CoreSelfTest {
         check(shuffleMask.stream().anyMatch(span->span.alpha()<255),"shuffle edges use antialiased coverage");
         check(repeatMask.stream().anyMatch(span->span.alpha()<255),"repeat edges use antialiased coverage");
         check(chevronRight.stream().anyMatch(span->span.alpha()<255),"chevron edges use antialiased coverage");
+        int[] musicRadii={4,6,8,12,6,8};
+        for(int i=0;i<musicMasks.size();i++){
+            var mask=musicMasks.get(i);int radius=musicRadii[i];boolean antialiased=false;
+            for(var span:mask){
+                check(span.left()>=-radius&&span.right()<=radius&&span.y()>=-radius&&span.y()<radius,"music mask stays within its requested size");
+                check(span.left()<span.right()&&span.alpha()>0&&span.alpha()<=255,"music mask has valid coverage");
+                antialiased|=span.alpha()<255;
+            }
+            check(antialiased,"music mask uses antialiased coverage");
+        }
         for(int radius:new int[]{1,2,4,8,16,32}){
             var circle=TransportGeometry.circle(radius);check(!circle.isEmpty(),"circle mask exists at radius "+radius);
             for(var span:circle)check(span.left()>=-radius&&span.right()<=radius&&span.y()>=-radius&&span.y()<radius,"circle mask stays within requested radius");

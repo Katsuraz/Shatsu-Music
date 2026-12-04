@@ -26,7 +26,14 @@ public final class ArtworkSelfTest {
         for(int y=0;y<100;y++)for(int x=0;x<180;x++)input.setRGB(x,y,0xffd02040);
         ByteArrayOutputStream out=new ByteArrayOutputStream();ImageIO.write(input,"png",out);
         Artwork.Image result=Artwork.decode(out.toByteArray());
-        check(result.pixels().length==96*96);check(result.pixels()[0]==0xffd02040);
+        check(Artwork.SIZE==256,"album cover textures use the high-resolution cache tier");
+        check(result.pixels().length==Artwork.SIZE*Artwork.SIZE);check(result.pixels()[0]==0xffd02040);
+        BufferedImage stripes=new BufferedImage(1024,1024,BufferedImage.TYPE_INT_RGB);
+        for(int y=0;y<1024;y++)for(int x=0;x<1024;x++)stripes.setRGB(x,y,(x&1)==0?0xff000000:0xffffffff);
+        ByteArrayOutputStream stripeBytes=new ByteArrayOutputStream();ImageIO.write(stripes,"png",stripeBytes);
+        int[] sampled=Artwork.decode(stripeBytes.toByteArray()).pixels();int min=255,max=0;
+        for(int y=24;y<Artwork.SIZE-24;y+=8)for(int x=24;x<Artwork.SIZE-24;x+=8){int value=sampled[y*Artwork.SIZE+x]&255;min=Math.min(min,value);max=Math.max(max,value);}
+        check(min>=116&&max<=139,"high-frequency cover detail is filtered before texture upload");
         check((result.accent()>>>24)==255);check(result.accent()!=0xffb89be6);
         int[] copy=result.pixels();copy[0]=0;check(result.pixels()[0]==0xffd02040);
         try{Artwork.decode(new byte[Artwork.MAX_BYTES+1]);throw new AssertionError();}catch(IOException ok){n++;}
