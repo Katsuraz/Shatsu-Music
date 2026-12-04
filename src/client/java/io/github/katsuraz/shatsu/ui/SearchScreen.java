@@ -413,7 +413,7 @@ public final class SearchScreen extends Screen {
         int panelWidth=io.github.katsuraz.shatsu.core.PlayerLayout.menuWidth(viewport.width(),lyricDisplay.atmosphere().menuSize());
         int panelHeight=io.github.katsuraz.shatsu.core.PlayerLayout.menuHeight(viewport.height(),lyricDisplay.atmosphere().menuSize());
         quickLayout=quickMode?QuickPanelLayout.fit(viewport.width(),viewport.height()):null;
-        if(quickMode){var panel=quickLayout.panel();panelWidth=panel.width();panelHeight=panel.height();left=panel.x();top=panel.y();right=panel.right();panelBottom=panel.bottom();}
+        if(quickMode){var panel=quickLayout.panel();panelWidth=panel.width();panelHeight=panel.bottom()-panel.y();left=panel.x();top=panel.y();right=panel.right();panelBottom=panel.bottom();}
         else{left=(viewport.width()-panelWidth)/2;right=left+panelWidth;top=(viewport.height()-panelHeight)/2;panelBottom=top+panelHeight;}
         updateBody();if(quickOpenedAt==0)quickOpenedAt=System.nanoTime();quickFrame=QuickOpenMotion.frame(System.nanoTime()-quickOpenedAt,menuAnimations(),(left+right)/2f,(top+panelBottom)/2f);
         rowsY=top+79;pageSize=Math.max(0,(bottom-67-rowsY)/32);
