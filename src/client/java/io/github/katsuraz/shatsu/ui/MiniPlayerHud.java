@@ -202,6 +202,7 @@ public final class MiniPlayerHud {
         var appearance = settings.lyricsBox().appearance();
         cover.prepare(track);
         int bg = appearance.background(settings), accent = appearance.accent(settings);
+        int progress = appearance.lyric(settings, 6, 100) & 0xffffff;
         MenuChrome.hudSurface(g, settings, x, y, right, bottom, settings.miniAlpha());
 
         PlayerLayout.Rect panel = new PlayerLayout.Rect(x, y, right, bottom);
@@ -246,11 +247,11 @@ public final class MiniPlayerHud {
             g.text(mc.font, caption(clock(position) + " / " + clock(track.durationMs()), Math.max(1, tw)),
                 tx, ty + 22, accent, false);
         }
-        g.fill(x + 6, bar, right - 6, bar + 3, 0x66000000 | (accent & 0xffffff));
+        g.fill(x + 6, bar, right - 6, bar + 3, 0x66000000 | progress);
         if (track.durationMs() > 0) {
             int length = (int) Math.round((w - 12) * Math.max(0,
                 Math.min(1, position / (double) track.durationMs())));
-            if (length > 0) g.fill(x + 6, bar, x + 6 + length, bar + 3, accent);
+            if (length > 0) g.fill(x + 6, bar, x + 6 + length, bar + 3, progress);
         }
         if (controls != null && controls.open() != null) {
             drawInteractiveControls(g, controls, status, accent);

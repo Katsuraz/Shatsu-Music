@@ -31,6 +31,35 @@ public final class DisplaySelfTest {
         if(io.github.katsuraz.shatsu.core.HudPlacement.resizeWidth(150,500,200,400,6,100,420)!=194)throw new AssertionError("anchored resize");
         var fallback=new LyricsBoxSettings();if(fallback.fallback()!=0)throw new AssertionError("default music animation");fallback.fallback(2);var fallbackCopy=new LyricsBoxSettings();fallbackCopy.restore(fallback.preferences());if(fallbackCopy.fallback()!=2||!fallbackCopy.fallbackName().equals("CD"))throw new AssertionError("HUD fallback persistence");fallbackCopy.fallback(99);if(fallbackCopy.fallback()!=3)throw new AssertionError("fallback clamp");
         if(!LyricsBoxSettings.missingLyrics(LyricsService.State.NOT_FOUND)||!LyricsBoxSettings.missingLyrics(LyricsService.State.ERROR)||!LyricsBoxSettings.missingLyrics(LyricsService.State.PLAIN)||LyricsBoxSettings.missingLyrics(LyricsService.State.LOADING)||LyricsBoxSettings.missingLyrics(LyricsService.State.SYNCED))throw new AssertionError("fallback only for missing timed lyrics");
+        // The live Lyrics Box and mini-player share semantic album roles.
+        var paletteOne=new io.github.katsuraz.shatsu.artwork.AlbumPalette(
+            0xff20202a,0xff303040,0xffcc66aa,0xff3366cc,0xfff6effb,
+            0xff55ddaa,0xffffcc44,55,30,15);
+        var rolesDisplay=new LyricDisplay();
+        rolesDisplay.menuLook().update(rolesDisplay,"cover-one",paletteOne,paletteOne.accent(),1_000_000_000L,true);
+        int bodyRole=rolesDisplay.menuLook().lyric(rolesDisplay,0,100)&0xffffff;
+        int highlightRole=rolesDisplay.menuLook().lyric(rolesDisplay,3,100)&0xffffff;
+        int progressRole=rolesDisplay.menuLook().lyric(rolesDisplay,6,100)&0xffffff;
+        if(bodyRole!=(paletteOne.lyric()&0xffffff)||highlightRole!=(paletteOne.highlight()&0xffffff)||progressRole!=(paletteOne.progress()&0xffffff))throw new AssertionError("shared album semantic roles");
+        var hudLook=new HudAppearance();hudLook.colorMode(1);
+        hudLook.updateAlbum(rolesDisplay,"cover-one",paletteOne,paletteOne.accent(),1_000_000_000L);
+        if((hudLook.lyric(rolesDisplay,0,100)&0xffffff)!=bodyRole||(hudLook.lyric(rolesDisplay,3,100)&0xffffff)!=highlightRole||(hudLook.lyric(rolesDisplay,6,100)&0xffffff)!=progressRole)throw new AssertionError("HUD follows shared body, karaoke and progress roles");
+        var paletteTwo=new io.github.katsuraz.shatsu.artwork.AlbumPalette(
+            0xff20202a,0xff303040,0xff6699dd,0xffcc8844,0xffaaccff,
+            0xffff8866,0xff66ddff,45,35,20);
+        rolesDisplay.menuLook().update(rolesDisplay,"cover-two",paletteTwo,paletteTwo.accent(),1_050_000_000L,true);
+        int transitioning=rolesDisplay.menuLook().lyric(rolesDisplay,0,100)&0xffffff;
+        if(transitioning==bodyRole||transitioning==(paletteTwo.lyric()&0xffffff))throw new AssertionError("album palette roles interpolate between tracks");
+        rolesDisplay.setPaletteColor(false,0xff55aaff);
+        rolesDisplay.setPaletteColor(true,0xff12121a);
+        rolesDisplay.menuLook().update(rolesDisplay,"",null,0xffb89be6,1_100_000_000L,true);
+        hudLook.updateAlbum(rolesDisplay,"",null,0xffb89be6,1_100_000_000L);
+        if(rolesDisplay.menuLook().album()||hudLook.albumLook().album())throw new AssertionError("missing artwork exits album mode");
+        if((rolesDisplay.menuLook().accent()&0xffffff)!=0x55aaff)throw new AssertionError("manual accent survives missing-art fallback");
+        hudLook.colorMode(2);hudLook.color(0,0xfffefefe);hudLook.color(3,0xff55aaff);
+        int customBody=hudLook.lyric(rolesDisplay,0,100)&0xffffff;
+        hudLook.updateAlbum(rolesDisplay,"cover-one",paletteOne,paletteOne.accent(),1_150_000_000L);
+        if((hudLook.lyric(rolesDisplay,0,100)&0xffffff)!=customBody)throw new AssertionError("custom HUD colors override album palette");
         System.out.println("Shatsu display self-test passed");
     }
 }
