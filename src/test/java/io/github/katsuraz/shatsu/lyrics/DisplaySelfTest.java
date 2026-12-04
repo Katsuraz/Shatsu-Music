@@ -54,7 +54,7 @@ public final class DisplaySelfTest {
         rolesDisplay.setPaletteColor(true,0xff12121a);
         rolesDisplay.menuLook().update(rolesDisplay,"",null,0xffb89be6,1_100_000_000L,true);
         hudLook.updateAlbum(rolesDisplay,"",null,0xffb89be6,1_100_000_000L);
-        if(rolesDisplay.menuLook().album()||hudLook.albumLook().album())throw new AssertionError("missing artwork exits album mode");
+        if(rolesDisplay.menuLook().album()||(hudLook.lyric(rolesDisplay,0,100)&0xffffff)!=(rolesDisplay.menuLook().lyric(rolesDisplay,0,100)&0xffffff))throw new AssertionError("missing artwork exits album mode and falls back to menu roles");
         if((rolesDisplay.menuLook().accent()&0xffffff)!=0x55aaff)throw new AssertionError("manual accent survives missing-art fallback");
         hudLook.colorMode(2);hudLook.color(0,0xfffefefe);hudLook.color(3,0xff55aaff);
         int customBody=hudLook.lyric(rolesDisplay,0,100)&0xffffff;
