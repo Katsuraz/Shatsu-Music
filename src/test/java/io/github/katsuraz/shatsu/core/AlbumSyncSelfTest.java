@@ -39,6 +39,11 @@ public final class AlbumSyncSelfTest {
             try(var store=new SettingsStore(file)){check(!store.load(defaults).albumSync().enabled(),"legacy JSON migration off");}
         }finally{Files.deleteIfExists(file);Files.deleteIfExists(dir.resolve("settings.backup.json"));Files.deleteIfExists(dir);}
         sync.reset();check(!sync.enabled()&&sync.preferences().equals(AlbumSync.DEFAULT),"reset vanilla");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.TitleScreen"),"title screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.DeathScreen"),"death screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.worldselection.SelectWorldScreen")
+            &&AlbumSync.menu("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen"),"world selection screens allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen"),"multiplayer screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.PauseScreen"),"pause allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.OptionsScreen"),"options allowlist");
         check(!AlbumSync.menu("other.mod.OptionsScreen")&&!AlbumSync.menu("net.minecraft.client.gui.screens.inventory.InventoryScreen"),"unknown and unverified screen excluded");

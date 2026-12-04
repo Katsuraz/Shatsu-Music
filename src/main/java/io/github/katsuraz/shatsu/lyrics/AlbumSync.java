@@ -103,6 +103,11 @@ public final class AlbumSync {
         return switch(id){case "minecraft:hud/hotbar","minecraft:hud/hotbar_offhand_left","minecraft:hud/hotbar_offhand_right"->1;case "minecraft:hud/hotbar_selection"->2;default->0;};
     }
     private static final Set<String> MENUS=Set.of(
+        "net.minecraft.client.gui.screens.TitleScreen",
+        "net.minecraft.client.gui.screens.DeathScreen",
+        "net.minecraft.client.gui.screens.worldselection.SelectWorldScreen",
+        "net.minecraft.client.gui.screens.worldselection.CreateWorldScreen",
+        "net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen",
         "net.minecraft.client.gui.screens.PauseScreen",
         "net.minecraft.client.gui.screens.options.OptionsScreen",
         "net.minecraft.client.gui.screens.options.VideoSettingsScreen",
