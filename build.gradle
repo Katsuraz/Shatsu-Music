@@ -223,3 +223,10 @@ tasks.register('quickOpenMotionSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.core.QuickOpenMotionSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('quickOpenMotionSelfTest') }
+
+tasks.register('quickSearchFocusSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.QuickSearchFocusSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('quickSearchFocusSelfTest') }
