@@ -237,7 +237,7 @@ public final class SearchScreen extends Screen {
         }else{
         text(g,font,trim("Library",side.width()-56),side.x()+7,side.y()+8,0xfff7f3fa,true);
         homeButton(g,side.right()-45,side.y()+4,side.right()-26,side.y()+20,"",mx,my,()->openLocalPlaylist(""));iconGlyph(g,"plus",side.right()-35,side.y()+12,accent);tip("Create playlist",side.right()-45,side.y()+4,side.right()-26,side.y()+20,mx,my);
-        homeButton(g,side.right()-24,side.y()+4,side.right()-5,side.y()+20,"<",mx,my,()->{lyricDisplay.toggleLibraryPanel();layoutChanged();});tip("Collapse library",side.right()-24,side.y()+4,side.right()-5,side.y()+20,mx,my);
+        homeButton(g,side.right()-24,side.y()+4,side.right()-5,side.y()+20,"",mx,my,()->{lyricDisplay.toggleLibraryPanel();layoutChanged();});iconGlyph(g,"chevron-left",side.right()-15,side.y()+12,accent);tip("Collapse library",side.right()-24,side.y()+4,side.right()-5,side.y()+20,mx,my);
         action(side.x()+4,side.y()+4,side.right()-47,side.y()+20,this::goLibrary);
         String[] filters={"All","Lists","Artists","Albums"};int fw=(side.width()-10)/2;
         for(int i=0;i<4;i++){final int n=i;int x=side.x()+5+(i%2)*fw,y=side.y()+24+(i/2)*19;homeButton(g,x,y,x+fw-2,y+17,filters[i],mx,my,()->{sideFilter=n;sideScroll.reset();});if(sideFilter==i)fill(g,x+2,y+15,x+fw-4,y+16,accent);}
@@ -663,8 +663,8 @@ public final class SearchScreen extends Screen {
         if(titleRect.width()>0)text(g,font,trim(quickNowPlaying?"Now playing":queueTab()?"Up next":"Quick search",Math.max(8,titleRect.width())),titleRect.x(),top+10,0xfff5effa,true);
         var nowRect=header.now();if(nowRect.width()>0)homeButton(g,nowRect.x(),nowRect.y(),nowRect.right(),nowRect.bottom(),nowRect.width()>=34?"Now":"N",mx,my,()->setQuickNowPlaying(true));
         var queueRect=header.queue();if(queueRect.width()>0)homeButton(g,queueRect.x(),queueRect.y(),queueRect.right(),queueRect.bottom(),queueRect.width()>=40?(queueTab()?"Search":"Queue"):(queueTab()?"S":"Q"),mx,my,()->{setQuickNowPlaying(false);if(queueTab())setTab(false);else goQueue();homeActions.clear();});
-        var fullRect=header.fullMenu();if(fullRect.width()>0)homeButton(g,fullRect.x(),fullRect.y(),fullRect.right(),fullRect.bottom(),fullRect.width()>=48?"Full menu":fullRect.width()>=30?"Menu":"↗",mx,my,()->expandQuick());
-        var closeRect=header.close();if(closeRect.width()>0)homeButton(g,closeRect.x(),closeRect.y(),closeRect.right(),closeRect.bottom(),"",mx,my,()->onClose());iconGlyph(g,"close",(closeRect.x()+closeRect.right())/2,(closeRect.y()+closeRect.bottom())/2,0xfff4edf8);
+        var fullRect=header.fullMenu();if(fullRect.width()>0){boolean compact=fullRect.width()<30;homeButton(g,fullRect.x(),fullRect.y(),fullRect.right(),fullRect.bottom(),fullRect.width()>=48?"Full menu":fullRect.width()>=30?"Menu":"",mx,my,()->expandQuick());if(compact)iconGlyph(g,"chevron-right",(fullRect.x()+fullRect.right())/2,(fullRect.y()+fullRect.bottom())/2,0xfff4edf8);}
+        var closeRect=header.close();if(closeRect.width()>0){homeButton(g,closeRect.x(),closeRect.y(),closeRect.right(),closeRect.bottom(),"",mx,my,()->onClose());iconGlyph(g,"close",(closeRect.x()+closeRect.right())/2,(closeRect.y()+closeRect.bottom())/2,0xfff4edf8);}
         float reveal=motion.reveal();if(reveal>.01f)fill(g,left+9,top+26,right-9,top+27,((int)(80*reveal)<<24)|(accent&0xffffff));
         if(quickNowPlaying){drawQuickNowPlaying(g,mx,my,view,art);}
         else if(queueTab()){drawQueue(g,mx,my,view);}
