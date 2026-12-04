@@ -98,6 +98,24 @@ public final class CoreSelfTest {
         check(!playMask.isEmpty()&&!pauseMask.isEmpty()&&!previousMask.isEmpty()&&!nextMask.isEmpty(),"transport glyph masks exist");
         check(!shuffleMask.isEmpty()&&!repeatMask.isEmpty()&&!repeatOneMask.isEmpty(),"shuffle and repeat masks exist");
         check(!chevronLeft.isEmpty()&&!chevronRight.isEmpty(),"chevron masks exist");
+        var favorite=TransportGeometry.glyph("favorite",0);
+        var favoriteFilled=TransportGeometry.glyph("favorite-filled",0);
+        var grip=TransportGeometry.glyph("grip",0);
+        var close=TransportGeometry.glyph("close",0);
+        check(!favorite.isEmpty()&&!favoriteFilled.isEmpty()&&!grip.isEmpty()&&!close.isEmpty(),
+                "library favorite, reorder and close glyph masks exist");
+        check(!favorite.equals(favoriteFilled),"favorite outline and filled states are distinct");
+        for(var mask:List.of(favorite,favoriteFilled,grip,close)){
+            boolean antialiased=false;
+            for(var span:mask){
+                check(span.left()>=-8&&span.right()<=8&&span.y()>=-8&&span.y()<8,
+                        "library icon span stays within centered 16px canvas");
+                check(span.left()<span.right()&&span.alpha()>0&&span.alpha()<=255,
+                        "library icon span has valid coverage");
+                antialiased|=span.alpha()<255;
+            }
+            check(antialiased,"library icon edges use antialiased coverage");
+        }
         var musicMasks=List.of(musicSmall,musicMedium,musicNote,musicLarge,musicNotesMedium,musicNotes);
         check(musicMasks.stream().noneMatch(List::isEmpty),"music fallback masks exist at all UI sizes");
         check(!musicNote.equals(musicNotes)&&!musicMedium.equals(musicNotesMedium),"playlist double-note mask is distinct");
