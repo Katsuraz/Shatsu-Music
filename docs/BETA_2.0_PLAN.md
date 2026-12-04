@@ -338,3 +338,7 @@ Audit found the quick Now Playing confirmation-key path could fall through to hi
 - Minimal test-only fix: added `check(boolean, String)` overload so descriptive assertions retain their failure messages while existing one-argument checks remain unchanged. No production behavior changed.
 - Fix commit: `3b6dfb5333fb308c1a9cee13d007e47367260d9c`. Exact Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47293074201) is IN PROGRESS for this exact head. Do not claim green until completed.
 - No Minecraft runtime test, JAR, release, merge or backport. After green, continue the mini-player/Lyrics HUD semantic-role audit; if red, fix the first diagnostic before more feature work.
+
+
+## Dev.14 CI verification — 2026-12-04
+Corrected Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47293074201) completed SUCCESS at code head `3b6dfb5333fb308c1a9cee13d007e47367260d9c`. Compile and automated checks passed; packaging, distribution, artifacts and redistribution evidence were skipped. No JAR or in-game validation. Next: audit mini-player and Lyrics Box HUD semantic roles, manual/missing-art fallback and track palette transitions, then continue Album Sync and GUI-scale/performance acceptance. This supersedes the earlier in-progress status.
