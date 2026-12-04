@@ -2,6 +2,18 @@
 
 ## Active status — Beta 2.0 (updated 2026-12-04)
 
+
+## Dev.12 — responsive compact quick-panel geometry (2026-12-04)
+
+- Added `QuickPanelLayout` as the shared, pure geometry source for the compact quick overlay panel, header actions, search field/button and scrollable list bounds. Narrow panels use compact header labels and hide actions that cannot fit rather than drawing/clicking outside the panel; regular-width header placement is preserved.
+- Search EditBox now uses the measured responsive input rectangle. Search action button is omitted when there is insufficient room, leaving Enter-to-search available. The compact playback dock is hidden below 170 logical pixels so its transport hitboxes cannot spill outside the panel.
+- Compact Now Playing layout now supports narrower widths (down to the verified geometry threshold) with smaller artwork/action controls. Queue footer actions share responsive draw/click bounds; queue Add Mix and reorder affordances are gated where they would overlap, while selection/removal remain available.
+- Added `QuickPanelLayoutSelfTest` to Gradle `check`: 14 viewport widths × 6 heights, panel/child containment, header/search non-overlap, usable search input bounds and compact player control containment.
+- Code commits: `e2e22e0a6e41f09733206fc1f7f201f49328ca99` (layout), `2e96ed8bc269b5169581fddf4fdc8b6a58d3ad88` (tests), `5307ad150c873d718493d050e137f1da1f125770` (SearchScreen integration), `27974e9a635078e5152b94d2a3130923201ff5b7` (PlayerLayout), `920747afb435096a5d17af593881c71417a8e47b` (Gradle registration), `0d1c468aa9861de244fd4da39fc74955ced5e297` (input bounds hardening), `83513dfb56e92ff790620e649b143e4e64f7b12b` (expanded boundary tests/current code head).
+- Exact Java 25 check-only CI run [47284310344](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284310344) is IN PROGRESS at head `83513dfb56e92ff790620e649b143e4e64f7b12b`; do not claim green until completed. JAR/artifact packaging remains skipped. No Minecraft runtime validation.
+- Static review: no new playback/provider/session/queue state; existing shared playback and queue actions remain authoritative. No external API, dependencies, network, credentials or settings schema changes. Runtime cursor/render alignment and smallest real device layouts remain unverified.
+- Exact next task: verify CI run 47284310344. If green, audit compact queue action affordances and expansion/collapse/focus/input routing across narrow sizes; if red, fix the first failing diagnostic before more feature work. Continue with the existing single playback session and queue. No JAR until all Beta 2.0 work is complete and the owner explicitly requests it; no release, merge or backport.
+
 - Active repository branch: `beta-1.6.9`; target Fabric 26.3 / Java 25. Beta 1.9's submitted artifact remains untouched.
 - Latest code checkpoint: Dev.8 `5443aef1c1f5cf06c9c9bdd8fd1910a7cd3e8a11`; compact Now Playing drag-to-seek implemented.
 - Dev.8 adds compact Now Playing drag-to-seek with live progress/time preview and generation/track-bound release validation. Exact Java 25 check-only CI [47189662346](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47189662346) PASSED; all automated checks passed, package/runtime/artifact steps skipped. No JAR or in-game test. Dev.7 final commit `c383e57669db91da75198d75f36f8080eec2f5da`, exact CI [47187783714](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47187783714) PASSED.
