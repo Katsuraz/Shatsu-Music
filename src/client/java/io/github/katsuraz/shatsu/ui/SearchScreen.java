@@ -116,7 +116,9 @@ public final class SearchScreen extends Screen {
     private long quickOpenedAt;private QuickOpenMotion.Frame quickFrame=QuickOpenMotion.IDENTITY;private QuickPanelLayout.Layout quickLayout;
     public SearchScreen quickMode(){quickMode=true;quickNowPlaying=false;quickOpenedAt=0;return this;}
     public SearchScreen quickNowPlayingMode(){quickMode=true;quickNowPlaying=true;quickOpenedAt=0;return this;}
+    public SearchScreen quickQueueMode(){quickMode=true;quickNowPlaying=false;quickOpenedAt=0;goQueue();return this;}
     public void showQuickNowPlaying(){quickMode=true;quickNowPlaying=true;quickOpenedAt=0;quickFrame=QuickOpenMotion.IDENTITY;resetTransition();resizeMenu();}
+    public void showQuickQueue(){quickMode=true;quickNowPlaying=false;quickOpenedAt=0;quickFrame=QuickOpenMotion.IDENTITY;resetTransition();if(query!=null){query.visible=false;query.setFocused(false);}setFocused(null);goQueue();resizeMenu();}
     private int quickStart(){return quickLayout==null?top+76:quickLayout.list().y();}private int quickEnd(){return quickLayout==null?panelBottom-50:quickLayout.list().bottom();}private int quickListTop(){return quickStart()+(browseId.isEmpty()?0:16);}private int quickSlots(){return Math.max(0,(quickEnd()-quickListTop())/34);}
     private void moodSearch(int index){setTab(false);accountPage=false;shelf=io.github.katsuraz.shatsu.search.DiscoveryService.Shelf.FOR_YOU;query.setValue(io.github.katsuraz.shatsu.search.DiscoveryService.Mood.values()[index].query());submit();}
     private void expandQuick(){quickNowPlaying=false;quickMode=false;quickFrame=QuickOpenMotion.IDENTITY;resetTransition();resizeMenu();}

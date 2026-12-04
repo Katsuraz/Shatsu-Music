@@ -24,6 +24,6 @@ abstract class MiniPlayerMouseMixin {
 
     @Inject(method = "onScroll(JDD)V", at = @At("HEAD"), cancellable = true)
     private void shatsu$miniPlayerScroll(long window, double horizontal, double vertical, CallbackInfo ci) {
-        if (MiniPlayerHud.interceptMouseScroll()) ci.cancel();
+        if (MiniPlayerHud.interceptMouseScroll(horizontal, vertical)) ci.cancel();
     }
 }

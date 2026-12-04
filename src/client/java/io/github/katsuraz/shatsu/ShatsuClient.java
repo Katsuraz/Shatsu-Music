@@ -69,6 +69,9 @@ public final class ShatsuClient implements ClientModInitializer {
         var mini=new io.github.katsuraz.shatsu.ui.MiniPlayerHud(mc,playback,sequence,lyricDisplay,()->{
             if(mc.gui.screen() instanceof SearchScreen screen)screen.showQuickNowPlaying();
             else if(mc.gui.screen()==null)mc.gui.setScreen(new SearchScreen(null,search,playback,protection,library,lyrics,discovery,lyricDisplay,acoustics,sequence,sleep,stats,queueMemory,bookmarks,contextRules,musicContext).quickNowPlayingMode());
+        },()->{
+            if(mc.gui.screen() instanceof SearchScreen screen)screen.showQuickQueue();
+            else if(mc.gui.screen()==null)mc.gui.setScreen(new SearchScreen(null,search,playback,protection,library,lyrics,discovery,lyricDisplay,acoustics,sequence,sleep,stats,queueMemory,bookmarks,contextRules,musicContext).quickQueueMode());
         });
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"mini_player"),mini::extract);
         var settings=new io.github.katsuraz.shatsu.settings.SettingsStore(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/settings.json"));

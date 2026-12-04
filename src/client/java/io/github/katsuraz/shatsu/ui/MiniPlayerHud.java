@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonInfo;
+import java.util.List;
 import static io.github.katsuraz.shatsu.core.PlaybackModel.*;
 
 /** Optional gameplay mini-player. Mouse controls are active only during explicit cursor mode. */
@@ -19,29 +20,48 @@ public final class MiniPlayerHud {
     private final PlaylistSequence sequence;
     private final LyricDisplay settings;
     private final Runnable openOverlay;
+    private final Runnable openQueueOverlay;
     private final HudCover cover;
     private final MarqueeText marquee = new MarqueeText();
+    private final QueueProjection queueProjection = new QueueProjection();
     private boolean interactionMode;
     private boolean restoreMouseOnExit;
+    private boolean expanded;
+    private int expandedQueueOffset;
+    private double expandedScrollRemainder;
+    private List<QueueEntry> expandedQueue = List.of();
+    private List<Track> expandedLocalOrder = List.of();
+    private int expandedLocalIndex = -1;
+    private long expandedQueueGeneration = -1, expandedQueueRevision = -1;
+    private String expandedQueueCurrent = "";
+    private boolean expandedLocal;
 
     /** Settings-screen preview instance; it never owns or intercepts gameplay input. */
     public MiniPlayerHud(Minecraft mc, ProviderSession playback, LyricDisplay settings) {
-        this(mc, playback, null, settings, () -> {}, false);
+        this(mc, playback, null, settings, () -> {}, () -> {}, false);
     }
 
     /** Live gameplay instance with explicit mouse interaction support. */
     public MiniPlayerHud(Minecraft mc, ProviderSession playback, PlaylistSequence sequence,
                          LyricDisplay settings, Runnable openOverlay) {
-        this(mc, playback, sequence, settings, openOverlay, true);
+        this(mc, playback, sequence, settings, openOverlay, () -> {}, true);
+    }
+
+    /** Live HUD with separate Now Playing and full queue entry points. */
+    public MiniPlayerHud(Minecraft mc, ProviderSession playback, PlaylistSequence sequence,
+                         LyricDisplay settings, Runnable openOverlay, Runnable openQueueOverlay) {
+        this(mc, playback, sequence, settings, openOverlay, openQueueOverlay, true);
     }
 
     private MiniPlayerHud(Minecraft mc, ProviderSession playback, PlaylistSequence sequence,
-                          LyricDisplay settings, Runnable openOverlay, boolean inputOwner) {
+                          LyricDisplay settings, Runnable openOverlay, Runnable openQueueOverlay,
+                          boolean inputOwner) {
         this.mc = mc;
         this.playback = playback;
         this.sequence = sequence;
         this.settings = settings;
         this.openOverlay = openOverlay == null ? () -> {} : openOverlay;
+        this.openQueueOverlay = openQueueOverlay == null ? () -> {} : openQueueOverlay;
         this.cover = new HudCover(mc);
         if (inputOwner) active = this;
     }
@@ -54,9 +74,9 @@ public final class MiniPlayerHud {
         return hud != null && hud.onMouseButton(button, action);
     }
 
-    public static boolean interceptMouseScroll() {
+    public static boolean interceptMouseScroll(double horizontal, double vertical) {
         MiniPlayerHud hud = active;
-        return hud != null && hud.onMouseScroll();
+        return hud != null && hud.onMouseScroll(horizontal, vertical);
     }
 
     public void close() {
@@ -91,6 +111,9 @@ public final class MiniPlayerHud {
         boolean shouldGrab = restoreMouse && interactionMode && restoreMouseOnExit;
         interactionMode = false;
         restoreMouseOnExit = false;
+        expanded = false;
+        expandedQueueOffset = 0;
+        expandedScrollRemainder = 0;
         if (shouldGrab && mc.gui.screen() == null && mc.player != null && mc.level != null
             && !mc.mouseHandler.isMouseGrabbed()) {
             mc.mouseHandler.grabMouse();
@@ -117,16 +140,28 @@ public final class MiniPlayerHud {
         }
         if (button != null && action == InputConstants.PRESS
             && button.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            var window = mc.getWindow();
+            double mx = mc.mouseHandler.getScaledXPos(window);
+            double my = mc.mouseHandler.getScaledYPos(window);
+            if (expanded && clickExpanded(mx, my)) return true;
+
             var snapshot = playback.view().snapshot();
             if (snapshot != null && snapshot.track() != null) {
-                var window = mc.getWindow();
                 var bounds = settings.miniBounds(window.getGuiScaledWidth(), window.getGuiScaledHeight());
                 var panel = new PlayerLayout.Rect(bounds.x(), bounds.y(),
                     bounds.x() + bounds.width(), bounds.y() + bounds.height());
                 var controls = MiniPlayerLayout.controls(panel);
-                var hit = MiniPlayerLayout.hit(controls, panel,
-                    mc.mouseHandler.getScaledXPos(window), mc.mouseHandler.getScaledYPos(window));
-                if (hit == MiniPlayerLayout.Action.OPEN) {
+                var hit = MiniPlayerLayout.hit(controls, panel, mx, my);
+                if (hit == MiniPlayerLayout.Action.EXPAND) {
+                    if (expandedLayout() != null) {
+                        expanded = !expanded;
+                        expandedQueueOffset = 0;
+                        expandedScrollRemainder = 0;
+                    } else {
+                        exitInteractionMode(false);
+                        mc.execute(openOverlay);
+                    }
+                } else if (hit == MiniPlayerLayout.Action.OPEN) {
                     exitInteractionMode(false);
                     mc.execute(openOverlay);
                 } else {
@@ -139,7 +174,7 @@ public final class MiniPlayerHud {
                     if (command != null && TrackNavigation.perform(playback, sequence, command)) {
                         MenuChrome.click(mc);
                     } else if (hit == MiniPlayerLayout.Action.NONE) {
-                        // Clicking outside the widget exits without leaking a block interaction.
+                        // Clicking outside both surfaces exits without leaking a block interaction.
                         exitInteractionMode(true);
                     }
                 }
@@ -149,7 +184,82 @@ public final class MiniPlayerHud {
         return true;
     }
 
-    private boolean onMouseScroll() {
+    private boolean clickExpanded(double mx, double my) {
+        var layout = expandedLayout();
+        if (layout == null) {
+            expanded = false;
+            return false;
+        }
+        if (!layout.panel().contains(mx, my)) return false;
+        if (layout.collapse().contains(mx, my)) {
+            expanded = false;
+            expandedQueueOffset = 0;
+            expandedScrollRemainder = 0;
+            MenuChrome.click(mc);
+            return true;
+        }
+        if (layout.queueButton().contains(mx, my)) {
+            exitInteractionMode(false);
+            mc.execute(openQueueOverlay);
+            return true;
+        }
+        var controls = layout.controls();
+        TrackNavigation.Action command = controls.previous().contains(mx, my)
+            ? TrackNavigation.Action.PREVIOUS
+            : controls.play().contains(mx, my) ? TrackNavigation.Action.PLAY_PAUSE
+            : controls.next().contains(mx, my) ? TrackNavigation.Action.NEXT : null;
+        if (command != null) {
+            if (TrackNavigation.perform(playback, sequence, command)) MenuChrome.click(mc);
+            return true;
+        }
+        if (layout.seek().contains(mx, my)) {
+            var snapshot = playback.view().snapshot();
+            if (snapshot != null && snapshot.track() != null
+                && snapshot.capabilities().contains(Capability.SEEK) && snapshot.track().durationMs() > 0
+                && TrackNavigation.seek(playback, TrackNavigation.seekPosition(
+                    snapshot.track().durationMs(), mx, layout.seek().x(), layout.seek().right()))) {
+                MenuChrome.click(mc);
+            }
+            return true;
+        }
+        for (int i = 0; i < layout.queueRows().size(); i++) {
+            if (!layout.queueRows().get(i).contains(mx, my)) continue;
+            int target = expandedQueueOffset + i;
+            if (target >= 0 && target < expandedQueue.size()) selectExpandedQueueEntry(expandedQueue.get(target));
+            return true;
+        }
+        return true;
+    }
+
+    private void selectExpandedQueueEntry(QueueEntry entry) {
+        var snapshot = playback.view().snapshot();
+        if (snapshot == null || snapshot.generation() != expandedQueueGeneration
+            || snapshot.queueRevision() != expandedQueueRevision
+            || !snapshot.currentQueueEntryId().equals(expandedQueueCurrent)) return;
+        if (expandedLocal) {
+            if (sequence == null) return;
+            var local = sequence.view();
+            if (!local.active() || local.index() != expandedLocalIndex
+                || !local.order().equals(expandedLocalOrder)) return;
+            if (!entry.queueEntryId().startsWith("local:")) return;
+            try {
+                int index = Integer.parseInt(entry.queueEntryId().substring(6));
+                if (sequence.jump(index)) MenuChrome.click(mc);
+            } catch (NumberFormatException ignored) {
+                // The queue entry came from an obsolete render; ignore it safely.
+            }
+            return;
+        }
+        if (!snapshot.capabilities().contains(Capability.SELECT_QUEUE)
+            || !queueProjection.unique(snapshot.queue(), entry.track().id())) return;
+        boolean present = snapshot.queue().stream()
+            .anyMatch(row -> row.queueEntryId().equals(entry.queueEntryId()));
+        if (present && playback.command(Command.select(entry.queueEntryId(), snapshot.queueRevision())).isPresent()) {
+            MenuChrome.click(mc);
+        }
+    }
+
+    private boolean onMouseScroll(double horizontal, double vertical) {
         if (!interactionMode) return false;
         if (mc.gui.screen() != null) {
             exitInteractionMode(false);
@@ -160,8 +270,70 @@ public final class MiniPlayerHud {
             exitInteractionMode(true);
             return true;
         }
-        // Prevent hotbar or item scrolling while the cursor is being used for the widget.
+        if (expanded && vertical != 0) {
+            var layout = expandedLayout();
+            var window = mc.getWindow();
+            double mx = mc.mouseHandler.getScaledXPos(window);
+            double my = mc.mouseHandler.getScaledYPos(window);
+            if (layout != null && layout.queueViewport().contains(mx, my)) {
+                refreshExpandedQueue(playback.view().snapshot());
+                expandedScrollRemainder -= vertical;
+                int steps = (int) expandedScrollRemainder;
+                if (steps != 0) {
+                    expandedQueueOffset = MiniPlayerLayout.clampQueueOffset(
+                        expandedQueueOffset + steps, expandedQueue.size(), layout.queueRows().size());
+                    expandedScrollRemainder -= steps;
+                }
+            }
+        }
+        // Outside the queue preview, scrolling is still contained so it cannot change the hotbar.
         return true;
+    }
+
+    private MiniPlayerLayout.Expanded expandedLayout() {
+        var window = mc.getWindow();
+        var bounds = settings.miniBounds(window.getGuiScaledWidth(), window.getGuiScaledHeight());
+        var anchor = new PlayerLayout.Rect(bounds.x(), bounds.y(),
+            bounds.x() + bounds.width(), bounds.y() + bounds.height());
+        return MiniPlayerLayout.expanded(window.getGuiScaledWidth(), window.getGuiScaledHeight(), anchor);
+    }
+
+    private void refreshExpandedQueue(Snapshot snapshot) {
+        if (sequence != null) {
+            var local = sequence.view();
+            if (local.active()) {
+                boolean changed = !expandedLocal || local.index() != expandedLocalIndex
+                    || !local.order().equals(expandedLocalOrder);
+                if (changed) {
+                    expandedQueueOffset = 0;
+                    expandedScrollRemainder = 0;
+                }
+                expandedLocal = true;
+                expandedLocalIndex = local.index();
+                expandedLocalOrder = local.order();
+                expandedQueueGeneration = snapshot == null ? -1 : snapshot.generation();
+                expandedQueueRevision = snapshot == null ? -1 : snapshot.queueRevision();
+                expandedQueueCurrent = snapshot == null ? "" : snapshot.currentQueueEntryId();
+                expandedQueue = queueProjection.local(local.order(), local.index());
+                return;
+            }
+        }
+        boolean changed = expandedLocal || snapshot == null
+            || snapshot.generation() != expandedQueueGeneration
+            || snapshot.queueRevision() != expandedQueueRevision
+            || !snapshot.currentQueueEntryId().equals(expandedQueueCurrent);
+        if (changed) {
+            expandedQueueOffset = 0;
+            expandedScrollRemainder = 0;
+        }
+        expandedLocal = false;
+        expandedLocalIndex = -1;
+        expandedLocalOrder = List.of();
+        expandedQueueGeneration = snapshot == null ? -1 : snapshot.generation();
+        expandedQueueRevision = snapshot == null ? -1 : snapshot.queueRevision();
+        expandedQueueCurrent = snapshot == null ? "" : snapshot.currentQueueEntryId();
+        expandedQueue = snapshot == null ? List.of()
+            : queueProjection.provider(snapshot.queue(), snapshot.currentQueueEntryId());
     }
 
     public void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
@@ -256,6 +428,9 @@ public final class MiniPlayerHud {
         if (controls != null && controls.open() != null) {
             drawInteractiveControls(g, controls, status, accent);
         }
+        if (expanded && interactionMode) {
+            drawExpanded(g, track, status, position, playback.view().snapshot());
+        }
     }
 
     private void drawInteractiveControls(GuiGraphicsExtractor g, MiniPlayerLayout.Controls controls,
@@ -272,6 +447,111 @@ public final class MiniPlayerHud {
             TrackNavigation.available(playback, sequence, TrackNavigation.Action.NEXT),
             accent, mx, my, false);
         drawControl(g, controls.open(), "open", true, accent, mx, my, false);
+    }
+
+    private void drawExpanded(GuiGraphicsExtractor g, Track track, Status status, long position,
+                               Snapshot snapshot) {
+        var layout = expandedLayout();
+        if (layout == null) {
+            expanded = false;
+            return;
+        }
+        refreshExpandedQueue(snapshot);
+        expandedQueueOffset = MiniPlayerLayout.clampQueueOffset(
+            expandedQueueOffset, expandedQueue.size(), layout.queueRows().size());
+
+        var appearance = settings.lyricsBox().appearance();
+        int accent = appearance.accent(settings);
+        int body = appearance.lyric(settings, 0, 100);
+        int secondary = appearance.lyric(settings, 1, 100);
+        int progress = appearance.lyric(settings, 6, 100) & 0xffffff;
+        int background = appearance.background(settings);
+        var panel = layout.panel();
+        MenuChrome.hudSurface(g, settings, panel.x(), panel.y(), panel.right(), panel.bottom(),
+            settings.miniAlpha());
+        cover.draw(g, track, layout.artwork().x(), layout.artwork().y(),
+            layout.artwork().width(), settings.animate(), background);
+        g.text(mc.font, caption(track.title(), layout.title().width()),
+            layout.title().x(), layout.title().y(), body, true);
+        g.text(mc.font, caption(track.artist(), layout.artist().width()),
+            layout.artist().x(), layout.artist().y(), secondary, false);
+        String state = status == Status.PLAYING ? "Playing"
+            : status == Status.PAUSED ? "Paused"
+            : status == Status.BUFFERING ? "Buffering"
+            : status == Status.ERROR ? "Playback unavailable"
+            : status == Status.ENDED ? "Ended" : "Ready";
+        g.text(mc.font, state, layout.status().x(), layout.status().y(),
+            status == Status.ERROR ? 0xffe3a6a6 : accent, false);
+
+        double mx = mc.mouseHandler.getScaledXPos(mc.getWindow());
+        double my = mc.mouseHandler.getScaledYPos(mc.getWindow());
+        drawExpandedButton(g, layout.collapse(), "×", accent, mx, my);
+        drawExpandedButton(g, layout.queueButton(), "Queue", accent, mx, my);
+
+        var seek = layout.seek();
+        g.fill(seek.x(), seek.y(), seek.right(), seek.bottom(), 0x664b4358);
+        if (track.durationMs() > 0) {
+            double ratio = Math.max(0, Math.min(1, position / (double) track.durationMs()));
+            int end = seek.x() + (int) Math.round(seek.width() * ratio);
+            if (end > seek.x()) g.fill(seek.x(), seek.y(), end, seek.bottom(), progress);
+        }
+        g.text(mc.font, clock(position), seek.x(), seek.bottom() + 4, secondary, false);
+        String duration = clock(track.durationMs());
+        g.text(mc.font, duration, seek.right() - mc.font.width(duration), seek.bottom() + 4, secondary, false);
+
+        var controls = layout.controls();
+        drawExpandedControl(g, controls.previous(), "previous",
+            TrackNavigation.available(playback, sequence, TrackNavigation.Action.PREVIOUS),
+            accent, mx, my, false);
+        drawExpandedControl(g, controls.play(), status == Status.PLAYING ? "pause" : "play",
+            TrackNavigation.available(playback, sequence, TrackNavigation.Action.PLAY_PAUSE),
+            accent, mx, my, true);
+        drawExpandedControl(g, controls.next(), "next",
+            TrackNavigation.available(playback, sequence, TrackNavigation.Action.NEXT),
+            accent, mx, my, false);
+
+        g.text(mc.font, "UP NEXT", layout.queueViewport().x(), layout.queueButton().y() + 5,
+            secondary, true);
+        if (expandedQueue.isEmpty()) {
+            g.text(mc.font, "No upcoming tracks", layout.queueViewport().x() + 2,
+                layout.queueViewport().y() + 4, secondary, false);
+        } else {
+            for (int i = 0; i < layout.queueRows().size(); i++) {
+                int index = expandedQueueOffset + i;
+                if (index >= expandedQueue.size()) break;
+                var row = layout.queueRows().get(i);
+                var entry = expandedQueue.get(index);
+                boolean hovered = row.contains(mx, my);
+                if (hovered) MenuChrome.round(g, row.x(), row.y(), row.right(), row.bottom(),
+                    MenuChrome.tint(accent, 42));
+                g.text(mc.font, caption(entry.track().title(), Math.max(8, row.width() - 12)),
+                    row.x() + 6, row.y() + 2, body, true);
+                g.text(mc.font, caption(entry.track().artist(), Math.max(8, row.width() - 12)),
+                    row.x() + 6, row.y() + 11, secondary, false);
+            }
+        }
+    }
+
+    private void drawExpandedButton(GuiGraphicsExtractor g, PlayerLayout.Rect rect, String label,
+                                    int accent, double mx, double my) {
+        boolean hovered = rect.contains(mx, my);
+        MenuChrome.round(g, rect.x(), rect.y(), rect.right(), rect.bottom(),
+            MenuChrome.tint(accent, hovered ? 100 : 48));
+        int width = mc.font.width(label);
+        g.text(mc.font, label, rect.x() + (rect.width() - width) / 2,
+            rect.y() + (rect.bottom() - rect.y() - 9) / 2, 0xfff5effa, true);
+    }
+
+    private void drawExpandedControl(GuiGraphicsExtractor g, PlayerLayout.Rect rect, String glyph,
+                                     boolean enabled, int accent, double mx, double my, boolean primary) {
+        boolean hovered = enabled && rect.contains(mx, my);
+        if (primary || hovered) {
+            MenuChrome.round(g, rect.x(), rect.y(), rect.right(), rect.bottom(),
+                MenuChrome.tint(accent, hovered ? 100 : 48));
+        }
+        int color = enabled ? accent : MenuChrome.tint(accent, 110);
+        int cx = (rect.x() + rect.right()) / 2, cy = (rect.y() + rect.bottom()) / 2;
+        MenuChrome.transport(g::fill, glyph, cx, cy, color, 0);
     }
 
     private void drawControl(GuiGraphicsExtractor g, PlayerLayout.Rect rect, String glyph,
