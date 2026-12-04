@@ -236,7 +236,7 @@ public final class SearchScreen extends Screen {
             sideCount=sideSlots=0;
         }else{
         text(g,font,trim("Library",side.width()-56),side.x()+7,side.y()+8,0xfff7f3fa,true);
-        homeButton(g,side.right()-45,side.y()+4,side.right()-26,side.y()+20,"+",mx,my,()->openLocalPlaylist(""));tip("Create playlist",side.right()-45,side.y()+4,side.right()-26,side.y()+20,mx,my);
+        homeButton(g,side.right()-45,side.y()+4,side.right()-26,side.y()+20,"",mx,my,()->openLocalPlaylist(""));iconGlyph(g,"plus",side.right()-35,side.y()+12,accent);tip("Create playlist",side.right()-45,side.y()+4,side.right()-26,side.y()+20,mx,my);
         homeButton(g,side.right()-24,side.y()+4,side.right()-5,side.y()+20,"<",mx,my,()->{lyricDisplay.toggleLibraryPanel();layoutChanged();});tip("Collapse library",side.right()-24,side.y()+4,side.right()-5,side.y()+20,mx,my);
         action(side.x()+4,side.y()+4,side.right()-47,side.y()+20,this::goLibrary);
         String[] filters={"All","Lists","Artists","Albums"};int fw=(side.width()-10)/2;
@@ -1229,7 +1229,7 @@ public final class SearchScreen extends Screen {
             if(queueMemory.available()&&right-left>=270&&!quickMode)button(g,right-146,py-1,right-84,py+16,clearQueueArmed?"Confirm":"Forget",mx,my,true);
         }else{
             if(actionRight>actionLeft)button(g,actionLeft,py-1,actionRight,py+16,clearQueueArmed?"Confirm":"Clear",mx,my,true);
-            if(!quickMode)text(g,font,trim("Drag ≡",right-left-200),left+107,py+4,0xffcfbcdf,false);
+            if(!quickMode)text(g,font,trim("Drag to reorder",right-left-200),left+107,py+4,0xffcfbcdf,false);
         }
     }
     private boolean clickQueue(double x,double y){
