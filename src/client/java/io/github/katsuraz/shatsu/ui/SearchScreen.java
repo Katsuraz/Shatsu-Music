@@ -1142,9 +1142,12 @@ public final class SearchScreen extends Screen {
         int end=Math.min(upcoming.size(),start+slots+(queuePixel>0?1:0));
         renderedQueue=List.copyOf(upcoming.subList(start,end));
         if(queueDrag<0){var visibleIds=renderedQueue.stream().map(e->e.track().id()).collect(java.util.stream.Collectors.toSet());queueOffsets.keySet().retainAll(visibleIds);}
-        text(g,font,local.active()?trim("PLAYLIST • "+local.name(),right-left-(right-left>=340?220:155)):"UP NEXT",left+14,top+36,0xffe5cbff,true);
-        String count=upcoming.size()+" tracks";text(g,font,count,right-(right-left>=340?140:78)-textWidth(count),top+36,0xffb9a4ce,false);
-        if(!quickMode||right-left>=160)button(g,right-73,top+31,right-12,top+46,"Add mix",mx,my,s!=null&&s.track()!=null);if(right-left>=340)button(g,right-134,top+31,right-77,top+46,"Radio",mx,my,s!=null&&s.track()!=null);if(right-left>=300)button(g,left+14,top+47,left+112,top+61,sequence.autoplay()?"Autoplay ON":"Autoplay OFF",mx,my,true);
+        String count=upcoming.size()+" tracks";
+        int countX=quickMode&&right-left<240?right-14-textWidth(count):right-(right-left>=340?140:78)-textWidth(count);
+        int titleWidth=quickMode?Math.max(8,countX-left-22):right-left-(right-left>=340?220:155);
+        text(g,font,local.active()?trim("PLAYLIST • "+local.name(),titleWidth):"UP NEXT",left+14,top+36,0xffe5cbff,true);
+        if(!quickMode||right-left>=100)text(g,font,count,countX,top+36,0xffb9a4ce,false);
+        if(!quickMode||right-left>=240)button(g,right-73,top+31,right-12,top+46,"Add mix",mx,my,s!=null&&s.track()!=null);if(right-left>=340)button(g,right-134,top+31,right-77,top+46,"Radio",mx,my,s!=null&&s.track()!=null);if(right-left>=300)button(g,left+14,top+47,left+112,top+61,sequence.autoplay()?"Autoplay ON":"Autoplay OFF",mx,my,true);
         if(s!=null&&s.track()!=null)text(g,font,trim(local.active()&&(local.status().startsWith("Reconnect")||local.status().startsWith("Restoring")||local.status().equals("Buffering")||local.status().startsWith("Retrying"))?local.status():notice.endsWith("tracks queued")||notice.equals("No new recommended tracks")?notice:"Now: "+s.track().title(),right-left-(right-left>=300?130:28)),left+(right-left>=300?120:14),top+49,0xffc5b2d8,false);
         if(upcoming.isEmpty())text(g,font,trim(local.active()||s!=null&&!s.currentQueueEntryId().isEmpty()?"No upcoming songs":"Waiting for YouTube Music queue…",right-left-28),left+14,top+65,0xffe2d3ef,false);
         boolean ready=view.result().outcome()!=PlaybackCoordinator.Outcome.PENDING;
@@ -1158,7 +1161,7 @@ public final class SearchScreen extends Screen {
             if(idx>=0&&idx==queueDrag)continue;trackArea(left+12,Math.max(y,top+63),right-12,Math.min(y+28,bottom-26),t);
             rowSurface(g,left+12,y,right-12,y+28,motion.hover("queue:"+e.queueEntryId(),hover));
             if(!lyricDisplay.rowArtwork()||!cover(g,t.artworkUrl(),left+16,y+4,20))text(g,font,"♪",left+22,y+10,0xffe7d4ff,true);
-            int space=Math.max(10,right-left-(local.active()?145:177));
+            int space=quickMode?Math.max(0,right-left-((right-left>=150)?112:75)):Math.max(10,right-left-(local.active()?145:177));
             text(g,font,trim(t.title(),space),left+43,y+4,0xfffaf0ff,false);
             text(g,font,trim(t.artist(),space),left+43,y+16,0xffbaa9ce,false);
             if(local.active()){
@@ -1198,7 +1201,7 @@ public final class SearchScreen extends Screen {
     }
     private boolean clickQueue(double x,double y){
         var view=playback.view();var s=view.snapshot();int slots=queueSlots();
-        if(right-left>=340&&inside(x,y,right-134,top+31,right-77,top+46)){if(s!=null)startRadio(s.track());return true;}if((!quickMode||right-left>=160)&&inside(x,y,right-73,top+31,right-12,top+46)){queueMix();return true;}if(right-left>=300&&inside(x,y,left+14,top+47,left+112,top+61)){sequence.toggleAutoplay();return true;}
+        if(right-left>=340&&inside(x,y,right-134,top+31,right-77,top+46)){if(s!=null)startRadio(s.track());return true;}if((!quickMode||right-left>=240)&&inside(x,y,right-73,top+31,right-12,top+46)){queueMix();return true;}if(right-left>=300&&inside(x,y,left+14,top+47,left+112,top+61)){sequence.toggleAutoplay();return true;}
         int footerWidth=quickMode?Math.max(0,Math.min(88,(right-left-28)/2)):88;
         int sleepLeft=left+12,sleepRight=sleepLeft+footerWidth,actionLeft=quickMode?right-12-footerWidth:right-80,actionRight=right-12;
         if(sleepRight>sleepLeft&&inside(x,y,sleepLeft,bottom-24,sleepRight,bottom-7)){sleep.cycle();return true;}
