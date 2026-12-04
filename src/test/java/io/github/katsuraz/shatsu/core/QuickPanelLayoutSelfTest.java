@@ -30,6 +30,21 @@ public final class QuickPanelLayoutSelfTest {
                 && !overlap(layout.title(), layout.fullMenu()) && !overlap(layout.title(), layout.close()),
             "header title does not collide with actions");
         check(!overlap(layout.searchInput(), layout.searchButton()), "search input and button do not overlap");
+        if (panel.width() > 0) check(layout.searchInput().width() >= 1,
+            "search input keeps a usable bounded width " + width + "x" + height);
+        if (width >= 140) verifyQuickPlayer(width);
+    }
+
+    private static void verifyQuickPlayer(int width) {
+        var player = PlayerLayout.quickPlayer(0, width, 0, 230);
+        if (player == null) return;
+        for (var r : new PlayerLayout.Rect[] {player.artwork(), player.details(), player.queue(),
+                player.lyrics(), player.controls().previous(), player.controls().play(),
+                player.controls().next(), player.controls().shuffle(), player.controls().repeat(), player.seek()}) {
+            check(r.x() >= 0 && r.right() <= width && r.y() >= 0 && r.bottom() <= 230
+                    && r.width() >= 0 && r.height() >= 0,
+                "quick player controls stay inside compact panel width " + width);
+        }
     }
 
     private static boolean overlap(PlayerLayout.Rect a, PlayerLayout.Rect b) {
