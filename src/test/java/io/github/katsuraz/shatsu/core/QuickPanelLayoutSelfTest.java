@@ -42,7 +42,7 @@ public final class QuickPanelLayoutSelfTest {
                 player.lyrics(), player.controls().previous(), player.controls().play(),
                 player.controls().next(), player.controls().shuffle(), player.controls().repeat(), player.seek()}) {
             check(r.x() >= 0 && r.right() <= width && r.y() >= 0 && r.bottom() <= 230
-                    && r.width() >= 0 && r.height() >= 0,
+                    && r.width() >= 0 && r.bottom() - r.y() >= 0,
                 "quick player controls stay inside compact panel width " + width);
         }
     }
