@@ -145,3 +145,13 @@ These checks are not covered by the Java 25 check-only workflow. Do not mark the
 - [ ] Change themes and reopen screens; verify setting IDs, saved profiles, custom colors, drafts and existing preferences are retained without resets or unintended writes.
 
 These checks are not covered by the Java 25 check-only workflow. Do not mark them passed until observed in Minecraft on the consolidated test JAR after the owner authorizes packaging.
+
+
+## Dev.21 antialiased icon acceptance — pending Minecraft test
+
+- [ ] Inspect shuffle, repeat and repeat-one in SearchScreen, AmbientScreen and gameplay mini-player at GUI scales 1–4; verify visual weight, antialiasing and repeat-one marker clarity.
+- [ ] Inspect left/right chevrons in gameplay mini-player and Settings dropdowns at multiple GUI scales, narrow widths and ultrawide layouts; verify optical centering, hitbox alignment and no clipping.
+- [ ] Repeat under dark, light, custom and album-derived palettes, including hover/selected/disabled states and partial-alpha colors.
+- [ ] Compare at high-DPI and standard displays; confirm icon edges remain crisp without appearing too thin or too bold.
+
+These checks are not covered by Java 25 check-only CI. Do not mark them passed until observed in Minecraft on the owner-authorized consolidated test JAR.

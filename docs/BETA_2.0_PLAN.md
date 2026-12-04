@@ -1,13 +1,15 @@
-## Beta 2.0 latest checkpoint — Dev.19 (2026-12-04)
+## Beta 2.0 latest checkpoint — Dev.21 (2026-12-04)
 
-**Status: Dev.19 source changes and Java 25 automated checks passed. Beta 2.0 remains in progress; Minecraft runtime acceptance is still pending.**
+**Status: Dev.21 source changes and Java 25 automated checks passed. Beta 2.0 remains in progress; Minecraft runtime acceptance is still pending.**
 
 - Active branch: `beta-1.6.9` (legacy branch name); target Fabric 26.3 / Java 25. Product target remains Beta 2.0.
 - Dev.17 transport geometry: [CI 47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) passed at `f33e0b5f7e6f3b7b716d707074c1937cf998096a`.
 - Dev.18 responsive GUI/visual-budget checks: corrected [CI 47302469780](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302469780) passed at `5ed24535c1db29d06b87741e944404d3b3acaecc`.
 - Dev.19 expandable gameplay HUD and queue preview: [CI 47309889132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47309889132) **PASSED** at code commit `086944f82dad4066d163929481314d9ba5d8d5df`.
-- Exact workflow ran Java 25 `compileClientJava` and `check`; `MiniPlayerLayoutSelfTest` passed 36 checks, all automated checks passed, and Gradle reported BUILD SUCCESSFUL. JAR build, runtime distribution, artifact upload and redistribution-evidence steps were skipped. No JAR was built and no Minecraft runtime test was performed.
-- Documentation checkpoint commit: `c8ed7f76e04b31f790e3e7d289d7e106db402a3a` (all four checkpoint files updated).
+- Dev.20 all-surface Settings/HUD/auxiliary styling: [CI 47314194713](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47314194713) **PASSED** at final code head `a6232e486da713d6b1c6d701d392f6507e6492a6`.
+- Dev.21 antialiased transport/chevron icons: Java 25 check-only CI [47325210639](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47325210639) **PASSED** at code commit `3ff21a6cd2bb5828e6846ba8f62f58815675e333`. Test-first commit `6ae88b2af5be3ed94ee7a90cf039462ae1ba1768` produced the expected red [CI 47324964705](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47324964705) because shuffle/repeat masks were not implemented yet; the final source commit resolves that assertion.
+- Final workflow ran Java 25 `compileClientJava` and `check`; `CoreSelfTest` passed 1,961 assertions and all other automated checks passed. JAR build, runtime distribution, artifact upload and redistribution-evidence steps were skipped. No JAR or Minecraft runtime test.
+- Previous documentation checkpoint commit: `16eeed05ff4dc229de0353cb485f93ef84f16d29`.
 
 ### Dev.19 implementation recorded
 
@@ -19,20 +21,21 @@
 
 ### Remaining source work — do not mark Beta 2.0 complete
 
-1. Finish the cross-surface Settings/HUD/auxiliary consistency sweep; preserve setting IDs, profiles, custom colors, drafts and existing behavior.
-2. Complete the crisp/high-resolution rendering and icon audit across every Shatsu screen and HUD surface, not only shared transport glyphs.
-3. Perform the final source review for input ownership, render/hitbox agreement, resource lifecycle, bounded caches and avoidable per-frame work; run the exact Java 25 check-only workflow on the final source commit.
-4. Only after all planned source work is complete, wait for explicit owner authorization before creating the consolidated test JAR. No release, merge or backport is authorized.
+1. Finish the remaining high-resolution audit for non-transport fallback glyphs, artwork texture sampling/scaling and visual consistency at multiple GUI scales across all screens/HUDs.
+2. Perform the final source review for input ownership, render/hitbox agreement, resource lifecycle, bounded caches and avoidable per-frame work; run the exact Java 25 check-only workflow on the final source commit.
+3. Only after all planned source work is complete, wait for explicit owner authorization before creating the consolidated test JAR. No release, merge or backport is authorized.
 
 ### Minecraft runtime acceptance still pending
 
+- Verify shuffle, repeat, repeat-one and chevron weight/centering at GUI scales 1–4, high-DPI resolutions and narrow/ultrawide layouts across SearchScreen, AmbientScreen, Settings dropdowns and gameplay mini-player.
+- Confirm antialiased icon edges remain clear under dark/light/custom/album themes, alpha/hover/disabled states and reduced motion.
 - Verify expanded/collapsed HUD at real GUI scales, resolutions, aspect ratios and all four HUD corners/custom placement.
 - Test expanded transport, seek, queue preview scrolling, local/provider queue selection, full-queue shortcut, stale queue updates, cursor restoration and hotbar/world input containment.
 - Verify persistent mini-player behavior while navigating and across playback changes.
 - Complete existing YouTube Music/browser/volume, album palette, lyrics/HUD, Album Sync, shader/resource-pack compatibility, performance and 60+ minute stability checks.
 - Automated geometry/compile checks are not proof of visual correctness, measured performance or Minecraft runtime compatibility.
 
-**Exact next task:** finish the all-surface Settings/HUD/auxiliary consistency sweep, then the crisp/high-resolution visual audit. No JAR until all planned source work is complete and the owner explicitly authorizes it.
+**Exact next task:** finish the remaining non-transport icon and artwork sampling/scaling audit across all Shatsu screens/HUD surfaces, then run the final source review and Java 25 check-only gate. No JAR until all planned source work is complete and the owner explicitly authorizes it.
 
 # Shatsu Music — Beta 2.0 UI/UX overhaul
 Status: approved direction from owner; Beta 2.0 implementation is in progress on `beta-1.6.9`. This document contains the original static audit, grouped plan and subsequent implementation checkpoints; it is not a release or acceptance statement. No public release, merge or backport is authorized.
@@ -435,3 +438,16 @@ Corrected Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shats
 - Added `MenuStyleSelfTest`: 150 contrast assertions across dark/light backgrounds, difficult accents and disabled controls.
 - Styling commit `e85ec3312d247fab9b35c83d81882fb460c37a22` passed exact Java 25 check-only CI [47313630454](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47313630454). Final nested-panel contrast commit `a6232e486da713d6b1c6d701d392f6507e6492a6` passed exact Java 25 check-only CI [47314194713](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47314194713). Compilation and all automated checks passed; JAR build, distribution and artifact steps were skipped.
 - No Minecraft runtime validation, JAR, release, merge or backport. Next: crisp/high-resolution rendering and icon audit across all Shatsu screens/HUD surfaces, then final source review and Java 25 check-only gate.
+
+
+## Dev.21 — antialiased transport and chevron icon audit (2026-12-04)
+
+### Dev.21 implementation recorded
+
+- Replaced the one-pixel Bresenham shuffle/repeat strokes with cached 8x-supersampled coverage masks for shuffle, repeat and repeat-one. Added matching antialiased left/right chevrons and routed all of them through the shared `MenuChrome` renderer.
+- The common renderer is consumed by SearchScreen, AmbientScreen, MiniPlayerHud and the settings dropdown/expanded HUD affordances. Repeat-one has a distinct center marker; chevrons retain their original 5px footprint.
+- Removed per-frame line drawing and the temporary arrow-offset array from shuffle/repeat rendering. Masks are generated once and reused; no new dependencies, settings, playback state or resource lifecycle.
+- Extended `CoreSelfTest` to validate non-empty masks, 16px/8px bounds, ordered non-overlapping spans, antialias coverage, repeat-one distinction and exact left/right chevron mirroring.
+- Test-first commit: `6ae88b2af5be3ed94ee7a90cf039462ae1ba1768`; expected red CI [47324964705](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47324964705) failed on the new missing-shuffle-mask assertion. Implementation commit: `3ff21a6cd2bb5828e6846ba8f62f58815675e333`; exact Java 25 check-only CI [47325210639](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47325210639) **PASSED**. `CoreSelfTest: 1961 assertions passed`; all compile/check tasks succeeded. JAR, distribution and artifact steps were skipped.
+- Static Java/code review found no high/critical issues; masks are cached at class initialization and reused without per-frame allocation. No Minecraft runtime test, JAR, release, merge or backport.
+
