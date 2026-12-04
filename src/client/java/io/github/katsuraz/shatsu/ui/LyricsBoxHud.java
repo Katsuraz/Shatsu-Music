@@ -23,7 +23,7 @@ public final class LyricsBoxHud implements AutoCloseable {
     private String trim(String s,int max){if(width(s)<=max)return s;int l=0,r=s.codePointCount(0,s.length());while(l<r){int m=(l+r+1)/2;if(width(s.substring(0,s.offsetByCodePoints(0,m))+"…")<=max)l=m;else r=m-1;}return l==0?"":s.substring(0,s.offsetByCodePoints(0,l))+"…";}
     private void draw(GuiGraphicsExtractor g,String s,int x,int y,int color,boolean shadow){if(color>>>24<4)return;var t=text(s);var p=display.atmosphere();if(p.shadow()>=2){int shade=tint(p.shadow()==2?0xff101016:display.lyricsBox().appearance().accent(display),Math.min(140,color>>>24));g.text(mc.font,t,x-1,y+1,shade,false);g.text(mc.font,t,x+1,y+1,shade,false);}g.text(mc.font,t,x,y,color,shadow||p.shadow()>0);}
     private static int tint(int c,int a){return a<<24|(c&0xffffff);}
-    private void round(GuiGraphicsExtractor g,int x,int y,int r,int b,int c){MenuChrome.round(g,x,y,r,b,3,c);}
+    private void round(GuiGraphicsExtractor g,int x,int y,int r,int b,int c){MenuChrome.round(g::fill,x,y,r,b,3,c);}
     public void render(GuiGraphicsExtractor g,boolean preview){render(g,preview,false);}
     public void render(GuiGraphicsExtractor g,boolean preview,boolean forceSample){
         var p=display.lyricsBox();var l=lyrics.displayView(display.lyricsBox().variant());var v=playback.view();var snap=v.snapshot();boolean actual=!forceSample&&snap!=null&&snap.track()!=null&&l.state()==LyricsService.State.SYNCED&&l.trackKey().equals(LyricsService.key(snap.track()))&&!l.lines().isEmpty();
@@ -36,7 +36,7 @@ public final class LyricsBoxHud implements AutoCloseable {
             String title=hasTrack?snap.track().title():"Lyrics preview";
             int tx=x+7,badgeWidth=p.artwork()&&r-x>=180?46:0;
             if(p.artwork()){
-                MenuChrome.round(g,x+4,y+3,x+26,y+25,5,tint(accent,72));
+                MenuChrome.round(g::fill,x+4,y+3,x+26,y+25,5,tint(accent,72));
                 if(hasTrack)cover.draw(g,snap.track(),x+5,y+4,19,display.animate(),bg);
                 else{g.fill(x+5,y+4,x+24,y+23,tint(accent,90));MenuChrome.musicNote(g,x+14,y+13,12,accent);}
                 tx=x+30;
@@ -48,7 +48,7 @@ public final class LyricsBoxHud implements AutoCloseable {
             if(p.artwork())draw(g,"LYRICS",tx,y+15,visibleInk(1,78,bg),false);
             if(badgeWidth>0){
                 int bx=r-6-badgeWidth;
-                MenuChrome.round(g,bx,y+6,r-6,y+20,5,tint(accent,48));
+                MenuChrome.round(g::fill,bx,y+6,r-6,y+20,5,tint(accent,48));
                 String badge=preview?"PREVIEW":actual?"SYNCED":hasTrack?"WAITING":"READY";
                 draw(g,badge,bx+(badgeWidth-width(badge))/2,y+9,visibleInk(1,96,bg),false);
             }
@@ -79,7 +79,7 @@ public final class LyricsBoxHud implements AutoCloseable {
             if(mode==1||mode==2)DiscArt.draw(g,cover,track,cx,cy,radius,mode==2,fallbackAngle,animated,bg,accent);
             else{
                 int bars=5,gap=Math.max(2,radius/3),bar=Math.max(1,gap-1);
-                for(int i=0;i<bars;i++){double pulse=animated&&playing?.35+.65*Math.pow(Math.sin(fallbackAngle*2+i*.83),2):.35;int h=Math.max(2,(int)Math.round(radius*pulse));int x=cx+(i-2)*gap;MenuChrome.round(g,x,cy-h,x+bar,cy+h+1,accent);}
+                for(int i=0;i<bars;i++){double pulse=animated&&playing?.35+.65*Math.pow(Math.sin(fallbackAngle*2+i*.83),2):.35;int h=Math.max(2,(int)Math.round(radius*pulse));int x=cx+(i-2)*gap;MenuChrome.round(g::fill,x,cy-h,x+bar,cy+h+1,accent);}
             }
             int tx=cx+radius+7,tw=Math.max(1,r-tx-3);
             String title=trim(track.title(),tw),artist=trim(track.artist(),tw);
