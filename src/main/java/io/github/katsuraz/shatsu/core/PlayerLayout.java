@@ -47,13 +47,13 @@ public final class PlayerLayout {
     public record QuickPlayer(Rect artwork,Rect details,Rect queue,Rect lyrics,Controls controls,Rect seek,int statusY){}
     public static QuickPlayer quickPlayer(int left,int right,int top,int bottom){
         int width=right-left,height=bottom-top;
-        if(width<220||height<145)return null;
-        int size=Math.min(76,Math.min((width-40)/4,height*38/100));
-        if(size<40)return null;
+        if(width<140||height<145)return null;
+        int size=Math.max(34,Math.min(64,Math.min((width-18)/4,height*38/100)));
+        if(size>width-24)return null;
         Rect art=new Rect(left+10,top+5,left+10+size,top+5+size);
         Rect details=new Rect(art.right()+10,top+5,right-10,top+size+5);
-        int actionY=art.bottom()+7,buttonWidth=Math.min(68,(details.width()-6)/2);
-        if(buttonWidth<54)return null;
+        int actionY=art.bottom()+7,buttonWidth=Math.min(54,(details.width()-6)/2);
+        if(buttonWidth<34)return null;
         Rect queue=new Rect(details.x(),actionY,details.x()+buttonWidth,actionY+19);
         Rect lyrics=new Rect(queue.right()+6,actionY,queue.right()+6+buttonWidth,actionY+19);
         Controls controls=controls(left+10,right-10,actionY+25);
