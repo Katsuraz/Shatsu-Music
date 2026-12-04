@@ -8,6 +8,7 @@ public final class ArtworkSelfTest {
     static int n;
     private static int[] referenceBlur(int[] pixels){int size=Artwork.SIZE;int[] a=pixels.clone(),b=new int[a.length];for(int pass=0;pass<4;pass++){for(int y=0;y<size;y++)for(int x=0;x<size;x++){int r=0,g=0,blue=0;for(int k=-8;k<=8;k++){int px=pass%2==0?Math.max(0,Math.min(size-1,x+k)):x,py=pass%2==1?Math.max(0,Math.min(size-1,y+k)):y,c=a[py*size+px];r+=(c>>>16)&255;g+=(c>>>8)&255;blue+=c&255;}b[y*size+x]=0xff000000|((r/17)<<16)|((g/17)<<8)|(blue/17);}int[] swap=a;a=b;b=swap;}return a;}
     static void check(boolean b){if(!b)throw new AssertionError("artwork check "+(n+1));n++;}
+    static void check(boolean b,String message){if(!b)throw new AssertionError("artwork check "+(n+1)+": "+message);n++;}
     public static void main(String[] args)throws Exception{
         check(!Artwork.allowed("https://i.ytimg.com/a.jpg").isEmpty());
         check(!Artwork.allowed("https://lh3.googleusercontent.com/a").isEmpty());
