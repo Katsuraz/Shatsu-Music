@@ -288,3 +288,8 @@ Acceptance criteria:
 5. Monochrome/poor-quality artwork falls back gracefully without sacrificing legibility.
 
 Schedule this with the remaining lyrics/HUD/mini-player appearance consistency work, before the final Beta 2.0 visual acceptance gate. This is a planned requirement only; no implementation or runtime validation is claimed yet.
+
+
+## Clarification — percentage-weighted album palette (2026-12-04)
+
+Owner approved a percentage-based color direction. Derive a multi-color palette from the album artwork and retain each color's measured/normalized share of the usable artwork palette (shares normalized to 100%). Use those proportions to influence the visual distribution of palette roles across surfaces and accents; do not interpret the percentages as rigid fixed assignments (e.g. always 40% background, 30% accent). Then derive contrast-safe light/dark variants for semantic roles such as surfaces, secondary surfaces, lyric body, karaoke highlight/progress and controls. The actual colors and their proportions must come from the current cover; role mapping adapts to the UI surface and readability. Keep the palette stable per track, update on artwork/track change, preserve distinct hues, and use graceful fallback for monochrome/missing artwork. This is an approved design direction, not implemented or runtime-validated yet.
