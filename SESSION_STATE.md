@@ -503,3 +503,10 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Code commit: `8bf05f46322ae7ee00657c8be676d82498d2409e`. Exact Java 25 check-only CI has not yet appeared for this commit. No JAR or runtime test.
 - Dev.25 album-screen allowlist code commit `132d45520450f17f0edfe993f7e65cafc8abd10b` passed exact Java 25 check-only CI [47396021245](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47396021245); all automated checks passed and packaging/artifacts were skipped.
 - Next: verify the exact Dev.26 CI, then continue reviewing gameplay HUD surfaces and acoustic tuning. Keep all packaging deferred until the planned work is complete and the owner explicitly requests it.
+
+
+## Dev.27 — compile correction for canopy sampling (2026-12-05)
+
+- Dev.26 CI failed at `compileClientJava`: Minecraft 26.3 mappings expose `BlockState.isSolidRender()` with no world/position parameters. The canopy scan used an older signature.
+- Corrected the call to the mapped no-argument method in commit `0289297a7209c7469ed9bd541a2b2e4479766745`. This is a compile-only API correction; behavior is otherwise unchanged.
+- Re-run CI for this exact commit before proceeding. No JAR built; runtime behavior remains unverified.
