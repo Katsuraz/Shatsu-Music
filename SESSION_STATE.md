@@ -326,3 +326,6 @@ Dev.11 exact Java 25 check-only CI run [47270811916](https://github.com/Katsuraz
 - Corrected Dev.12 production compile issue in commit `739b3551b8efed85d2962d1d91096ffdca658336` (panel height now uses `bottom() - y()`). The next exact Java 25 run [47284625547](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284625547) compiled main and client sources successfully, then FAILED compiling the new self-test because `PlayerLayout.Rect` also has no `height()` method.
 - Replaced all test-only rectangle height checks with `bottom() - y()` / bottom-vs-y comparisons. Fix commit: `5ee84e7004f4a7cf74e037d4be3eb8692f1566e3`.
 - Latest exact Java 25 check-only CI is not yet verified for this test correction. No JAR/artifact or runtime test. Next: verify the new run for head `5ee84e7004f4a7cf74e037d4be3eb8692f1566e3`; if red, fix its first diagnostic before continuing.
+
+
+Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284802962) targets corrected code head `5ee84e7004f4a7cf74e037d4be3eb8692f1566e3` and remains IN PROGRESS at this checkpoint. Verify this exact run; don't substitute docs-only runs. JAR build, distribution and artifact steps are configured to skip.
