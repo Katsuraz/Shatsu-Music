@@ -617,3 +617,12 @@ Owner approved a percentage-based color direction. Derive a multi-color palette 
 ## CI verification update (2026-12-04)
 
 Dev.11 exact Java 25 check-only CI run [47270811916](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47270811916) completed SUCCESS at code head `ab7e214d60200cc5f58e8147198c6410027d69ec`. Automated compile/check step passed. JAR build, distribution verification, artifact uploads and dependency redistribution evidence steps were skipped by design. No Minecraft runtime test. Percentage-weighted palette remains planned only.
+
+
+## Dev.12 CI correction — height accessor (2026-12-04)
+
+- First check-only CI [47284411591](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284411591) FAILED during `compileClientJava`: `PlayerLayout.Rect` exposes `bottom()` and `y()`, not `height()`. This was the first compiler diagnostic; no tests ran and no JAR was built.
+- Fixed the panel height assignment to `panel.bottom() - panel.y()` in SearchScreen. Fix commit: `739b3551b8efed85d2962d1d91096ffdca658336`.
+- Queue narrow-width polish commit: `eb593373a3352a73b0bf6596faabac70dadb6698` (compact count/title spacing, hide Add Mix below 240 px, prevent title text overlapping queue row controls).
+- Exact Java 25 check-only CI [47284625547](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284625547) is QUEUED for corrected head `739b3551b8efed85d2962d1d91096ffdca658336`; no green result claimed. The earlier run [47284569187](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284569187) targets pre-fix head `eb593373a3352a73b0bf6596faabac70dadb6698` and is not authoritative.
+- Runtime remains untested; JAR/artifact packaging skipped. Exact next task: verify 47284625547; fix the first new diagnostic if it fails before adding features. No release, merge or backport.
