@@ -79,6 +79,35 @@ public final class CoreSelfTest {
         check(TrackNavigation.seekPosition(200000,50,0,100)==100000&&TrackNavigation.seekPosition(200000,-5,0,100)==0&&TrackNavigation.seekPosition(200000,150,0,100)==200000,"bounded shared seek");
         var compact=PlayerLayout.compactTransport(400,100);check(TrackNavigation.at(compact,(compact.play().x()+compact.play().right())/2,110)==TrackNavigation.Action.PLAY_PAUSE,"shared compact transport action");check(TrackNavigation.at(compact,0,0)==null,"no invisible compact actions");
         check(TrackNavigation.ready(c.view()),"shared ready state");c.submit(Command.simple(Capability.PLAY)).orElseThrow();check(!TrackNavigation.ready(c.view()),"block pending transport");
+        // Shared transport glyph masks stay centered, bounded, antialiased and mirrored.
+        var playMask=TransportGeometry.glyph("play",0);
+        var pauseMask=TransportGeometry.glyph("pause",1);
+        var previousMask=TransportGeometry.glyph("previous",0);
+        var nextMask=TransportGeometry.glyph("next",0);
+        check(!playMask.isEmpty()&&!pauseMask.isEmpty()&&!previousMask.isEmpty()&&!nextMask.isEmpty(),"transport glyph masks exist");
+        for(var mask:List.of(playMask,pauseMask,previousMask,nextMask)){
+            int lastY=Integer.MIN_VALUE,lastRight=Integer.MIN_VALUE;
+            for(var span:mask){
+                check(span.left()>=-8&&span.right()<=8&&span.y()>=-8&&span.y()<8,"transport span stays within centered 16px canvas");
+                check(span.left()<span.right()&&span.alpha()>0&&span.alpha()<=255,"transport span has valid coverage");
+                check(span.y()>lastY||span.y()==lastY&&span.left()>=lastRight,"transport spans are ordered and non-overlapping");
+                if(span.y()!=lastY){lastY=span.y();lastRight=Integer.MIN_VALUE;}
+                lastRight=span.right();
+            }
+        }
+        check(TransportGeometry.glyph("play",0).equals(TransportGeometry.glyph("play",-1)),"play morph clamps low");
+        check(TransportGeometry.glyph("pause",1).equals(TransportGeometry.glyph("pause",2)),"pause morph clamps high");
+        check(TransportGeometry.glyph("play",Double.NaN).equals(TransportGeometry.glyph("play",0)),"non-finite morph is safe");
+        check(TransportGeometry.glyph("unknown",0).isEmpty(),"unknown glyph is empty");
+        var leftPixels=new java.util.HashSet<String>();for(var span:previousMask)for(int x=span.left();x<span.right();x++)leftPixels.add(x+":"+span.y()+":"+span.alpha());
+        var rightPixels=new java.util.HashSet<String>();for(var span:nextMask)for(int x=span.left();x<span.right();x++)rightPixels.add((-x-1)+":"+span.y()+":"+span.alpha());
+        check(leftPixels.equals(rightPixels),"previous and next glyphs mirror exactly");
+        for(int radius:new int[]{1,2,4,8,16,32}){
+            var circle=TransportGeometry.circle(radius);check(!circle.isEmpty(),"circle mask exists at radius "+radius);
+            for(var span:circle)check(span.left()>=-radius&&span.right()<=radius&&span.y()>=-radius&&span.y()<radius,"circle mask stays within requested radius");
+        }
+        check(TransportGeometry.circle(0).equals(TransportGeometry.circle(1)),"circle radius clamps low");
+        check(TransportGeometry.circle(99).equals(TransportGeometry.circle(32)),"circle radius clamps high");
         System.out.println("Shatsu core self-test: " + checks + " assertions passed");
     }
 }
