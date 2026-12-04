@@ -63,3 +63,55 @@ Group as one polish batch after verified 1.7.9 CI; do not introduce another vers
 ## Beta 1.9 owner acceptance
 
 2026-12-01: owner confirms Beta 1.9 tested in Minecraft and all good. Runtime acceptance recorded as user-reported; exact JAR hash and individual test measurements not supplied. Feature freeze retained. Owner has requested release; finish dependency redistribution review before public submission. Audit commit d8f3eea8c841148161a911668b508d45feb12feb did not yet have a discoverable workflow run; trigger CI with a normal checkpoint commit. No public upload or merge.
+
+
+## Beta 2.0 runtime acceptance — pending final test JAR
+
+Do not treat Java 25 check-only CI as Minecraft acceptance. Run this checklist only against the owner-authorized consolidated Beta 2.0 test JAR after planned source work is complete. Record the exact JAR filename/SHA, Minecraft 26.3, Java 25, Fabric Loader/API versions, renderer, GUI scale, display resolution, shader/resource packs and relevant mod list.
+
+### Navigation, layout and input
+- [ ] Open/close the main menu, F6 quick overlay and F7 Now Playing entry from gameplay; verify Escape/back hierarchy and return to the correct prior page.
+- [ ] Switch between quick search, Now Playing, queue and full menu; verify search focus is restored only when visible and hidden fields never consume input.
+- [ ] Resize the window and change GUI scale while menus, settings, search and playlist text fields are open; verify drafts remain intact and cursor coordinates match the visible controls.
+- [ ] Check Compact, Normal and Large menu sizes at narrow, standard and ultrawide aspect ratios; inspect every dialog, dropdown, modal, empty/loading/error state and auxiliary screen.
+- [ ] Confirm clicks outside the gameplay mini-player return to normal game input; clicks/wheel inside mouse mode do not activate blocks/entities or change the hotbar accidentally.
+- [ ] Verify reduced-motion behavior, hover/press/expand/collapse transitions, fractional scrolling and row hitboxes while scrolling.
+
+### Gameplay player and queue
+- [ ] Verify the mini-player remains visible where intended while navigating and does not duplicate the playback session or transport.
+- [ ] Test previous, play/pause, next, seek-by-drag, queue open/close, queue selection, play-next, reorder and remove; confirm the displayed track and queue stay synchronized.
+- [ ] Change tracks rapidly during seek/queue actions; confirm stale callbacks cannot change the newly selected track or queue.
+- [ ] Test the full persistent/expandable HUD player and expanded queue experience once that source work is complete; record any missing affordance or overlap.
+
+### Album palette, lyrics and Album Sync
+- [ ] Switch between colorful albums with distinct artwork; confirm palette roles update cleanly and remain stable for each track.
+- [ ] Compare lyric body, karaoke highlight, progress, menu lyrics, HUD lyrics and mini-player; verify semantic roles remain consistent and readable.
+- [ ] Test missing, monochrome and low-saturation artwork, slow artwork loading, manual theme mode and explicit custom HUD colors; verify deterministic fallbacks and that custom colors are not silently overwritten.
+- [ ] Confirm Album Sync is OFF by default, each surface toggle is independent, reset-to-Vanilla restores original rendering, and disabling Album Sync immediately restores vanilla appearance.
+- [ ] Test container, hotbar, chat and scoreboard surfaces with resource packs, shaders and common HUD/inventory mods; verify item pixels, counts, durability, health/hunger/XP and gameplay semantics remain unchanged.
+- [ ] Reload resources and reopen screens repeatedly; check for stale palettes, flicker, texture leaks or stuck overlays.
+
+### Playback, browser and regression checks
+- [ ] Verify YouTube Music search, playback, pause/resume, next/previous, queue, browser keyboard input and advertisement filtering remain functional while navigating.
+- [ ] Change the YouTube Music volume, switch tracks, pause/resume and reopen the UI; confirm the last user-selected volume is retained and local audio volume remains independent.
+- [ ] Recheck artwork loading/fallback, visible vinyl/CD rotation and particle visibility; these previously reported visual behaviors are not considered fixed without a runtime observation.
+- [ ] Verify lyrics timing and original-language fallback. User-supplied translated/romanized LRC variants may be checked, but automatic translation/romanization is not a Beta 2.0 acceptance claim.
+
+### Performance and stability
+- [ ] Compare the same world/scene with Shatsu UI effects and Album Sync enabled/disabled; record average and worst frame time/FPS, heap usage and texture counts rather than estimating improvements.
+- [ ] Verify the adaptive visual budget reduces decorative work under sustained slow frames and recovers after sustained healthy frames without flicker.
+- [ ] Run for at least 60 minutes with playback, lyrics, menu navigation and queue changes; check memory/thread growth, stale textures, audio interruptions and log spam.
+- [ ] Close and restart Minecraft; verify settings, HUD placement, palette preferences and Album Sync defaults/persisted choices survive without resetting user data.
+
+### Result recording
+
+| Area | Result (pass/fail/not tested) | Exact version / setup | Notes or log reference |
+| --- | --- | --- | --- |
+| Navigation and input | Not tested | | |
+| Responsive layout and GUI scale | Not tested | | |
+| Gameplay player and queue | Not tested | | |
+| Album palette and lyrics | Not tested | | |
+| Album Sync compatibility | Not tested | | |
+| YouTube Music/browser/volume | Not tested | | |
+| Performance and long session | Not tested | | |
+| Restart and persistence | Not tested | | |

@@ -1,19 +1,40 @@
-## Dev.18 verification correction — 2026-12-04
+## Beta 2.0 automated acceptance review — 2026-12-04
 
-- First acceptance run [47302215544](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302215544) FAILED only at the new test's physical-fit assertion for an artificial 1-pixel-wide viewport. The production layout deliberately clamps to a minimum one logical pixel and cannot preserve the 12px menu inset at a one-pixel display width; this is not a supported renderable game viewport.
-- Test correction commit: `5ed24535c1db29d06b87741e944404d3b3acaecc` — retain degenerate-width transform/positive-bound checks, and apply physical menu-fit assertions only when width is at least the existing 12px inset. No production code changed.
-- Corrected exact Java 25 check-only CI run [47302469780](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302469780) is IN PROGRESS at code head `5ed24535c1db29d06b87741e944404d3b3acaecc`. No pass is claimed.
-- Previous checkpoint for initial test implementation: `75ff5815779df33aa10508d04de6ad4d5939e98e`; initial checkpoint docs commit: `b7b21c2da69ebdd85cdd6c31dcc543b6ab1910c5`.
-- Exact next task: verify run 47302469780 and update this checkpoint with its final result. No JAR, runtime validation, release, merge or backport.
+**Status: automated checks green; Beta 2.0 implementation and Minecraft runtime acceptance are not complete.**
 
-## Dev.18 — responsive GUI-scale and visual-budget acceptance matrix (2026-12-04)
+- Active branch: `beta-1.6.9` (legacy branch name); target Fabric 26.3 / Java 25. Product target remains Beta 2.0.
+- Dev.17 transport-geometry checks: [CI run 47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) **PASSED** at code commit `f33e0b5f7e6f3b7b716d707074c1937cf998096a`.
+- Dev.18 responsive GUI/visual-budget checks: initial run [47302215544](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302215544) failed only on the artificial 1px viewport physical-fit assertion. Test-only correction `5ed24535c1db29d06b87741e944404d3b3acaecc` keeps degenerate transform/bounds checks and applies physical-fit assertions only at widths where the 12px inset can exist. Corrected run [47302469780](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302469780) **PASSED** at that exact code head.
+- Both runs used the Java 25 check-only workflow: compilation, automated self-tests, codec fixtures and JS filter checks passed. JAR build, runtime distribution verification, artifact upload and redistribution-evidence steps were skipped. No JAR was built and no Minecraft runtime test was performed.
+- Current code head: `5ed24535c1db29d06b87741e944404d3b3acaecc`. Previous branch/documentation head: `3de8dfd8c7cefadbf2e5ab659f52bdb88355eeef` (this checkpoint supersedes it).
 
-- Added `ResponsiveAcceptanceSelfTest` to the Java 25 `check` workflow. It exercises logical viewport transforms and panel bounds across a broad resolution/aspect-ratio matrix and all three menu sizes, verifies settings content/control containment across narrow-to-wide panel widths and short-to-tall heights, and checks adaptive visual-budget invalid-sample handling, downshift/recovery hysteresis and disabled-state reset.
-- Existing source audit found the main menu already uses one `MenuViewport` transform for render/input, panel geometry derives from `PlayerLayout`, settings use shared `SettingsLayout`, and optional visual effects already use the bounded `VisualBudget`. No production defect was established in this static audit, so this batch adds acceptance coverage rather than changing rendering behavior.
-- Code commit: `75ff5815779df33aa10508d04de6ad4d5939e98e` — responsive GUI and visual-budget acceptance matrix. Files: `ResponsiveAcceptanceSelfTest.java`, `build.gradle`.
-- Exact Java 25 check-only CI run [47302215544](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302215544) is IN PROGRESS at code head `75ff5815779df33aa10508d04de6ad4d5939e98e`; no pass is claimed yet. Packaging, runtime distribution, artifact upload and dependency audit remain skipped by the branch workflow.
-- Static code review: test uses pure geometry and the existing visual-budget state machine only; no game state, provider/session, persistence, dependencies, network, credentials or production UI code changed. In-game GUI scale, cursor alignment, actual display readability, FPS and mod compatibility remain unverified.
-- Exact next task: verify CI run 47302215544; if it fails, fix the first diagnostic and rerun on the exact corrected commit. If green, complete the Beta 2.0 requirement-by-requirement acceptance review and record remaining Minecraft-only checks. No JAR until all planned work is complete and the owner explicitly requests the consolidated test JAR; no release, merge or backport.
+### Automated/source coverage now recorded
+
+- Gameplay quick overlay entry and navigation (F6/F7), shared playback session and transport actions, mouse-enabled mini-player input protection.
+- Queue preview scrolling, play-next regression coverage, guarded drag-to-seek, quick-search focus restoration, overlay transform/input mapping, narrow-panel geometry and input routing.
+- Percentage-weighted multi-tone album palette, semantic lyric-body/karaoke/progress roles, manual/missing-art/monochrome fallbacks and shared HUD/mini-player role assertions.
+- Album Sync per-surface isolation and fallback regression coverage.
+- Transport glyph geometry and responsive GUI-scale/settings/visual-budget acceptance tests.
+
+### Remaining implementation work — do not mark Beta 2.0 complete yet
+
+1. Finish the full persistent/expandable gameplay HUD player and remaining queue-in-overlay interaction/polish; the clickable mini-player and quick Now Playing entry do not by themselves prove the complete expanded HUD experience.
+2. Finish the remaining all-surface Settings/HUD/auxiliary consistency sweep, preserving existing preferences and shared appearance behavior.
+3. Complete the crisp/high-resolution visual audit across every Shatsu screen and HUD. Dev.17 covers shared transport geometry, not every icon, asset or surface.
+4. Re-run the exact Java 25 check-only workflow after the remaining source changes and record the exact code SHA/run.
+
+### Runtime-only acceptance still pending
+
+- Actual Minecraft GUI-scale/resolution readability, optical alignment, cursor/hitbox mapping, scroll/transition behavior and reduced-motion presentation.
+- Full F6/F7, gameplay mini-player, expanded Now Playing, queue, seek, play-next/reorder/remove, focus restoration and protection from accidental world/hotbar input.
+- Live YouTube Music playback/search/browser keyboard/ad-filter continuity and volume persistence across track changes.
+- Real album palette changes across tracks, artwork loading, missing/monochrome art, custom overrides and consistency between menu/HUD/mini-player.
+- Album Sync rendering on/off, per-surface controls, Vanilla fallback, resource reload, shaders/resource packs and mod-conflict fallback.
+- Measured FPS/frame time/heap and a 60+ minute session; automated VisualBudget tests are not a performance benchmark.
+- Recheck previously reported artwork, disc rotation and particle visibility; do not assume they are fixed without runtime evidence.
+
+**Exact next task:** continue the remaining persistent/expandable HUD and queue-overlay implementation, then finish the all-surface settings/HUD and crisp-rendering sweep. No JAR until all planned source work is complete and the owner explicitly requests the consolidated test JAR. No release, merge or backport.
+
 
 # Shatsu Music — Beta 2.0 UI/UX overhaul
 Status: approved direction from owner; Beta 2.0 implementation is in progress on `beta-1.6.9`. This document contains the original static audit, grouped plan and subsequent implementation checkpoints; it is not a release or acceptance statement. No public release, merge or backport is authorized.
@@ -201,13 +222,14 @@ The compact Now Playing overlay now supports drag-to-seek with live preview prog
 - Exact Java 25 check-only CI run [47193483079](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47193483079) is in progress. No JAR/artifact or in-game test.
 
 ### Remaining work / next execution order
-1. Verify Dev.9 CI run `47193483079`; fix failures before feature work.
-2. Audit and finish compact Now Playing queue experience. The existing quick queue view already has real provider selection, local play/reorder/remove, and stale generation/revision guards; check play-next affordance and narrow-layout behavior, then close remaining gaps.
-3. Polish overlay expansion/collapse, input focus and cursor restoration, resize/narrow layouts, transitions and reduced-motion fallback.
-4. Finish remaining settings, auxiliary-screen and HUD consistency.
-5. Complete safe Album Sync coverage and fallback for unsupported/custom screens/resource reloads.
-6. Complete crisp/high-resolution UI and icon rendering across all Shatsu surfaces at multiple GUI scales, with performance/resource-lifecycle checks.
-7. Run final Beta 2.0 automated acceptance/performance/regression checks. Only after all agreed work is done, wait for owner authorization before making a consolidated test JAR; no release/merge/backport is authorized.
+
+1. Complete the persistent/expandable gameplay HUD player and remaining queue-in-overlay interactions while retaining one playback session and one queue.
+2. Finish the cross-surface Settings/HUD/auxiliary consistency sweep; preserve settings IDs, profiles, user colors, drafts and existing behavior.
+3. Complete the crisp/high-resolution rendering and icon audit across all Shatsu screens and HUD surfaces. Existing transport glyph geometry tests do not establish that every icon or asset is visually correct.
+4. Perform final source review for input ownership, render/hitbox agreement, resource lifecycle, bounded caches and avoidable per-frame work; run exact Java 25 check-only CI on the final source commit.
+5. After all planned source work is complete, wait for explicit owner authorization before dispatching the consolidated test JAR workflow. Then use the Beta 2.0 runtime checklist; no release, merge or backport is authorized.
+
+Automated acceptance update (2026-12-04): Dev.17 run 47300211687 PASSED at code SHA f33e0b5f7e6f3b7b716d707074c1937cf998096a. Dev.18 corrected run 47302469780 PASSED at code SHA 5ed24535c1db29d06b87741e944404d3b3acaecc. Both were check-only; no JAR, artifact, distribution verification or Minecraft runtime test.
 
 Owner workflow update (2026-12-04): every development turn must leave a complete GitHub checkpoint. Commit completed code, update `SESSION_STATE.md`, `PROJECT_STATE.md` and this roadmap with exact SHAs, CI/test status, completed work, every known remaining task, runtime limitations and the exact next task. Chat history must not be the only record.
 
@@ -392,5 +414,5 @@ Corrected Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shats
 - Dev.16 exact Java 25 check-only run [47298314928](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47298314928) passed at code head `731350be754f57ba7bcfea1b9b7e61d6728caf7b`.
 - Audited centralized transport icon rasterization; existing shared 16px antialiased geometry retained. Added regression coverage for bounds, span ordering, alpha coverage, morph boundaries/non-finite values, unknown glyphs, mirrored previous/next controls, and circle radius limits.
 - Test-only commit: `f33e0b5f7e6f3b7b716d707074c1937cf998096a`.
-- Exact check-only CI [47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) is IN PROGRESS. Verify this exact run before marking Dev.17 complete.
-- Next: final responsive GUI-scale and performance acceptance audit, then review all planned Beta 2.0 items and runtime-only validation. Do not build a JAR until all planned work is complete and the owner explicitly authorizes the consolidated test JAR.
+- Exact Java 25 check-only CI [47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) **PASSED** at the exact code SHA. Build, distribution and artifact steps were skipped; no runtime validation.
+- Next: finish remaining persistent/expandable HUD and queue-overlay source work, then all-surface settings/HUD and crisp-rendering sweep. No JAR until scope is complete and owner authorizes.
