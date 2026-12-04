@@ -371,3 +371,11 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Added artwork regression cases for prevalence ordering, normalized shares, distinct role colors, contrast and monochrome fallback. Kept the existing three-argument AlbumPalette constructor source-compatible.
 - Code commit: `09b2ad10f8099e25a05eb500e507ce3389925814`. Exact no-JAR CI pending; no runtime visual validation. No schema migration, dependency, release, merge or backport.
 - Next after green: audit mini-player and Lyrics HUD consumers for consistent semantic role use, then finish safe Album Sync fallback/coverage and final GUI-scale/performance acceptance. No consolidated JAR until all Beta 2.0 work is complete and owner explicitly requests it.
+
+
+## Dev.14 CI correction — artwork assertion helper (2026-12-04)
+
+- Exact Java 25 check-only run [47291058979](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47291058979) FAILED at `compileTestJava`. Main and client sources compiled; six new `ArtworkSelfTest` assertions passed a message argument, but the existing helper accepted only `boolean`. No JAR or artifact was built; later packaging steps were skipped.
+- Minimal test-only fix: added `check(boolean, String)` overload so descriptive assertions retain their failure messages while existing one-argument checks remain unchanged. No production behavior changed.
+- Fix commit: `3b6dfb5333fb308c1a9cee13d007e47367260d9c`. Exact Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47293074201) is IN PROGRESS for this exact head. Do not claim green until completed.
+- No Minecraft runtime test, JAR, release, merge or backport. After green, continue the mini-player/Lyrics HUD semantic-role audit; if red, fix the first diagnostic before more feature work.
