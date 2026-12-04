@@ -15,6 +15,7 @@ import io.github.katsuraz.shatsu.core.TransportGeometry;
 import io.github.katsuraz.shatsu.core.QueueProjection;
 import io.github.katsuraz.shatsu.core.QuickOpenMotion;
 import io.github.katsuraz.shatsu.core.QuickPanelLayout;
+import io.github.katsuraz.shatsu.core.QuickPanelInputPolicy;
 import io.github.katsuraz.shatsu.core.MarqueeMotion;
 import io.github.katsuraz.shatsu.core.PlaybackModel.*;
 import io.github.katsuraz.shatsu.providers.youtube.YoutubeMusicProvider;
@@ -663,6 +664,7 @@ public final class SearchScreen extends Screen {
         if(!quickNowPlaying&&right-left>=170)drawDock(g,mx,my,view,art);drawTip(g,mx,my,System.nanoTime());
     }
     private void setQuickNowPlaying(boolean enabled){
+        if(enabled){cancelDrag();draggingScroll=false;volumeSlider.cancel();}
         quickNowPlaying=enabled;homeActions.clear();
         if(query!=null){
             boolean visible=!enabled&&!nowPlaying()&&!queueTab()&&!libraryTab()&&!lyricsTab()&&!audioTab();
@@ -1996,7 +1998,7 @@ public final class SearchScreen extends Screen {
         if(pickerOpen){hexColor.visible=true;return super.keyPressed(event);}
         if(transition.active()&&event.isConfirmation())return true;
         if(playlistOverview()&&event.isConfirmation()&&playlistName!=null&&playlistName.isFocused()){createPlaylist();return true;}
-        if(!nowPlaying()&&!queueTab()&&!libraryTab()&&!lyricsTab()&&!audioTab()&&event.isConfirmation()){submit();return true;}
+        if(QuickPanelInputPolicy.shouldSubmitSearch(event.isConfirmation(),quickNowPlaying,nowPlaying(),queueTab(),libraryTab(),lyricsTab(),audioTab())){submit();return true;}
         return super.keyPressed(event);
     }
     @Override public void mouseMoved(double x,double y){super.mouseMoved(inputX(x),inputY(y));}

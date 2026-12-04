@@ -352,3 +352,12 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Exact Java 25 check-only CI run [47285666962](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47285666962) is IN PROGRESS for that exact head. Do not claim green until completed. Packaging/JAR/artifact steps remain skipped.
 - No Minecraft runtime validation; visual and pointer alignment still require later in-game testing. No playback/session/queue changes, dependency changes, release, merge or backport.
 - Exact next task: verify run 47285666962. If it fails, fix its first diagnostic before any new feature work. If green, continue the compact queue action/expansion-collapse/input routing audit across narrow sizes. Keep all Beta 2.0 remaining-work items and owner-authorized final-JAR gate unchanged.
+
+
+## Dev.13 — compact queue and input-routing audit (2026-12-04)
+
+- Verified Dev.12 exact Java 25 check-only CI run [47285666962](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47285666962) PASSED at code head `7789c837de04a799087be03fd650e0800893271b`; compile and all automated checks succeeded. JAR build, distribution validation, and artifact uploads were skipped. No Minecraft runtime test.
+- Audited compact queue draw/click paths: footer button draw and hit rectangles match; queue generation/revision guards remain active for provider selection; local queue order/index guards remain active for drag; unavailable reorder/Next actions stay hidden or disabled at narrow widths; row and footer hit areas remain clipped to the compact panel. Shared playback session and queue are unchanged.
+- Fixed a keyboard-routing edge case: Enter while quick Now Playing was visible could reach the hidden search submission path because the quick Now Playing state was not part of the confirmation guard. Added `QuickPanelInputPolicy` and eight regression assertions; entering Now Playing now cancels stale pointer/scroll/volume drags before focus is cleared.
+- Code commit: pending CI for this checkpoint. No JAR, no release, no merge/backport. Runtime cursor behavior and visual hit alignment still require later Minecraft testing.
+- Next: after exact CI passes, continue Beta 2.0 remaining settings/HUD consistency, safe Album Sync coverage and multi-tone album palette implementation; then final GUI-scale/performance acceptance gate. No consolidated JAR until all planned work is complete and owner explicitly requests it.

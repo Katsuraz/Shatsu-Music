@@ -315,3 +315,8 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Exact Java 25 check-only CI run [47285666962](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47285666962) is IN PROGRESS for that exact head. Do not claim green until completed. Packaging/JAR/artifact steps remain skipped.
 - No Minecraft runtime validation; visual and pointer alignment still require later in-game testing. No playback/session/queue changes, dependency changes, release, merge or backport.
 - Exact next task: verify run 47285666962. If it fails, fix its first diagnostic before any new feature work. If green, continue the compact queue action/expansion-collapse/input routing audit across narrow sizes. Keep all Beta 2.0 remaining-work items and owner-authorized final-JAR gate unchanged.
+
+
+### Dev.13 — compact queue/input routing audit (2026-12-04)
+
+Audit found the quick Now Playing confirmation-key path could fall through to hidden search submission. Added a pure input policy with regression coverage and cancel stale drag/scroll/volume interaction when entering quick Now Playing. Existing queue draw/click bounds, provider generation/revision checks and local queue identity/order guards were reviewed and retained. Dev.12 CI run 47285666962 passed at code head 7789c837de04a799087be03fd650e0800893271b. Dev.13 exact no-JAR Java 25 CI pending; no runtime test. Next after green: continue settings/HUD consistency, Album Sync coverage and percentage-weighted multi-tone album palette, then final GUI-scale/performance acceptance gate. No JAR without explicit owner request after all planned work.
