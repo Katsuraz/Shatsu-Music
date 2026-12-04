@@ -356,3 +356,5 @@ Corrected Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shats
 - Exact run [47295272074](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47295272074) failed at `compileTestJava`: the test called nonexistent `HudAppearance.albumLook()`. Production main/client compilation succeeded; no JAR was built.
 - Replaced it with a public behavior assertion: after artwork is missing, the HUD lyric role must match the shared menu role. Fix commit `891ffbd8040be9344e22c1cc1299b876355cf8ea`.
 - New exact Java 25 CI pending. No JAR or Minecraft runtime validation.
+
+- Corrected exact fix-head Java 25 check-only workflow [47297357732](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47297357732), head `891ffbd8040be9344e22c1cc1299b876355cf8ea`, was IN PROGRESS at checkpoint. Await final result before proceeding.

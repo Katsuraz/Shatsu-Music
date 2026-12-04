@@ -698,3 +698,5 @@ Audit confirmed the active MiniPlayerHud and LyricsBoxHud already share `LyricsB
 
 ## Dev.15 CI correction — 2026-12-04
 The exact Java 25 check-only run [47295272074](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47295272074) failed at `compileTestJava` because the new test referenced nonexistent `HudAppearance.albumLook()`. Production main/client sources compiled; failure was isolated to the test. Replaced the private/nonexistent accessor assertion with a public behavior assertion verifying missing-art HUD colors fall back to the shared menu semantic role. Fix commit `891ffbd8040be9344e22c1cc1299b876355cf8ea`. New CI verification pending. No JAR or runtime validation.
+
+Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47297357732), head `891ffbd8040be9344e22c1cc1299b876355cf8ea`, was IN PROGRESS when recorded. Await its final result before further feature work.
