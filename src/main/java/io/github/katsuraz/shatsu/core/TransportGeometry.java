@@ -19,6 +19,12 @@ public final class TransportGeometry {
     private static final List<Span> REPEAT_ONE=raster(8,TransportGeometry::repeatOneShape);
     private static final List<Span> CHEVRON_RIGHT=raster(4,TransportGeometry::chevronRightShape);
     private static final List<Span> CHEVRON_LEFT=raster(4,(x,y)->chevronRightShape(-x,y));
+    private static final double[] STAR_X={0,1.8,6.7,2.8,4.1,0,-4.1,-2.8,-6.7,-1.8};
+    private static final double[] STAR_Y={-7,-2.3,-2.2,1.1,6.6,3.8,6.6,1.1,-2.2,-2.3};
+    private static final List<Span> FAVORITE=raster(8,TransportGeometry::starOutlineShape);
+    private static final List<Span> FAVORITE_FILLED=raster(8,TransportGeometry::starFilledShape);
+    private static final List<Span> GRIP=raster(8,TransportGeometry::gripShape);
+    private static final List<Span> CLOSE=raster(8,TransportGeometry::closeShape);
     private static final List<Span> MUSIC_NOTE_SMALL=raster(4,(x,y)->musicNoteShape(x*2.0,y*2.0));
     private static final List<Span> MUSIC_NOTE_MEDIUM=raster(6,(x,y)->musicNoteShape(x*8.0/6,y*8.0/6));
     private static final List<Span> MUSIC_NOTE=raster(8,TransportGeometry::musicNoteShape);
@@ -52,6 +58,29 @@ public final class TransportGeometry {
     }
     private static boolean chevronRightShape(double x,double y){
         return segment(x,y,-1.7,-2.5,1.7,0,1.15)||segment(x,y,1.7,0,-1.7,2.5,1.15);
+    }
+    private static boolean starOutlineShape(double x,double y){
+        for(int i=0;i<STAR_X.length;i++){
+            int next=(i+1)%STAR_X.length;
+            if(segment(x,y,STAR_X[i],STAR_Y[i],STAR_X[next],STAR_Y[next],1.55))return true;
+        }
+        return false;
+    }
+    private static boolean starFilledShape(double x,double y){
+        boolean inside=false;
+        for(int i=0,j=STAR_X.length-1;i<STAR_X.length;j=i++){
+            if((STAR_Y[i]>y)!=(STAR_Y[j]>y)
+                    &&x<(STAR_X[j]-STAR_X[i])*(y-STAR_Y[i])/(STAR_Y[j]-STAR_Y[i])+STAR_X[i])inside=!inside;
+        }
+        return inside;
+    }
+    private static boolean gripShape(double x,double y){
+        return segment(x,y,-5,-4,5,-4,1.6)||segment(x,y,-5,0,5,0,1.6)
+                ||segment(x,y,-5,4,5,4,1.6);
+    }
+    private static boolean closeShape(double x,double y){
+        return segment(x,y,-4.2,-4.2,4.2,4.2,1.8)
+                ||segment(x,y,-4.2,4.2,4.2,-4.2,1.8);
     }
     private static boolean musicNoteShape(double x,double y){
         double dx=x+2.2,dy=y-3.1,u=dx*.94+dy*.34,v=-dx*.34+dy*.94;
@@ -114,6 +143,8 @@ public final class TransportGeometry {
             case "previous"->PREVIOUS;case "next"->NEXT;case "shuffle"->SHUFFLE;
             case "repeat"->REPEAT;case "repeat-one"->REPEAT_ONE;
             case "chevron-left"->CHEVRON_LEFT;case "chevron-right"->CHEVRON_RIGHT;
+            case "favorite"->FAVORITE;case "favorite-filled"->FAVORITE_FILLED;
+            case "grip"->GRIP;case "close"->CLOSE;
             case "music-note-small"->MUSIC_NOTE_SMALL;case "music-note-medium"->MUSIC_NOTE_MEDIUM;
             case "music-note"->MUSIC_NOTE;case "music-note-large"->MUSIC_NOTE_LARGE;
             case "music-notes-medium"->MUSIC_NOTES_MEDIUM;case "music-notes"->MUSIC_NOTES;default->List.of();

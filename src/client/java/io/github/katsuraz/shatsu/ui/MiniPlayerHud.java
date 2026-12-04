@@ -150,7 +150,7 @@ public final class MiniPlayerHud {
                 var bounds = settings.miniBounds(window.getGuiScaledWidth(), window.getGuiScaledHeight());
                 var panel = new PlayerLayout.Rect(bounds.x(), bounds.y(),
                     bounds.x() + bounds.width(), bounds.y() + bounds.height());
-                var controls = MiniPlayerLayout.controls(panel);
+                var controls = MiniPlayerLayout.controls(panel, settings.miniArt() == 2);
                 var hit = MiniPlayerLayout.hit(controls, panel, mx, my);
                 if (hit == MiniPlayerLayout.Action.EXPAND) {
                     if (expandedLayout() != null) {
@@ -371,87 +371,108 @@ public final class MiniPlayerHud {
         int x = bounds.x(), y = bounds.y(), w = bounds.width(), h = bounds.height();
         int right = x + w, bottom = y + h, layout = bounds.layout();
         if (w < 64 || h < 24) return;
+
         var appearance = settings.lyricsBox().appearance();
         cover.prepare(track);
         int bg = appearance.background(settings), accent = appearance.accent(settings);
-        int progress = appearance.lyric(settings, 6, 100) & 0xffffff;
-        MenuChrome.hudSurface(g, settings, x, y, right, bottom, settings.miniAlpha());
+        int body = appearance.lyric(settings, 0, 100);
+        int secondary = appearance.lyric(settings, 1, 100);
+        int progressColor = appearance.lyric(settings, 6, 100) & 0xffffff;
+        MenuChrome.hudCard(g, settings, x, y, right, bottom, settings.miniAlpha());
 
         PlayerLayout.Rect panel = new PlayerLayout.Rect(x, y, right, bottom);
-        MiniPlayerLayout.Controls controls = interactionMode ? MiniPlayerLayout.controls(panel) : null;
-        String symbol = status == Status.BUFFERING ? "…" : status == Status.ERROR ? "!" : "II";
         int side = settings.miniArt();
-        if (interactionMode && side == 2) side = 1;
-        int size = Math.min(layout == 2 ? 46 : layout == 1 ? 16 : 27,
-            layout == 2 ? Math.max(22, w / 3) : settings.artPixels());
-        if (layout == 2 && side == 0) side = 1;
         if (w < 96 && layout != 2) side = 0;
-        int bar = bottom - 7, contentTop = y + 3, contentBottom = bar - 2;
-        int lines = layout == 1 ? 9 : layout == 2 ? 31 : 20;
-        int tx = x + 21, tw = w - 28;
-        int ty = contentTop + Math.max(0, (contentBottom - contentTop - lines) / 2);
-        size = Math.min(size, Math.max(1, contentBottom - contentTop));
-        if (side != 0) {
-            int artX = side == 1 ? x + 5 : right - size - 5;
-            int artY = contentTop + Math.max(0, (contentBottom - contentTop - size) / 2);
+        if (layout == 2 && side == 0) side = 1;
+        int artworkSize = Math.min(layout == 2 ? 46 : layout == 1 ? 16 : 27,
+            layout == 2 ? Math.max(22, w / 3) : settings.artPixels());
+        var compact = MiniPlayerLayout.compact(panel, side == 0 ? 0 : artworkSize, side, true);
+
+        if (compact.artwork() != null) {
+            var art = compact.artwork();
+            MenuChrome.round(g, art.x() - 2, art.y() - 2, art.right() + 2, art.bottom() + 2,
+                5, MenuChrome.tint(accent, 42));
             if ("preview".equals(track.providerId())) {
-                MenuChrome.round(g, artX, artY, artX + size, artY + size,
-                    io.github.katsuraz.shatsu.artwork.Artwork.mix(bg, accent, .35f));
-                if(size>=8)MenuChrome.musicNote(g,artX+size/2,artY+size/2,Math.max(6,Math.min(16,size-4)),accent);
+                MenuChrome.round(g, art.x(), art.y(), art.right(), art.bottom(), 4,
+                    io.github.katsuraz.shatsu.artwork.Artwork.mix(bg, accent, .34f));
+                MenuChrome.musicNote(g, art.x() + art.width() / 2, art.y() + art.width() / 2,
+                    Math.max(6, Math.min(18, art.width() - 4)), accent);
             } else {
-                cover.draw(g, track, artX, artY, size, settings.animate(), bg);
+                cover.draw(g, track, art.x(), art.y(), art.width(), settings.animate(), bg);
             }
-            tx = side == 1 ? x + size + 10 : x + 6;
-            tw = w - size - 16;
-        } else {
-            if(status==Status.PLAYING)MenuChrome.musicNote(g,x+10,ty+5,10,accent);
-            else g.text(mc.font,symbol,x+6,ty,accent,true);
         }
-        if (controls != null && controls.open() != null) {
-            tw = Math.max(1, Math.min(tw, controls.contentRight() - tx - 4));
-        }
+
+        var title = compact.title();
         marquee.draw(g, mc.font, v -> MenuTypography.component(v, appearance.font(settings)),
-            track.title(), tx, ty, Math.max(1, tw), appearance.lyric(settings, 0, 100), true, false, settings.animate());
-        if (layout != 1) {
+            track.title(), title.x(), title.y(), title.width(), body, true, false, settings.animate());
+        if (compact.artist() != null) {
+            var artist = compact.artist();
             marquee.draw(g, mc.font, v -> MenuTypography.component(v, appearance.font(settings)),
-                track.artist(), tx, ty + 11, Math.max(1, tw), appearance.lyric(settings, 1, 100), false, false, settings.animate());
+                track.artist(), artist.x(), artist.y(), artist.width(), secondary, false, false, settings.animate());
         }
-        if (layout == 2) {
-            g.text(mc.font, caption(clock(position) + " / " + clock(track.durationMs()), Math.max(1, tw)),
-                tx, ty + 22, accent, false);
+        if (compact.status() != null) {
+            var state = compact.status();
+            String label = status == Status.PLAYING ? "PLAYING"
+                : status == Status.PAUSED ? "PAUSED"
+                : status == Status.BUFFERING ? "BUFFERING"
+                : status == Status.ERROR ? "UNAVAILABLE"
+                : status == Status.ENDED ? "ENDED" : "READY";
+            int chipWidth = Math.min(state.width(), mc.font.width(label) + 12);
+            MenuChrome.round(g, state.x(), state.y(), state.x() + chipWidth, state.bottom(), 5,
+                MenuChrome.tint(status == Status.ERROR ? 0xffe18b9d : accent, 52));
+            MenuChrome.primaryCircle(g::fill, state.x() + 6, state.y() + 4, 1,
+                status == Status.ERROR ? 0xffe18b9d : accent);
+            g.text(mc.font, label, state.x() + 9, state.y() + 1,
+                status == Status.ERROR ? 0xffe6a8b4 : secondary, false);
+            if (state.width() > chipWidth + 22) {
+                String time = clock(position) + " / " + clock(track.durationMs());
+                String shown = caption(time, state.width() - chipWidth - 8);
+                g.text(mc.font, shown, state.right() - mc.font.width(shown),
+                    state.y() + 1, secondary, false);
+            }
         }
-        g.fill(x + 6, bar, right - 6, bar + 3, 0x66000000 | progress);
-        if (track.durationMs() > 0) {
-            int length = (int) Math.round((w - 12) * Math.max(0,
-                Math.min(1, position / (double) track.durationMs())));
-            if (length > 0) g.fill(x + 6, bar, x + 6 + length, bar + 3, progress);
+
+        var progress = compact.progress();
+        if (progress != null && progress.right() > progress.x()) {
+            MenuChrome.round(g, progress.x(), progress.y(), progress.right(), progress.bottom(), 1,
+                0x77564d65);
+            if (track.durationMs() > 0) {
+                int length = (int) Math.round(progress.width() * Math.max(0,
+                    Math.min(1, position / (double) track.durationMs())));
+                if (length > 0) {
+                    MenuChrome.round(g, progress.x(), progress.y(), progress.x() + length,
+                        progress.bottom(), 1, progressColor);
+                    MenuChrome.primaryCircle(g::fill, progress.x() + length,
+                        progress.y() + 1, 2, 0xfff5f0fa);
+                }
+            }
         }
-        if (controls != null && controls.open() != null) {
-            drawInteractiveControls(g, controls, status, accent);
-        }
+
+        drawControls(g, compact.controls(), status, accent, interactionMode, side == 2);
         if (expanded && interactionMode) {
             drawExpanded(g, track, status, position, playback.view().snapshot());
         }
     }
 
-    private void drawInteractiveControls(GuiGraphicsExtractor g, MiniPlayerLayout.Controls controls,
-                                         Status status, int accent) {
+    private void drawControls(GuiGraphicsExtractor g, MiniPlayerLayout.Controls controls,
+                              Status status, int accent, boolean interactive, boolean leading) {
+        if (controls == null || controls.open() == null) return;
         double mx = mc.mouseHandler.getScaledXPos(mc.getWindow());
         double my = mc.mouseHandler.getScaledYPos(mc.getWindow());
         drawControl(g, controls.previous(), "previous",
             TrackNavigation.available(playback, sequence, TrackNavigation.Action.PREVIOUS),
-            accent, mx, my, false);
+            accent, mx, my, false, interactive, leading);
         drawControl(g, controls.play(), status == Status.PLAYING ? "pause" : "play",
             TrackNavigation.available(playback, sequence, TrackNavigation.Action.PLAY_PAUSE),
-            accent, mx, my, true);
+            accent, mx, my, true, interactive, leading);
         drawControl(g, controls.next(), "next",
             TrackNavigation.available(playback, sequence, TrackNavigation.Action.NEXT),
-            accent, mx, my, false);
-        drawControl(g, controls.open(), "open", true, accent, mx, my, false);
+            accent, mx, my, false, interactive, leading);
+        drawControl(g, controls.open(), "open", true, accent, mx, my, false, interactive, leading);
     }
 
     private void drawExpanded(GuiGraphicsExtractor g, Track track, Status status, long position,
-                               Snapshot snapshot) {
+                              Snapshot snapshot) {
         var layout = expandedLayout();
         if (layout == null) {
             expanded = false;
@@ -468,10 +489,18 @@ public final class MiniPlayerHud {
         int progress = appearance.lyric(settings, 6, 100) & 0xffffff;
         int background = appearance.background(settings);
         var panel = layout.panel();
-        MenuChrome.hudSurface(g, settings, panel.x(), panel.y(), panel.right(), panel.bottom(),
+        MenuChrome.hudCard(g, settings, panel.x(), panel.y(), panel.right(), panel.bottom(),
             settings.miniAlpha());
-        cover.draw(g, track, layout.artwork().x(), layout.artwork().y(),
-            layout.artwork().width(), settings.animate(), background);
+
+        var art = layout.artwork();
+        MenuChrome.round(g, art.x() - 2, art.y() - 2, art.right() + 2, art.bottom() + 2,
+            7, MenuChrome.tint(accent, 48));
+        cover.draw(g, track, art.x(), art.y(), art.width(), settings.animate(), background);
+
+        int eyebrowY = panel.y() + 10;
+        MenuChrome.round(g, layout.title().x(), panel.y() + 7,
+            layout.title().x() + 78, panel.y() + 21, 6, MenuChrome.tint(accent, 48));
+        g.text(mc.font, "NOW PLAYING", layout.title().x() + 7, eyebrowY, accent, true);
         g.text(mc.font, caption(track.title(), layout.title().width()),
             layout.title().x(), layout.title().y(), body, true);
         g.text(mc.font, caption(track.artist(), layout.artist().width()),
@@ -481,24 +510,32 @@ public final class MiniPlayerHud {
             : status == Status.BUFFERING ? "Buffering"
             : status == Status.ERROR ? "Playback unavailable"
             : status == Status.ENDED ? "Ended" : "Ready";
-        g.text(mc.font, state, layout.status().x(), layout.status().y(),
-            status == Status.ERROR ? 0xffe3a6a6 : accent, false);
+        int stateColor = status == Status.ERROR ? 0xffe3a6a6 : accent;
+        MenuChrome.round(g, layout.status().x(), layout.status().y() - 1,
+            layout.status().x() + Math.min(layout.status().width(), mc.font.width(state) + 12),
+            layout.status().bottom(), 5, MenuChrome.tint(stateColor, 42));
+        g.text(mc.font, state, layout.status().x() + 6, layout.status().y() + 1,
+            stateColor, false);
 
         double mx = mc.mouseHandler.getScaledXPos(mc.getWindow());
         double my = mc.mouseHandler.getScaledYPos(mc.getWindow());
-        drawExpandedButton(g, layout.collapse(), "×", accent, mx, my);
+        drawExpandedButton(g, layout.collapse(), "close", accent, mx, my);
         drawExpandedButton(g, layout.queueButton(), "Queue", accent, mx, my);
 
         var seek = layout.seek();
-        g.fill(seek.x(), seek.y(), seek.right(), seek.bottom(), 0x664b4358);
+        MenuChrome.round(g, seek.x(), seek.y(), seek.right(), seek.bottom(), 2, 0x88544a61);
         if (track.durationMs() > 0) {
             double ratio = Math.max(0, Math.min(1, position / (double) track.durationMs()));
             int end = seek.x() + (int) Math.round(seek.width() * ratio);
-            if (end > seek.x()) g.fill(seek.x(), seek.y(), end, seek.bottom(), progress);
+            if (end > seek.x()) {
+                MenuChrome.round(g, seek.x(), seek.y(), end, seek.bottom(), 2, progress);
+                MenuChrome.primaryCircle(g::fill, end, seek.y() + 2, 3, 0xfff5f0fa);
+            }
         }
         g.text(mc.font, clock(position), seek.x(), seek.bottom() + 4, secondary, false);
         String duration = clock(track.durationMs());
-        g.text(mc.font, duration, seek.right() - mc.font.width(duration), seek.bottom() + 4, secondary, false);
+        g.text(mc.font, duration, seek.right() - mc.font.width(duration), seek.bottom() + 4,
+            secondary, false);
 
         var controls = layout.controls();
         drawExpandedControl(g, controls.previous(), "previous",
@@ -511,8 +548,8 @@ public final class MiniPlayerHud {
             TrackNavigation.available(playback, sequence, TrackNavigation.Action.NEXT),
             accent, mx, my, false);
 
-        g.text(mc.font, "UP NEXT", layout.queueViewport().x(), layout.queueButton().y() + 5,
-            secondary, true);
+        g.text(mc.font, "UP NEXT  •  " + expandedQueue.size(),
+            layout.queueViewport().x(), layout.queueButton().y() + 5, secondary, true);
         if (expandedQueue.isEmpty()) {
             g.text(mc.font, "No upcoming tracks", layout.queueViewport().x() + 2,
                 layout.queueViewport().y() + 4, secondary, false);
@@ -524,11 +561,14 @@ public final class MiniPlayerHud {
                 var entry = expandedQueue.get(index);
                 boolean hovered = row.contains(mx, my);
                 if (hovered) MenuChrome.round(g, row.x(), row.y(), row.right(), row.bottom(),
-                    MenuChrome.tint(accent, 42));
-                g.text(mc.font, caption(entry.track().title(), Math.max(8, row.width() - 12)),
-                    row.x() + 6, row.y() + 2, body, true);
-                g.text(mc.font, caption(entry.track().artist(), Math.max(8, row.width() - 12)),
-                    row.x() + 6, row.y() + 11, secondary, false);
+                    5, MenuChrome.tint(accent, 44));
+                MenuChrome.round(g, row.x() + 4, row.y() + 3, row.x() + 19,
+                    row.bottom() - 3, 4, MenuChrome.tint(accent, 38));
+                MenuChrome.musicNote(g, row.x() + 11, row.y() + 10, 9, accent);
+                g.text(mc.font, caption(entry.track().title(), Math.max(8, row.width() - 34)),
+                    row.x() + 25, row.y() + 2, body, true);
+                g.text(mc.font, caption(entry.track().artist(), Math.max(8, row.width() - 34)),
+                    row.x() + 25, row.y() + 11, secondary, false);
             }
         }
     }
@@ -536,8 +576,15 @@ public final class MiniPlayerHud {
     private void drawExpandedButton(GuiGraphicsExtractor g, PlayerLayout.Rect rect, String label,
                                     int accent, double mx, double my) {
         boolean hovered = rect.contains(mx, my);
-        MenuChrome.round(g, rect.x(), rect.y(), rect.right(), rect.bottom(),
-            MenuChrome.tint(accent, hovered ? 100 : 48));
+        if ("close".equals(label)) {
+            if (hovered) MenuChrome.round(g, rect.x(), rect.y(), rect.right(), rect.bottom(),
+                5, MenuChrome.tint(accent, 76));
+            MenuChrome.transport(g::fill, "close", (rect.x() + rect.right()) / 2,
+                (rect.y() + rect.bottom()) / 2, 0xfff5effa, 0);
+            return;
+        }
+        MenuChrome.round(g, rect.x(), rect.y(), rect.right(), rect.bottom(), 6,
+            MenuChrome.tint(accent, hovered ? 96 : 48));
         int width = mc.font.width(label);
         g.text(mc.font, label, rect.x() + (rect.width() - width) / 2,
             rect.y() + (rect.bottom() - rect.y() - 9) / 2, 0xfff5effa, true);
@@ -546,30 +593,49 @@ public final class MiniPlayerHud {
     private void drawExpandedControl(GuiGraphicsExtractor g, PlayerLayout.Rect rect, String glyph,
                                      boolean enabled, int accent, double mx, double my, boolean primary) {
         boolean hovered = enabled && rect.contains(mx, my);
-        if (primary || hovered) {
-            MenuChrome.round(g, rect.x(), rect.y(), rect.right(), rect.bottom(),
-                MenuChrome.tint(accent, hovered ? 100 : 48));
-        }
-        int color = enabled ? accent : MenuChrome.tint(accent, 110);
         int cx = (rect.x() + rect.right()) / 2, cy = (rect.y() + rect.bottom()) / 2;
-        MenuChrome.transport(g::fill, glyph, cx, cy, color, 0);
+        if (primary) {
+            MenuChrome.primaryCircle(g::fill, cx, cy, Math.max(1,
+                Math.min(rect.width(), rect.bottom() - rect.y()) / 2 - 1),
+                enabled ? (hovered ? 0xffffffff : 0xffe9e7ee) : 0xff8c8793);
+            MenuChrome.transport(g::fill, glyph, cx, cy,
+                enabled ? 0xff17171c : 0xff55515c, 0);
+        } else {
+            if (hovered) MenuChrome.round(g, rect.x(), rect.y(), rect.right(), rect.bottom(),
+                6, MenuChrome.tint(accent, 80));
+            MenuChrome.transport(g::fill, glyph, cx, cy,
+                enabled ? accent : MenuChrome.tint(accent, 110), 0);
+        }
     }
 
     private void drawControl(GuiGraphicsExtractor g, PlayerLayout.Rect rect, String glyph,
-                             boolean enabled, int accent, double mx, double my, boolean primary) {
+                             boolean enabled, int accent, double mx, double my, boolean primary,
+                             boolean interactive, boolean leading) {
         if (rect == null) return;
-        boolean hovered = rect.contains(mx, my);
-        if (primary || hovered) {
-            MenuChrome.round(g, rect.x(), rect.y(), rect.right(), rect.bottom(),
-                MenuChrome.tint(accent, hovered ? 100 : 48));
-        }
-        int color = enabled ? accent : MenuChrome.tint(accent, 110);
+        boolean hovered = interactive && enabled && rect.contains(mx, my);
         int cx = (rect.x() + rect.right()) / 2, cy = (rect.y() + rect.bottom()) / 2;
         if ("open".equals(glyph)) {
-            MenuChrome.chevron(g, cx - 2, cy - 2, true, color);
-        } else {
-            MenuChrome.transport(g::fill, glyph, cx, cy, color, 0);
+            if (hovered) MenuChrome.round(g, rect.x(), rect.y(), rect.right(), rect.bottom(),
+                5, MenuChrome.tint(accent, 76));
+            MenuChrome.chevron(g, cx - 2, cy - 2, !leading,
+                enabled ? (interactive ? accent : MenuChrome.tint(accent, 190))
+                    : MenuChrome.tint(accent, 110));
+            return;
         }
+        if (primary) {
+            MenuChrome.primaryCircle(g::fill, cx, cy, Math.max(1,
+                Math.min(rect.width(), rect.bottom() - rect.y()) / 2 - 1),
+                enabled ? (hovered ? 0xffffffff : interactive ? 0xffe9e7ee : 0xffd9d4df)
+                    : 0xff8c8793);
+            MenuChrome.transport(g::fill, glyph, cx, cy,
+                enabled ? 0xff17171c : 0xff55515c, 0);
+            return;
+        }
+        if (hovered) MenuChrome.round(g, rect.x(), rect.y(), rect.right(), rect.bottom(),
+            5, MenuChrome.tint(accent, 76));
+        MenuChrome.transport(g::fill, glyph, cx, cy,
+            enabled ? (interactive ? accent : MenuChrome.tint(accent, 190))
+                : MenuChrome.tint(accent, 110), 0);
     }
 
     private static String clock(long ms) {

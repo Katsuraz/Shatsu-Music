@@ -43,6 +43,7 @@ final class MenuChrome {
         switch(kind){
             case "play","pause","previous","next","shuffle"->mask(fill,TransportGeometry.glyph(kind,morph),x,y,color);
             case "repeat"->mask(fill,TransportGeometry.glyph(one?"repeat-one":"repeat",morph),x,y,color);
+            case "favorite","favorite-filled","grip","close"->mask(fill,TransportGeometry.glyph(kind,0),x,y,color);
         }
     }
     static void musicNote(GuiGraphicsExtractor g,int cx,int cy,int size,int color){musicNote(g::fill,cx,cy,size,color);}
@@ -70,6 +71,20 @@ final class MenuChrome {
         if(ap.gradient(d)&&r-x>8&&b-y>8){int strips=d.lightweight()?6:12,w=r-x-6;double rad=Math.toRadians(atmosphere.angle())+(atmosphere.animateGradient()&&d.animate()?Math.sin(System.nanoTime()/1e9*.45)*.35:0);for(int i=0;i<strips;i++){float px=(i+.5f)/strips-.5f,t0=(float)Math.max(0,Math.min(1,.5+px*Math.cos(rad)-.5*Math.sin(rad))),t1=(float)Math.max(0,Math.min(1,.5+px*Math.cos(rad)+.5*Math.sin(rad)));int l=x+3+i*w/strips,rr=x+3+(i+1)*w/strips;if(rr>l)g.fillGradient(l,y+3,rr,b-3,tint(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,ap.end(d),t0),alpha/2),tint(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,ap.end(d),t1),alpha/2));}}
         if(surface>=3&&r-x>8&&b-y>8){int shine=Math.round(90*(ap.independent()?45:atmosphere.gloss())/100f);g.fillGradient(x+3,y+1,r-3,y+Math.min(13,(b-y)/2),tint(0xffffff,shine*alpha/255),0);g.fill(x+4,b-2,r-4,b-1,tint(accent,alpha/4));}
         if(surface==2&&r-x>8&&b-y>8){int c=tint(accent,alpha);g.fill(x+3,y,r-3,y+1,c);g.fill(x+3,b-1,r-3,b,c);g.fill(x,y+3,x+1,b-3,c);g.fill(r-1,y+3,r,b-3,c);}
+    }
+    /** Shared menu surface with a restrained edge highlight for detached HUD cards. */
+    static void hudCard(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.lyrics.LyricDisplay d,
+                        int x,int y,int r,int b,int alpha){
+        if(r<=x||b<=y)return;
+        hudSurface(g,d,x,y,r,b,alpha);
+        if(alpha<=0||r-x<12||b-y<12)return;
+        var appearance=d.lyricsBox().appearance();
+        int accent=appearance.accent(d),bg=appearance.background(d);
+        int edge=Math.min(92,Math.max(12,alpha/3));
+        g.fill(x+5,y+1,r-5,y+2,tint(0xffffff,Math.min(34,alpha/6)));
+        g.fill(x+5,b-2,r-5,b-1,tint(accent,Math.min(72,alpha/3)));
+        g.fill(x+1,y+5,x+2,b-5,tint(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,accent,.34f),edge));
+        g.fill(r-2,y+5,r-1,b-5,tint(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,accent,.18f),edge/2));
     }
     static void artistPlaceholder(GuiGraphicsExtractor g,int x,int y,int size,int bg,int accent){if(size<4)return;round(g,x,y,x+size,y+size,bg);int cx=x+size/2,head=Math.max(1,size/7),cy=y+size/3;round(g::fill,cx-head,cy-head,cx+head+1,cy+head+1,head,accent);int shoulder=Math.max(2,size/4);round(g::fill,cx-shoulder,y+size*3/5,cx+shoulder+1,y+size*4/5+1,shoulder/2,accent);}
     static void scroll(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.ScrollList s,int count,int slots,int x,int top,int bottom,int accent){if(count<=slots||bottom<=top)return;int h=bottom-top,thumb=Math.min(h,Math.max(10,h*slots/count));int y=top+(int)Math.round((h-thumb)*s.visual()/Math.max(1,s.max(count,slots)));g.fill(x,top,x+2,bottom,0x554b4358);g.fill(x,y,x+2,y+thumb,accent);}

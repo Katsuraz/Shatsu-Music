@@ -23,18 +23,43 @@ public final class LyricsBoxHud implements AutoCloseable {
     private String trim(String s,int max){if(width(s)<=max)return s;int l=0,r=s.codePointCount(0,s.length());while(l<r){int m=(l+r+1)/2;if(width(s.substring(0,s.offsetByCodePoints(0,m))+"…")<=max)l=m;else r=m-1;}return l==0?"":s.substring(0,s.offsetByCodePoints(0,l))+"…";}
     private void draw(GuiGraphicsExtractor g,String s,int x,int y,int color,boolean shadow){if(color>>>24<4)return;var t=text(s);var p=display.atmosphere();if(p.shadow()>=2){int shade=tint(p.shadow()==2?0xff101016:display.lyricsBox().appearance().accent(display),Math.min(140,color>>>24));g.text(mc.font,t,x-1,y+1,shade,false);g.text(mc.font,t,x+1,y+1,shade,false);}g.text(mc.font,t,x,y,color,shadow||p.shadow()>0);}
     private static int tint(int c,int a){return a<<24|(c&0xffffff);}
-    private void round(GuiGraphicsExtractor g,int x,int y,int r,int b,int c){if(r-x<8||b-y<8){g.fill(x,y,r,b,c);return;}g.fill(x,y+3,r,b-3,c);g.fill(x+3,y,r-3,y+3,c);g.fill(x+3,b-3,r-3,b,c);g.fill(x+1,y+1,x+3,y+3,c);g.fill(r-3,y+1,r-1,y+3,c);g.fill(x+1,b-3,x+3,b-1,c);g.fill(r-3,b-3,r-1,b-1,c);}
+    private void round(GuiGraphicsExtractor g,int x,int y,int r,int b,int c){MenuChrome.round(g,x,y,r,b,3,c);}
     public void render(GuiGraphicsExtractor g,boolean preview){render(g,preview,false);}
     public void render(GuiGraphicsExtractor g,boolean preview,boolean forceSample){
         var p=display.lyricsBox();var l=lyrics.displayView(display.lyricsBox().variant());var v=playback.view();var snap=v.snapshot();boolean actual=!forceSample&&snap!=null&&snap.track()!=null&&l.state()==LyricsService.State.SYNCED&&l.trackKey().equals(LyricsService.key(snap.track()))&&!l.lines().isEmpty();
         boolean hasTrack=!forceSample&&snap!=null&&snap.track()!=null;if(!hasTrack&&!preview)return;var lines=actual?l.lines():preview?SAMPLE:List.<LrcLyrics.Line>of();long pos=actual?Math.max(0,v.estimatedPositionMs()+lyrics.offset(display.offset())):display.animate()?(System.nanoTime()/1_000_000L)%18000:7850;int active=LrcLyrics.active(lines,pos);boolean gap=actual&&LrcLyrics.instrumentalGap(lines,active,pos);String waiting=preview?"":LyricWaiting.label(l,hasTrack&&l.trackKey().equals(LyricsService.key(snap.track())),active,gap);
         var look=display.menuLook();var atmosphere=display.atmosphere();var track=hasTrack?snap.track():null;String art=cover.prepare(track);
         var b=p.bounds(g.guiWidth(),g.guiHeight());int x=b.x(),y=b.y(),r=x+b.width(),bottom=y+b.height();var appearance=p.appearance();int a=p.backgroundAlpha(),bg=appearance.background(display),accent=appearance.accent(display);
-        MenuChrome.hudSurface(g,display,x,y,r,bottom,a);
-        int header=p.title()?p.artwork()?27:18:5;if(p.title()){String title=hasTrack?snap.track().title():"Lyrics preview";int tx=x+7;if(p.artwork()){if(hasTrack)cover.draw(g,snap.track(),x+5,y+4,19,display.animate(),bg);else{g.fill(x+5,y+4,x+24,y+23,tint(accent,90));MenuChrome.musicNote(g,x+14,y+13,12,accent);}tx=x+29;}float titleScale=fit(title,1,r-tx-6);var titlePose=g.pose();titlePose.pushMatrix();titlePose.translate(tx,y+(p.artwork()?9:5));titlePose.scale(titleScale,titleScale);try{draw(g,title,0,0,visibleInk(0,95,bg),true);}finally{titlePose.popMatrix();}g.fill(x+6,y+header-2,r-6,y+header-1,tint(accent,65));}
+        MenuChrome.hudCard(g,display,x,y,r,bottom,a);
+        int header=p.title()?p.artwork()?27:18:5;
+        if(p.title()){
+            String title=hasTrack?snap.track().title():"Lyrics preview";
+            int tx=x+7,badgeWidth=p.artwork()&&r-x>=180?46:0;
+            if(p.artwork()){
+                MenuChrome.round(g,x+4,y+3,x+26,y+25,5,tint(accent,72));
+                if(hasTrack)cover.draw(g,snap.track(),x+5,y+4,19,display.animate(),bg);
+                else{g.fill(x+5,y+4,x+24,y+23,tint(accent,90));MenuChrome.musicNote(g,x+14,y+13,12,accent);}
+                tx=x+30;
+            }
+            int titleRight=r-6-badgeWidth-(badgeWidth>0?5:0);
+            float titleScale=fit(title,1,Math.max(1,titleRight-tx));
+            var titlePose=g.pose();titlePose.pushMatrix();titlePose.translate(tx,y+5);titlePose.scale(titleScale,titleScale);
+            try{draw(g,title,0,0,visibleInk(0,100,bg),true);}finally{titlePose.popMatrix();}
+            if(p.artwork())draw(g,"LYRICS",tx,y+15,visibleInk(1,78,bg),false);
+            if(badgeWidth>0){
+                int bx=r-6-badgeWidth;
+                MenuChrome.round(g,bx,y+6,r-6,y+20,5,tint(accent,48));
+                String badge=preview?"PREVIEW":actual?"SYNCED":hasTrack?"WAITING":"READY";
+                draw(g,badge,bx+(badgeWidth-width(badge))/2,y+9,visibleInk(1,96,bg),false);
+            }
+            g.fill(x+6,y+header-2,r-6,y+header-1,tint(accent,65));
+        }
         int start=y+header,end=bottom-4;if(end<=start)return;if(!preview&&hasTrack&&p.fallback()!=3&&l.trackKey().equals(LyricsService.key(track))&&LyricsBoxSettings.missingLyrics(l.state())){drawFallback(g,track,snap.status(),x+4,start,r-4,end,bg,accent);motion.reset();return;}if(!waiting.isEmpty()){int cy=(start+end)/2;if(LyricWaiting.animated(waiting)){LyricWaiting.draw(g,(x+r)/2,cy-(end-start>=27?5:0),accent,display.animate());if(end-start>=27){String status=trim(waiting,r-x-12);draw(g,status,(x+r-width(status))/2,cy+5,visibleInk(1,85,bg),false);}}else{String status=trim(waiting,r-x-12);draw(g,status,(x+r-width(status))/2,cy-4,visibleInk(1,85,bg),false);}motion.reset();return;}long now=System.nanoTime();double dt=frame==0?0:Math.min(.12,Math.max(0,(now-frame)/1e9));frame=now;int count=b.rows();double origin=motion.update(actual?l:SAMPLE,active,lines.size(),count,display.animationDelta(dt),p.smooth()&&display.animate(),switch(display.lyricStudio().anchor()){case 1->0;case 2->count-1;default->count/2;});int first=(int)Math.floor(origin);float requested=b.scale();int pixel=Math.round((float)(origin-first)*b.step());var ls=display.lyricStudio();
         g.enableScissor(x+4,start,r-4,end);
-        try{for(int i=0;i<count+1&&first+i<lines.size();i++){int index=first+i;String s=lines.get(index).text();float z=fit(s,requested,b.width()-16);int yy=start+i*b.step()-pixel+(b.step()-Math.round(9*z))/2;int tw=width(s);int xx=x+(b.width()-Math.round(tw*z))/2;int opacity=ls.overlayOpacity();if(index==active&&!gap&&ls.separator())round(g,x+4,yy-2,r-4,yy+Math.round(10*z)+2,tint(accent,Math.round(opacity*.48f)));
+        try{for(int i=0;i<count+1&&first+i<lines.size();i++){int index=first+i;String s=lines.get(index).text();float z=fit(s,requested,b.width()-16);int yy=start+i*b.step()-pixel+(b.step()-Math.round(9*z))/2;int tw=width(s);int xx=x+(b.width()-Math.round(tw*z))/2;int opacity=ls.overlayOpacity();if(index==active&&!gap&&ls.separator()){
+                round(g,x+4,yy-2,r-4,yy+Math.round(10*z)+2,tint(accent,Math.round(opacity*.40f)));
+                g.fill(x+5,yy+1,x+7,yy+Math.max(5,Math.round(8*z)),tint(accent,Math.round(opacity*.9f)));
+            }
             if(index!=active||gap){opacity=(int)(opacity*Math.max(.72,1-Math.abs(index-active)*.055));var pose=g.pose();pose.pushMatrix();pose.translate(xx,yy);pose.scale(z,z);try{draw(g,s,0,0,visibleInk(index<=active?2:1,opacity,bg),true);}finally{pose.popMatrix();}continue;}
             var sw=LrcLyrics.sweep(s,lines,index,pos);int done=Math.min(tw,width(sw.completed())),sweep=VisualMotion.sweep(tw,done,width(sw.current()),sw.fraction());if(ls.highlight()==6)sweep=Math.min(tw,done+(sw.fraction()>0?width(sw.current()):0));if(ls.highlight()==1)sweep=tw;
             if(ls.highlight()==3&&sweep>0)round(g,xx-2,yy-2,xx+Math.round(sweep*z)+2,yy+Math.round(10*z)+2,tint(accent,Math.round(opacity*.55f)));

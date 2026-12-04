@@ -9,6 +9,8 @@ public final class MiniPlayerLayoutSelfTest {
     public static void main(String[] args) {
         wideControlsAndHitTargets();
         mediumControlsStayCompact();
+        leadingControlsStayInside();
+        compactVisualLayout();
         narrowControlsKeepAnExpandTarget();
         invalidBoundsHaveNoHitTargets();
         expandedPanelFitsAndAnchors();
@@ -54,6 +56,53 @@ public final class MiniPlayerLayoutSelfTest {
         check(controls.play() != null && controls.open() != null,
             "medium panel keeps play/pause and expand");
         check(!overlaps(controls.play(), controls.open()), "medium targets do not overlap");
+    }
+
+    private static void leadingControlsStayInside() {
+        var panel = new PlayerLayout.Rect(12, 20, 252, 58);
+        var controls = MiniPlayerLayout.controls(panel, true);
+        check(controls.open() != null && controls.previous() != null
+            && controls.play() != null && controls.next() != null,
+            "leading artwork mode keeps all transport controls");
+        check(inside(panel, controls.open()) && inside(panel, controls.previous())
+            && inside(panel, controls.play()) && inside(panel, controls.next()),
+            "leading transport bounds stay inside the panel");
+        check(controls.open().right() <= controls.previous().x()
+            && controls.previous().right() <= controls.play().x()
+            && controls.play().right() <= controls.next().x(),
+            "leading controls preserve consistent gaps");
+    }
+
+    private static void compactVisualLayout() {
+        var leftPanel = new PlayerLayout.Rect(8, 8, 166, 46);
+        var left = MiniPlayerLayout.compact(leftPanel, 28, 1, true);
+        check(left.artwork() != null && left.title() != null && left.artist() != null
+            && left.progress() != null && left.controls() != null,
+            "standard HUD exposes artwork, two-line metadata, progress and controls");
+        check(inside(leftPanel, left.artwork()) && inside(leftPanel, left.title())
+            && inside(leftPanel, left.artist()) && inside(leftPanel, left.progress()),
+            "standard HUD visual regions stay inside the panel");
+        check(left.artwork().right() <= left.title().x()
+            && left.title().right() <= left.controls().play().x(),
+            "left artwork, metadata and right transport do not overlap");
+
+        var rightPanel = new PlayerLayout.Rect(8, 8, 248, 46);
+        var right = MiniPlayerLayout.compact(rightPanel, 28, 2, true);
+        check(right.artwork() != null && right.controls().open().x() < right.title().x(),
+            "right artwork moves transport to the leading edge");
+        check(right.controls().next().right() <= right.title().x()
+            && right.title().right() <= right.artwork().x(),
+            "leading transport, metadata and right artwork do not overlap");
+
+        var tallPanel = new PlayerLayout.Rect(8, 8, 248, 74);
+        var tall = MiniPlayerLayout.compact(tallPanel, 46, 0, true);
+        check(tall.status() != null && inside(tallPanel, tall.status()),
+            "tall HUD exposes a bounded playback status row");
+        var tinyPanel = new PlayerLayout.Rect(0, 0, 64, 24);
+        var tiny = MiniPlayerLayout.compact(tinyPanel, 0, 0, true);
+        check(tiny.title().width() > 0 && tiny.progress().width() > 0
+            && inside(tinyPanel, tiny.title()),
+            "small HUD keeps a usable title and progress region");
     }
 
     private static void narrowControlsKeepAnExpandTarget() {
