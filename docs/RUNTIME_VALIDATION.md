@@ -155,3 +155,16 @@ These checks are not covered by the Java 25 check-only workflow. Do not mark the
 - [ ] Compare at high-DPI and standard displays; confirm icon edges remain crisp without appearing too thin or too bold.
 
 These checks are not covered by Java 25 check-only CI. Do not mark them passed until observed in Minecraft on the owner-authorized consolidated test JAR.
+
+
+## Dev.22 high-resolution artwork and fallback glyph acceptance — pending Minecraft test
+
+- [ ] Inspect music-note placeholders in SearchScreen home/feed, account, library, playlists, queue, Now Playing, compact dock and volume indicator; confirm centering and consistent weight.
+- [ ] Inspect MiniPlayerHud, LyricsBoxHud preview and HudCover fallbacks used by Ambient and SongToast; confirm they match the shared geometric note style.
+- [ ] Switch among built-in and custom fonts; verify missing font glyphs cannot blank the music-note fallback. Test dark, light, custom and album-derived colors, transparency and reduced-motion settings.
+- [ ] Compare 256×256 album covers at GUI scales 1–4 and high-DPI resolutions, especially the large Now Playing and lyric-artwork layouts; inspect fine detail, interpolation, center crop and no clipping in compact covers.
+- [ ] Test missing, slow and rapidly changing artwork; reopen/close screens, reload resources and change tracks repeatedly. Confirm no stale image, flicker, texture leak or delayed old cover.
+- [ ] Browse more covers than the bounded cache holds; inspect memory/texture counts and verify eviction/reload remains stable without persistent churn or frame-time spikes.
+- [ ] Recheck all previous Dev.17–Dev.21 icon, layout, input, theme, HUD, Album Sync, browser, audio and long-session runtime acceptance items.
+
+These checks are not covered by Java 25 check-only CI. Do not mark them passed until observed in Minecraft on the owner-authorized consolidated test JAR.

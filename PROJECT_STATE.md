@@ -1,48 +1,31 @@
-## Beta 2.0 latest checkpoint — Dev.21 (2026-12-04)
+## Beta 2.0 latest checkpoint — Dev.22 (2026-12-04)
 
-**Status: Dev.21 source changes and Java 25 automated checks passed. Beta 2.0 remains in progress; Minecraft runtime acceptance is still pending.**
+**Status: Dev.22 source audit and Java 25 automated checks passed. Planned source work is complete; Minecraft runtime acceptance remains pending.**
 
-- Active branch: `beta-1.6.9` (legacy branch name); target Fabric 26.3 / Java 25. Product target remains Beta 2.0.
-- Dev.17 transport geometry: [CI 47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) passed at `f33e0b5f7e6f3b7b716d707074c1937cf998096a`.
-- Dev.18 responsive GUI/visual-budget checks: corrected [CI 47302469780](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302469780) passed at `5ed24535c1db29d06b87741e944404d3b3acaecc`.
-- Dev.19 expandable gameplay HUD and queue preview: [CI 47309889132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47309889132) **PASSED** at code commit `086944f82dad4066d163929481314d9ba5d8d5df`.
-- Dev.20 all-surface Settings/HUD/auxiliary styling: final Java 25 check-only CI [47314194713](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47314194713) **PASSED** at code head `a6232e486da713d6b1c6d701d392f6507e6492a6`. Initial styling commit `e85ec3312d247fab9b35c83d81882fb460c37a22` also passed [CI 47313630454](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47313630454).
-- Dev.21 antialiased transport/chevron icons: Java 25 check-only CI [47325210639](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47325210639) **PASSED** at code commit `3ff21a6cd2bb5828e6846ba8f62f58815675e333`. Test-first commit `6ae88b2af5be3ed94ee7a90cf039462ae1ba1768` produced the expected red [CI 47324964705](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47324964705) because shuffle/repeat masks were not implemented yet; the final source commit resolves that assertion.
-- Final workflow ran Java 25 `compileClientJava` and `check`; `CoreSelfTest` passed 1,961 assertions and all other automated checks passed. JAR build, runtime distribution, artifact upload and redistribution-evidence steps were skipped. No JAR or Minecraft runtime test.
-- Previous documentation checkpoint commit: `16eeed05ff4dc229de0353cb485f93ef84f16d29`.
-- Dev.21 documentation content commit: `21dad6c296dd506df107a1108c5e4fb8cc979561`; exact docs-head Java 25 check-only CI [47325901178](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47325901178) **PASSED**.
-
-### Dev.19 implementation recorded
-
-- Compact mini-player chevron now expands a transient, viewport-bounded HUD panel in place; clicking the compact panel body still opens Now Playing.
-- Expanded panel reuses the active playback session and exposes previous/play/pause/next, click-to-seek, track/artwork/status, an upcoming-track preview, queue scrolling and a full-queue shortcut.
-- Queue preview supports both provider queue entries and the local playlist sequence. Provider selection checks generation, queue revision, current entry and unique track identity; local selection checks the rendered order/index before dispatch.
-- Expanded panel geometry is anchored to the compact HUD and clamps its child hitboxes/queue rows to the available viewport. Scroll/click events remain contained in explicit mouse interaction mode so they cannot leak into world, entity or hotbar input.
-- No new settings schema, dependency or second playback/queue state was introduced.
-
-### Remaining source work — do not mark Beta 2.0 complete
-
-1. Finish the remaining high-resolution audit for non-transport fallback glyphs, artwork texture sampling/scaling and visual consistency at multiple GUI scales across all screens/HUDs.
-2. Perform the final source review for input ownership, render/hitbox agreement, resource lifecycle, bounded caches and avoidable per-frame work; run the exact Java 25 check-only workflow on the final source commit.
-3. Only after all planned source work is complete, wait for explicit owner authorization before creating the consolidated test JAR. No release, merge or backport is authorized.
-
-### Minecraft runtime acceptance still pending
-
-- Verify shuffle, repeat, repeat-one and chevron weight/centering at GUI scales 1–4, high-DPI resolutions and narrow/ultrawide layouts across SearchScreen, AmbientScreen, Settings dropdowns and gameplay mini-player.
-- Confirm antialiased icon edges remain clear under dark/light/custom/album themes, alpha/hover/disabled states and reduced motion.
-- Verify Settings, theme/choice modals and all auxiliary screens with dark, light, custom and album-derived palettes; inspect primary/secondary/muted/accent/error/disabled text contrast.
-- Verify Ambient track/artist/secondary-line text follows the active menu or album look and transitions cleanly between tracks.
-- Verify SongToast shares HUD surface finish, gradient and opacity behavior; test transparent and opaque backgrounds over varied world scenes.
-- Confirm no setting IDs, saved profiles, custom colors, drafts or existing preferences changed or reset.
-- Verify expanded/collapsed HUD at real GUI scales, resolutions, aspect ratios and all four HUD corners/custom placement.
-- Test expanded transport, seek, queue preview scrolling, local/provider queue selection, full-queue shortcut, stale queue updates, cursor restoration and hotbar/world input containment.
-- Verify persistent mini-player behavior while navigating and across playback changes.
-- Complete existing YouTube Music/browser/volume, album palette, lyrics/HUD, Album Sync, shader/resource-pack compatibility, performance and 60+ minute stability checks.
-- Automated geometry/compile checks are not proof of visual correctness, measured performance or Minecraft runtime compatibility.
-
-**Exact next task:** finish the remaining non-transport icon and artwork sampling/scaling audit across all Shatsu screens/HUD surfaces, then run the final source review and Java 25 check-only gate. No JAR until all planned source work is complete and the owner explicitly authorizes it.
+- Active branch: beta-1.6.9 (legacy branch name); target Fabric 26.3 / Java 25. Product target remains Beta 2.0.
+- Dev.22 test-first commit: 1b6fdf4247abfe7c122ee8e329d367d92f57e932; expected red CI [47329760174](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47329760174) confirmed the existing 96px artwork limit.
+- Dev.22 implementation commit: 017d02b00e62de6d74c2699d3c777f1c130be6d0; source-review refinements: 1ddb9557a0f374e69f202a8675d1aa7f66a3150a and final compact-glyph bounds commit 9169f4023b2cc3d98ef06bd2d43b786165d1b3e6.
+- Final exact Java 25 check-only CI [47331425908](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47331425908) PASSED at final code SHA 9169f4023b2cc3d98ef06bd2d43b786165d1b3e6. compileClientJava, compileTestJava, Gradle check and all automated checks passed; CoreSelfTest: 2691 assertions, ArtworkSelfTest: 36 assertions. JAR build, runtime distribution, artifact upload and redistribution-evidence steps were skipped.
+- Artwork textures now use 256×256 pixels and progressive bicubic downsampling; the cover-cache format was versioned and decoded/GPU/disk cache capacities were reduced to keep the larger images bounded.
+- Music-note and double-note masks are cached, coverage-antialiased geometry shared across SearchScreen, MiniPlayerHud, LyricsBoxHud and HudCover fallbacks. SearchScreen uses the same font-independent glyphs for rows, artwork placeholders, navigation shortcuts and volume; snapshot commands are recorded only during active transitions.
+- Final source review checked input ownership, draw/hitbox preservation, texture lifecycle, bounded caches and steady-state rendering allocations. No new settings IDs, dependencies, playback state or preference changes. No JAR or Minecraft runtime test.
+- Remaining runtime acceptance: inspect fallback glyph centering/weight at GUI scales 1–4 and custom fonts/themes; inspect 256px covers in large player views at standard/high-DPI scales; test slow/missing artwork, rapid track changes, screen/resource reloads, cache churn and texture release. Existing YouTube Music, lyrics, Album Sync, shader/resource-pack, performance and 60+ minute checks remain pending.
+- Next: wait for explicit owner authorization before creating the consolidated test JAR, then use the runtime checklist. No release, merge or backport is authorized.
 
 # Shatsu project state
+
+## Dev.22 implementation record — high-resolution artwork and fallback glyphs (2026-12-04)
+
+Code head: 9169f4023b2cc3d98ef06bd2d43b786165d1b3e6  
+Exact Java 25 check-only CI: [47331425908](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47331425908) — SUCCESS.
+
+- Increased normalized album cover textures from 96×96 to 256×256. Large source images are center-cropped and progressively downsampled with bicubic interpolation on bounded artwork workers, reducing aliasing before upload.
+- Versioned the derived cover cache and bounded larger decoded, GPU and disk caches: 48 shared decoded covers, 64 per-screen texture entries, and 128 disk entries. Worker concurrency/queue and client-thread upload/release ownership remain unchanged.
+- Added cached 8x-supersampled single/double music-note masks. SearchScreen, MiniPlayerHud, LyricsBoxHud and HudCover now use font-independent fallback glyphs; artist silhouette remains intact. Icon bounds adapt to compact artwork.
+- SearchScreen only records glyph draw commands while transition capture is active, avoiding steady-state capture-lambda allocations.
+- Regression checks: CoreSelfTest: 2691 assertions; ArtworkSelfTest: 36 assertions. High-frequency stripe test confirms filtering, and glyph tests cover all sizes, bounds and antialiasing.
+- Static source review found no input/hitbox changes, resource-lifecycle regressions, new settings IDs, preferences, dependencies or playback state. No JAR or Minecraft runtime test.
+- Runtime acceptance remains pending; see Dev.22 in docs/RUNTIME_VALIDATION.md.
 
 ## Dev.19 implementation record — expandable gameplay HUD (2026-12-04)
 
@@ -58,11 +41,10 @@
 
 ## Active status — Beta 2.0 (updated 2026-12-04)
 
-- Current source code head: `3ff21a6cd2bb5828e6846ba8f62f58815675e333`.
-- Last exact CI: [47325210639](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47325210639), SUCCESS.
-- Next: remaining non-transport glyph and artwork sampling/scaling audit, then final source review and Java 25 check-only gate.
-- Packaging remains deferred until all planned source work is complete and the owner explicitly authorizes a consolidated test JAR.
-
+- Current source code head: 9169f4023b2cc3d98ef06bd2d43b786165d1b3e6.
+- Exact Java 25 check-only CI: [47331425908](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47331425908), SUCCESS.
+- Dev.22 completes the remaining non-transport fallback glyph and high-resolution artwork sampling/scaling audit, plus final source review for input ownership, render/hitbox agreement, texture lifecycle, bounded caches and avoidable steady-state allocations.
+- All currently planned Beta 2.0 source work is complete. Minecraft runtime acceptance remains pending; packaging is deferred until the owner explicitly authorizes the consolidated test JAR.
 
 ## Dev.12 — responsive compact quick-panel geometry (2026-12-04)
 
