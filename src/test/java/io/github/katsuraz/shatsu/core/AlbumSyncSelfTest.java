@@ -66,6 +66,35 @@ public final class AlbumSyncSelfTest {
         check(AlbumSync.hotbarSprite("minecraft:hud/food_full")==0&&AlbumSync.hotbarSprite("minecraft:hud/hotbar_attack_indicator_progress")==0,"semantic status sprites untouched");
         var migrated=new AlbumSync.Preferences(true,0,65,65,true,true,false,0x123456);
         check(!Boolean.TRUE.equals(migrated.containers())&&!Boolean.TRUE.equals(migrated.hotbar()),"older preferences default new surfaces off");
+        // Every opt-in Minecraft surface must remain independently selectable.
+        sync.reset();sync.enabled(true);sync.source(2);sync.menus(false);sync.widgets(false);
+        sync.containers(true);
+        var containerOnly=sync.style(d);
+        check(containerOnly.container()!=0&&containerOnly.hotbar()==0&&containerOnly.selection()==0&&containerOnly.chat()==0&&containerOnly.scoreboard()==0,"container-only surface isolation");
+        sync.containers(false);sync.hotbar(true);
+        var hotbarOnly=sync.style(d);
+        check(hotbarOnly.container()==0&&hotbarOnly.hotbar()!=0&&hotbarOnly.selection()!=0&&hotbarOnly.chat()==0&&hotbarOnly.scoreboard()==0,"hotbar-only surface isolation");
+        sync.hotbar(false);sync.chat(true);
+        var chatOnly=sync.style(d);
+        check(chatOnly.container()==0&&chatOnly.hotbar()==0&&chatOnly.chat()!=0&&chatOnly.scoreboard()==0,"chat-only surface isolation");
+        sync.chat(false);sync.scoreboard(true);
+        var scoreboardOnly=sync.style(d);
+        check(scoreboardOnly.container()==0&&scoreboardOnly.hotbar()==0&&scoreboardOnly.chat()==0&&scoreboardOnly.scoreboard()!=0,"scoreboard-only surface isolation");
+        // Album fallback is explicit; Shatsu-theme mode remains independent of album availability.
+        sync.reset();sync.enabled(true);sync.source(0);sync.menus(true);sync.widgets(true);sync.fallback(false);
+        d.albumLook().update(d,"",null,0xffb89be6,3,true);
+        check(sync.style(d).background()==0&&sync.style(d).border()==0,"missing album remains vanilla without fallback");
+        sync.fallback(true);
+        check(sync.style(d).background()!=0&&sync.style(d).border()!=0,"album fallback uses current menu theme");
+        sync.source(1);sync.fallback(false);
+        check(sync.style(d).background()!=0&&sync.style(d).border()!=0,"Shatsu theme source works without album art");
+        // Opacity and intensity scale alpha predictably without changing RGB role selection.
+        sync.source(2);sync.color(0xfff08020);sync.intensity(100);sync.opacity(100);
+        int fullAlpha=sync.style(d).background()>>>24;
+        sync.opacity(50);int halfOpacityAlpha=sync.style(d).background()>>>24;
+        sync.opacity(100);sync.intensity(50);int halfIntensityAlpha=sync.style(d).background()>>>24;
+        check(fullAlpha>halfOpacityAlpha&&halfOpacityAlpha==halfIntensityAlpha,"intensity and opacity scale alpha consistently");
+        sync.intensity(100);sync.opacity(100);
         System.out.println("Album Sync checks: "+checks);
     }
 }
