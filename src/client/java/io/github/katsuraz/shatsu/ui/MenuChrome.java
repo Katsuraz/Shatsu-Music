@@ -82,7 +82,7 @@ final class MenuChrome {
         if(alpha<=0||r-x<12||b-y<12)return;
         var appearance=d.lyricsBox().appearance();
         int accent=appearance.accent(d),bg=appearance.background(d);
-        int edge=Math.min(92,Math.max(12,alpha/3));
+        int edge=Math.min(92,alpha/3);
         g.fill(x+5,y+1,r-5,y+2,tint(0xffffff,Math.min(34,alpha/6)));
         g.fill(x+5,b-2,r-5,b-1,tint(accent,Math.min(72,alpha/3)));
         g.fill(x+1,y+5,x+2,b-5,tint(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,accent,.34f),edge));
