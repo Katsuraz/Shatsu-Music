@@ -115,3 +115,21 @@ Do not treat Java 25 check-only CI as Minecraft acceptance. Run this checklist o
 | YouTube Music/browser/volume | Not tested | | |
 | Performance and long session | Not tested | | |
 | Restart and persistence | Not tested | | |
+
+
+## Dev.19 expanded gameplay HUD acceptance — pending Minecraft test
+
+- [ ] Enter explicit mini-player cursor mode and expand/collapse using the compact HUD chevron; confirm the compact body still opens Now Playing.
+- [ ] Verify expanded panel placement and child hitboxes at GUI scales 1–4, 16:9 and ultrawide aspect ratios, all HUD corners and custom HUD placement.
+- [ ] Test previous, play/pause and next; confirm unavailable actions look disabled and do not dispatch.
+- [ ] Click different positions on the expanded seek bar; verify exact track position, disabled seeking when unsupported and no stale seek after a rapid track change.
+- [ ] Verify the upcoming preview uses the provider queue when no local sequence is active and the local playlist sequence when active.
+- [ ] Scroll the preview in both directions; confirm offset clamps at first/last item and scroll does not change the hotbar or held item.
+- [ ] Select provider and local queue rows; verify current track/queue updates, including duplicate tracks, stale queue revisions and rapid track changes.
+- [ ] Open the full quick queue from the expanded panel; verify quick queue route, row hitboxes, play-next/reorder/remove and return navigation.
+- [ ] Click outside the mini-player/expanded panel; verify interaction mode exits and the gameplay cursor is restored without triggering a block/entity interaction.
+- [ ] Toggle the HUD, mini-player setting, world, screen and playback state while expanded; confirm the panel collapses and no input hook remains active.
+- [ ] On viewports too small for the expanded panel, verify the chevron falls back to Now Playing rather than drawing off-screen.
+- [ ] Verify expanded panel theme/album semantic colors, transparency, text contrast, hover states and no overlap with lyrics/HUD widgets.
+
+These checks are not covered by the Java 25 check-only workflow. Do not mark them passed until observed in Minecraft on the consolidated test JAR after the owner authorizes packaging.
