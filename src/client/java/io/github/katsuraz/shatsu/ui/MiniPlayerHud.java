@@ -150,7 +150,10 @@ public final class MiniPlayerHud {
                 var bounds = settings.miniBounds(window.getGuiScaledWidth(), window.getGuiScaledHeight());
                 var panel = new PlayerLayout.Rect(bounds.x(), bounds.y(),
                     bounds.x() + bounds.width(), bounds.y() + bounds.height());
-                var controls = MiniPlayerLayout.controls(panel, settings.miniArt() == 2);
+                int side = settings.miniArt();
+                if (bounds.width() < 96 && bounds.layout() != 2) side = 0;
+                if (bounds.layout() == 2 && side == 0) side = 1;
+                var controls = MiniPlayerLayout.controls(panel, side == 2);
                 var hit = MiniPlayerLayout.hit(controls, panel, mx, my);
                 if (hit == MiniPlayerLayout.Action.EXPAND) {
                     if (expandedLayout() != null) {

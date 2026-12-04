@@ -43,7 +43,7 @@ final class MenuChrome {
         switch(kind){
             case "play","pause","previous","next","shuffle"->mask(fill,TransportGeometry.glyph(kind,morph),x,y,color);
             case "repeat"->mask(fill,TransportGeometry.glyph(one?"repeat-one":"repeat",morph),x,y,color);
-            case "favorite","favorite-filled","grip","close"->mask(fill,TransportGeometry.glyph(kind,0),x,y,color);
+            case "favorite","favorite-filled","grip","close","plus"->mask(fill,TransportGeometry.glyph(kind,0),x,y,color);
         }
     }
     static void musicNote(GuiGraphicsExtractor g,int cx,int cy,int size,int color){musicNote(g::fill,cx,cy,size,color);}

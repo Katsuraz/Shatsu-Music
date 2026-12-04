@@ -25,6 +25,7 @@ public final class TransportGeometry {
     private static final List<Span> FAVORITE_FILLED=raster(8,TransportGeometry::starFilledShape);
     private static final List<Span> GRIP=raster(8,TransportGeometry::gripShape);
     private static final List<Span> CLOSE=raster(8,TransportGeometry::closeShape);
+    private static final List<Span> PLUS=raster(8,TransportGeometry::plusShape);
     private static final List<Span> MUSIC_NOTE_SMALL=raster(4,(x,y)->musicNoteShape(x*2.0,y*2.0));
     private static final List<Span> MUSIC_NOTE_MEDIUM=raster(6,(x,y)->musicNoteShape(x*8.0/6,y*8.0/6));
     private static final List<Span> MUSIC_NOTE=raster(8,TransportGeometry::musicNoteShape);
@@ -81,6 +82,9 @@ public final class TransportGeometry {
     private static boolean closeShape(double x,double y){
         return segment(x,y,-4.2,-4.2,4.2,4.2,1.8)
                 ||segment(x,y,-4.2,4.2,4.2,-4.2,1.8);
+    }
+    private static boolean plusShape(double x,double y){
+        return segment(x,y,-5,0,5,0,1.8)||segment(x,y,0,-5,0,5,1.8);
     }
     private static boolean musicNoteShape(double x,double y){
         double dx=x+2.2,dy=y-3.1,u=dx*.94+dy*.34,v=-dx*.34+dy*.94;
@@ -144,7 +148,7 @@ public final class TransportGeometry {
             case "repeat"->REPEAT;case "repeat-one"->REPEAT_ONE;
             case "chevron-left"->CHEVRON_LEFT;case "chevron-right"->CHEVRON_RIGHT;
             case "favorite"->FAVORITE;case "favorite-filled"->FAVORITE_FILLED;
-            case "grip"->GRIP;case "close"->CLOSE;
+            case "grip"->GRIP;case "close"->CLOSE;case "plus"->PLUS;
             case "music-note-small"->MUSIC_NOTE_SMALL;case "music-note-medium"->MUSIC_NOTE_MEDIUM;
             case "music-note"->MUSIC_NOTE;case "music-note-large"->MUSIC_NOTE_LARGE;
             case "music-notes-medium"->MUSIC_NOTES_MEDIUM;case "music-notes"->MUSIC_NOTES;default->List.of();
