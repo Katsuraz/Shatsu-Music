@@ -425,3 +425,13 @@ Corrected Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shats
 - Added geometry and queue-offset regression coverage: `MiniPlayerLayoutSelfTest: 36 checks passed`.
 - Code commit: `086944f82dad4066d163929481314d9ba5d8d5df`. Exact Java 25 check-only CI [47309889132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47309889132) **PASSED** at the exact code SHA. Build, runtime distribution, artifact upload and redistribution-evidence steps were skipped. No JAR or Minecraft runtime test.
 - Next: finish all-surface Settings/HUD/auxiliary consistency, then crisp/high-resolution rendering and icon audit. No JAR until all planned source work is complete and the owner explicitly authorizes it.
+
+
+## Dev.20 — all-surface Settings/HUD/auxiliary consistency (2026-12-04)
+
+- Added contrast-aware semantic text roles (`primary`, `secondary`, `muted`, `accent`, `danger`) to `MenuStyle`, with shared accessors on `AuxiliaryScreen`.
+- Migrated Settings Studio controls/previews and auxiliary surfaces including Bookmark, Context Playlist, Lyrics Editor, Theme Library, Update, Local Music and Ambient. Ambient follows the active menu/album palette. SongToast now shares the HUD surface renderer and semantic lyric text roles with the other HUD surfaces.
+- Nested audio/preview/choice panels and the Local Music rename modal derive text colors from their actual backgrounds. Existing setting IDs, profiles, custom colors, drafts and persisted preferences remain unchanged; no schema or dependency change.
+- Added `MenuStyleSelfTest`: 150 contrast assertions across dark/light backgrounds, difficult accents and disabled controls.
+- Styling commit `e85ec3312d247fab9b35c83d81882fb460c37a22` passed exact Java 25 check-only CI [47313630454](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47313630454). Final nested-panel contrast commit `a6232e486da713d6b1c6d701d392f6507e6492a6` passed exact Java 25 check-only CI [47314194713](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47314194713). Compilation and all automated checks passed; JAR build, distribution and artifact steps were skipped.
+- No Minecraft runtime validation, JAR, release, merge or backport. Next: crisp/high-resolution rendering and icon audit across all Shatsu screens/HUD surfaces, then final source review and Java 25 check-only gate.

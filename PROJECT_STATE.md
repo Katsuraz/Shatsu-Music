@@ -773,3 +773,19 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Test-only commit: `f33e0b5f7e6f3b7b716d707074c1937cf998096a`. Exact Java 25 check-only CI [47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) PASSED at this code head. Build, distribution and artifact steps were skipped; no Minecraft runtime test.
 - No production UI changes, new dependency, JAR, artifact, release, merge or backport. Actual appearance at multiple Minecraft GUI scales still requires an in-game visual pass.
 - Dev.17 CI is verified green and the final responsive-layout acceptance is recorded above. Current next task: finish the persistent/expandable HUD and queue-overlay source work, then complete the all-surface settings/HUD and crisp-rendering sweep. Packaging remains deferred until owner authorization after all planned work.
+
+
+## Dev.18 — responsive GUI and visual-budget checks (2026-12-04)
+
+- Code commit `5ed24535c1db29d06b87741e944404d3b3acaecc`; corrected Java 25 check-only CI [47302469780](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302469780) **PASSED** at the exact code SHA. No JAR or Minecraft runtime test.
+
+## Dev.19 — expandable gameplay HUD and queue preview (2026-12-04)
+
+- Code commit `086944f82dad4066d163929481314d9ba5d8d5df`; exact Java 25 check-only CI [47309889132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47309889132) **PASSED**. `MiniPlayerLayoutSelfTest` passed 36 checks. No JAR or Minecraft runtime test.
+- Added a viewport-bounded expanded gameplay mini-player with transport, seek, provider/local queue preview, guarded selection/scroll and full quick-queue shortcut. It reuses the active playback session and is available only in explicit mouse interaction mode.
+
+## Dev.20 — all-surface Settings/HUD/auxiliary consistency (2026-12-04)
+
+- Styling commits: `e85ec3312d247fab9b35c83d81882fb460c37a22` and final contrast follow-up `a6232e486da713d6b1c6d701d392f6507e6492a6`.
+- Exact final Java 25 check-only CI [47314194713](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47314194713) **PASSED** at the final code SHA. `MenuStyleSelfTest` passed 150 contrast assertions; compile and all checks succeeded; JAR/distribution/artifact steps skipped.
+- Unified semantic text colors across Settings Studio, auxiliary pages, Ambient and SongToast. Preserved saved preferences and setting IDs. Runtime appearance remains untested.

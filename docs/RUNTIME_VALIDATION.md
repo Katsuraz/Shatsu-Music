@@ -133,3 +133,15 @@ Do not treat Java 25 check-only CI as Minecraft acceptance. Run this checklist o
 - [ ] Verify expanded panel theme/album semantic colors, transparency, text contrast, hover states and no overlap with lyrics/HUD widgets.
 
 These checks are not covered by the Java 25 check-only workflow. Do not mark them passed until observed in Minecraft on the consolidated test JAR after the owner authorizes packaging.
+
+
+## Dev.20 Settings/HUD/auxiliary styling acceptance — pending Minecraft test
+
+- [ ] Switch among dark, light, custom and album-derived menu themes; verify primary, secondary, muted, accent, danger and disabled text remain readable on every surface.
+- [ ] Open Settings Studio audio diagnostics, live preview, font/theme choices, dropdowns and modal states at multiple GUI scales; inspect contrast against the actual nested panel background, including hover and selected rows.
+- [ ] Visit Bookmark, Context Playlist, Lyrics Editor, Theme Library, Update and Local Music screens; inspect empty, loading, error, selected, disabled and notice states.
+- [ ] Open Ambient view with menu styling and album focus; change tracks and verify title, artist, next lyric and karaoke colors follow the active palette without flicker.
+- [ ] Trigger SongToast with independent and menu-following HUD appearance; verify surface finish, gradient, opacity, semantic title/artist colors, progress stripe and readability over bright/dark world scenes, including transparent backgrounds.
+- [ ] Change themes and reopen screens; verify setting IDs, saved profiles, custom colors, drafts and existing preferences are retained without resets or unintended writes.
+
+These checks are not covered by the Java 25 check-only workflow. Do not mark them passed until observed in Minecraft on the consolidated test JAR after the owner authorizes packaging.

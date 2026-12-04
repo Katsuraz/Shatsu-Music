@@ -463,3 +463,23 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Test-only code commit: `f33e0b5f7e6f3b7b716d707074c1937cf998096a`. Exact Java 25 check-only CI [47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) PASSED at that exact code head. Build, distribution and artifact steps were skipped; no Minecraft runtime test.
 - No production rendering changes were justified by this audit. No JAR, runtime test, release, merge or backport.
 - Dev.17 CI is verified green. Current next task: finish the persistent/expandable HUD and queue-overlay source work, then complete the all-surface settings/HUD and crisp-rendering sweep.
+
+
+## Dev.18 — responsive GUI and visual-budget checks (2026-12-04)
+
+- Responsive GUI/visual-budget source checks completed at code commit `5ed24535c1db29d06b87741e944404d3b3acaecc`.
+- Corrected Java 25 check-only CI [47302469780](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302469780) **PASSED** at that exact code SHA. No JAR, distribution or artifact was built; no Minecraft runtime test.
+
+## Dev.19 — expandable gameplay HUD and queue preview (2026-12-04)
+
+- Code commit `086944f82dad4066d163929481314d9ba5d8d5df`; exact Java 25 check-only CI [47309889132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47309889132) **PASSED**. `MiniPlayerLayoutSelfTest` passed 36 checks; packaging and artifact steps were skipped.
+- Added the viewport-bounded expanded gameplay mini-player, transport/seek controls, provider/local queue preview, safe selection and scroll guards, and full quick-queue shortcut. It remains restricted to explicit mouse interaction mode; no second playback session or queue state. Minecraft visual/input acceptance remains pending.
+
+## Dev.20 — all-surface Settings/HUD/auxiliary consistency (2026-12-04)
+
+- Added shared contrast-aware primary, secondary, muted, accent and danger text roles to `MenuStyle`; exposed them through `AuxiliaryScreen` and migrated Settings Studio controls/previews plus Bookmark, Context Playlist, Lyrics Editor, Theme Library, Update, Local Music and Ambient screens.
+- Ambient track/artist/secondary-line text now follows the active menu or album palette. SongToast now uses the shared HUD surface renderer and semantic lyric text roles, including configured appearance opacity/finish.
+- Nested dark Settings panels, live preview and choice modal derive text colors from their actual surfaces. Local Music rename modal now uses contrast-safe text against its own panel. Existing setting IDs, profile data, custom colors, drafts and saved preferences were preserved; no schema or dependency change.
+- Added `MenuStyleSelfTest` for 150 contrast assertions across dark/light backgrounds, low/high contrast accents and disabled button text.
+- Styling code commit `e85ec3312d247fab9b35c83d81882fb460c37a22`; exact Java 25 check-only CI [47313630454](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47313630454) **PASSED**. Nested-panel contrast follow-up commit `a6232e486da713d6b1c6d701d392f6507e6492a6`; exact Java 25 check-only CI [47314194713](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47314194713) **PASSED** at the final code head. `compileClientJava`, `compileTestJava`, `check` and all self-tests succeeded; JAR build, distribution and artifact steps were skipped.
+- No Minecraft runtime test, JAR, release, merge or backport. Next: crisp/high-resolution rendering and icon audit across all screens/HUD surfaces, then final source review and exact check-only gate.
