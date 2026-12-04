@@ -168,3 +168,18 @@ These checks are not covered by Java 25 check-only CI. Do not mark them passed u
 - [ ] Recheck all previous Dev.17–Dev.21 icon, layout, input, theme, HUD, Album Sync, browser, audio and long-session runtime acceptance items.
 
 These checks are not covered by Java 25 check-only CI. Do not mark them passed until observed in Minecraft on the owner-authorized consolidated test JAR.
+
+
+## Dev.23 gameplay HUD and Library visual redesign — pending Minecraft test
+
+- [ ] Inspect the compact gameplay HUD at GUI scales 1–4 and 16:9/ultrawide aspect ratios. Test the single-line, standard and tall layouts at widths around 64, 96, 158 and 220 logical pixels.
+- [ ] Test artwork disabled, left and right. Confirm the cover, title, artist, status, progress rail and transport never overlap or clip; right-side artwork should move transport to the opposite edge.
+- [ ] Confirm play/pause, previous/next and expand affordances remain visible but do not accept clicks outside explicit cursor-interaction mode. Inside that mode, verify hover states, hitbox alignment and that clicks do not leak into world/entity/hotbar input.
+- [ ] Expand/collapse the HUD. Inspect NOW PLAYING header, artwork frame, status pill, seek rail/knob, time labels, UP NEXT count and queue rows. Verify seek and queue selection/scroll use the existing playback/queue session and remain correct after rapid track changes.
+- [ ] Inspect LyricsBoxHud with artwork/title on/off, synced/plain/loading/error lyrics, instrumental gaps, active-line highlight, long titles, custom fonts, transparency 0/50/100 and album/custom/light/dark palettes. Confirm lyrics timing and scrolling are unchanged.
+- [ ] Inspect Library track play/favorite buttons, playlist play/reorder/remove, queue reorder/next/remove, lyric bookmarks, collapsed navigation, create and close controls. Verify icons are crisp, centered, antialiased and visually consistent at GUI scales 1–4.
+- [ ] Test icon hover, selected/favorite, disabled, partial-alpha, dark/light/custom/album palettes and reduced-motion settings. Reopen screens and transition between pages to confirm captured snapshots do not omit or duplicate icon spans.
+- [ ] Compare with the main player transport buttons and confirm the Library controls use the same visual weight, radius and antialiased geometry.
+- [ ] Recheck input ownership, tooltips, row hitboxes, keyboard navigation and existing Library/queue/playback behavior.
+
+These checks are not covered by Java 25 check-only CI. The Dev.5 source is verified by CI but is not packaged. Do not mark the visual or runtime checks passed until observed in Minecraft on an owner-authorized Dev.5 test JAR.

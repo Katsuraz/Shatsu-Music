@@ -1,17 +1,19 @@
-## Beta 2.0 latest checkpoint — Dev.22 (2026-12-04)
+## Beta 2.0 latest checkpoint — Dev.23 (2026-12-04)
 
-**Status: Dev.22 source audit and Java 25 automated checks passed. Planned source work is complete; Minecraft runtime acceptance remains pending.**
+**Status: Dev.23 gameplay HUD and library visual redesign source changes are complete. Exact Java 25 automated checks passed. Minecraft runtime acceptance remains pending.**
 
-- Active branch: beta-1.6.9 (legacy branch name); target Fabric 26.3 / Java 25. Product target remains Beta 2.0.
-- Dev.22 test-first commit: 1b6fdf4247abfe7c122ee8e329d367d92f57e932; expected red CI [47329760174](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47329760174) confirmed the existing 96px artwork limit.
-- Dev.22 implementation commit: 017d02b00e62de6d74c2699d3c777f1c130be6d0; source-review refinements: 1ddb9557a0f374e69f202a8675d1aa7f66a3150a and final compact-glyph bounds commit 9169f4023b2cc3d98ef06bd2d43b786165d1b3e6.
-- Final exact Java 25 check-only CI [47331425908](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47331425908) PASSED at final code SHA 9169f4023b2cc3d98ef06bd2d43b786165d1b3e6. compileClientJava, compileTestJava, Gradle check and all automated checks passed; CoreSelfTest: 2691 assertions, ArtworkSelfTest: 36 assertions. JAR build, runtime distribution, artifact upload and redistribution-evidence steps were skipped.
-- Dev.22 documentation content commit: c1412d422dbf0152dbc8de4e967b57e52c25adb3; exact docs-head Java 25 check-only CI [47331871796](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47331871796) PASSED.
-- Artwork textures now use 256×256 pixels and progressive bicubic downsampling; the cover-cache format was versioned and decoded/GPU/disk cache capacities were reduced to keep the larger images bounded.
-- Music-note and double-note masks are cached, coverage-antialiased geometry shared across SearchScreen, MiniPlayerHud, LyricsBoxHud and HudCover fallbacks. SearchScreen uses the same font-independent glyphs for rows, artwork placeholders, navigation shortcuts and volume; snapshot commands are recorded only during active transitions.
-- Final source review checked input ownership, draw/hitbox preservation, texture lifecycle, bounded caches and steady-state rendering allocations. No new settings IDs, dependencies, playback state or preference changes. No JAR or Minecraft runtime test.
-- Remaining runtime acceptance: inspect fallback glyph centering/weight at GUI scales 1–4 and custom fonts/themes; inspect 256px covers in large player views at standard/high-DPI scales; test slow/missing artwork, rapid track changes, screen/resource reloads, cache churn and texture release. Existing YouTube Music, lyrics, Album Sync, shader/resource-pack, performance and 60+ minute checks remain pending.
-- Next: wait for explicit owner authorization before creating the consolidated test JAR, then use the runtime checklist. No release, merge or backport is authorized.
+- Active branch: `beta-1.6.9` (legacy branch name); target Fabric 26.3 / Java 25. Current source head: `67d885ae993b1fb2ef93971932c7bf9dc9f3ea76`. Product target remains Beta 2.0.
+- User feedback driving this batch: the gameplay HUD still looked like the previous box with recolored surfaces, and Library/queue controls still used pixelated font symbols.
+- Reworked `MiniPlayerLayout` compact geometry for artwork-left/right/off, non-overlapping metadata, progress and transport. Controls remain visible but only interactive in the explicit cursor mode. Artwork on the right moves controls to the leading edge.
+- Rebuilt `MiniPlayerHud` composition: menu-aligned glass card, framed cover, two-line title/artist, tall-layout playback status, progress rail/knob and circular primary play/pause control. Expanded panel now has a NOW PLAYING header, status pill, seek knob, UP NEXT count and individually surfaced queue rows with artwork placeholders.
+- Reworked `LyricsBoxHud` to share the menu-aligned HUD shell, framed artwork, LYRICS subtitle/status chip and an active-line card with an accent rail. Existing lyric timing, motion and input behavior remain intact.
+- Replaced Library, playlist, queue, bookmark and compact navigation font symbols (play, favorite, grip, close, plus and chevrons) with cached antialiased masks routed through `MenuChrome`. Existing hitboxes/actions are retained.
+- Added regression coverage for antialiased icon masks and compact HUD visual geometry. `MiniPlayerLayoutSelfTest: 46 checks passed`; `CoreSelfTest: 3224 assertions passed`; `ArtworkSelfTest: 36 assertions passed`.
+- Exact Java 25 check-only CI [47365096846](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47365096846) **PASSED** at the exact source SHA `67d885ae993b1fb2ef93971932c7bf9dc9f3ea76`. `compileClientJava`, `compileTestJava`, Gradle `check` and all automated checks passed. Build, runtime distribution, artifact upload and redistribution-evidence steps were skipped.
+- Version is now `0.1.0-beta.2.0-dev.5`. No new dependencies, settings IDs, playback state, persistence schema or queue/session changes. No Dev.5 JAR has been built.
+- Runtime acceptance remains pending: inspect the redesigned HUD at GUI scales 1–4, art left/right/off, compact/single/tall layouts, cursor mode on/off, album/custom/light/dark themes and transparency. Verify expanded panel seek/queue hitboxes and no world-input leakage. Inspect Library/playlist/queue icons for crispness, centering, hover/disabled states and snapshot transitions. See `docs/RUNTIME_VALIDATION.md`.
+- The previous Dev.4 test JAR was built and recovered from workflow #522; that run failed only in the later dependency-evidence fetch when the runner connection reset while requesting `LGPL-2.1.txt`. That artifact does not include Dev.23 changes.
+- Next: wait for owner authorization before packaging the new Dev.5 consolidated test JAR, then perform Minecraft runtime acceptance. No release, merge or backport is authorized.
 
 # Shatsu — live session handoff
 

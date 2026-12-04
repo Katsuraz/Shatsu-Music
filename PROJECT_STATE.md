@@ -791,3 +791,14 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Test-first commit: `6ae88b2af5be3ed94ee7a90cf039462ae1ba1768`; expected red CI [47324964705](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47324964705) failed on the new missing-shuffle-mask assertion. Implementation commit: `3ff21a6cd2bb5828e6846ba8f62f58815675e333`; exact Java 25 check-only CI [47325210639](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47325210639) **PASSED**. `CoreSelfTest: 1961 assertions passed`; all compile/check tasks succeeded. JAR, distribution and artifact steps were skipped.
 - Static Java/code review found no high/critical issues; masks are cached at class initialization and reused without per-frame allocation. No Minecraft runtime test, JAR, release, merge or backport.
 
+
+
+## 2026-12-04 — Beta 2.0 Dev.23: gameplay HUD and library icon redesign
+
+- Responded to runtime feedback that the gameplay HUD had only gained box colors and that Library controls still rendered pixelated font symbols.
+- `MiniPlayerLayout` now exposes tested compact visual regions for artwork, title, artist, playback status, progress and controls. Supports artwork left/right/off without transport overlap; right-side artwork places controls on the leading edge.
+- `MiniPlayerHud` now uses a menu-aligned card composition with framed artwork, two-line metadata, tall-layout playback state, a rounded progress rail/knob and circular primary play/pause. The expanded panel adds a NOW PLAYING eyebrow, status pill, seek knob, UP NEXT count and surfaced queue rows. Controls remain visible in the HUD and only accept mouse input while explicit interaction mode is active.
+- `LyricsBoxHud` shares the menu-aligned HUD card, framed cover, LYRICS subtitle/status badge and an active lyric card with a left accent rail. Lyric synchronization and existing interaction behavior are preserved.
+- `TransportGeometry` and `MenuChrome` now provide cached antialiased favorite/favorite-filled, grip, close and plus masks plus chevron/music glyph routing. SearchScreen Library, playlist, queue, bookmarks, collapsed navigation and related close actions no longer depend on pixel-font icon characters; existing click/hit regions remain the action source.
+- Added icon-mask coverage tests and compact HUD geometry tests. Exact Java 25 check-only CI [47365096846](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47365096846) PASSED at source head `67d885ae993b1fb2ef93971932c7bf9dc9f3ea76`: `CoreSelfTest: 3224 assertions`, `MiniPlayerLayoutSelfTest: 46 checks`, `ArtworkSelfTest: 36 assertions`; client/test compilation and Gradle check passed.
+- Version bumped to `0.1.0-beta.2.0-dev.5`. No new dependencies, settings IDs, persistence schema, playback state, queue or provider session. Build/package/artifact steps skipped; no Dev.5 JAR and no Minecraft runtime test. Runtime checklist added to `docs/RUNTIME_VALIDATION.md`.

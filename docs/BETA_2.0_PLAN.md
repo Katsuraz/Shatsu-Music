@@ -440,3 +440,15 @@ Corrected Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shats
 - No JAR or Minecraft runtime validation. Dev.22 runtime acceptance is recorded in docs/RUNTIME_VALIDATION.md; test large covers, custom-font fallback glyphs, GUI scales 1–4, slow/missing artwork, rapid track changes, resource reload and cache stability.
 - All planned Beta 2.0 source tasks are complete. Next: wait for explicit owner authorization before the consolidated test JAR and final Minecraft runtime validation. No release, merge or backport.
 
+
+
+## Dev.23 — menu-aligned gameplay HUD and Library icon redesign (2026-12-04)
+
+- [x] Replace the old compact gameplay HUD composition with a real menu-aligned layout: artwork placement, title/artist hierarchy, progress rail/knob, status and circular transport.
+- [x] Support artwork on either edge without overlapping the transport controls; preserve explicit cursor-mode input gating.
+- [x] Redesign the expanded HUD with a NOW PLAYING header, status pill, seek knob, UP NEXT section and surfaced queue rows.
+- [x] Bring LyricsBoxHud into the same visual system with framed artwork, LYRICS/status header and active-line card/rail.
+- [x] Replace pixel-font play/favorite/reorder/close/create/chevron symbols across Library, playlists, queue and navigation with cached antialiased masks.
+- [x] Add regression tests for icon coverage and compact HUD geometry. Exact Java 25 check-only CI [47365096846](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47365096846) passed at `67d885ae993b1fb2ef93971932c7bf9dc9f3ea76`.
+- [ ] Minecraft runtime acceptance: GUI scales 1–4, artwork left/right/off, all compact layouts, cursor-mode gating, expanded seek/queue interaction, LyricsBox styling, Library icon centering/hover/disabled states, themes/transparency and snapshot transitions. See `docs/RUNTIME_VALIDATION.md`.
+- Version: `0.1.0-beta.2.0-dev.5`. No JAR, release, merge or backport in this checkpoint.
