@@ -60,7 +60,8 @@ public final class MenuShellSelfTest {
             check(TrackNavigation.at(controls,controls.shuffle().x(),cy)==TrackNavigation.Action.SHUFFLE,"quick shuffle hit mapping");
             check(TrackNavigation.at(controls,controls.repeat().x(),cy)==TrackNavigation.Action.REPEAT,"quick repeat hit mapping");
         }
-        check(PlayerLayout.quickPlayer(0,219,0,180)==null,"quick player rejects narrow viewport");
+        check(PlayerLayout.quickPlayer(0,219,0,180)!=null,"quick player supports responsive narrow viewport");
+        check(PlayerLayout.quickPlayer(0,139,0,180)==null,"quick player rejects viewport below compact minimum");
         check(PlayerLayout.quickPlayer(0,350,0,144)==null,"quick player rejects short viewport");
         var scroll=new ScrollList();scroll.restore(8.75);
         check(scroll.visual()==8.75&&scroll.visualFirst()==8,"fractional restore");
