@@ -273,3 +273,12 @@ Dev.11 exact Java 25 check-only CI run [47270811916](https://github.com/Katsuraz
 - Exact Java 25 check-only CI run [47284310344](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284310344) is IN PROGRESS at head `83513dfb56e92ff790620e649b143e4e64f7b12b`; do not claim green until completed. JAR/artifact packaging remains skipped. No Minecraft runtime validation.
 - Static review: no new playback/provider/session/queue state; existing shared playback and queue actions remain authoritative. No external API, dependencies, network, credentials or settings schema changes. Runtime cursor/render alignment and smallest real device layouts remain unverified.
 - Exact next task: verify CI run 47284310344. If green, audit compact queue action affordances and expansion/collapse/focus/input routing across narrow sizes; if red, fix the first failing diagnostic before more feature work. Continue with the existing single playback session and queue. No JAR until all Beta 2.0 work is complete and the owner explicitly requests it; no release, merge or backport.
+
+
+## Dev.12 CI correction — height accessor (2026-12-04)
+
+- First check-only CI [47284411591](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284411591) FAILED during `compileClientJava`: `PlayerLayout.Rect` exposes `bottom()` and `y()`, not `height()`. This was the first compiler diagnostic; no tests ran and no JAR was built.
+- Fixed the panel height assignment to `panel.bottom() - panel.y()` in SearchScreen. Fix commit: `739b3551b8efed85d2962d1d91096ffdca658336`.
+- Queue narrow-width polish commit: `eb593373a3352a73b0bf6596faabac70dadb6698` (compact count/title spacing, hide Add Mix below 240 px, prevent title text overlapping queue row controls).
+- Exact Java 25 check-only CI [47284625547](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284625547) is QUEUED for corrected head `739b3551b8efed85d2962d1d91096ffdca658336`; no green result claimed. The earlier run [47284569187](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284569187) targets pre-fix head `eb593373a3352a73b0bf6596faabac70dadb6698` and is not authoritative.
+- Runtime remains untested; JAR/artifact packaging skipped. Exact next task: verify 47284625547; fix the first new diagnostic if it fails before adding features. No release, merge or backport.
