@@ -358,3 +358,13 @@ Corrected Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shats
 - New exact Java 25 CI pending. No JAR or Minecraft runtime validation.
 
 - Corrected exact fix-head Java 25 check-only workflow [47297357732](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47297357732), head `891ffbd8040be9344e22c1cc1299b876355cf8ea`, was IN PROGRESS at checkpoint. Await final result before proceeding.
+
+
+## Dev.16 — Album Sync fallback and surface-isolation coverage (2026-12-04)
+
+- Dev.15 corrected exact Java 25 check-only CI [47297357732](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47297357732) passed at code head `891ffbd8040be9344e22c1cc1299b876355cf8ea`.
+- Added test coverage only: independent container/hotbar/chat/scoreboard toggles, missing album-art fallback disabled/enabled, Shatsu-theme source without artwork, and equivalent opacity/intensity alpha scaling. Existing Album Sync implementation was retained after audit; no runtime change was justified.
+- Code commit: `731350be754f57ba7bcfea1b9b7e61d6728caf7b`.
+- Exact check-only CI [47298314928](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47298314928) is QUEUED for this commit. Do not mark this batch complete until the exact run finishes successfully.
+- Remaining Beta 2.0 work: crisp UI/icon pass at multiple GUI scales; final GUI-scale/responsive layout, performance and regression acceptance; review all planned requirements and known runtime-only items. Album Sync rendering and palette transitions still require Minecraft testing.
+- No JAR, packaging, distribution or artifact upload until all planned work is complete and the owner explicitly authorizes a consolidated test JAR. No release, merge or backport.
