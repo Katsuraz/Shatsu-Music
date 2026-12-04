@@ -84,8 +84,16 @@ public final class CoreSelfTest {
         var pauseMask=TransportGeometry.glyph("pause",1);
         var previousMask=TransportGeometry.glyph("previous",0);
         var nextMask=TransportGeometry.glyph("next",0);
+        var shuffleMask=TransportGeometry.glyph("shuffle",0);
+        var repeatMask=TransportGeometry.glyph("repeat",0);
+        var repeatOneMask=TransportGeometry.glyph("repeat-one",0);
+        var chevronLeft=TransportGeometry.glyph("chevron-left",0);
+        var chevronRight=TransportGeometry.glyph("chevron-right",0);
         check(!playMask.isEmpty()&&!pauseMask.isEmpty()&&!previousMask.isEmpty()&&!nextMask.isEmpty(),"transport glyph masks exist");
-        for(var mask:List.of(playMask,pauseMask,previousMask,nextMask)){
+        check(!shuffleMask.isEmpty()&&!repeatMask.isEmpty()&&!repeatOneMask.isEmpty(),"shuffle and repeat masks exist");
+        check(!chevronLeft.isEmpty()&&!chevronRight.isEmpty(),"chevron masks exist");
+        check(!repeatMask.equals(repeatOneMask),"repeat-one adds a distinct center marker");
+        for(var mask:List.of(playMask,pauseMask,previousMask,nextMask,shuffleMask,repeatMask,repeatOneMask,chevronLeft,chevronRight)){
             int lastY=Integer.MIN_VALUE,lastRight=Integer.MIN_VALUE;
             for(var span:mask){
                 check(span.left()>=-8&&span.right()<=8&&span.y()>=-8&&span.y()<8,"transport span stays within centered 16px canvas");
@@ -102,6 +110,12 @@ public final class CoreSelfTest {
         var leftPixels=new java.util.HashSet<String>();for(var span:previousMask)for(int x=span.left();x<span.right();x++)leftPixels.add(x+":"+span.y()+":"+span.alpha());
         var rightPixels=new java.util.HashSet<String>();for(var span:nextMask)for(int x=span.left();x<span.right();x++)rightPixels.add((-x-1)+":"+span.y()+":"+span.alpha());
         check(leftPixels.equals(rightPixels),"previous and next glyphs mirror exactly");
+        var leftChevronPixels=new java.util.HashSet<String>();for(var span:chevronLeft)for(int x=span.left();x<span.right();x++)leftChevronPixels.add(x+":"+span.y()+":"+span.alpha());
+        var rightChevronPixels=new java.util.HashSet<String>();for(var span:chevronRight)for(int x=span.left();x<span.right();x++)rightChevronPixels.add((-x-1)+":"+span.y()+":"+span.alpha());
+        check(leftChevronPixels.equals(rightChevronPixels),"left and right chevrons mirror exactly");
+        check(shuffleMask.stream().anyMatch(span->span.alpha()<255),"shuffle edges use antialiased coverage");
+        check(repeatMask.stream().anyMatch(span->span.alpha()<255),"repeat edges use antialiased coverage");
+        check(chevronRight.stream().anyMatch(span->span.alpha()<255),"chevron edges use antialiased coverage");
         for(int radius:new int[]{1,2,4,8,16,32}){
             var circle=TransportGeometry.circle(radius);check(!circle.isEmpty(),"circle mask exists at radius "+radius);
             for(var span:circle)check(span.left()>=-radius&&span.right()<=radius&&span.y()>=-radius&&span.y()<radius,"circle mask stays within requested radius");
