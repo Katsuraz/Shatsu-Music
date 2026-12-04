@@ -61,8 +61,8 @@ public final class QuickPanelLayout {
         int contentWidth = Math.max(0, contentRight - contentLeft);
         int buttonWidth = contentWidth >= 60 ? Math.min(63, Math.max(36, contentWidth / 3)) : 0;
         int buttonLeft = contentRight - buttonWidth;
-        int inputLeft = Math.min(contentRight, panel.x() + Math.min(13, panel.width()));
-        int inputRight = buttonWidth > 0 ? Math.max(inputLeft + 1, buttonLeft - 4) : contentRight;
+        int inputLeft = Math.min(Math.max(panel.x(), contentRight - 1), panel.x() + Math.min(13, panel.width()));
+        int inputRight = Math.min(contentRight, buttonWidth > 0 ? Math.max(inputLeft + 1, buttonLeft - 4) : contentRight);
         int inputTop = Math.min(panel.bottom(), panel.y() + 36);
         var input = rect(inputLeft, inputTop, Math.min(contentRight, inputRight), Math.min(panel.bottom(), inputTop + 18));
         var searchButton = rect(buttonLeft, Math.min(panel.bottom(), panel.y() + 29), contentRight,
