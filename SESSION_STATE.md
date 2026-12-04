@@ -484,3 +484,12 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Test-first commit: `6ae88b2af5be3ed94ee7a90cf039462ae1ba1768`; expected red CI [47324964705](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47324964705) failed on the new missing-shuffle-mask assertion. Implementation commit: `3ff21a6cd2bb5828e6846ba8f62f58815675e333`; exact Java 25 check-only CI [47325210639](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47325210639) **PASSED**. `CoreSelfTest: 1961 assertions passed`; all compile/check tasks succeeded. JAR, distribution and artifact steps were skipped.
 - Static Java/code review found no high/critical issues; masks are cached at class initialization and reused without per-frame allocation. No Minecraft runtime test, JAR, release, merge or backport.
 
+
+
+## Dev.25 — extend Minecraft album theme screen coverage (2026-12-05)
+
+- Phase 1 compact mini-player cleanup commit `884a3c781dfc9f3c91921acc8db313dcb43fe64e` passed exact Java 25 check-only CI [47391246695](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47391246695). Compile and automated checks succeeded; JAR build, distribution and artifact steps were skipped. The Edit Placement crash still needs in-game runtime confirmation.
+- Phase 2 audit confirmed Album Sync already has independent opt-in controls for menus/widgets, containers, hotbar, chat and scoreboard. The missing coverage was several common vanilla screens.
+- Expanded the explicit vanilla screen allowlist to include Title, Death, Select World, Create World and Join Multiplayer screens. Existing scoped background/widget rendering is reused; unknown/modded screens remain excluded. Added allowlist regression assertions.
+- Code commit: `132d45520450f17f0edfe993f7e65cafc8abd10b`. Exact Java 25 check-only CI has not yet appeared for this commit; do not claim green until verified. No JAR or runtime test.
+- Next: verify CI; then continue the actual gameplay HUD surface audit and fix sheltered-environment detection that incorrectly treats tree canopies as enclosed spaces. Keep JAR packaging deferred until all planned work is complete and the owner explicitly requests it.
