@@ -343,3 +343,12 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Exact Java 25 check-only run [47284978912](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284978912) passed `compileJava`, `compileClientJava`, and `compileTestJava`, then failed in existing `MenuShellSelfTest`: its old assertion expected `quickPlayer(219px)` to be rejected. Dev.12 intentionally lowers the supported width for responsive compact playback, so the prior test expectation was stale.
 - Updated the regression to require 219px to fit and 139px to remain below the compact minimum. Test commit: `85280cbc229743e6d38b3ee792db204446ff4f17`.
 - Exact Java 25 check-only CI [47285160352](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47285160352) is IN PROGRESS for that commit. Verify before claiming green. No JAR/artifact or Minecraft runtime test.
+
+## Dev.12 narrowest-viewport CI fix — 2026-12-04
+
+- Exact Java 25 check-only run [47285160352](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47285160352) FAILED at `quickPanelLayoutSelfTest`, first assertion for child containment at viewport 1×1. Main/client/test compilation and preceding self-tests passed; no JAR was built.
+- Root cause: compact header hid actions by assigning zero-width rectangles after subtracting a 2px gap from the left edge. At a 1px panel, the hidden Full/Queue/Now rectangles therefore had negative x-coordinates even though they were invisible.
+- Fixed the cursor clamp so hidden action rectangles remain anchored at or inside the panel's inner-left boundary. Production fix commit/current code head: `7789c837de04a799087be03fd650e0800893271b`.
+- Exact Java 25 check-only CI run [47285666962](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47285666962) is IN PROGRESS for that exact head. Do not claim green until completed. Packaging/JAR/artifact steps remain skipped.
+- No Minecraft runtime validation; visual and pointer alignment still require later in-game testing. No playback/session/queue changes, dependency changes, release, merge or backport.
+- Exact next task: verify run 47285666962. If it fails, fix its first diagnostic before any new feature work. If green, continue the compact queue action/expansion-collapse/input routing audit across narrow sizes. Keep all Beta 2.0 remaining-work items and owner-authorized final-JAR gate unchanged.
