@@ -230,3 +230,10 @@ tasks.register('quickSearchFocusSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.core.QuickSearchFocusSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('quickSearchFocusSelfTest') }
+
+tasks.register('quickPanelLayoutSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.QuickPanelLayoutSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('quickPanelLayoutSelfTest') }
