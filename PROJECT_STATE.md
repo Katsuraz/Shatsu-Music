@@ -710,3 +710,13 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Test-only commit: `731350be754f57ba7bcfea1b9b7e61d6728caf7b`. Exact Java 25 check-only CI [47298314928](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47298314928) is QUEUED for this exact head. Verify this run before claiming success.
 - No new dependency, settings schema, production code, release, merge, backport, JAR or artifact. Minecraft rendering, texture/mixin compatibility and visual fallback remain runtime-unverified.
 - Next: verify 47298314928; resolve its first diagnostic if red. If green, perform the planned crisp UI/icon pass across GUI scales, then final responsive/performance/regression acceptance. Keep packaging deferred until the owner explicitly requests one consolidated test JAR after all Beta 2.0 planned work.
+
+
+## Beta 2.0 Dev.17 — transport icon geometry regression pass (2026-12-04)
+
+- Dev.16 exact Java 25 check-only CI [47298314928](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47298314928) completed SUCCESS at code head `731350be754f57ba7bcfea1b9b7e61d6728caf7b`. All compile and automated checks passed; Build, distribution and artifact steps skipped.
+- Reviewed shared `TransportGeometry` / `MenuChrome` renderer. Existing 16px antialiased masks and centralized drawing are already shared by transport controls; no production defect was established, so this batch strengthens regression checks without altering the visual design.
+- Added `CoreSelfTest` coverage for centered 16px glyph bounds, ordered non-overlapping spans, alpha coverage, play/pause morph clamping and non-finite input, unknown glyph fallback, previous/next mirror symmetry, and circle-mask radius bounds/clamping.
+- Test-only commit: `f33e0b5f7e6f3b7b716d707074c1937cf998096a`. Exact Java 25 check-only CI [47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) is IN PROGRESS for this code head.
+- No production UI changes, new dependency, JAR, artifact, release, merge or backport. Actual appearance at multiple Minecraft GUI scales still requires an in-game visual pass.
+- Next: verify run 47300211687; if green, perform final GUI-scale/responsive-layout and performance acceptance audit, then review the Beta 2.0 checklist and remaining runtime-only requirements. Packaging stays deferred until owner authorization after all planned work.
