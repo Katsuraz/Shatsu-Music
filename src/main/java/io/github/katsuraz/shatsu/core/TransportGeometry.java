@@ -14,6 +14,11 @@ public final class TransportGeometry {
     private static final List<Span> PAUSE=raster(8,(x,y)->Math.abs(y)<6&&Math.abs(x)>=1.5&&Math.abs(x)<5);
     private static final List<Span> PREVIOUS=raster(8,(x,y)->previous(x,y));
     private static final List<Span> NEXT=raster(8,(x,y)->previous(-x,y));
+    private static final List<Span> SHUFFLE=raster(8,TransportGeometry::shuffleShape);
+    private static final List<Span> REPEAT=raster(8,TransportGeometry::repeatShape);
+    private static final List<Span> REPEAT_ONE=raster(8,TransportGeometry::repeatOneShape);
+    private static final List<Span> CHEVRON_RIGHT=raster(4,TransportGeometry::chevronRightShape);
+    private static final List<Span> CHEVRON_LEFT=raster(4,(x,y)->chevronRightShape(-x,y));
     private static final List<List<Span>> MORPHS=buildMorphs();
     @FunctionalInterface private interface Shape {boolean contains(double x,double y);}
     private static boolean triangle(double x,double y,double left,double right,double halfHeight){
@@ -21,6 +26,32 @@ public final class TransportGeometry {
     }
     private static boolean previous(double x,double y){
         return (x>=-6&&x<-4&&Math.abs(y)<5)||triangle(-x,y,-5,2,5);
+    }
+    private static boolean shuffleShape(double x,double y){
+        return segment(x,y,-7,-4,-3,-4,1.35)||segment(x,y,-3,-4,3,4,1.35)
+                ||segment(x,y,3,4,7,4,1.35)||segment(x,y,-7,4,-3,4,1.35)
+                ||segment(x,y,-3,4,-1,1,1.35)||segment(x,y,-1,1,1,-1,1.35)
+                ||segment(x,y,1,-1,3,-4,1.35)||segment(x,y,3,-4,7,-4,1.35)
+                ||segment(x,y,4,-7,7,-4,1.35)||segment(x,y,7,-4,4,-1,1.35)
+                ||segment(x,y,4,1,7,4,1.35)||segment(x,y,7,4,4,7,1.35);
+    }
+    private static boolean repeatShape(double x,double y){
+        return segment(x,y,-6,-4,6,-4,1.35)||segment(x,y,3,-7,6,-4,1.35)
+                ||segment(x,y,6,-4,3,-1,1.35)||segment(x,y,6,-4,6,0,1.35)
+                ||segment(x,y,6,4,-6,4,1.35)||segment(x,y,-3,1,-6,4,1.35)
+                ||segment(x,y,-6,4,-3,7,1.35)||segment(x,y,-6,0,-6,4,1.35);
+    }
+    private static boolean repeatOneShape(double x,double y){
+        return repeatShape(x,y)||segment(x,y,0,-2,0,3,1.35);
+    }
+    private static boolean chevronRightShape(double x,double y){
+        return segment(x,y,-1.7,-2.5,1.7,0,1.15)||segment(x,y,1.7,0,-1.7,2.5,1.15);
+    }
+    private static boolean segment(double x,double y,double x1,double y1,double x2,double y2,double width){
+        double dx=x2-x1,dy=y2-y1,length=dx*dx+dy*dy;
+        double t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/length));
+        double px=x1+t*dx,py=y1+t*dy,ox=x-px,oy=y-py,radius=width*.5;
+        return ox*ox+oy*oy<=radius*radius;
     }
     private static List<Span> raster(int radius,Shape shape){
         int[][] coverage=new int[2*radius][2*radius];
@@ -57,7 +88,9 @@ public final class TransportGeometry {
     public static List<Span> glyph(String kind,double morph){
         return switch(kind){
             case "play","pause"->MORPHS.get((int)Math.round(STEPS*Math.max(0,Math.min(1,Double.isFinite(morph)?morph:0))));
-            case "previous"->PREVIOUS;case "next"->NEXT;default->List.of();
+            case "previous"->PREVIOUS;case "next"->NEXT;case "shuffle"->SHUFFLE;
+            case "repeat"->REPEAT;case "repeat-one"->REPEAT_ONE;
+            case "chevron-left"->CHEVRON_LEFT;case "chevron-right"->CHEVRON_RIGHT;default->List.of();
         };
     }
     public static int centerX(PlayerLayout.Rect r){return (r.x()+r.right())/2;}

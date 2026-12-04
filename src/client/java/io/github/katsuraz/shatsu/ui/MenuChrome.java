@@ -41,9 +41,8 @@ final class MenuChrome {
     static void transport(Fill fill,String kind,int x,int y,int color,double morph){transport(fill,kind,x,y,color,morph,false);}
     static void transport(Fill fill,String kind,int x,int y,int color,double morph,boolean one){
         switch(kind){
-            case "play","pause","previous","next"->mask(fill,TransportGeometry.glyph(kind,morph),x,y,color);
-            case "shuffle"->{stroke(fill,x-7,y-4,x-3,y-4,color);stroke(fill,x-3,y-4,x+3,y+4,color);stroke(fill,x+3,y+4,x+7,y+4,color);stroke(fill,x-7,y+4,x-3,y+4,color);stroke(fill,x-3,y+4,x-1,y+1,color);stroke(fill,x+1,y-1,x+3,y-4,color);stroke(fill,x+3,y-4,x+7,y-4,color);for(int d:new int[]{-4,4}){stroke(fill,x+4,y+d-3,x+7,y+d,color);stroke(fill,x+7,y+d,x+4,y+d+3,color);}}
-            case "repeat"->{stroke(fill,x-6,y-4,x+6,y-4,color);stroke(fill,x+3,y-7,x+6,y-4,color);stroke(fill,x+6,y-4,x+3,y-1,color);stroke(fill,x-6,y-4,x-6,y,color);stroke(fill,x+6,y+4,x-6,y+4,color);stroke(fill,x-3,y+1,x-6,y+4,color);stroke(fill,x-6,y+4,x-3,y+7,color);stroke(fill,x+6,y,x+6,y+4,color);if(one)fill.draw(x,y-2,x+1,y+3,color);}
+            case "play","pause","previous","next","shuffle"->mask(fill,TransportGeometry.glyph(kind,morph),x,y,color);
+            case "repeat"->mask(fill,TransportGeometry.glyph(one?"repeat-one":"repeat",morph),x,y,color);
         }
     }
     private static void mask(Fill fill,java.util.List<TransportGeometry.Span> spans,int x,int y,int color){
@@ -63,5 +62,7 @@ final class MenuChrome {
     }
     static void artistPlaceholder(GuiGraphicsExtractor g,int x,int y,int size,int bg,int accent){if(size<4)return;round(g,x,y,x+size,y+size,bg);int cx=x+size/2,head=Math.max(1,size/7),cy=y+size/3;round(g::fill,cx-head,cy-head,cx+head+1,cy+head+1,head,accent);int shoulder=Math.max(2,size/4);round(g::fill,cx-shoulder,y+size*3/5,cx+shoulder+1,y+size*4/5+1,shoulder/2,accent);}
     static void scroll(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.ScrollList s,int count,int slots,int x,int top,int bottom,int accent){if(count<=slots||bottom<=top)return;int h=bottom-top,thumb=Math.min(h,Math.max(10,h*slots/count));int y=top+(int)Math.round((h-thumb)*s.visual()/Math.max(1,s.max(count,slots)));g.fill(x,top,x+2,bottom,0x554b4358);g.fill(x,y,x+2,y+thumb,accent);}
-    static void chevron(GuiGraphicsExtractor g,int x,int y,boolean right,int color){for(int i=0;i<5;i++){int xx=x+(right?2-Math.abs(i-2):Math.abs(i-2));g.fill(xx,y+i,xx+1,y+i+1,color);}}
+    static void chevron(GuiGraphicsExtractor g,int x,int y,boolean right,int color){
+        mask(g::fill,TransportGeometry.glyph(right?"chevron-right":"chevron-left",0),x+2,y+2,color);
+    }
 }
