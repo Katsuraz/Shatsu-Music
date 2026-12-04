@@ -108,8 +108,16 @@ public final class ShatsuClient implements ClientModInitializer {
             while(nextTrack.consumeClick()){io.github.katsuraz.shatsu.core.TrackNavigation.move(playback,sequence,true);}
             while(previousTrack.consumeClick()){io.github.katsuraz.shatsu.core.TrackNavigation.move(playback,sequence,false);}
             if(acoustics.preset()!=io.github.katsuraz.shatsu.audio.AcousticProfile.Preset.OFF&&game.player!=null&&game.level!=null){
-                var env=game.player.isUnderWater()?io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.UNDERWATER:game.level.canSeeSky(game.player.blockPosition().above())?io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN:io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.SHELTERED;
-                acoustics.environment(env);
+                var eye=game.player.blockPosition().above();
+                boolean leafCanopy=false;
+                for(int dy=0;dy<10;dy++){
+                    var pos=eye.above(dy);
+                    var state=game.level.getBlockState(pos);
+                    if(state.is(net.minecraft.tags.BlockTags.LEAVES)){leafCanopy=true;break;}
+                    if(state.isSolidRender(game.level,pos))break;
+                }
+                acoustics.environment(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(
+                    game.player.isUnderWater(),game.level.canSeeSky(eye),leafCanopy));
             }else acoustics.environment(io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN);
             physics.update(game,acoustics,game.gui.screen() instanceof io.github.katsuraz.shatsu.ui.BrowserWindow||snapshot!=null&&snapshot.status()==io.github.katsuraz.shatsu.core.PlaybackModel.Status.PLAYING);
             settings.observe(new io.github.katsuraz.shatsu.settings.SettingsStore.Settings(1,lyricDisplay.preferences(),protection.view().enabled(),discovery.online(),acoustics.preset(),acoustics.mediaCompatibility(),lyricDisplay.albumSync().preferences()));

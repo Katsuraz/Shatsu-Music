@@ -3,6 +3,11 @@ package io.github.katsuraz.shatsu.audio;
 public final class AcousticProfile {
     public enum Preset { OFF, SUBTLE, BALANCED, IMMERSIVE, CINEMATIC }
     public enum Environment { OPEN, SHELTERED, UNDERWATER }
+    /** Leaves overhead are a canopy, not an enclosed room. */
+    public static Environment classifyEnvironment(boolean underwater,boolean skyVisible,boolean leafCanopy){
+        if(underwater)return Environment.UNDERWATER;
+        return skyVisible||leafCanopy?Environment.OPEN:Environment.SHELTERED;
+    }
     public record Mix(double cutoff,double wet){}
     public record Physics(float[] coefficients,float[] gains){public Physics{coefficients=coefficients.clone();gains=gains.clone();}public float[] coefficients(){return coefficients.clone();}public float[] gains(){return gains.clone();}}
     public record Spectrum(String track,float[] bands,long at){public Spectrum{bands=bands.clone();}public float[] bands(){return bands.clone();}}
