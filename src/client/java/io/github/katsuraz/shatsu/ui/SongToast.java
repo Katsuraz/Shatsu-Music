@@ -3,7 +3,6 @@ import io.github.katsuraz.shatsu.core.ProviderSession;
 import io.github.katsuraz.shatsu.core.VisualMotion;
 import io.github.katsuraz.shatsu.core.PlaybackModel.*;
 import io.github.katsuraz.shatsu.lyrics.LyricDisplay;
-import io.github.katsuraz.shatsu.artwork.Artwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -21,8 +20,9 @@ public final class SongToast implements AutoCloseable {
         for(int i=0;i<3;i++){int old=y;if(settings.lyricsBox().enabled()&&intersects(target,y,w,h,box.x(),box.y(),box.width(),box.height()))y=box.y()+box.height()+5;if(settings.miniPlayer()&&intersects(target,y,w,h,mx,my,mw,mh))y=my+mh+5;if(old==y)break;}
         if(y+h>sh-35)return;boolean animate=settings.animate()&&!settings.extras().budget().reduced();double f=animate?VisualMotion.ease(Math.min(age/.28,(4.5-age)/.3)):1;int x=target+(int)Math.round((1-f)*(w+8));var appearance=settings.lyricsBox().appearance();int accent=appearance.accent(settings),bg=appearance.background(settings);
         g.enableScissor(0,0,sw,sh);try{
-            int a=appearance.independent()?appearance.alpha(settings):238;if(a>0)MenuChrome.round(g,x,y,x+w,y+h,(a<<24)|(bg&0xffffff));if(a>0&&(!appearance.independent()||appearance.gradient(settings)))g.fillGradient(x+3,y+3,x+w-3,y+h-3,0x99000000|(Artwork.mix(bg,accent,.18f)&0xffffff),0x22000000|(bg&0xffffff));g.fill(x+4,y+5,x+6,y+h-5,accent);cover.draw(g,track,x+10,y+6,29,animate,bg);
-            text(g,"NOW PLAYING",x+45,y+5,w-50,accent);text(g,track.title(),x+45,y+16,w-50,0xfff7f2fb);text(g,track.artist(),x+45,y+27,w-50,0xffd5cbe0);
+            MenuChrome.hudSurface(g,settings,x,y,x+w,y+h,appearance.alpha(settings));g.fill(x+4,y+5,x+6,y+h-5,accent);cover.draw(g,track,x+10,y+6,29,animate,bg);
+            int accentInk=io.github.katsuraz.shatsu.lyrics.LyricsFit.readable(accent,bg,3.0);
+            text(g,"NOW PLAYING",x+45,y+5,w-50,accentInk);text(g,track.title(),x+45,y+16,w-50,appearance.lyric(settings,0,100));text(g,track.artist(),x+45,y+27,w-50,appearance.lyric(settings,1,100));
             int elapsed=(int)Math.round((w-12)*Math.max(0,1-age/4.5));if(elapsed>0)g.fill(x+6,y+h-2,x+6+elapsed,y+h-1,accent);
         }finally{g.disableScissor();}
     }

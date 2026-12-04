@@ -20,6 +20,11 @@ abstract class AuxiliaryScreen extends Screen {
     protected boolean clickPersistentPlayer(MouseButtonEvent e){return persistentPlayer()&&owner instanceof SearchScreen parent&&parent.clickAuxiliaryPlayer(e.x(),e.y(),8,vw()-8,vh()-5);}
     protected int minimumPanelWidth(){return 320;}protected int minimumPanelHeight(){return 260;}
     protected MenuStyle style(){return owner instanceof SearchScreen parent?parent.chromeStyle():MenuStyle.of(background(),accent(),0xfff6eff9);}
+    protected int primaryInk(){return style().primaryText();}
+    protected int secondaryInk(){return style().secondaryText();}
+    protected int mutedInk(){return style().mutedText();}
+    protected int accentInk(){return style().accentText();}
+    protected int dangerInk(){return style().dangerText();}
     protected void nativeButton(GuiGraphicsExtractor g,ScreenMotion entrance,String label,int x,int y,int r,int b,int mx,int my){
         MenuChrome.button(g,font,this::styled,marquee,style(),entrance,new PlayerLayout.Rect(x,y,r,b),label,mx,my,true,false);
     }

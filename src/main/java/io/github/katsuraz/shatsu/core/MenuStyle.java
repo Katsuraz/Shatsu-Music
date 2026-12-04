@@ -11,6 +11,11 @@ public record MenuStyle(int background,int accent,int text,int surface,int borde
         int ink=LyricsFit.readable(0xff000000|(preferredText&0xffffff),bg,4.5);
         return new MenuStyle(bg,ac,ink,Artwork.mix(bg,ink,.07f),Artwork.mix(bg,ink,.16f));
     }
+    public int primaryText(){return text;}
+    public int secondaryText(){return LyricsFit.readable(Artwork.mix(text,background,.22f),background,3.0);}
+    public int mutedText(){return LyricsFit.readable(Artwork.mix(text,background,.42f),background,3.0);}
+    public int accentText(){return LyricsFit.readable(accent,background,3.0);}
+    public int dangerText(){return LyricsFit.readable(0xffd8aab7,background,3.0);}
     public int button(boolean selected,boolean enabled,float hover){
         float h=Float.isFinite(hover)?Math.max(0,Math.min(1,hover)):0;
         if(!enabled)return Artwork.mix(background,text,.035f);

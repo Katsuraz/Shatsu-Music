@@ -251,3 +251,11 @@ tasks.register('responsiveAcceptanceSelfTest', JavaExec) {
     mainClass = 'io.github.katsuraz.shatsu.core.ResponsiveAcceptanceSelfTest'
 }
 tasks.named('check') { dependsOn tasks.named('responsiveAcceptanceSelfTest') }
+
+
+tasks.register('menuStyleSelfTest', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'io.github.katsuraz.shatsu.core.MenuStyleSelfTest'
+}
+tasks.named('check') { dependsOn tasks.named('menuStyleSelfTest') }
