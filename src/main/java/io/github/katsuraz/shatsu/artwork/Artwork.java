@@ -11,7 +11,7 @@ import javax.imageio.stream.MemoryCacheImageInputStream;
 
 /** Bounded, credential-free artwork decoding. No Minecraft or GPU access on workers. */
 public final class Artwork {
-    public static final int SIZE=96, MAX_BYTES=1024*1024;
+    public static final int SIZE=256, MAX_BYTES=1024*1024;
     private Artwork(){}
     public record Image(int[] pixels,int accent) {
         public Image { if(pixels.length!=SIZE*SIZE)throw new IllegalArgumentException("image size");pixels=pixels.clone(); }
@@ -80,17 +80,27 @@ public final class Artwork {
                 if(!format.equalsIgnoreCase("jpeg")&&!format.equalsIgnoreCase("png"))throw new IOException("unsupported image format");
                 int w=reader.getWidth(0),h=reader.getHeight(0);
                 if(w<1||h<1||w>2048||h>2048||(long)w*h>4_194_304)throw new IOException("image dimensions");
-                BufferedImage source=reader.read(0), target=new BufferedImage(SIZE,SIZE,BufferedImage.TYPE_INT_ARGB);
-                Graphics2D g=target.createGraphics();
-                try{
-                    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-                    int side=Math.min(w,h),x=(w-side)/2,y=(h-side)/2;
-                    g.drawImage(source,0,0,SIZE,SIZE,x,y,x+side,y+side,null);
-                }finally{g.dispose();}
+                BufferedImage source=reader.read(0);
+                int side=Math.min(w,h),x=(w-side)/2,y=(h-side)/2;
+                BufferedImage sampled=source.getSubimage(x,y,side,side);
+                while(sampled.getWidth()>SIZE*2)sampled=resize(sampled,Math.max(SIZE,sampled.getWidth()/2));
+                BufferedImage target=sampled.getWidth()==SIZE?sampled:resize(sampled,SIZE);
                 int[] pixels=target.getRGB(0,0,SIZE,SIZE,null,0,SIZE);
                 return new Image(pixels,accent(pixels));
             }finally{reader.dispose();}
         }
+    }
+    /** Quality resampling runs only on bounded artwork workers, never during rendering. */
+    private static BufferedImage resize(BufferedImage source,int size){
+        BufferedImage target=new BufferedImage(size,size,BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g=target.createGraphics();
+        try{
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g.setRenderingHint(RenderingHints.KEY_RENDERING,RenderingHints.VALUE_RENDER_QUALITY);
+            g.setRenderingHint(RenderingHints.KEY_ALPHA_INTERPOLATION,RenderingHints.VALUE_ALPHA_INTERPOLATION_QUALITY);
+            g.drawImage(source,0,0,size,size,null);
+        }finally{g.dispose();}
+        return target;
     }
     /** Two separable box-blur passes on an already decoded cover, never on the render thread. */
     public static Image blur(Image image){

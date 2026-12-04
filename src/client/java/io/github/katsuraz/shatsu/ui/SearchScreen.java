@@ -155,8 +155,11 @@ public final class SearchScreen extends Screen {
     private io.github.katsuraz.shatsu.core.HomeLayout.Columns homeColumns(){return io.github.katsuraz.shatsu.core.HomeLayout.columns(left+8,right-8,cleanChrome()?top+32:top+56,panelBottom-51-festiveReserve(),lyricDisplay.libraryCollapsed(),lyricDisplay.playingCollapsed());}
     private void action(int x,int y,int r,int b,Runnable run){if(r>x&&b>y){homeActions.add(new HomeAction(x,y,r,b,run));soundArea(x,y,r,b);}}
     private void homeButton(GuiGraphicsExtractor g,int x,int y,int r,int b,String label,int mx,int my,Runnable run){button(g,x,y,r,b,label,mx,my,true);action(x,y,r,b,run);}
+    private void musicGlyph(GuiGraphicsExtractor g,int cx,int cy,int size,int color){MenuChrome.musicNote(g,cx,cy,size,color);remember(o->MenuChrome.musicNote(o,cx,cy,size,color));}
+    private void musicNotesGlyph(GuiGraphicsExtractor g,int cx,int cy,int size,int color){MenuChrome.musicNotes(g,cx,cy,size,color);remember(o->MenuChrome.musicNotes(o,cx,cy,size,color));}
+    private void homeMusicButton(GuiGraphicsExtractor g,int x,int y,int r,int b,int mx,int my,Runnable run){homeButton(g,x,y,r,b,"",mx,my,run);musicGlyph(g,(x+r)/2,(y+b)/2,12,accent);}
     private String hitCover(Hit hit){if(hit.kind()==MusicSearch.Kind.ARTIST){String image=discovery.artistCover(hit.id(),hit.artworkUrl(),false);if(artwork.unavailable(image)){String recovery=discovery.artistCover(hit.id(),image,true);return recovery.isBlank()?image:recovery;}return image;}String image=io.github.katsuraz.shatsu.artwork.Artwork.allowed(hit.artworkUrl());if(!image.isBlank())return image;return catalog(hit)?"":"https://i.ytimg.com/vi/"+hit.id()+"/hqdefault.jpg";}
-    private void hitPlaceholder(GuiGraphicsExtractor g,Hit hit,int x,int y,int size){if(hit.kind()==MusicSearch.Kind.ARTIST){int bg=mixColor(menuBackground(),accent,.2f),ink=mixColor(accent,0xfff6effb,.2f);MenuChrome.artistPlaceholder(g,x,y,size,bg,ink);remember(o->MenuChrome.artistPlaceholder(o,x,y,size,bg,ink));}else text(g,font,"♪",x+(size-textWidth("♪"))/2,y+(size-9)/2,accent,true);}
+    private void hitPlaceholder(GuiGraphicsExtractor g,Hit hit,int x,int y,int size){if(hit.kind()==MusicSearch.Kind.ARTIST){int bg=mixColor(menuBackground(),accent,.2f),ink=mixColor(accent,0xfff6effb,.2f);MenuChrome.artistPlaceholder(g,x,y,size,bg,ink);remember(o->MenuChrome.artistPlaceholder(o,x,y,size,bg,ink));}else musicGlyph(g,x+size/2,y+size/2,Math.min(16,size-4),accent);}
     private void homeCard(GuiGraphicsExtractor g,Hit hit,int x,int y,int r,int b,int mx,int my,int clipTop,int clipBottom){
         trackArea(x,Math.max(y,clipTop),r,Math.min(b,clipBottom),asTrack(hit));boolean hovered=my>=clipTop&&my<clipBottom&&inside(mx,my,x,y,r,b);float hover=motion.hover("home:"+hit.id()+":"+x,hovered);rowSurface(g,x,y,r,b,hover);
         int size=Math.min(b-y-10,32),ay=y+(b-y-size)/2;String image=hitCover(hit);artwork.requestCover(image);if(!cover(g,image,x+5,ay,size))hitPlaceholder(g,hit,x+5,ay,size);
@@ -206,7 +209,7 @@ public final class SearchScreen extends Screen {
             homeButton(g,x,y,r,y+21,">",mx,my,()->{lyricDisplay.toggleLibraryPanel();layoutChanged();});tip("Expand library",x,y,r,y+21,mx,my);
             homeButton(g,x,y+26,r,y+47,"+",mx,my,()->openLocalPlaylist(""));tip("Create playlist",x,y+26,r,y+47,mx,my);
             homeButton(g,x,y+52,r,y+73,"♥",mx,my,this::openLocalFavorites);tip("Liked songs",x,y+52,r,y+73,mx,my);
-            homeButton(g,x,y+78,r,y+99,"≡",mx,my,this::goLibrary);tip("Open library",x,y+78,r,y+99,mx,my);if(y+125<=side.bottom()){homeButton(g,x,y+104,r,y+125,"♪",mx,my,this::openOfflineMusic);tip("Offline music",x,y+104,r,y+125,mx,my);}
+            homeButton(g,x,y+78,r,y+99,"≡",mx,my,this::goLibrary);tip("Open library",x,y+78,r,y+99,mx,my);if(y+125<=side.bottom()){homeMusicButton(g,x,y+104,r,y+125,mx,my,this::openOfflineMusic);tip("Offline music",x,y+104,r,y+125,mx,my);}
             sideCount=sideSlots=0;
         }else{
         text(g,font,trim("Library",side.width()-56),side.x()+7,side.y()+8,0xfff7f3fa,true);
@@ -236,7 +239,7 @@ public final class SearchScreen extends Screen {
             if(lyricDisplay.playingCollapsed()){
                 int x=detail.x()+4,r=detail.right()-4,y=detail.y()+5;
                 homeButton(g,x,y,r,y+21,"<",mx,my,()->{lyricDisplay.togglePlayingPanel();layoutChanged();});tip("Expand Now Playing",x,y,r,y+21,mx,my);
-                homeButton(g,x,y+26,r,y+47,"♪",mx,my,()->setTab(true));tip("Full player",x,y+26,r,y+47,mx,my);
+                homeMusicButton(g,x,y+26,r,y+47,mx,my,()->setTab(true));tip("Full player",x,y+26,r,y+47,mx,my);
                 homeButton(g,x,y+52,r,y+73,"≡",mx,my,this::goQueue);tip("Queue",x,y+52,r,y+73,mx,my);
                 homeButton(g,x,y+78,r,y+99,"L",mx,my,this::goLyrics);tip("Lyrics",x,y+78,r,y+99,mx,my);
             }else{
@@ -576,7 +579,7 @@ public final class SearchScreen extends Screen {
         else {var p=io.github.katsuraz.shatsu.browser.AccountProfile.view();int aw=right-left>=330?106:73;button(g,right-aw,top+55,right-12,top+69,trim(accountPage?"Manage":accountLabel(),aw-30),mx,my,usable());if(p.state()==io.github.katsuraz.shatsu.browser.AccountProfile.State.SIGNED_IN){fill(g,right-aw+4,top+58,right-aw+7,top+66,0xff35dc85);if(!p.avatar().isBlank())cover(g,p.avatar(),right-25,top+57,10);}if(right-left>=330)button(g,right-166,top+55,right-110,top+69,accountPage?"Refresh":"Display",mx,my,true);
             for(int k=0;k<activeShelves().length;k++){int a=shelfLeft(k),b=shelfRight(k),y=shelfY(k);boolean selected=selectedShelf()==k;button(g,a,y,b,y+16,activeShelves()[k],mx,my,true);if(selected)fill(g,a+3,y+14,b-3,y+15,accent);}
             if(usable()){discovery.checkAccount();if(accountPage)discovery.prefetchPersonal(shelf);else discovery.prefetchPublic(shelf);}
-            if(accountPage){int y=accountHeaderY();if(accountHeaderHeight()==16){text(g,font,trim(accountLabel()+" • Library: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG),right-left-28),left+15,y,0xffd2c5e6,false);}else{panel(g,left+12,y,right-12,y+38,mixColor(menuBackground(),accent,.15f),menuBackground());if(!p.avatar().isBlank())cover(g,p.avatar(),left+16,y+4,28);else text(g,font,"♪",left+23,y+13,accent,false);String name=p.name().isBlank()?accountLabel():p.name();text(g,font,trim(name,right-left-62),left+50,y+4,0xfff4efff,true);text(g,font,trim("Library: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG)+" • Player: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.PLAYBACK),right-left-62),left+50,y+16,0xffd2c5e6,false);text(g,font,trim("Browser: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER)+(discovery.accountChecking()?" • Checking…":""),right-left-62),left+50,y+27,0xffd2c5e6,false);}}
+            if(accountPage){int y=accountHeaderY();if(accountHeaderHeight()==16){text(g,font,trim(accountLabel()+" • Library: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG),right-left-28),left+15,y,0xffd2c5e6,false);}else{panel(g,left+12,y,right-12,y+38,mixColor(menuBackground(),accent,.15f),menuBackground());if(!p.avatar().isBlank())cover(g,p.avatar(),left+16,y+4,28);else musicGlyph(g,left+28,y+19,12,accent);String name=p.name().isBlank()?accountLabel():p.name();text(g,font,trim(name,right-left-62),left+50,y+4,0xfff4efff,true);text(g,font,trim("Library: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.CATALOG)+" • Player: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.PLAYBACK),right-left-62),left+50,y+16,0xffd2c5e6,false);text(g,font,trim("Browser: "+io.github.katsuraz.shatsu.browser.AccountProfile.label(io.github.katsuraz.shatsu.browser.AccountProfile.Source.BROWSER)+(discovery.accountChecking()?" • Checking…":""),right-left-62),left+50,y+27,0xffd2c5e6,false);}}
         }
         int total=predicting?suggestions.size():hits.size();int startY=homeRowsY(),slots=Math.max(0,(bottom-67-startY)/searchStride());
         searchScroll.animate(total,slots,scrollDt);if(!menuAnimations())searchScroll.snap();
@@ -690,7 +693,7 @@ public final class SearchScreen extends Screen {
         var track=snap.track();var artRect=layout.artwork();
         if(!coverTransition(g,art,artRect.x(),artRect.y(),artRect.width())){
             panel(g,artRect.x(),artRect.y(),artRect.right(),artRect.bottom(),mixColor(menuBackground(),accent,.24f),mixColor(menuBackground(),0xff101016,.55f));
-            text(g,font,"♪",artRect.x()+artRect.width()/2-4,artRect.y()+(artRect.bottom()-artRect.y())/2-5,accent,true);
+            musicGlyph(g,artRect.x()+artRect.width()/2,artRect.y()+(artRect.bottom()-artRect.y())/2,24,accent);
         }
         var detail=layout.details();
         text(g,font,trim(track.title(),detail.width()),detail.x(),detail.y()+8,0xfff7f2fa,true);
@@ -748,7 +751,7 @@ public final class SearchScreen extends Screen {
         var snap=view.snapshot();panel(g,l+9,footer,r-9,footer+41,tint(0xff40334d,.24f),0xff242031);
         if(snap==null||snap.track()==null){text(g,font,trim(main?usable()?notice:"MCEF Modern required • install the matching dependency":"Nothing playing",Math.max(12,r-l-34)),l+16,footer+8,0xffc7b8db,false);return;}
         panel(g,l+15,footer+5,l+44,footer+34,tint(0xff73528c,.4f),0xff342444);
-        if(auxiliaryCover!=null)auxiliaryCover.draw(g,snap.track(),l+16,footer+6,27,menuAnimations(),menuBackground());else if(artwork==null||!cover(g,art,l+16,footer+6,27))text(g,font,"♪",l+24,footer+15,0xffeee4ff,true);
+        if(auxiliaryCover!=null)auxiliaryCover.draw(g,snap.track(),l+16,footer+6,27,menuAnimations(),menuBackground());else if(artwork==null||!cover(g,art,l+16,footer+6,27))musicGlyph(g,l+29,footer+19,16,0xffeee4ff);
         int max=Math.max(8,r-l-158);text(g,font,trim(snap.track().title(),max),l+50,footer+6,0xffeee4ff,false);text(g,font,trim(snap.track().artist(),max),l+50,footer+18,0xffb8a9cc,false);
         var c=io.github.katsuraz.shatsu.core.PlayerLayout.compactTransport(r,footer+2);transportIcon(g,c.previous(),"previous",mx,my,trackAvailable(false),false,false);transportIcon(g,c.play(),snap.status()==Status.PLAYING?"pause":"play",mx,my,TrackNavigation.available(playback,sequence,TrackNavigation.Action.PLAY_PAUSE),false,false);transportIcon(g,c.next(),"next",mx,my,trackAvailable(true),false,false);
         int x=l+16,end=r-16,y=footer+37;if(end>x){fill(g,x,y,end,y+3,0xff4e405b);long duration=snap.track().durationMs();if(duration>0){long position=main&&seeking&&snap.generation()==seekGeneration&&snap.track().id().equals(seekId)?seekPreview:view.estimatedPositionMs();float p=(float)Math.max(0,Math.min(1,position/(double)duration));if(main)p=motion.progress(snap.track().id(),p,seeking);fill(g,x,y,x+Math.round((end-x)*p),y+3,accent);}}
@@ -777,14 +780,14 @@ public final class SearchScreen extends Screen {
         var s=view.snapshot();var d=dockLayout();int f=dockY();panel(g,left+8,f,right-8,panelBottom-4,0xff25232c,0xff19191f);
         var q=d.queue();var l=d.lyrics();tip("Open queue",q.x(),q.y(),q.right(),q.bottom(),mx,my);tip("Open lyrics",l.x(),l.y(),l.right(),l.bottom(),mx,my);button(g,q.x(),q.y(),q.right(),q.bottom(),"Queue",mx,my,true);button(g,l.x(),l.y(),l.right(),l.bottom(),"Lyrics",mx,my,true);
         if(s==null||s.track()==null){text(g,font,trim(notice,Math.max(12,right-left-136)),left+15,f+15,0xffc7b8db,false);return;}
-        int titleX=d.title().x()+35,max=Math.max(8,d.title().right()-titleX-4);if(!cover(g,art,d.title().x()+1,f+7,28))text(g,font,"♪",d.title().x()+10,f+16,accent,true);
+        int titleX=d.title().x()+35,max=Math.max(8,d.title().right()-titleX-4);if(!cover(g,art,d.title().x()+1,f+7,28))musicGlyph(g,d.title().x()+15,f+21,16,accent);
         text(g,font,trim(s.track().title(),max),titleX,f+9,0xfff7f2fa,true);text(g,font,trim(s.track().artist(),max),titleX,f+22,0xffb1a9bd,false);
         drawTransport(g,d.controls(),mx,my,view);
         long duration=s.track().durationMs(),position=seeking&&s.generation()==seekGeneration&&s.track().id().equals(seekId)?seekPreview:view.estimatedPositionMs();var seek=d.seek();int sy=seek.y(),sx=seek.x(),sr=seek.right();
         rounded(g,sx,sy,sr,sy+3,1,0xff4a4551);if(duration>0){int ve=sx+Math.round((sr-sx)*motion.progress(s.track().id(),position/(double)duration,seeking));rounded(g,sx,sy,ve,sy+3,1,accent);float hover=motion.seek(seeking||inside(mx,my,sx-3,sy-5,sr+4,sy+6));if(hover>.05)rounded(g,ve-2,sy-2,ve+3,sy+5,2,0xffeee8f5);}
         String pos=time(position),end=time(duration);text(g,font,pos,sx-5-textWidth(pos),sy-3,0xffc1b9cb,false);text(g,font,end,sr+5,sy-3,0xffc1b9cb,false);
         var volume=d.volume();int vx=volume.x(),vr=volume.right(),vy=volume.y();volumeSlider.animate(s.volume(),inside(mx,my,vx-3,vy-5,vr+4,vy+8),scrollDt);
-        rounded(g,vx,vy,vr,vy+3,1,0xff4a4551);if(volumeSlider.display()>=0){int ve=vx+Math.round((vr-vx)*(float)volumeSlider.display()/100f);rounded(g,vx,vy,ve,vy+3,1,accent);rounded(g,ve-2,vy-2,ve+3,vy+5,2,0xffeee8f5);}text(g,font,"♪",vx-13,vy-3,0xffc1b9cb,false);
+        rounded(g,vx,vy,vr,vy+3,1,0xff4a4551);if(volumeSlider.display()>=0){int ve=vx+Math.round((vr-vx)*(float)volumeSlider.display()/100f);rounded(g,vx,vy,ve,vy+3,1,accent);rounded(g,ve-2,vy-2,ve+3,vy+5,2,0xffeee8f5);}musicGlyph(g,vx-8,vy+1,8,0xffc1b9cb);
     }
     private boolean clickWideDock(double x,double y){var d=dockLayout();var s=playback.view().snapshot();if(d.queue().contains(x,y)){goQueue();return true;}if(d.lyrics().contains(x,y)){goLyrics();return true;}if(s==null||s.track()==null)return true;if(d.title().contains(x,y)){setTab(true);return true;}if(clickTransport(d.controls(),x,y))return true;
         var seek=d.seek();if(inside(x,y,seek.x()-3,seek.y()-5,seek.right()+4,seek.bottom()+5)&&s.track().durationMs()>0&&s.capabilities().contains(Capability.SEEK)){beginSeek(s,x,seek.x(),seek.right());return true;}
@@ -945,7 +948,7 @@ public final class SearchScreen extends Screen {
             boolean hover=inside(mx,my,left+12,row,right-12,row+28);
             panel(g,left+12,row,right-12,row+28,hover?0xff65507a:lyricDisplay.rowSurface(0xff3a304e),lyricDisplay.rowSurface(0xff211a30));
             String art=t.artworkUrl().isBlank()?"https://i.ytimg.com/vi/"+t.id()+"/hqdefault.jpg":t.artworkUrl();
-            if(!lyricDisplay.rowArtwork()||!cover(g,art,left+16,row+4,20))text(g,font,"♪",left+22,row+10,0xffe7d4ff,true);
+            if(!lyricDisplay.rowArtwork()||!cover(g,art,left+16,row+4,20))musicGlyph(g,left+26,row+14,12,0xffe7d4ff);
             int space=Math.max(10,right-left-107);
             text(g,font,trim(t.title(),space),left+43,row+4,0xfffaf0ff,false);
             text(g,font,trim(t.artist()+" • "+time(t.durationMs()),space),left+43,row+16,0xffbaa9ce,false);
@@ -1071,14 +1074,14 @@ public final class SearchScreen extends Screen {
                 int row=topRow+i*30-playlistPixel;int actual=first+i;if(p!=null&&playlistDrag<0){String id=renderedLibrary.get(i).id();float offset=playlistOffsets.getOrDefault(id,0f);offset=io.github.katsuraz.shatsu.core.MenuMotion.approach(offset,0,scrollDt,18,lyricDisplay.animate());if(Math.abs(offset)<.5f)playlistOffsets.remove(id);else playlistOffsets.put(id,offset);row+=Math.round(offset);}boolean hover=my>=topRow&&my<bottom-26&&inside(mx,my,left+12,row,right-12,row+28);
                 panel(g,left+12,row,right-12,row+28,hover?0xff65507a:lyricDisplay.rowSurface(0xff3a304e),lyricDisplay.rowSurface(0xff211a30));
                 if(p==null){
-                    var item=renderedPlaylists.get(i);String image=item.tracks().isEmpty()?"":item.tracks().getFirst().artworkUrl();if(image.isBlank()&&!item.tracks().isEmpty())image="https://i.ytimg.com/vi/"+item.tracks().getFirst().id()+"/hqdefault.jpg";if(!cover(g,image,left+16,row+4,20))text(g,font,"♫",left+19,row+10,accent,true);
+                    var item=renderedPlaylists.get(i);String image=item.tracks().isEmpty()?"":item.tracks().getFirst().artworkUrl();if(image.isBlank()&&!item.tracks().isEmpty())image="https://i.ytimg.com/vi/"+item.tracks().getFirst().id()+"/hqdefault.jpg";if(!cover(g,image,left+16,row+4,20))musicNotesGlyph(g,left+26,row+14,12,accent);
                     text(g,font,trim(item.name(),right-left-106),left+39,row+4,0xfffaf0ff,true);
                     text(g,font,item.tracks().size()+" tracks",left+39,row+16,0xffbaa9ce,false);
                     text(g,font,playlistPending==null&&albumPending.isEmpty()?"Open":"Add",right-45,row+10,accent,true);
                 }else{
                     Track t=renderedLibrary.get(i);if(playlistDrag<0&&playlistOffsets.isEmpty())trackArea(left+12,Math.max(row,topRow),right-12,Math.min(row+28,bottom-26),t);
                     String art=t.artworkUrl().isBlank()?"https://i.ytimg.com/vi/"+t.id()+"/hqdefault.jpg":t.artworkUrl();
-                    if(!lyricDisplay.rowArtwork()||!cover(g,art,left+16,row+4,20))text(g,font,"♪",left+22,row+10,0xffe7d4ff,true);
+                    if(!lyricDisplay.rowArtwork()||!cover(g,art,left+16,row+4,20))musicGlyph(g,left+26,row+14,12,0xffe7d4ff);
                     text(g,font,trim(t.title(),Math.max(10,right-left-128)),left+43,row+4,0xfffaf0ff,false);
                     text(g,font,trim(t.artist(),Math.max(10,right-left-128)),left+43,row+16,0xffbaa9ce,false);
                     text(g,font,"Play",right-61,row+10,accent,true);
@@ -1164,7 +1167,7 @@ public final class SearchScreen extends Screen {
             float offset=io.github.katsuraz.shatsu.core.MenuMotion.approach(queueOffsets.getOrDefault(t.id(),0f),target,scrollDt,19,lyricDisplay.animate());if(Math.abs(offset)<.3f)queueOffsets.remove(t.id());else queueOffsets.put(t.id(),offset);y+=Math.round(offset);
             if(idx>=0&&idx==queueDrag)continue;trackArea(left+12,Math.max(y,top+63),right-12,Math.min(y+28,bottom-26),t);
             rowSurface(g,left+12,y,right-12,y+28,motion.hover("queue:"+e.queueEntryId(),hover));
-            if(!lyricDisplay.rowArtwork()||!cover(g,t.artworkUrl(),left+16,y+4,20))text(g,font,"♪",left+22,y+10,0xffe7d4ff,true);
+            if(!lyricDisplay.rowArtwork()||!cover(g,t.artworkUrl(),left+16,y+4,20))musicGlyph(g,left+26,y+14,12,0xffe7d4ff);
             int space=quickMode?Math.max(0,right-left-((right-left>=150)?112:75)):Math.max(10,right-left-(local.active()?145:177));
             text(g,font,trim(t.title(),space),left+43,y+4,0xfffaf0ff,false);
             text(g,font,trim(t.artist(),space),left+43,y+16,0xffbaa9ce,false);
@@ -1182,7 +1185,7 @@ public final class SearchScreen extends Screen {
             queueLift=io.github.katsuraz.shatsu.core.MenuMotion.approach(queueLift,1,scrollDt,22,lyricDisplay.animate());
             var t=local.order().get(queueDrag);int yy=(int)Math.round(queuePointer-queueGrab);yy=Math.max(top+63,Math.min(bottom-54,yy));
             int inset=Math.round(3*queueLift);panel(g,left+9-inset,yy-2,right-9+inset,yy+30,0x99100918,0x99100918);panel(g,left+12-inset,yy,right-12+inset,yy+28,mixColor(0xff3a304e,accent,.5f),0xff282036);
-            if(!lyricDisplay.rowArtwork()||!cover(g,t.artworkUrl(),left+16-inset,yy+4,20))text(g,font,"♪",left+22,yy+10,0xffe7d4ff,true);
+            if(!lyricDisplay.rowArtwork()||!cover(g,t.artworkUrl(),left+16-inset,yy+4,20))musicGlyph(g,left+26-inset,yy+14,12,0xffe7d4ff);
             text(g,font,trim(t.title(),Math.max(10,right-left-95)),left+43,yy+4,0xffffffff,true);text(g,font,trim(t.artist(),Math.max(10,right-left-95)),left+43,yy+16,0xffd4c3e5,false);text(g,font,"≡",right-30,yy+10,accent,true);
         }else queueLift=0;
         if(queueOffsets.size()>220)queueOffsets.clear();
@@ -1304,7 +1307,7 @@ public final class SearchScreen extends Screen {
         int step=ls().cinematic()?ls().spacing():17,start=top+64,end=bottom-32;int lyricLeft=left+10,lyricRight=right-10;renderedLyricLeft=left+12;
         if(ls().layout()==4&&s!=null&&s.track()!=null&&right-left>=420&&end-start>=75){
             int artSize=Math.min(116,Math.min((right-left)/3-16,Math.max(42,end-start-35))),ax=left+17,ay=start+4;
-            int ar=left+Math.min((right-left)/3,artSize+28);if(ar-ax>=artSize){rounded(g,left+10,start,ar,end,6,mixColor(menuBackground(),accent,.15f));if(!cover(g,displayedArt,ax,ay,artSize))text(g,font,"♪",ax+artSize/2-3,ay+artSize/2,accent,true);
+            int ar=left+Math.min((right-left)/3,artSize+28);if(ar-ax>=artSize){rounded(g,left+10,start,ar,end,6,mixColor(menuBackground(),accent,.15f));if(!cover(g,displayedArt,ax,ay,artSize))musicGlyph(g,ax+artSize/2,ay+artSize/2,24,accent);
                 if(ay+artSize+15<end)text(g,font,trim(s.track().title(),ar-ax-5),ax,ay+artSize+7,0xfff8f3fa,true);
                 if(ay+artSize+27<end)text(g,font,trim(s.track().artist(),ar-ax-5),ax,ay+artSize+19,0xffd5cadf,false);
                 lyricLeft=ar+5;renderedLyricLeft=lyricLeft+2;cx=(lyricLeft+lyricRight)/2;}}
@@ -1665,7 +1668,7 @@ public final class SearchScreen extends Screen {
             boolean loaded=coverTransition(g,art,x,y,cover);
             if(!loaded){
                 panel(g,x,y,x+cover,y+cover,mixColor(menuBackground(),accent,.23f),0xff30263d);
-                text(g,font,"♪",x+cover/2-3,y+cover/2-4,0xfff8efff,true);
+                musicGlyph(g,x+cover/2,y+cover/2,24,0xfff8efff);
             }
             String key=snap==null||snap.track()==null?"":snap.track().id()+":"+art;
             int fade=Math.round(185*motion.cover(key,loaded));
@@ -1739,7 +1742,7 @@ public final class SearchScreen extends Screen {
         panel(g,d.x(),d.y(),d.right(),d.bottom(),style.surface(),style.background());
         if(!coverTransition(g,art,a.x(),a.y(),a.width())){
             rounded(g,a.x(),a.y(),a.right(),a.bottom(),5,style.button(false,true,0));
-            text(g,font,"♪",a.x()+a.width()/2-3,a.y()+a.width()/2-4,accent,true);
+            musicGlyph(g,a.x()+a.width()/2,a.y()+a.width()/2,24,accent);
         }
         int tx=t.x()+7,tw=t.width()-14,ty=split.titleY();
         String title=snap!=null&&snap.track()!=null?snap.track().title():selected.isEmpty()?"Nothing playing":"Opening selected song…";
@@ -1813,7 +1816,7 @@ public final class SearchScreen extends Screen {
             boolean enabled=TrackNavigation.ready(view)&&queueClickable(snap,entry);float hover=motion.hover("preview:"+entry.queueEntryId(),enabled&&row.contains(mx,my));
             rowSurface(g,row.x(),row.y(),row.right(),row.bottom(),hover);
             int xx=row.x()+4;
-            if(lyricDisplay.rowArtwork()){if(!cover(g,entry.track().artworkUrl(),xx,row.y()+3,17))text(g,font,"♪",xx+5,row.y()+7,accent,false);xx+=22;}
+            if(lyricDisplay.rowArtwork()){if(!cover(g,entry.track().artworkUrl(),xx,row.y()+3,17))musicGlyph(g,xx+8,row.y()+11,10,accent);xx+=22;}
             text(g,font,trim(entry.track().title(),row.right()-xx-22),xx,row.y()+3,0xfff5f0f8,false);
             text(g,font,trim(entry.track().artist(),row.right()-xx-22),xx,row.y()+13,0xffbdb1c7,false);
             text(g,font,enabled?"▶":"—",row.right()-13,row.y()+8,enabled?accent:0xff91829e,false);

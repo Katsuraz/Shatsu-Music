@@ -379,7 +379,7 @@ public final class MiniPlayerHud {
 
         PlayerLayout.Rect panel = new PlayerLayout.Rect(x, y, right, bottom);
         MiniPlayerLayout.Controls controls = interactionMode ? MiniPlayerLayout.controls(panel) : null;
-        String symbol = status == Status.PLAYING ? "♪" : status == Status.BUFFERING ? "…" : status == Status.ERROR ? "!" : "II";
+        String symbol = status == Status.BUFFERING ? "…" : status == Status.ERROR ? "!" : "II";
         int side = settings.miniArt();
         if (interactionMode && side == 2) side = 1;
         int size = Math.min(layout == 2 ? 46 : layout == 1 ? 16 : 27,
@@ -397,14 +397,15 @@ public final class MiniPlayerHud {
             if ("preview".equals(track.providerId())) {
                 MenuChrome.round(g, artX, artY, artX + size, artY + size,
                     io.github.katsuraz.shatsu.artwork.Artwork.mix(bg, accent, .35f));
-                g.text(mc.font, "♪", artX + size / 2 - 3, artY + size / 2 - 4, accent, true);
+                if(size>=8)MenuChrome.musicNote(g,artX+size/2,artY+size/2,Math.min(16,size-4),accent);
             } else {
                 cover.draw(g, track, artX, artY, size, settings.animate(), bg);
             }
             tx = side == 1 ? x + size + 10 : x + 6;
             tw = w - size - 16;
         } else {
-            g.text(mc.font, symbol, x + 6, ty, accent, true);
+            if(status==Status.PLAYING)MenuChrome.musicNote(g,x+10,ty+5,10,accent);
+            else g.text(mc.font,symbol,x+6,ty,accent,true);
         }
         if (controls != null && controls.open() != null) {
             tw = Math.max(1, Math.min(tw, controls.contentRight() - tx - 4));

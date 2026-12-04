@@ -45,6 +45,17 @@ final class MenuChrome {
             case "repeat"->mask(fill,TransportGeometry.glyph(one?"repeat-one":"repeat",morph),x,y,color);
         }
     }
+    static void musicNote(GuiGraphicsExtractor g,int cx,int cy,int size,int color){musicNote(g::fill,cx,cy,size,color);}
+    static void musicNote(Fill fill,int cx,int cy,int size,int color){
+        if(size<6)return;
+        String kind=size<=9?"music-note-small":size<=13?"music-note-medium":size<=20?"music-note":"music-note-large";
+        mask(fill,TransportGeometry.glyph(kind,0),cx,cy,color);
+    }
+    static void musicNotes(GuiGraphicsExtractor g,int cx,int cy,int size,int color){musicNotes(g::fill,cx,cy,size,color);}
+    static void musicNotes(Fill fill,int cx,int cy,int size,int color){
+        if(size<10)return;
+        mask(fill,TransportGeometry.glyph(size<=13?"music-notes-medium":"music-notes",0),cx,cy,color);
+    }
     private static void mask(Fill fill,java.util.List<TransportGeometry.Span> spans,int x,int y,int color){
         int opacity=color>>>24;
         for(var s:spans){int alpha=(opacity*s.alpha()+127)/255;if(alpha>0)fill.draw(x+s.left(),y+s.y(),x+s.right(),y+s.y()+1,(alpha<<24)|(color&0xffffff));}

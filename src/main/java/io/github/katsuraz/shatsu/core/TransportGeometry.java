@@ -19,6 +19,12 @@ public final class TransportGeometry {
     private static final List<Span> REPEAT_ONE=raster(8,TransportGeometry::repeatOneShape);
     private static final List<Span> CHEVRON_RIGHT=raster(4,TransportGeometry::chevronRightShape);
     private static final List<Span> CHEVRON_LEFT=raster(4,(x,y)->chevronRightShape(-x,y));
+    private static final List<Span> MUSIC_NOTE_SMALL=raster(4,(x,y)->musicNoteShape(x*2.0,y*2.0));
+    private static final List<Span> MUSIC_NOTE_MEDIUM=raster(6,(x,y)->musicNoteShape(x*8.0/6,y*8.0/6));
+    private static final List<Span> MUSIC_NOTE=raster(8,TransportGeometry::musicNoteShape);
+    private static final List<Span> MUSIC_NOTE_LARGE=raster(12,(x,y)->musicNoteShape(x*8.0/12,y*8.0/12));
+    private static final List<Span> MUSIC_NOTES_MEDIUM=raster(6,(x,y)->musicNotesShape(x*8.0/6,y*8.0/6));
+    private static final List<Span> MUSIC_NOTES=raster(8,TransportGeometry::musicNotesShape);
     private static final List<List<Span>> MORPHS=buildMorphs();
     @FunctionalInterface private interface Shape {boolean contains(double x,double y);}
     private static boolean triangle(double x,double y,double left,double right,double halfHeight){
@@ -46,6 +52,23 @@ public final class TransportGeometry {
     }
     private static boolean chevronRightShape(double x,double y){
         return segment(x,y,-1.7,-2.5,1.7,0,1.15)||segment(x,y,1.7,0,-1.7,2.5,1.15);
+    }
+    private static boolean musicNoteShape(double x,double y){
+        double dx=x+2.2,dy=y-3.1,u=dx*.94+dy*.34,v=-dx*.34+dy*.94;
+        boolean head=u*u/9.0+v*v/4.4<=1;
+        return head||segment(x,y,.5,3.0,.5,-6.5,1.65)
+                ||segment(x,y,.5,-6.5,4.8,-4.5,1.55)
+                ||segment(x,y,4.8,-4.5,5.8,-2.0,1.55)
+                ||segment(x,y,5.8,-2.0,3.0,-1.2,1.55);
+    }
+    private static boolean musicNotesShape(double x,double y){
+        return ellipse(x,y,-4.0,3.0,2.8,2.0)||ellipse(x,y,1.0,2.0,2.8,2.0)
+                ||segment(x,y,-1.2,3.0,-1.2,-5.5,1.55)
+                ||segment(x,y,3.8,2.0,3.8,-6.5,1.55)
+                ||segment(x,y,-1.2,-5.5,3.8,-6.5,1.55);
+    }
+    private static boolean ellipse(double x,double y,double cx,double cy,double rx,double ry){
+        double dx=(x-cx)/rx,dy=(y-cy)/ry;return dx*dx+dy*dy<=1;
     }
     private static boolean segment(double x,double y,double x1,double y1,double x2,double y2,double width){
         double dx=x2-x1,dy=y2-y1,length=dx*dx+dy*dy;
@@ -90,7 +113,10 @@ public final class TransportGeometry {
             case "play","pause"->MORPHS.get((int)Math.round(STEPS*Math.max(0,Math.min(1,Double.isFinite(morph)?morph:0))));
             case "previous"->PREVIOUS;case "next"->NEXT;case "shuffle"->SHUFFLE;
             case "repeat"->REPEAT;case "repeat-one"->REPEAT_ONE;
-            case "chevron-left"->CHEVRON_LEFT;case "chevron-right"->CHEVRON_RIGHT;default->List.of();
+            case "chevron-left"->CHEVRON_LEFT;case "chevron-right"->CHEVRON_RIGHT;
+            case "music-note-small"->MUSIC_NOTE_SMALL;case "music-note-medium"->MUSIC_NOTE_MEDIUM;
+            case "music-note"->MUSIC_NOTE;case "music-note-large"->MUSIC_NOTE_LARGE;
+            case "music-notes-medium"->MUSIC_NOTES_MEDIUM;case "music-notes"->MUSIC_NOTES;default->List.of();
         };
     }
     public static int centerX(PlayerLayout.Rect r){return (r.x()+r.right())/2;}

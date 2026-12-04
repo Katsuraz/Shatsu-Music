@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 
 /** Only normalized, bounded public cover pixels, keyed by an opaque hash of the URL. Worker-thread IO. */
 public final class CoverCache {
-    private static final int MAGIC=0x53484331,COUNT=384, LENGTH=8+Artwork.SIZE*Artwork.SIZE*4;
+    private static final int MAGIC=0x53484332,COUNT=128, LENGTH=8+Artwork.SIZE*Artwork.SIZE*4;
     private static final long TTL=14L*24*60*60*1000;
     private final Path root;
     private long nextTrim;

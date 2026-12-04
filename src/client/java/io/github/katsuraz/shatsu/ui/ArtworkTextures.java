@@ -16,9 +16,9 @@ final class ArtworkTextures implements AutoCloseable {
     private static final AtomicLong IDS=new AtomicLong();
     private static final io.github.katsuraz.shatsu.artwork.CoverCache DISK=new io.github.katsuraz.shatsu.artwork.CoverCache(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/covers"));
     private record Prepared(Artwork.Image image,io.github.katsuraz.shatsu.artwork.AlbumPalette palette){}
-    private static final LinkedHashMap<String,Prepared> HOT=new LinkedHashMap<>(96,.75f,true);
+    private static final LinkedHashMap<String,Prepared> HOT=new LinkedHashMap<>(64,.75f,true);
     private static synchronized Prepared hot(String url){return HOT.get(url);}
-    private static synchronized void remember(String url,Prepared image){HOT.put(url,image);while(HOT.size()>96)HOT.remove(HOT.keySet().iterator().next());}
+    private static synchronized void remember(String url,Prepared image){HOT.put(url,image);while(HOT.size()>48)HOT.remove(HOT.keySet().iterator().next());}
     // Deduplicate concurrent catalog requests across menu, HUD and palette feed.
     // Only bounded artwork workers enter this path, never the client render thread.
     private static final ConcurrentHashMap<String,CompletableFuture<Prepared>> LOADING=new ConcurrentHashMap<>();
@@ -43,9 +43,9 @@ final class ArtworkTextures implements AutoCloseable {
     private volatile boolean closed;
     private volatile long generation;
     private final int capacity;private final boolean paletteOnly;
-    ArtworkTextures(Minecraft mc){this(mc,128,2);}
+    ArtworkTextures(Minecraft mc){this(mc,64,2);}
     ArtworkTextures(Minecraft mc,int capacity,int concurrency){this(mc,capacity,concurrency,false);}
-    ArtworkTextures(Minecraft mc,int capacity,int concurrency,boolean paletteOnly){this.mc=mc;this.paletteOnly=paletteOnly;this.capacity=Math.max(4,Math.min(128,capacity));workers=new ThreadPoolExecutor(concurrency,concurrency,15,TimeUnit.SECONDS,new ArrayBlockingQueue<>(24),r->{Thread t=new Thread(r,"Shatsu artwork");t.setDaemon(true);return t;});workers.allowCoreThreadTimeOut(true);}
+    ArtworkTextures(Minecraft mc,int capacity,int concurrency,boolean paletteOnly){this.mc=mc;this.paletteOnly=paletteOnly;this.capacity=Math.max(4,Math.min(64,capacity));workers=new ThreadPoolExecutor(concurrency,concurrency,15,TimeUnit.SECONDS,new ArrayBlockingQueue<>(24),r->{Thread t=new Thread(r,"Shatsu artwork");t.setDaemon(true);return t;});workers.allowCoreThreadTimeOut(true);}
     void request(String raw){request(raw,false);}
     void requestCover(String raw){request(raw,true);}
     private void request(String raw,boolean catalogCover){
