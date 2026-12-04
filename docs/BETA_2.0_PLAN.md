@@ -320,3 +320,13 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 ### Dev.13 — compact queue/input routing audit (2026-12-04)
 
 Audit found the quick Now Playing confirmation-key path could fall through to hidden search submission. Added a pure input policy with regression coverage and cancel stale drag/scroll/volume interaction when entering quick Now Playing. Existing queue draw/click bounds, provider generation/revision checks and local queue identity/order guards were reviewed and retained. Dev.12 CI run 47285666962 passed at code head 7789c837de04a799087be03fd650e0800893271b. Dev.13 exact no-JAR Java 25 CI pending; no runtime test. Next after green: continue settings/HUD consistency, Album Sync coverage and percentage-weighted multi-tone album palette, then final GUI-scale/performance acceptance gate. No JAR without explicit owner request after all planned work.
+
+
+## Dev.14 — percentage-weighted semantic album palette (2026-12-04)
+
+- Verified Dev.13 exact Java 25 check-only CI [47290123530](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47290123530) PASSED at code head `d571653d06aefde07d3ce721b69e4ad18fb2ccdf`; compile and all automated checks passed. Packaging/JAR, distribution and artifact steps were skipped. No Minecraft runtime test.
+- Replaced single/dual-hue derivation with three separated hue families sampled from usable cover pixels. Each family absorbs nearby hue bins; primary/secondary/tertiary shares are measured from actual pixel counts and normalized to 100%. Exposes distinct secondary, lyric-body, karaoke-highlight and progress colors with contrast-safe variants. Low-chroma/monochrome artwork uses deterministic fallback roles.
+- Shared MenuLook interpolates body/highlight/progress roles alongside background/accent. Existing HUD appearance and album lyric box consume the same MenuLook palette, aligning semantic colors without changing manual theme persistence or playback state.
+- Added artwork regression cases for prevalence ordering, normalized shares, distinct role colors, contrast and monochrome fallback. Kept the existing three-argument AlbumPalette constructor source-compatible.
+- Code commit: `09b2ad10f8099e25a05eb500e507ce3389925814`. Exact no-JAR CI pending; no runtime visual validation. No schema migration, dependency, release, merge or backport.
+- Next after green: audit mini-player and Lyrics HUD consumers for consistent semantic role use, then finish safe Album Sync fallback/coverage and final GUI-scale/performance acceptance. No consolidated JAR until all Beta 2.0 work is complete and owner explicitly requests it.
