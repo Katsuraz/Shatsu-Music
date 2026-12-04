@@ -1,3 +1,11 @@
+## Dev.18 verification correction — 2026-12-04
+
+- First acceptance run [47302215544](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302215544) FAILED only at the new test's physical-fit assertion for an artificial 1-pixel-wide viewport. The production layout deliberately clamps to a minimum one logical pixel and cannot preserve the 12px menu inset at a one-pixel display width; this is not a supported renderable game viewport.
+- Test correction commit: `5ed24535c1db29d06b87741e944404d3b3acaecc` — retain degenerate-width transform/positive-bound checks, and apply physical menu-fit assertions only when width is at least the existing 12px inset. No production code changed.
+- Corrected exact Java 25 check-only CI run [47302469780](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302469780) is IN PROGRESS at code head `5ed24535c1db29d06b87741e944404d3b3acaecc`. No pass is claimed.
+- Previous checkpoint for initial test implementation: `75ff5815779df33aa10508d04de6ad4d5939e98e`; initial checkpoint docs commit: `b7b21c2da69ebdd85cdd6c31dcc543b6ab1910c5`.
+- Exact next task: verify run 47302469780 and update this checkpoint with its final result. No JAR, runtime validation, release, merge or backport.
+
 ## Dev.18 — responsive GUI-scale and visual-budget acceptance matrix (2026-12-04)
 
 - Added `ResponsiveAcceptanceSelfTest` to the Java 25 `check` workflow. It exercises logical viewport transforms and panel bounds across a broad resolution/aspect-ratio matrix and all three menu sizes, verifies settings content/control containment across narrow-to-wide panel widths and short-to-tall heights, and checks adaptive visual-budget invalid-sample handling, downshift/recovery hysteresis and disabled-state reset.
