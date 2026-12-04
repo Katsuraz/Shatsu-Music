@@ -574,3 +574,24 @@ Exact latest code commit `e94addb72d1318b36a6fc1a1d22a0538c4715ae5`; Java 25 no-
 - Dev.11 exact Java 25 check-only CI run 47270811916 is IN PROGRESS for code head ab7e214d60200cc5f58e8147198c6410027d69ec; verify this exact run before claiming green. No JAR/artifact or in-game validation.
 - Remaining Beta 2.0 work: responsive quick overlay behavior at very narrow viewport sizes; compact queue interaction audit; expansion/collapse and cursor/input/resize/reduced-motion polish; remaining settings/auxiliary/HUD consistency; safe Album Sync coverage and fallback; crisp high-resolution UI/icon pass at multiple GUI scales; final automated acceptance/performance/regression gate. Only after all planned work, wait for explicit owner authorization before a consolidated test JAR. No release, merge or backport authorized.
 - Exact next task: verify Dev.11 CI; if green, add regression-tested responsive quick-panel geometry for tiny/narrow viewports, preserving safe input bounds and the existing single playback session/queue. If red, fix the first failing diagnostic before more feature work.
+
+## New Beta 2.0 requirement — multi-tone album-derived color system (2026-12-04)
+
+Owner request: album styling must use a **coordinated palette of distinct colors sampled/derived from the current album artwork**, not one dominant/average color applied everywhere and not merely a flat blend of the artwork.
+
+Design requirements:
+- Extract or derive several usable tones from the cover (for example, a primary accent, secondary accent, supporting tone, and lighter/darker variants). Preserve recognizable differences between colors instead of collapsing the palette into one averaged hue.
+- Assign palette roles intentionally across lyrics and player UI. Lyrics body text and karaoke/highlight text should use visibly different lightness/brightness levels or related contrasting tones; the highlight may be darker than the base text or lighter than it, depending on the artwork palette and the surface behind it.
+- Keep every role recognizably tied to the album palette while maintaining readable contrast. Select the light/dark direction dynamically from the actual cover and UI surface; do not force one universal “light text, dark highlight” rule.
+- Apply the same coordinated palette to album-style lyrics, karaoke progress/highlights, HUD lyrics, mini-player and related album-themed controls/surfaces where appropriate. Keep role assignments consistent between menu and HUD.
+- Avoid muddy blended colors, low-contrast text, and random per-frame color changes. Palette extraction/assignment should be stable for a track and update cleanly when the artwork or track changes.
+- Provide sensible fallback colors when artwork is missing, monochrome, low-saturation, or cannot produce enough distinct usable tones; retain user customization and accessibility/readability safeguards.
+
+Acceptance criteria:
+1. A colorful album can produce multiple visibly distinct but harmonious UI/lyrics colors.
+2. Base lyric text and highlighted/karaoke text are clearly distinguishable, with their light/dark relationship chosen to suit the palette and background.
+3. The result still reads as that album's visual identity, rather than a generic single-color theme.
+4. HUD, menu lyrics and mini-player use the same semantic color roles.
+5. Monochrome/poor-quality artwork falls back gracefully without sacrificing legibility.
+
+Schedule this with the remaining lyrics/HUD/mini-player appearance consistency work, before the final Beta 2.0 visual acceptance gate. This is a planned requirement only; no implementation or runtime validation is claimed yet.
