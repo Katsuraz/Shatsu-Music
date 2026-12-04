@@ -299,3 +299,10 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Exact run [47284802962](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284802962) compiled main/client code, then failed `compileTestJava` because one additional assertion in `QuickPanelLayoutSelfTest` still called unsupported `Rect.height()`. Replaced the remaining call with `bottom() - y()`.
 - Fix/current code head: `f7787872f5921978fe54d22d5cbe567ab56c43a0`.
 - Exact Java 25 check-only run [47284978912](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284978912) is IN PROGRESS for that code head. Verify this run; no pass claimed. JAR/artifact and runtime validation remain skipped/pending.
+
+
+## Dev.12 legacy threshold regression update (2026-12-04)
+
+- Exact Java 25 check-only run [47284978912](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47284978912) passed `compileJava`, `compileClientJava`, and `compileTestJava`, then failed in existing `MenuShellSelfTest`: its old assertion expected `quickPlayer(219px)` to be rejected. Dev.12 intentionally lowers the supported width for responsive compact playback, so the prior test expectation was stale.
+- Updated the regression to require 219px to fit and 139px to remain below the compact minimum. Test commit: `85280cbc229743e6d38b3ee792db204446ff4f17`.
+- Exact Java 25 check-only CI [47285160352](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47285160352) is IN PROGRESS for that commit. Verify before claiming green. No JAR/artifact or Minecraft runtime test.
