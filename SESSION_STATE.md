@@ -1,13 +1,14 @@
-## Beta 2.0 latest checkpoint — Dev.19 (2026-12-04)
+## Beta 2.0 latest checkpoint — Dev.20 (2026-12-04)
 
-**Status: Dev.19 source changes and Java 25 automated checks passed. Beta 2.0 remains in progress; Minecraft runtime acceptance is still pending.**
+**Status: Dev.20 source changes and Java 25 automated checks passed. Beta 2.0 remains in progress; Minecraft runtime acceptance is still pending.**
 
 - Active branch: `beta-1.6.9` (legacy branch name); target Fabric 26.3 / Java 25. Product target remains Beta 2.0.
 - Dev.17 transport geometry: [CI 47300211687](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47300211687) passed at `f33e0b5f7e6f3b7b716d707074c1937cf998096a`.
 - Dev.18 responsive GUI/visual-budget checks: corrected [CI 47302469780](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47302469780) passed at `5ed24535c1db29d06b87741e944404d3b3acaecc`.
 - Dev.19 expandable gameplay HUD and queue preview: [CI 47309889132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47309889132) **PASSED** at code commit `086944f82dad4066d163929481314d9ba5d8d5df`.
-- Exact workflow ran Java 25 `compileClientJava` and `check`; `MiniPlayerLayoutSelfTest` passed 36 checks, all automated checks passed, and Gradle reported BUILD SUCCESSFUL. JAR build, runtime distribution, artifact upload and redistribution-evidence steps were skipped. No JAR was built and no Minecraft runtime test was performed.
-- Documentation checkpoint commit: `c8ed7f76e04b31f790e3e7d289d7e106db402a3a` (all four checkpoint files updated).
+- Dev.20 all-surface Settings/HUD/auxiliary styling: final Java 25 check-only CI [47314194713](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47314194713) **PASSED** at code head `a6232e486da713d6b1c6d701d392f6507e6492a6`. Initial styling commit `e85ec3312d247fab9b35c83d81882fb460c37a22` also passed [CI 47313630454](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47313630454).
+- Exact final workflow compiled client and tests, ran `check`, and passed all self-tests; `MenuStyleSelfTest` passed 150 contrast assertions. Build/JAR, distribution and artifact steps were skipped. No JAR or Minecraft runtime test.
+- Previous documentation checkpoint commit: `0e2018207f6bae7d689e8e8496aaa7dbabb89b24`.
 
 ### Dev.19 implementation recorded
 
@@ -19,30 +20,33 @@
 
 ### Remaining source work — do not mark Beta 2.0 complete
 
-1. Finish the cross-surface Settings/HUD/auxiliary consistency sweep; preserve setting IDs, profiles, custom colors, drafts and existing behavior.
-2. Complete the crisp/high-resolution rendering and icon audit across every Shatsu screen and HUD surface, not only shared transport glyphs.
-3. Perform the final source review for input ownership, render/hitbox agreement, resource lifecycle, bounded caches and avoidable per-frame work; run the exact Java 25 check-only workflow on the final source commit.
-4. Only after all planned source work is complete, wait for explicit owner authorization before creating the consolidated test JAR. No release, merge or backport is authorized.
+1. Complete the crisp/high-resolution rendering and icon audit across every Shatsu screen and HUD surface, not only shared transport glyphs.
+2. Perform the final source review for input ownership, render/hitbox agreement, resource lifecycle, bounded caches and avoidable per-frame work; run the exact Java 25 check-only workflow on the final source commit.
+3. Only after all planned source work is complete, wait for explicit owner authorization before creating the consolidated test JAR. No release, merge or backport is authorized.
 
 ### Minecraft runtime acceptance still pending
 
+- Verify Settings, theme/choice modals and all auxiliary screens with dark, light, custom and album-derived palettes; inspect primary/secondary/muted/accent/error/disabled text contrast.
+- Verify Ambient track/artist/secondary-line text follows the active menu or album look and transitions cleanly between tracks.
+- Verify SongToast shares HUD surface finish, gradient and opacity behavior; test transparent and opaque backgrounds over varied world scenes.
+- Confirm no setting IDs, saved profiles, custom colors, drafts or existing preferences changed or reset.
 - Verify expanded/collapsed HUD at real GUI scales, resolutions, aspect ratios and all four HUD corners/custom placement.
 - Test expanded transport, seek, queue preview scrolling, local/provider queue selection, full-queue shortcut, stale queue updates, cursor restoration and hotbar/world input containment.
 - Verify persistent mini-player behavior while navigating and across playback changes.
 - Complete existing YouTube Music/browser/volume, album palette, lyrics/HUD, Album Sync, shader/resource-pack compatibility, performance and 60+ minute stability checks.
 - Automated geometry/compile checks are not proof of visual correctness, measured performance or Minecraft runtime compatibility.
 
-**Exact next task:** finish the all-surface Settings/HUD/auxiliary consistency sweep, then the crisp/high-resolution visual audit. No JAR until all planned source work is complete and the owner explicitly authorizes it.
+**Exact next task:** complete the crisp/high-resolution rendering and icon audit across all Shatsu screens and HUD surfaces, then run the final source review and Java 25 check-only gate. No JAR until all planned source work is complete and the owner explicitly authorizes it.
 
 # Shatsu — live session handoff
 
-## Latest Dev.19 checkpoint — 2026-12-04
+## Latest Dev.20 checkpoint — 2026-12-04
 
-- Code commit: `086944f82dad4066d163929481314d9ba5d8d5df`.
-- Exact Java 25 check-only CI: [47309889132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47309889132) PASSED at the exact code SHA. `compileClientJava`, Gradle `check`, and all self-tests passed; `MiniPlayerLayoutSelfTest` reports 36 checks. Packaging, runtime distribution and artifacts were skipped.
-- Expanded HUD panel adds viewport-bounded geometry, transport, click-to-seek, queue preview/scroll, safe provider/local queue selection and a full queue overlay shortcut. Compact body still opens Now Playing; chevron expands in place.
-- The expanded view exists only during explicit cursor interaction mode; clicks and scroll remain intercepted to protect world/hotbar input. No additional playback session, queue state, setting schema or dependency.
-- No Minecraft runtime test or JAR. Next: all-surface Settings/HUD/auxiliary consistency sweep, then crisp/high-resolution visual audit.
+- Final source code head: `a6232e486da713d6b1c6d701d392f6507e6492a6`.
+- Exact Java 25 check-only CI: [47314194713](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47314194713) **PASSED** at the exact code SHA. `compileClientJava`, `compileTestJava`, Gradle `check` and all self-tests passed; `MenuStyleSelfTest` passed 150 contrast assertions. JAR build, distribution and artifact steps were skipped.
+- Shared semantic text roles now drive Settings Studio and auxiliary screens; Ambient follows the active menu/album palette and SongToast uses the shared HUD surface/lyric roles. Nested preview/audio/choice panels and the Local Music rename modal use contrast derived from their actual surfaces.
+- Existing setting IDs, saved profiles, custom colors, drafts and preferences remain unchanged. No schema or dependency changes.
+- No JAR or Minecraft runtime test. Next: crisp/high-resolution rendering and icon audit across all screens/HUD surfaces, then final source review and check-only gate.
 
 
 
