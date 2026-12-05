@@ -237,3 +237,12 @@ These checks are not covered by Java 25 check-only CI. The Dev.5 source is verif
 - Added one-time per-screen diagnostics under logger `Shatsu/MinecraftUI` reporting screen class and active material alpha. Expected log markers: hook registration and `Minecraft UI theme active` when a supported screen is rendered with Album Sync enabled.
 - Source commits: material `1b4e1c89cac57ae848f749585f954332e4aba3c0`; screen renderer `728b6138e1122a58b5bb2fda234b77205ccadf29`. Exact-head build/compile and runtime visual checks pending.
 - **NOT RUN:** real Minecraft 26.3 screenshots, all GUI scales, input/focus checks, shader/resource-pack compatibility, and mixin HUD surfaces. Do not claim the Minecraft UI is fixed until the user confirms the test JAR visually.
+
+
+## Minecraft UI rendering correction — 2026-12-06
+
+- Source correction: increased glass body/reflection/rim visibility, applied rounded control-group panels to vanilla screens, broadened visible `AbstractWidget` coverage, and added one-time `Shatsu/MinecraftUI` diagnostics. Container draw hook now logs screen, texture and material alpha.
+- Zero-alpha source colors remain transparent; `AlbumSyncSelfTest` covers this edge case.
+- Test JAR artifact from run [47542768352](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47542768352), exact source head `ce54da045a4f172a57fb2ad713dacc7506e96da2`. Build and distribution audit passed, but automated Java self-tests were skipped by workflow condition. Treat as compile/package artifact only.
+- Workflow corrected in `c733e6419b1836f01754d8c9519311f5d39d6e27` to run `compileClientJava check` before packaging on the test branch. Exact-head CI pending.
+- Runtime visual/mixin/input/GUI-scale/shader compatibility checks remain NOT RUN. Confirm actual glass material and log markers in Minecraft 26.3 before marking fixed.
