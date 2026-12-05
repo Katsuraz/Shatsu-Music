@@ -1,3 +1,14 @@
+## Container coverage follow-up — 2026-12-05
+
+- Final prior checkpoint CI passed on exact branch head `938fdb1b18ca631797951800230e9a3556a93665`: Java 25 check-only run [47482426533](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47482426533). The code/test commit `50b27b9169556728fcf566b34dc49f0d17f659d3` also passed [47482282188](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47482282188); packaging and runtime distribution steps were skipped.
+- Researched ten additional vanilla 26.3 container-screen candidates: Beacon, Brewing Stand, Cartography Table, Crafter, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter. Their 26.3 Javadocs confirm concrete screen classes, `extractBackground` overrides and dedicated background Identifier fields.
+- Important version boundary: the decompiled source mirror found during research identifies itself as Minecraft 26.2. Its matching texture blit patterns are a useful cross-check, not proof for the 26.3 Mixin descriptor. No class or texture allowlist was expanded until exact 26.3 source/bytecode is verified.
+- Candidate matrix and safety notes: [docs/ALBUM_SYNC_CONTAINER_CANDIDATES.md](docs/ALBUM_SYNC_CONTAINER_CANDIDATES.md), commit `c67188400ed74e32d860d2b3000567adf1dfeac4`. Linked from the main audit in commit `c23990241998277fd31a70398bd412f15bbc0fb8`.
+- No Java/Mixin source, settings, user data, JAR, release, merge, backport or runtime state changed in this batch. Runtime remains NOT RUN.
+- **Next exact task:** inspect the actual vanilla 26.3 source/decompiled artifact produced by the project's Loom/Minecraft dependency (or its exact bytecode/mappings). Verify each candidate's `extractBackground` method contains the precise wrapped `GuiGraphicsExtractor.blit(RenderPipeline, Identifier, int, int, float, float, int, int, int, int)` call and expected base texture. Then add only confirmed class/texture pairs with positive and negative allowlist tests. Continue check-only CI; no JAR until explicitly requested.
+
+---
+
 ## Verification update — Album Sync follow-up (2026-12-05)
 
 - Exact code/test commit 50b27b9169556728fcf566b34dc49f0d17f659d3 passed Java 25 check-only CI [47482282188](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47482282188). The player-response filter, codec tone generation and “Compile and run all automated checks (no mod JAR)” steps passed. Build/package, runtime distribution verification and artifact uploads were skipped as required.
