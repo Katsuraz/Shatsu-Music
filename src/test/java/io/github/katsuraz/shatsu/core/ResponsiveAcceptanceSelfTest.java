@@ -11,6 +11,7 @@ public final class ResponsiveAcceptanceSelfTest {
     public static void main(String[] args) {
         viewportMatrix();
         settingsMatrix();
+        settingsDensityMatrix();
         visualBudgetHysteresis();
         System.out.println("ResponsiveAcceptanceSelfTest: " + checks + " checks passed");
     }
@@ -71,6 +72,27 @@ public final class ResponsiveAcceptanceSelfTest {
         }
     }
 
+
+    private static void settingsDensityMatrix() {
+        for (int height : new int[] {178, 188, 200, 220, 280, 420}) {
+            var compact = SettingsStudio.appearance(0, 320, 0, height, true);
+            int space = compact.contentBottom() - compact.contentTop();
+            check(compact.rowStep() == SettingsStudio.rowStep(space), "settings row density follows available height");
+            check(compact.contentTop() < compact.contentBottom(), "nested settings content remains ordered at height " + height);
+            check(SettingsStudio.visibleRows(space, compact.rowStep()) == Math.max(1, space / compact.rowStep()),
+                "nested settings exposes a scrollable row at height " + height);
+            var first = compact.row(0);
+            var control = compact.control(0);
+            check(first.y() >= compact.contentTop() && control.y() >= first.y()
+                    && control.bottom() <= first.bottom() && control.right() <= first.right(),
+                "compact settings control remains inside its row at height " + height);
+        }
+        check(SettingsStudio.rowStep(89) == 20 && SettingsStudio.rowStep(90) == 23
+                && SettingsStudio.rowStep(119) == 23 && SettingsStudio.rowStep(120) == 26,
+            "settings row density thresholds are stable");
+        check(SettingsStudio.visibleRows(1, 20) == 1 && SettingsStudio.visibleRows(0, 20) == 0,
+            "partial content remains scrollable while empty content does not");
+    }
     private static void visualBudgetHysteresis() {
         var budget = new VisualBudget();
         check(!budget.reduced(), "visual budget starts at full quality");
