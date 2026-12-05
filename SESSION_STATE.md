@@ -1,3 +1,12 @@
+## Latest handoff — Album Sync HUD boundary audit (2026-12-05)
+
+- Exact latest branch head `91bbc86529cf8661ae366bbdf60cfbf740594fb4` passed Java 25 check-only CI [47493407375](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47493407375); branch head matched. No JAR/package artifact was built.
+- Static audit found no additional vanilla HUD overlay that is clearly decorative under the current safe background-only policy. Documented exclusions for gameplay indicators, dynamic/contextual text and camera/post effects in `docs/ALBUM_SYNC_COVERAGE_AUDIT.md`.
+- No code, mixin, settings, tests or runtime behavior changed. The exclusion inventory is a conservative design boundary, not a full per-renderer 26.3 descriptor trace. Actual HUD mixin application, visual parity, GUI scales 1–4 and shader compatibility remain NOT RUN.
+- **Next:** continue Beta 2.0 work outside expanding HUD tint scope; audit remaining Settings Studio/Album Sync usability gaps, then group safe fixes with regression tests. No JAR until explicitly authorized.
+
+---
+
 ## Latest handoff — Album Sync live-preview coverage (2026-12-05)
 
 - Settings Studio preview now displays seven Album Sync samples: menu, containers, hotbar, chat, scoreboard, player list and boss bar. Each uses its existing independent style channel; hotbar slot outlines and boss-bar progress remain neutral.
