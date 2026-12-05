@@ -1553,8 +1553,8 @@ public final class SearchScreen extends Screen {
         if(id==45||id==47)lyricMotion.reset();if(id==68)layoutChanged();return true;}
     private void drawLyricAppearance(GuiGraphicsExtractor g,int mx,int my){
         var s=studio();int y=s.contentTop(),total=styleTotal(),slots=styleSlots();styleScroll.animate(total,slots,scrollDt);if(!menuAnimations())styleScroll.snap();int first=styleScroll.visualFirst(),pixel=styleScroll.pixelOffset(styleStep());
-        for(int k=0;k<SETTINGS_CATEGORIES.length;k++)studioChoice(g,s.tab(k),SETTINGS_CATEGORIES[k],settingsCategory()==k,mx,my);
-        int[] pages=SETTINGS_PAGES[settingsCategory()];if(pages.length>1&&!searchingSettings()){fill(g,s.left(),s.tabsTop()+17,s.right(),s.tabsTop()+18,0x30000000|(accent&0xffffff));for(int k=0;k<pages.length;k++)studioSubtab(g,s.subtab(k,pages.length),STYLE_TABS[pages[k]],styleTab==pages[k],mx,my);}
+        boolean compactLabels=s.right()-s.left()<320;for(int k=0;k<SETTINGS_CATEGORIES.length;k++){var tab=s.tab(k);studioChoice(g,tab,io.github.katsuraz.shatsu.core.SettingsStudio.categoryLabel(k,compactLabels),settingsCategory()==k,mx,my);tip(SETTINGS_CATEGORIES[k],tab.x(),tab.y(),tab.right(),tab.bottom(),mx,my);}
+        int[] pages=SETTINGS_PAGES[settingsCategory()];if(pages.length>1&&!searchingSettings()){fill(g,s.left(),s.tabsTop()+17,s.right(),s.tabsTop()+18,0x30000000|(accent&0xffffff));for(int k=0;k<pages.length;k++){var sub=s.subtab(k,pages.length);studioSubtab(g,sub,io.github.katsuraz.shatsu.core.SettingsStudio.subtabLabel(pages[k],compactLabels),styleTab==pages[k],mx,my);tip(STYLE_TABS[pages[k]],sub.x(),sub.y(),sub.right(),sub.bottom(),mx,my);}}
         settingsMotion.section(styleTab+":"+lyricAdvanced+":"+rgbAdvanced+":"+searchingSettings(),System.nanoTime());float progress=settingsMotion.page(System.nanoTime(),menuAnimations(),chromeDuration());int contentEnd=s.contentBottom();
         int revealBottom=Math.min(contentEnd,y+Math.max(1,Math.round((contentEnd-y)*progress)));boolean revealing=progress<.999f&&contentEnd>y;
         if(revealing)g.enableScissor(s.left(),y,Math.max(s.right(),s.previewRight()),revealBottom);
