@@ -210,3 +210,10 @@ The following HUD/overlay elements are intentionally excluded from Album Sync ra
 This is a conservative product boundary, not a claim that every listed renderer was individually traced to a 26.3 method descriptor. No new injection point, mixin target, preference or texture was added. Reopen a candidate only with exact 26.3 source evidence for a distinct neutral decorative layer and a regression test that proves semantic content is untouched.
 
 Runtime QA remains NOT RUN: verify HUD toggles independently in a real 26.3 client, including GUI scales 1–4, resize, shader on/off, boss changes, tab-list team colors, chat fades and rapid world/screen transitions. Compilation and pure tests do not establish mixin application or visual parity.
+
+
+## 6. Settings Studio narrow navigation audit — 2026-12-05
+
+- Static geometry review found five full category labels and long nested labels competing for narrow tab widths. The existing tab geometry and hitboxes were already shared; the usability issue was label truncation, not input bounds.
+- Added compact category labels and `MC UI` / `Profile` subtab labels below 320 logical pixels. Hover tips continue to expose the full names; wider panels keep the original labels.
+- Automated regression checks cover compact and full label mapping. This does not establish actual font fit, tooltip placement or visual quality in Minecraft; those remain part of the GUI-scale runtime matrix.
