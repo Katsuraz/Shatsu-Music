@@ -1,3 +1,14 @@
+## Album Sync live-preview coverage — 2026-12-05
+
+- Audited `SearchScreen.drawAlbumSyncPreview`: it previously represented only a menu and hotbar, despite separate settings for containers, chat, scoreboard, player list and boss bar.
+- Expanded the compact preview to seven independently tinted samples: menu, containers, hotbar, chat, scoreboard, player list and boss bar. Each uses its existing `AlbumSync.Style` field; hotbar slot outlines and boss-bar progress remain semantic/neutral.
+- No new preference, persistence field, mixin, dependency or runtime state. Existing `AlbumSyncSelfTest` already asserts style isolation for all six HUD/container surfaces.
+- Code commit `5d0a5beb171f51ef8adbdef24c12a3c8d1346972`; coverage audit `36dc733e7011212567c4f5bc1542d1e209655068`; roadmap and handoff commits follow. Exact-head Java 25 check-only CI pending.
+- Static review only. Actual preview rendering, clipping and mixin behavior remain NOT RUN in Minecraft. No JAR, release, merge or backport.
+
+---
+
+
 ## Album Sync options-page regression coverage — 2026-12-05
 
 - Added positive pure allowlist tests for eight existing concrete 26.3 options screens: Accessibility, Chat Options, Language Selection, Mouse Settings, Sound Options, Video Settings, Controls and Key Bindings.
