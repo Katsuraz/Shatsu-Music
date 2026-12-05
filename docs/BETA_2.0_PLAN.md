@@ -1,3 +1,11 @@
+## Album Sync live-preview completion — 2026-12-05
+
+- Expanded the Settings Studio Album Sync preview from a menu + hotbar mock into seven compact samples: menu, containers, hotbar, chat, scoreboard, player list and boss bar.
+- Each sample reads its own existing `AlbumSync.Style` channel; no new settings, state, mixins or dependencies. Hotbar selection/slot outlines and boss-bar progress remain semantic/neutral.
+- Updated `docs/ALBUM_SYNC_COVERAGE_AUDIT.md` with the preview coverage and explicit runtime limitation. Existing style-isolation tests cover the independent channels.
+- Exact Java 25 check-only CI pending for this code/docs batch. Static source review only; preview layout/appearance and actual mixin rendering remain NOT RUN in Minecraft.
+- No JAR, release, merge or backport.
+
 ## Album Sync options-page regression coverage — 2026-12-05
 
 - Audited existing strict allowlist entries and added positive regression assertions for Accessibility, Chat Options, Language Selection, Mouse Settings, Sound Options, Video Settings, Controls and Key Bindings.
