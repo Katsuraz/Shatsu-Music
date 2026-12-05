@@ -1,3 +1,9 @@
+## Beta 2.0 consolidated test artifact status — 2026-12-05
+
+The historical artifact inspection above is not the current Beta 2.0 candidate. The active branch head `38eec88a078879b40d2e2d530630caac7b6d8a98` has passed Java 25 compile/check-only CI, but no JAR has been built for this candidate. The manual workflow's `package_jar=true` path runs `scripts/check_distribution.py` and `scripts/audit_release_dependencies.py`, then uploads the runtime JAR and a separate evidence bundle. Those checks establish structure and collect provenance evidence; they do not constitute legal clearance or runtime acceptance. Human review of exact notices, source/relinking obligations, font/filter provenance and the owner-selected Shatsu license remains required before public distribution.
+
+No public release, CurseForge upload, update-feed publication, merge or backport is authorized by this checkpoint.
+
 # Third-party redistribution review (preliminary, not clearance)
 
 The current Gradle build includes the following nested dependencies. Published metadata is a starting point, not proof that every byte in the distributed JAR is covered by that license. Do not publish a release until exact artifact contents, notices, corresponding source availability and applicable redistribution/relinking requirements are checked.
