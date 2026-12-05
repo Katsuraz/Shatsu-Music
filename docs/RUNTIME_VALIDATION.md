@@ -1,3 +1,22 @@
+## Final Beta 2.0 pre-JAR acceptance additions — source head 38eec88
+
+The exact source head has passed Java 25 compile/check-only CI. The following newly expanded UI and Album Sync behaviors still require the consolidated test JAR and a real Minecraft 26.3 client. They are **NOT RUN**; do not infer them from pure tests or compilation.
+
+### Settings Studio and lyrics scrolling
+- [ ] At GUI scales 1–4, inspect compact and wide category/subtab labels; hover compact labels and confirm full-name tooltips remain visible and unclipped.
+- [ ] Resize the window and open nested Settings Studio pages with very short content; confirm 20/23/26 px row density, partial-row visibility, wheel scrolling, scrollbar dragging and row/control hitboxes remain aligned.
+- [ ] Open plain lyrics and lyric-version lists in short and tall layouts; confirm partial rows remain reachable, empty states do not scroll, and wheel/drag bounds match visible rows.
+- [ ] Inspect tooltip placement near all four panel edges and on the smallest supported viewport; confirm no clipping or overlap with modal/choice/color-picker layers.
+
+### Album Sync menus and containers
+- [ ] Test the exact allowlisted menu set, including Edit World, both Game Rules screens, Online Options, Font Options, Credits & Attribution, Realms Main, Pack Selection and Skin Customization; verify only decorative background/supported widget outlines change.
+- [ ] Test Beacon, Brewing Stand, Cartography Table, Crafter, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter backgrounds; verify item icons, map/banner/recipe previews, disabled slots, redstone indicators, progress, errors and scrollers remain vanilla.
+- [ ] Test independent Containers, Hotbar, Chat, Scoreboard, Player List and Boss Bar toggles; change palette source/fallback and verify each surface responds independently.
+- [ ] Confirm Chat/Social overlays, warning/confirmation/progress screens, unsupported container screens, unknown/modded screens and semantic HUD indicators remain vanilla.
+- [ ] Repeat across GUI scales, window resize, resource reload, shader/resource-pack changes and representative inventory/HUD mods; record any mixin application failure or visual regression.
+
+These checks join the existing Beta 2.0 runtime matrix above. No runtime result is claimed until each scenario is actually observed and recorded with the exact JAR SHA and environment.
+
 # Runtime validation checklist
 
 Target: Fabric 26.3, Java 25. CI is compilation and self-tests only; these checks require a real game session. Record the mod version, renderer, shader status, device and log if a check fails.
