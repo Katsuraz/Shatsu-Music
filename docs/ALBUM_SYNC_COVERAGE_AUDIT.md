@@ -56,7 +56,7 @@ The earlier wording that the mixin target list was broader than the runtime allo
 - `AbstractFurnaceScreen` has direct concrete subclasses `BlastFurnaceScreen`, `FurnaceScreen` and `SmokerScreen`; all three are in the exact class allowlist and have matching supported textures.
 - `ItemCombinerScreen` has direct subclasses `AnvilScreen` and `SmithingScreen`; Anvil is allowlisted and its texture is supported. Smithing is deliberately excluded because its texture is not in the exact supported texture set.
 - `ContainerScreen` is a concrete `AbstractContainerScreen` implementation and is explicitly allowlisted.
-- Other vanilla container subclasses such as Beacon, Brewing Stand, Cartography Table, Crafter, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter are not currently targeted/allowlisted and remain vanilla.
+- Ten additional concrete container screens are now in the exact class/texture allowlists: Beacon, Brewing Stand, Cartography Table, Crafter, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter. Their neutral base textures are tinted only; separate item, map, banner, recipe, disabled-slot, redstone, error, progress and scroller draws remain vanilla. Smithing, Horse, Nautilus and modded screens remain excluded.
 
 Cross-reference class hierarchy: [26.3 AbstractFurnaceScreen](https://aldak.netlify.app/javadoc/26.3.x/net/minecraft/client/gui/screens/inventory/abstractfurnacescreen), [26.3 ItemCombinerScreen](https://aldak.netlify.app/javadoc/26.3.x/net/minecraft/client/gui/screens/inventory/itemcombinerscreen), [26.3 AbstractContainerScreen subclasses](https://aldak.netlify.app/javadoc/26.3.x/net/minecraft/client/gui/screens/inventory/abstractcontainerscreen). These Javadocs are a cross-check of 26.3 class relationships; compile CI remains the project's Fabric/Mojang-mapped target check, and runtime mixin application is still NOT RUN.
 
@@ -74,7 +74,7 @@ Current exact allowlist includes:
 
 It excludes chat and social overlays, the unsupported-graphics warning screen, abstract `OptionsSubScreen`, and unknown/modded screens. Inventory/container surfaces are handled by the separate container mixin path, not this callback.
 
-**Recommended change:** make a target-version inventory of additional ordinary vanilla screens the owner expects to theme, then verify each class exists in the exact 26.3 runtime/mappings and has a safe background/foreground callback lifecycle. Candidate classes must not be added from memory or class-name guesses. Preserve explicit exclusions for transient editors, chat/social overlays, and screens where tinting would obscure gameplay or editing semantics unless the owner explicitly wants them included.
+**Ongoing boundary:** the current menu allowlist is deliberately selected, not universal. New candidates require exact 26.3 class/render evidence and a semantic-safety review. Chat/social overlays, transient confirmations/progress, unknown and modded screens remain excluded.
 
 ### D. Widget styling is decorative only
 
@@ -82,9 +82,7 @@ The foreground callback outlines a small allowlist of visible, active, in-bounds
 
 ## 2.1 Additional vanilla container candidates
 
-A target-version candidate inventory is now documented in [ALBUM_SYNC_CONTAINER_CANDIDATES.md](ALBUM_SYNC_CONTAINER_CANDIDATES.md). The 26.3 Javadocs identify ten concrete vanilla screens with dedicated background Identifier fields and `extractBackground` overrides. A public decompiled source mirror was also found, but its own README identifies it as Minecraft 26.2, so it is not accepted as proof for the 26.3 Mixin invocation descriptor.
-
-**No additional class or texture was added.** The exact 26.3 method bodies/draw calls must be verified from the project's configured Minecraft artifact before expanding the class and texture allowlists. This avoids turning a version-near source example into an unverified Mixin target.
+A target-version candidate inventory is documented in [ALBUM_SYNC_CONTAINER_CANDIDATES.md](ALBUM_SYNC_CONTAINER_CANDIDATES.md). The ten listed concrete screens were subsequently source-verified against Minecraft 26.3 and added with exact class/texture allowlists and regression assertions. The 26.3 source evidence, including the Crafter base blit, is recorded in the candidate file. Smithing remains excluded because it uses a sprite-based background; Horse, Nautilus and modded screens remain deferred. Runtime Mixin application and visuals remain NOT RUN.
 
 ## 3. Settings and migration assessment
 
@@ -129,11 +127,7 @@ Run only on the owner-authorized consolidated test JAR after planned work is com
 
 ## 6. Recommended implementation order
 
-1. Validate the new independent scoreboard/player-list/boss-bar controls and safe-off migration with exact-head Java 25 check-only CI.
-2. Inspect the exact Loom-generated vanilla 26.3 source/bytecode for the candidates in ALBUM_SYNC_CONTAINER_CANDIDATES.md; add only class/texture pairs whose exact draw descriptor is confirmed.
-3. Build an evidence-backed menu-screen coverage inventory from exact 26.3 classes; add only owner-relevant screens with safe rendering phases.
-4. Extend pure self-tests for every newly supported surface and intentional exclusion.
-5. Keep the runtime matrix marked NOT RUN until an actual Minecraft session is available.
+Completed source work: independent surface settings/migration, ten exact container class/texture pairs, concrete menu-screen allowlist additions, positive/negative regression assertions, and the seven-surface Settings Studio preview. Latest exact-head Java 25 check-only CI [47527137618](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47527137618) passed at `38eec88a078879b40d2e2d530630caac7b6d8a98`. The remaining gate is real Minecraft runtime validation; mixin application, rendering, GUI scales and shader/mod compatibility remain NOT RUN.
 
 The initial audit commit changed documentation only. The follow-up implementation now changes the Album Sync preference record, derived style, three HUD mixin consumers, settings UI and self-tests; no JAR, release state or user settings were modified. Runtime validation remains NOT RUN.
 
