@@ -813,3 +813,11 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 
 
 - Follow-up safety: zero-alpha glass inputs now remain fully transparent; `AlbumSyncSelfTest` covers zero-alpha fill/shine/rim behavior. Test commit `76bf6316b456bd870c5cb3a4efd8fcf6d431adc3`; alpha fix `1cefccfc99bc6eaa428e21559d756aecebd00268`. Latest exact-head CI is running; previous renderer/docs build passed.
+
+
+## Minecraft UI fix and test-JAR checkpoint — 2026-12-06
+
+- Source fixes on `build/beta-2.0-test`: visible glass material body/reflection/rim; rounded panel behind visible vanilla screen control groups; broad visible `AbstractWidget` overlay; diagnostics for screen registration, per-screen material alpha and container texture hooks; zero-alpha safety test.
+- Test JAR artifact exists from [run 47542768352](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47542768352), source head `ce54da045a4f172a57fb2ad713dacc7506e96da2`. Build and distribution audit passed, but automated Java self-tests were skipped because the workflow condition excluded the test branch.
+- Fixed workflow condition in commit `c733e6419b1836f01754d8c9519311f5d39d6e27` so automated checks run before test-JAR packaging. Exact-head CI still pending.
+- Do not call the Minecraft UI visually fixed until user tests the artifact on Fabric 26.3 and confirms panel surfaces, widgets, and diagnostics. No runtime visual test yet.
