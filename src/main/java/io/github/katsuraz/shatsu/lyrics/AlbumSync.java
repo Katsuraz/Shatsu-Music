@@ -51,7 +51,7 @@ public final class AlbumSync {
     public void bossBar(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard(),playerList(),v);}
     public int channel(int i){return color()>>((2-Math.floorMod(i,3))*8)&255;}
     public void channel(int i,int v){int shift=(2-Math.floorMod(i,3))*8;color((color()&~(255<<shift))|(Math.max(0,Math.min(255,v))<<shift));}
-    public record Style(int background,int border,int focused,int container,int hotbar,int selection,int chat,int scoreboard,int playerList,int bossBar){public Style(int background,int border,int focused,int container,int hotbar,int selection,int chat,int scoreboard){this(background,border,focused,container,hotbar,selection,chat,scoreboard,scoreboard,scoreboard);}}
+    public record Style(int background,int border,int focused,int container,int hotbar,int selection,int chat,int scoreboard,int playerList,int bossBar){public Style(int background,int border,int focused,int container,int hotbar,int selection,int chat,int scoreboard){this(background,border,focused,container,hotbar,selection,chat,scoreboard,0,0);}}
     private static final Style OFF=new Style(0,0,0,0,0,0,0,0,0,0);
     private static int alpha(int rgb,int a){return a<=0?0:(Math.min(255,a)<<24)|(rgb&0xffffff);}
     private Preferences cachedPreferences;private int cachedBg,cachedAccent;private Style cached=OFF;
