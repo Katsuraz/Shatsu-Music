@@ -19,7 +19,17 @@ abstract class AlbumContainerMixin {
         original.call(g,pipeline,texture,x,y,u,v,w,h,tw,th);
         int color=VanillaAlbumChrome.style().container();
         if(color==0||w<16||h<16||!AlbumSync.container(getClass().getName())||!AlbumSync.containerTexture(texture.toString()))return;
-        // Inset avoids coloring the transparent outer corners of vanilla sprites.
-        g.fill(x+2,y+2,x+w-2,y+h-2,color);
+        // Keep the vanilla panel and all semantic slot/recipe layers intact; glaze only its broad surface.
+        int left=x+2,top=y+2,right=x+w-2,bottom=y+h-2;
+        int body=AlbumSync.glassFill(color,false);
+        int shine=AlbumSync.glassShine(color);
+        int rim=AlbumSync.glassEdge(color);
+        MenuChrome.round(g::fill,left,top,right,bottom,6,body);
+        if(shine!=0&&right-left>12&&bottom-top>14)
+            g.fillGradient(left+5,top+1,right-5,top+Math.min(9,(bottom-top)/3),shine,0);
+        if(rim!=0&&right-left>12&&bottom-top>10){
+            MenuChrome.round(g::fill,left+5,bottom-3,right-5,bottom-1,2,rim);
+            g.fill(left+6,top+1,right-6,top+2,AlbumSync.glassShine(color));
+        }
     }
 }
