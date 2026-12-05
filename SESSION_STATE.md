@@ -1,3 +1,15 @@
+## Latest handoff — Album Sync live-preview coverage (2026-12-05)
+
+- Expanded the Settings Studio Album Sync preview to show all seven relevant surfaces: menu, containers, hotbar, chat, scoreboard, player list and boss bar. Previously it showed only a menu mock and hotbar.
+- Each sample consumes its existing independent `AlbumSync.Style` tint. Semantic hotbar slot outlines and boss-bar progress remain neutral. No new settings/state/mixins/dependencies.
+- Updated `docs/ALBUM_SYNC_COVERAGE_AUDIT.md` and `docs/BETA_2.0_PLAN.md`. Existing `AlbumSyncSelfTest` already exercises per-surface style isolation.
+- Code commit `5d0a5beb171f51ef8adbdef24c12a3c8d1346972`; audit commit `36dc733e7011212567c4f5bc1542d1e209655068`. Roadmap/checkpoint commits follow; exact-head Java 25 check-only CI pending.
+- Runtime preview appearance, GUI-scale clipping and actual Fabric mixin rendering remain NOT RUN. No JAR, release, merge or backport.
+- **Next:** verify exact-head CI; if green, continue audit of remaining safe vanilla HUD/screen surfaces and update runtime acceptance matrix. No JAR until explicitly authorized.
+
+---
+
+
 ## Latest handoff — Album Sync options-page regression coverage (2026-12-05)
 
 - Previous exact branch head `fde5ce8fbbbcc46ff81d34ecabba3ab576aeb7c0` passed Java 25 check-only CI [47489216152](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47489216152). Player-response filter, codec test-tone generation and automated checks passed; build, runtime distribution and artifact steps were skipped.
