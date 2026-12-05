@@ -1,7 +1,7 @@
 name: Build Shatsu
 on:
   push:
-    branches: [main, beta-1.6.9]
+    branches: [main, beta-1.6.9, build/beta-2.0-test]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -37,17 +37,17 @@ jobs:
           ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 "${RUNNER_TEMP}/shatsu-codecs/tone.flac"
           ffmpeg -v error -f lavfi -i sine=frequency=440:sample_rate=44100 -t 1 -ac 1 -c:a libvorbis "${RUNNER_TEMP}/shatsu-codecs/tone.ogg"
       - name: Compile and run all automated checks (no mod JAR)
-        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.package_jar == true) }}
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.package_jar == true) && github.ref != 'refs/heads/build/beta-2.0-test' }}
         run: |
           gradle --no-daemon clean compileClientJava check -x jar -x sourcesJar -PlocalCodecFixtures="${RUNNER_TEMP}/shatsu-codecs"
           if [ -d build/libs ] && find build/libs -type f -name '*.jar' -print -quit | grep -q .; then
             echo "Unexpected intermediate mod JAR"; exit 1
           fi
       - name: Build
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.package_jar == true }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.package_jar == true) || github.ref == 'refs/heads/build/beta-2.0-test' }}
         run: gradle --no-daemon clean build -PlocalCodecFixtures="${RUNNER_TEMP}/shatsu-codecs"
       - name: Verify runtime distribution
-        if: github.event_name == 'workflow_dispatch' && inputs.package_jar == true
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.package_jar == true) || github.ref == 'refs/heads/build/beta-2.0-test' }}
         run: python3 scripts/check_distribution.py
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'workflow_dispatch' && inputs.package_jar == true
