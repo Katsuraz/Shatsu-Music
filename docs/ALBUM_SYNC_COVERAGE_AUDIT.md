@@ -191,3 +191,22 @@ The eight concrete options pages below were already allowlisted; this pass added
 Only the existing shared decorative background and generic supported widget-outline behavior is reused. Language search/edit fields, keybinding capture list entries, audio/video settings, narrator/high-contrast controls and all underlying semantics remain vanilla. `ChatOptionsScreen` is distinct from excluded live `ChatScreen`; `VideoSettingsScreen` may open the excluded `UnsupportedGraphicsWarningScreen`. No broad `OptionsSubScreen` allowlist was added.
 
 Automated pure allowlist tests now cover these eight entries. This does not prove the live Fabric callback or actual screen rendering; runtime remains NOT RUN.
+
+
+## 5. Remaining vanilla HUD overlay boundary audit — 2026-12-05
+
+Static review of the current 26.3 Album Sync ownership and mixin scope found no additional HUD surface that is both clearly decorative and safe to tint with the existing background-only policy. The current supported HUD surfaces remain hotbar background/selection, neutral chat fills, scoreboard sidebar fill, player-list neutral panel fill and boss-bar background sprites.
+
+The following HUD/overlay elements are intentionally excluded from Album Sync rather than treated as missing decorative coverage:
+
+| Surface family | Decision | Reason |
+|---|---|---|
+| Health, armor, food, air, mount health, experience and mount jump indicators | Exclude | Icons, fill levels and thresholds communicate gameplay state; recoloring can reduce recognition or imply altered values. |
+| Crosshair, attack indicator, item-use/charge indicators and held-item overlays | Exclude | Aim, cooldown, use state and item feedback are functional indicators, not neutral panels. |
+| Action bar, titles/subtitles, subtitles, overlay messages and tooltips | Exclude | Text and icons carry dynamic gameplay, accessibility or contextual meaning; no neutral background-only contract is established for the whole family. |
+| Vignette, portal, pumpkin, spyglass and other camera/post effects | Exclude | These are world/camera effects rather than UI chrome; tinting risks changing visual meaning and shader compatibility. |
+| Scoreboard/player-list/boss-bar semantic content | Preserve vanilla | Only the neutral panel/background is tinted; team/player colors, names, scores, boss progress and status remain unchanged. |
+
+This is a conservative product boundary, not a claim that every listed renderer was individually traced to a 26.3 method descriptor. No new injection point, mixin target, preference or texture was added. Reopen a candidate only with exact 26.3 source evidence for a distinct neutral decorative layer and a regression test that proves semantic content is untouched.
+
+Runtime QA remains NOT RUN: verify HUD toggles independently in a real 26.3 client, including GUI scales 1–4, resize, shader on/off, boss changes, tab-list team colors, chat fades and rapid world/screen transitions. Compilation and pure tests do not establish mixin application or visual parity.
