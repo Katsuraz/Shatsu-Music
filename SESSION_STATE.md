@@ -1,3 +1,12 @@
+## Supported container glass material pass — 2026-12-05
+
+- Added rounded translucent glaze, upper reflection and lower rim to the existing exact allowlisted container-background draw, after the vanilla texture and before later semantic layers. Original inventory slots/items, labels, maps, banners, recipes, disabled states, progress and input are untouched.
+- Scope remains the existing verified screen-class + texture allowlists only; no slot-level restyle or universal-screen claim. No new settings/schema/dependencies; no JAR.
+- Commits: `39520c2c869d6ae0d9e33808d72262061ba45339` initial pass; `78c28317c20bc31e5a59f140d6f252461e5ff2d4` local rounded helper; `3c25f1544f3b4545e419f2bc7947985d952eea6d` roadmap.
+- Previous mini-player cleanup CI [47534295184](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47534295184) passed. New container pass needs exact-head Java 25 check-only CI. Runtime appearance/readability/scales/shader compatibility NOT RUN.
+- Next: verify latest CI, then continue only source-backed surface coverage. No JAR until the existing owner-authorized consolidated gate.
+
+
 ## Mini-player input-hook cleanup — 2026-12-05
 
 - Removed the obsolete MouseHandler mixin, optional overlay mixin config and Fabric registration; removed MiniPlayerHud's unused static hook API. The passive gameplay HUD no longer installs mouse/scroll interception.
