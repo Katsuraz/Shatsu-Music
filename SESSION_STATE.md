@@ -1,3 +1,11 @@
+## Latest handoff — pre-JAR source verification (2026-12-05)
+
+- Branch `beta-1.6.9`; source/docs head before this checkpoint `639b05fc7183cb363369e211daf1f493cb9c4618`. Exact Java 25 check-only CI [47528008635](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47528008635) PASSED. Player filter, codec fixtures, client compile and automated checks passed; Build/distribution/artifact steps were skipped.
+- Verified earlier user-reported fixes remain in branch: compact + expanded gameplay mini-player Play/Pause removed and Edit Placement preview null-`PlaylistSequence` guarded (commit `884a3c781dfc9f3c91921acc8db313dcb43fe64e`, CI [47391246695](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47391246695) passed); tree-canopy classified as open air after exact 26.3 mapping correction (commit `0289297a7209c7469ed9bd541a2b2e4479766745`, CI [47409682331](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47409682331) passed).
+- Current audio classifier remains OPEN / SHELTERED / UNDERWATER; indoor room and cave share SHELTERED. Indoor reverb tuning requires real listening. No runtime acoustic claim.
+- Album Sync covers the documented allowlists and safe decorative backgrounds. XP-bar surround and status-bar frame remain unimplemented due unverified exact draw path/dynamic status geometry; semantic indicators remain vanilla. This gap is now explicit in the audit.
+- Ready for owner-authorized consolidated **test JAR** so remaining Minecraft 26.3 mixin, GUI-scale, input, compatibility and audio-listening checks can run. No JAR built, no release/merge/backport/publication.
+
 ## Latest handoff — Beta 2.0 pre-JAR readiness (2026-12-05)
 
 - All planned Beta 2.0 source implementation batches are complete. Active branch `beta-1.6.9`, exact head `38eec88a078879b40d2e2d530630caac7b6d8a98`.

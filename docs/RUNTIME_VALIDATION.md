@@ -1,3 +1,21 @@
+## User-reported gameplay HUD and audio regressions — NOT RUN
+
+### Mini-player and placement editor
+- [ ] Confirm compact and expanded gameplay mini-player show no Play/Pause control or hit target; previous/next and open/expand remain.
+- [ ] Confirm the main Shatsu player retains its normal Play/Pause control.
+- [ ] Open Lyrics Box Editor > Edit Placement with no live gameplay queue; confirm preview renders without a null-sequence crash and previous/next are disabled in preview.
+- [ ] Repeat with a live track, local queue, provider queue, no track, and after screen open/close. Confirm preview instances never become the gameplay HUD input owner.
+
+### Audio environment and reverb
+- [ ] Compare open sky, beneath leaf canopy, enclosed ordinary room, deep cave and underwater.
+- [ ] Walk between each environment and check transitions, repeated scans, chunk boundaries and world unload.
+- [ ] Test acoustic presets OFF / SUBTLE / BALANCED / IMMERSIVE / CINEMATIC, with Sound Physics Remastered absent, present and media-compatibility enabled.
+- [ ] Record exact Minecraft/mod versions, audio device, preset, source status and listening observations. Indoor-room versus cave reverb tuning remains pending actual listening; do not infer quality from classification tests.
+
+### Album Sync known exclusions
+- [ ] Confirm XP progress, health, armor, food, air, mount and crosshair indicators remain vanilla and readable.
+- [ ] Confirm the unimplemented XP-bar surround and status-bar frame are not represented as completed settings or active styling.
+
 ## Final Beta 2.0 pre-JAR acceptance additions — source head 38eec88
 
 The exact source head has passed Java 25 compile/check-only CI. The following newly expanded UI and Album Sync behaviors still require the consolidated test JAR and a real Minecraft 26.3 client. They are **NOT RUN**; do not infer them from pure tests or compilation.

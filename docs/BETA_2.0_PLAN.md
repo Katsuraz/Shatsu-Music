@@ -1,3 +1,17 @@
+## User-reported mini-player, placement-editor and audio follow-up — 2026-12-05
+
+- The compact and expanded gameplay mini-player Play/Pause controls were removed, including geometry and hit targets; the main Shatsu player transport remains unchanged. The placement-editor preview no longer assumes a live `PlaylistSequence`; previous/next are disabled for preview instances. Commit `884a3c781dfc9f3c91921acc8db313dcb43fe64e`, exact Java 25 CI [47391246695](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47391246695) passed.
+- Tree-canopy classification now treats leaves overhead as open-air rather than an enclosed room. The initial change was corrected for the exact 26.3 `BlockState.isSolidRender()` mapping; corrected source commit `0289297a7209c7469ed9bd541a2b2e4479766745`, exact Java 25 CI [47409682331](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47409682331) passed. Four deterministic classification checks cover open sky, leaf canopy, solid roof and underwater precedence.
+- **Audio is not runtime-verified:** the current classifier has OPEN / SHELTERED / UNDERWATER only. Enclosed rooms and caves still share SHELTERED; indoor reverb tuning requires actual listening, not guessed DSP constants.
+- **Album Sync HUD scope limitation:** the optional XP-bar surround and status-bar frame from the original proposal are not implemented. Existing coverage is the hotbar background/selection, chat, scoreboard, player-list and boss-bar backgrounds plus the explicit menu/container allowlists. Health, armor, food, air, XP progress, mount and crosshair indicators remain vanilla. The XP background callback is a known candidate, but the exact 26.3 draw invocation has not been verified from the configured Loom source; the dynamic status-row geometry also lacks a safe background-only frame proof. Do not claim full Minecraft HUD replacement.
+- These are explicit runtime/source-evidence limitations, not silently completed features. See `docs/RUNTIME_VALIDATION.md` and `docs/ALBUM_SYNC_COVERAGE_AUDIT.md`.
+
+## Exact pre-JAR source verification — 2026-12-05
+
+- Active branch `beta-1.6.9`, source/docs head before this checkpoint `639b05fc7183cb363369e211daf1f493cb9c4618`.
+- Exact Java 25 check-only CI [47528008635](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47528008635) passed: player-response filter, codec fixtures, client compilation and all automated checks. Build, distribution verification and artifact uploads were skipped.
+- Ready for an owner-authorized consolidated **test JAR** to perform the remaining Minecraft 26.3 visual, input, mixin, compatibility and audio-listening acceptance. This is not a public-release or final-runtime-acceptance claim. No JAR has been built.
+
 ## Beta 2.0 pre-JAR readiness — 2026-12-05
 
 **Status: source scope complete.** All planned Beta 2.0 implementation batches, source audits and automated regression work are complete on `beta-1.6.9`. Latest exact head `38eec88a078879b40d2e2d530630caac7b6d8a98` passed Java 25 check-only CI [47527137618](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47527137618): compile and automated checks passed; JAR build, distribution verification and artifact uploads were skipped.
@@ -5,7 +19,7 @@
 - Dev.31 fixed short-panel plain-lyrics and version-list scrolling and added responsive/wheel-scroll regression tests.
 - Final static Album Sync audit corrected stale coverage documentation; ten additional container backgrounds including Crafter and the concrete menu additions are documented. The strict allowlists and semantic exclusions remain.
 - Final runtime acceptance additions are recorded in `docs/RUNTIME_VALIDATION.md`.
-- **No outstanding planned source implementation task is identified.**
+- All approved source changes that can be safely completed without a live Minecraft/audio session are in. Runtime-dependent audio tuning and the explicitly unimplemented XP/status-bar background surfaces remain open; see the follow-up audit below.
 - **Remaining before user testing:** owner authorization for the manual `package_jar=true` workflow, then run the full Minecraft 26.3 runtime matrix against that exact artifact. No JAR has been built.
 - Public distribution is a separate gate: dependency/font/filter evidence must be reviewed by a human; the automated audit is not legal clearance. No release, merge, backport or publication is authorized.
 

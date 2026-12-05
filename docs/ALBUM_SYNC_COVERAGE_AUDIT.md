@@ -1,3 +1,13 @@
+## Remaining planned HUD surfaces — explicit gap, not complete
+
+The original Album Sync proposal also named an optional XP-bar surround and a status-bar frame. They are **not implemented** in the current adapter set.
+
+- Current HUD styling covers hotbar background/selection, chat background, scoreboard sidebar, player-list background and boss-bar background.
+- XP progress, health/armor/food/air/mount indicators, crosshair and item-use/cooldown indicators remain vanilla and semantically intact.
+- Minecraft 26.3 exposes `ExperienceBar.extractBackground(GuiGraphicsExtractor, DeltaTracker)` as a separate callback ([26.3 API reference](https://aldak0.ru/javadoc/26.3.x/net/minecraft/client/gui/contextualbar/experiencebar.html)), but the exact background blit invocation from the configured Loom source has not been confirmed. No mixin is added from a guessed descriptor.
+- The status row moves with health rows, mounts and air bubbles; no fixed background rectangle is assumed safe without exact geometry and runtime inspection.
+- Treat these as known optional-scope gaps. Do not call Album Sync a universal Minecraft UI replacement. Revisit only with exact 26.3 source evidence and a design that leaves all semantic indicators unchanged.
+
 # Album Sync coverage audit — Beta 2.0
 
 **Branch:** `beta-1.6.9`  
