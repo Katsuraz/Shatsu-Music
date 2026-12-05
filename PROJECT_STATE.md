@@ -1069,3 +1069,6 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Added one-time `Shatsu/MinecraftUI` diagnostics for hook registration and per-screen material application.
 - Commits: `1b4e1c89cac57ae848f749585f954332e4aba3c0` (material), `728b6138e1122a58b5bb2fda234b77205ccadf29` (screen renderer), `0adab300c39e5d3ee5bbc60d423b8a073c9b5e52` (runtime checklist), `77057c6dc1d21a7ef52a83ffcdae6f2784e35750` (roadmap).
 - Exact-head CI and in-game visual validation pending. Do not mark Minecraft-wide UI complete until tested on Minecraft 26.3 and visually confirmed by the user.
+
+
+- Follow-up safety: zero-alpha glass inputs now remain fully transparent; `AlbumSyncSelfTest` covers zero-alpha fill/shine/rim behavior. Test commit `76bf6316b456bd870c5cb3a4efd8fcf6d431adc3`; alpha fix `1cefccfc99bc6eaa428e21559d756aecebd00268`. Latest exact-head CI is running; previous renderer/docs build passed.
