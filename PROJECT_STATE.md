@@ -1,3 +1,9 @@
+## Settings Studio search coverage — 2026-12-05
+
+- Fixed Settings Studio global search omitting all Minecraft UI / Album Sync controls. Search index now includes source, intensity, opacity, menu/widget switches, fallback, RGB channels, all six independent surfaces and restore.
+- Centralized searchable IDs in `SettingsStudio.albumSyncSearchRows()`; CoreSelfTest asserts IDs 220–236 are all included.
+- No persistence/schema/default or rendering behavior changed. Static verification only; live search, clipping and GUI-scale behavior remain pending. No JAR.
+
 ## Album Sync live-preview coverage — 2026-12-05 (final checkpoint)
 
 - Expanded the Settings Studio Album Sync preview from menu/hotbar-only to seven samples: menu, containers, hotbar, chat, scoreboard, player list and boss bar. Each sample reads the existing corresponding `AlbumSync.Style` field. Semantic hotbar slot outlines and boss-bar progress remain unchanged.

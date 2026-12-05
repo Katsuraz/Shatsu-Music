@@ -25,6 +25,7 @@ public final class CoreSelfTest {
     public static void main(String[] args) {
         check(SettingsStudio.toggleSetting(231)&&SettingsStudio.toggleSetting(232)&&SettingsStudio.toggleSetting(233)&&SettingsStudio.toggleSetting(234)&&SettingsStudio.toggleSetting(235)&&SettingsStudio.toggleSetting(236),"all Album Sync surface preferences render as switches");
         check(!SettingsStudio.toggleSetting(227)&&!SettingsStudio.toggleSetting(228)&&!SettingsStudio.toggleSetting(230),"Album Sync reset and RGB controls are not switches");
+        check(java.util.Arrays.equals(SettingsStudio.albumSyncSearchRows(),java.util.stream.IntStream.rangeClosed(220,236).toArray()),"settings search index includes every Album Sync source, reset, RGB and surface control");
         check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(false,true,false)
             ==io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN,"open sky remains dry");
         check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(false,false,true)

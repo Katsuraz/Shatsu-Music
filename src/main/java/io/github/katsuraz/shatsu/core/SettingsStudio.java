@@ -32,5 +32,7 @@ public final class SettingsStudio {
             ||id==2||id==3||id==4||id==33||id==34||id==36||id==38||id>=42&&id<=44
             ||id==54||id==56||id==58||id>=72&&id<=76||id>=83&&id<=85||id==89||id==92||id==97||id==99;
     }
+    /** Complete searchable settings IDs for every Album Sync source and surface. */
+    public static int[] albumSyncSearchRows(){return new int[]{220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236};}
     public static int channel(double x,int l,int r){return (int)Math.round(255*Math.max(0,Math.min(1,(x-l)/Math.max(1.0,r-l))));}
 }

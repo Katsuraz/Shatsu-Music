@@ -1,3 +1,12 @@
+## Latest handoff — Settings Studio search coverage (2026-12-05)
+
+- Fixed global settings search: all Album Sync / Minecraft UI controls are now indexed, including source-specific fallback/custom RGB and Player List/Boss Bar toggles. Previously this entire settings group was absent from search results.
+- Added `SettingsStudio.albumSyncSearchRows()` and a CoreSelfTest assertion covering IDs 220–236. No settings schema, defaults, persistence or runtime rendering changed.
+- Code/test/docs batch committed; exact-head Java 25 check-only CI pending. In-game search usability and GUI scaling remain NOT RUN. No JAR, release, merge or backport.
+- **Next:** continue Settings Studio navigation/compact-layout audit; keep fixes grouped and regression-tested. No JAR until explicitly authorized.
+
+---
+
 ## Latest handoff — Album Sync HUD boundary audit (2026-12-05)
 
 - Exact latest branch head `91bbc86529cf8661ae366bbdf60cfbf740594fb4` passed Java 25 check-only CI [47493407375](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47493407375); branch head matched. No JAR/package artifact was built.

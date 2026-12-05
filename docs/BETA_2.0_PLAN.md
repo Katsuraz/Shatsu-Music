@@ -1,3 +1,9 @@
+## Settings Studio search coverage — 2026-12-05
+
+- Fixed global Settings Studio search omitting the entire Minecraft UI / Album Sync group. Search now indexes all Album Sync controls (source, intensity, opacity, menu/widget toggles, fallback, custom RGB, all six surfaces and restore), regardless of the currently selected source.
+- Centralized the complete searchable Album Sync row IDs in `SettingsStudio.albumSyncSearchRows()`; added CoreSelfTest coverage asserting the full contiguous control set.
+- Static review only; search interaction and result rendering still require the consolidated in-game pass. No settings schema, persistence, defaults or rendering behavior changed. No JAR.
+
 ## Album Sync remaining HUD boundary audit — 2026-12-05
 
 - Reviewed remaining vanilla HUD/overlay families against the current background-only styling contract. No additional surface was clearly safe to tint without touching gameplay, accessibility, contextual text or camera-effect semantics.
