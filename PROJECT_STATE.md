@@ -1,3 +1,10 @@
+## Beta 2.0 — supported container glass material pass (2026-12-05)
+
+- Existing allowlisted container backgrounds now receive a rounded translucent glaze with upper reflection and lower rim. Vanilla texture is retained; semantic layers (slots, stacks, text, maps, banners, recipes, disabled/redstone indicators and progress) are not recolored.
+- No slot-level reskin, new settings/schema/dependencies, or universal container claim. Runtime appearance/readability/GUI scales/shaders remain unverified.
+- Commits: 39520c2c869d6ae0d9e33808d72262061ba45339, 78c28317c20bc31e5a59f140d6f252461e5ff2d4, 3c25f1544f3b4545e419f2bc7947985d952eea6d.
+- No JAR built; check-only CI pending.
+
 ## Beta 2.0 — passive mini-player hook cleanup (2026-12-05)
 
 - Removed obsolete gameplay mouse interception mixin/config/registration and MiniPlayerHud's hook API. No mouse/scroll hooks are registered for the display-only gameplay mini-player.
