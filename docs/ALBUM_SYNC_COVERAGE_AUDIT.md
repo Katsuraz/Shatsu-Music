@@ -12,7 +12,7 @@ Album Sync is safely opt-in by default and already preserves important vanilla s
 1. The scoreboard, player-list and boss-bar backgrounds now have independent settings. Existing settings files that lack the two new fields retain the old scoreboard value while the new player-list and boss-bar toggles default OFF.
 2. Container styling remains a deliberately selected subset of vanilla screens and exact textures. The earlier audit described a class-allowlist mismatch too broadly; the 26.3 hierarchy cross-check below confirms the supported furnace subclasses are all named, while Smithing is intentionally excluded by the texture allowlist.
 3. Automated tests cover preference isolation and old-settings migration, but do not prove Fabric callbacks register on intended live screens or that any mixin injection actually applies.
-4. The menu callback allowlist covers common title/world/multiplayer/pause/options screens, not every vanilla screen or overlay. Unknown and modded screens intentionally remain vanilla.
+4. The menu callback allowlist covers common title/world/multiplayer/pause/options screens plus Credits & Attribution and the Realms landing screen, not every vanilla screen or overlay. Unknown and modded screens intentionally remain vanilla.
 
 ## 1. Current surface coverage
 
@@ -20,6 +20,7 @@ Album Sync is safely opt-in by default and already preserves important vanilla s
 |---|---|---|---|
 | Title, death, select/create world, multiplayer, pause, options and selected options pages | Fabric `ScreenEvents.AFTER_INIT`, background and foreground callbacks | Master + Menus / Widgets | Exact class-name allowlist. Background tint and supported widget outlines only. |
 | Resource/data-pack selection and skin customization | Same Fabric callbacks | Master + Menus / Widgets | Explicitly added to allowlist and self-test. |
+| Credits & Attribution and Realms landing screen | Same Fabric callbacks | Master + Menus / Widgets | Exact concrete classes only. Credits roll, external-link confirmations and Realms sub-screens remain vanilla; Realms custom status/content rendering is untouched. |
 | Other vanilla and modded screens | None unless exact class is allowlisted | None | Deliberately vanilla. No generic all-screen tint. |
 | Buttons, cycle buttons, option sliders, option-list widgets and checkboxes | Foreground widget outline | Master + Widgets | Exact widget-class allowlist; only visible, active, in-bounds widgets are drawn. Edit boxes and unknown widgets are not outlined. |
 | Inventory, creative inventory, generic container, crafting, furnace-family, merchant, item-combiner and enchantment screen background textures | Optional `AlbumContainerMixin` wrapping selected background blits | Master + Containers | Also gated by exact runtime class name and exact supported texture identifier. The class gate is narrower than the mixin target list. |
@@ -160,3 +161,13 @@ Added `OnlineOptionsScreen` and `FontOptionsScreen` to the exact menu allowlist.
 ### F. Settings control rendering follow-up — 2026-12-05
 
 `SearchScreen` previously drew Album Sync switch controls only for setting IDs 231–234, while IDs 235 (Player List) and 236 (Boss Bar) already had correct click handlers and ON/OFF values. Those last two controls therefore appeared as plain value buttons instead of the animated switches used by sibling surfaces. Centralized the settings-row switch classification in `SettingsStudio.toggleSetting`, extended the Album Sync range through 236, and added source-level assertions for all six surface switches plus negative checks for reset/RGB rows. This changes presentation only; persistence, defaults and click behavior are unchanged. In-game visual validation remains NOT RUN.
+
+
+## 2.2 Additional ordinary menu coverage — 2026-12-05
+
+Added two exact 26.3 concrete screens to the menu allowlist after source review:
+
+- `CreditsAndAttributionScreen`: a normal `Screen` with a standard header/content/footer layout. The inherited decorative background is eligible; the credits roll (`WinScreen`) and link-confirmation flow are excluded.
+- `com.mojang.realmsclient.RealmsMainScreen`: extends `RealmsScreen`, which extends vanilla `Screen`; its `extractRenderState` calls `super` before drawing custom content. Only the inherited screen background is tinted. Realm state lights, subscription/status colors, server metadata, custom controls and async content remain unchanged. We intentionally do not allowlist the Realms package or base class.
+
+Regression assertions cover both positive targets and negative `WinScreen` / `DisconnectedScreen` exclusions. Evidence and exact class names are recorded in `docs/ALBUM_SYNC_MENU_CANDIDATES.md`. This remains source-level coverage only; Fabric callback behavior and visual appearance are NOT RUN in Minecraft.

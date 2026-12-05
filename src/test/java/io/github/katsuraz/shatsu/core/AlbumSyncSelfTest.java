@@ -55,6 +55,9 @@ public final class AlbumSyncSelfTest {
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.SkinCustomizationScreen"),"skin customization screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.OnlineOptionsScreen"),"online options screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.FontOptionsScreen"),"font options screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.CreditsAndAttributionScreen"),"credits and attribution screen allowlist");
+        check(AlbumSync.menu("com.mojang.realmsclient.RealmsMainScreen"),"Realms main screen allowlist");
+        check(!AlbumSync.menu("net.minecraft.client.gui.screens.WinScreen")&&!AlbumSync.menu("net.minecraft.client.gui.screens.DisconnectedScreen"),"credits roll and disconnect/error screens remain excluded");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.worldselection.EditWorldScreen"),"edit world screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.worldselection.WorldCreationGameRulesScreen"),"world creation game rules screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.InWorldGameRulesScreen"),"in-world game rules screen allowlist");

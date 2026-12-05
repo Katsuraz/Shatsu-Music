@@ -151,7 +151,9 @@ public final class AlbumSync {
         "net.minecraft.client.gui.screens.options.controls.KeyBindsScreen",
         "net.minecraft.client.gui.screens.worldselection.EditWorldScreen",
         "net.minecraft.client.gui.screens.worldselection.WorldCreationGameRulesScreen",
-        "net.minecraft.client.gui.screens.options.InWorldGameRulesScreen");
+        "net.minecraft.client.gui.screens.options.InWorldGameRulesScreen",
+        "net.minecraft.client.gui.screens.CreditsAndAttributionScreen",
+        "com.mojang.realmsclient.RealmsMainScreen");
     private static final Set<String> WIDGETS=Set.of(
         "net.minecraft.client.gui.components.Button",
         "net.minecraft.client.gui.components.CycleButton",

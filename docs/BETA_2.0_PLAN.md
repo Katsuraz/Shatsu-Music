@@ -1,4 +1,4 @@
-## Album Sync surface-control polish — 2026-12-05
+## Album Sync ordinary menu coverage — 2026-12-05\n\n- Added exact Minecraft 26.3 `CreditsAndAttributionScreen` and `com.mojang.realmsclient.RealmsMainScreen` to the strict menu allowlist.\n- Credits roll (`WinScreen`), disconnect/error screens, external-link confirmation, other Realms sub-screens and custom Realms status/content remain vanilla. No package-wide or base-class allowlist.\n- Added positive/negative self-test assertions and updated the menu candidate matrix and coverage audit with 26.3 source evidence.\n- Runtime callback/visual behavior remains NOT RUN. No JAR.\n\n---\n\n## Album Sync surface-control polish — 2026-12-05
 
 - Fixed Player List and Boss Bar settings rows: they now use the same animated ON/OFF switch as the other Album Sync surface toggles.
 - Centralized settings switch-row classification in `SettingsStudio.toggleSetting`; added automated assertions for all six surface controls and exclusions for reset/RGB rows.
