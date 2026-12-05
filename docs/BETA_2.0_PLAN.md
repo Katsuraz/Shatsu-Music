@@ -571,3 +571,12 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - [x] Verified exact Minecraft 26.3 `CrafterScreen.extractBackground` base texture blit and added Crafter to concrete Mixin target, class/texture allowlists and regression tests.
 - [x] Preserved disabled-slot and powered/unpowered redstone sprites as semantic overlays.
 - [ ] Runtime Mixin application, visuals and shader/mod compatibility remain NOT RUN. No JAR, release, merge or backport.
+
+
+## Album Sync menu coverage expansion — 2026-12-05
+
+- [x] Verified and added three concrete Minecraft 26.3 screens: Edit World, World Creation Game Rules and In-World Game Rules.
+- [x] Preserved edit-box text, rule values/validation and custom rule-row rendering; only the existing decorative background callback and known widget outlines apply.
+- [x] Added positive allowlist tests and negative checks for transient confirmation/progress screens.
+- [x] Recorded exact source evidence and exclusions in `docs/ALBUM_SYNC_MENU_CANDIDATES.md`.
+- [ ] Verify Java 25 check-only CI on the exact final docs/source head. Runtime callback ordering, visuals, GUI scales and mod compatibility remain NOT RUN. No JAR, release, merge or backport.
