@@ -510,3 +510,12 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Dev.26 CI failed at `compileClientJava`: Minecraft 26.3 mappings expose `BlockState.isSolidRender()` with no world/position parameters. The canopy scan used an older signature.
 - Corrected the call to the mapped no-argument method in commit `0289297a7209c7469ed9bd541a2b2e4479766745`. This is a compile-only API correction; behavior is otherwise unchanged.
 - Re-run CI for this exact commit before proceeding. No JAR built; runtime behavior remains unverified.
+
+
+## Dev.28 — gameplay HUD surface and acoustic source audit (2026-12-05)
+
+- Verified corrected canopy code commit `0289297a7209c7469ed9bd541a2b2e4479766745` with exact Java 25 check-only CI [47409682331](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47409682331): SUCCESS. Compile and automated checks completed; JAR build, distribution and artifact steps were skipped.
+- Re-audited the current album-theme mixins. Verified coverage is limited to vanilla inventory/container backgrounds, neutral chat backgrounds, hotbar base/selection, scoreboard backgrounds, scoped menu screens and supported vanilla widgets. Gameplay semantic indicators (health, armor, hunger, crosshair, status effects) are intentionally untouched.
+- Player-list and boss-bar theme coverage is not implemented. The current repository source audit did not establish safe Minecraft 26.3 render injection points for those overlays, so no speculative mixin was added. Next: confirm exact 26.3 target methods/signatures from the resolved game mappings before adding opt-in player-list/boss-bar surfaces; preserve team colors, boss identity colors, and vanilla text/status semantics.
+- Rechecked acoustics routing: Sound Physics Remastered's measured probe coefficients and configured gains feed the browser convolver; the current indoor wet mix can still require in-game listening/tuning. The leaf-canopy classifier is now compile-verified, but neither indoor balance nor tree-canopy sound has been runtime-confirmed.
+- No additional production change in this audit. No JAR, runtime test, release, merge or backport. Keep packaging deferred until all planned work is complete and the owner explicitly requests it.
