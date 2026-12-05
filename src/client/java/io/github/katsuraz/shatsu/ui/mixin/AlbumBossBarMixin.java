@@ -37,7 +37,7 @@ abstract class AlbumBossBarMixin {
     ) {
         original.call(graphics, pipeline, sprite, spriteWidth, spriteHeight, textureX, textureY, x, y, width, height);
         String path = sprite.toString();
-        int tint = VanillaAlbumChrome.style().scoreboard();
+        int tint = VanillaAlbumChrome.style().bossBar();
         if (tint != 0 && path.contains("boss_bar") && path.endsWith("_background") && width > 4 && height > 2) {
             graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, tint);
         }
