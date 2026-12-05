@@ -10,7 +10,6 @@ import net.minecraft.client.gui.Hud;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(Hud.class)
 abstract class AlbumHudMixin {
@@ -24,6 +23,11 @@ abstract class AlbumHudMixin {
             case 2->{if(style.selection()!=0&&w>4&&h>4)g.outline(x+1,y+1,w-2,h-2,style.selection());}
         }
     }
-    @ModifyArg(method="displayScoreboardSidebar",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"),index=4,require=0)
-    private int shatsu$scoreboard(int original){return AlbumSync.backgroundTint(original,VanillaAlbumChrome.style().scoreboard());}
+    @WrapOperation(method="displayScoreboardSidebar",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"),require=0)
+    private void shatsu$scoreboard(GuiGraphicsExtractor g,int x1,int y1,int x2,int y2,int originalColor,Operation<Void> original){
+        int tint=VanillaAlbumChrome.style().scoreboard();
+        original.call(g,x1,y1,x2,y2,AlbumSync.backgroundTint(originalColor,tint));
+        if(tint!=0&&(originalColor>>>24)!=0&&(originalColor&0xffffff)==0&&x2>x1&&y2>y1)
+            VanillaAlbumChrome.glassSurface(g,x1,y1,x2-x1,y2-y1,tint);
+    }
 }
