@@ -1502,22 +1502,35 @@ public final class SearchScreen extends Screen {
         if(yy+25<b){rounded(g,x+8,yy+15,x+20,yy+27,3,ac);rounded(g,x+25,yy+15,x+37,yy+27,3,bg);text(g,font,trim(lyricDisplay.fontName(),r-x-51),x+43,yy+17,previewStyle.secondaryText(),false);}
     }
     private void drawAlbumSyncPreview(GuiGraphicsExtractor g,int x,int y,int r,int b){
-        if(r-x<40||b-y<45)return;
+        if(r-x<40||b-y<80)return;
         var sync=lyricDisplay.albumSync();var p=sync.style(lyricDisplay);
-        int end=Math.min(b,y+88);
-        rounded(g,x,y,r,end,4,0xff252525);
-        if(p.background()!=0)g.fill(x+1,y+1,r-1,end-1,p.background());
-        text(g,font,trim("Game menu",r-x-8),x+4,y+6,0xfff0f0f0,false);
-        String[] labels={"Back to game","Options"};
-        for(int i=0;i<2;i++){int yy=y+21+i*22;if(yy+18>end)break;
-            g.fill(x+5,yy,r-5,yy+18,0xff404040);
-            int edge=i==0?p.focused():p.border();if(edge!=0)g.outline(x+5,yy,r-x-10,18,edge);
-            text(g,font,trim(labels[i],r-x-16),x+8,yy+5,0xffeeeeee,false);}
-        if(end+13<b)text(g,font,trim(sync.enabled()?sync.sourceName():"Vanilla (off)",r-x-4),x+2,end+4,0xffd2c8d9,false);
-        if(end+37<b){int yy=end+17,rr=r-4;
-            g.fill(x+4,yy,rr,yy+17,0xff555555);if(p.hotbar()!=0)g.fill(x+5,yy+1,rr-1,yy+16,p.hotbar());
-            int cell=Math.max(1,(rr-x-8)/9);for(int k=0;k<9;k++){int xx=x+6+k*cell;if(xx+cell<=rr)g.outline(xx,yy+3,cell,11,k==3&&p.selection()!=0?p.selection():0xff888888);}
+        int width=r-x,menuBottom=y+34;
+        rounded(g,x,y,r,menuBottom,4,0xff252525);
+        if(p.background()!=0)g.fill(x+1,y+1,r-1,menuBottom-1,p.background());
+        text(g,font,trim("Game menu",width-8),x+4,y+4,0xfff0f0f0,false);
+        String[] menuLabels={"Back to game","Options"};
+        for(int i=0;i<2;i++){int yy=y+16+i*9;
+            g.fill(x+4,yy,r-4,yy+8,0xff404040);
+            int edge=i==0?p.focused():p.border();if(edge!=0)g.outline(x+4,yy,r-x-8,8,edge);
         }
+        int gap=4,cellWidth=(width-gap)/2,gridTop=menuBottom+5,available=b-gridTop;
+        int cellHeight=Math.max(1,(available-2*gap)/3);
+        drawAlbumPreviewCell(g,x,gridTop,x+cellWidth,gridTop+cellHeight,"Containers",p.container(),0);
+        drawAlbumPreviewCell(g,x+cellWidth+gap,gridTop,r,gridTop+cellHeight,"Hotbar",p.hotbar(),1);
+        drawAlbumPreviewCell(g,x,gridTop+cellHeight+gap,x+cellWidth,gridTop+2*cellHeight+gap,"Chat",p.chat(),2);
+        drawAlbumPreviewCell(g,x+cellWidth+gap,gridTop+cellHeight+gap,r,gridTop+2*cellHeight+gap,"Scoreboard",p.scoreboard(),3);
+        drawAlbumPreviewCell(g,x,gridTop+2*(cellHeight+gap),x+cellWidth,b,"Player list",p.playerList(),4);
+        drawAlbumPreviewCell(g,x+cellWidth+gap,gridTop+2*(cellHeight+gap),r,b,"Boss bar",p.bossBar(),5);
+        if(b-gridTop>=75)text(g,font,trim(sync.enabled()?sync.sourceName():"Vanilla (off)",width-4),x+2,b-9,0xffd2c8d9,false);
+    }
+    private void drawAlbumPreviewCell(GuiGraphicsExtractor g,int x,int y,int r,int b,String label,int tint,int kind){
+        if(r-x<12||b-y<8)return;
+        int bottom=Math.max(y+1,b-10);
+        g.fill(x,y,r,bottom,0xff424047);
+        if(tint!=0)g.fill(x+1,y+1,r-1,bottom-1,tint);
+        if(kind==0||kind==1){int slots=kind==0?3:5,cell=Math.max(2,(r-x-8)/slots);for(int i=0;i<slots;i++){int xx=x+4+i*cell;if(xx+cell-1<r)g.outline(xx,y+2,cell-1,Math.max(3,bottom-y-4),kind==1&&i==2&&tint!=0?0xffe6d5ff:0xffa9a4ae);}}
+        else if(kind==5){int mid=x+4;g.fill(mid,y+Math.max(2,(bottom-y)/2),r-4,y+Math.max(3,(bottom-y)/2+3),0xff8b3540);}
+        text(g,font,trim(label,r-x-4),x+2,b-9,0xffe8e4ec,false);
     }
     private String[] choiceOptions(int i){return switch(i){case 200->io.github.katsuraz.shatsu.lyrics.HudAppearance.COLOR_MODES;case 217->new String[]{"Original","Translation","Romanized"};case 218->new String[]{"Classic","Slim","Artwork card"};case 219->io.github.katsuraz.shatsu.lyrics.LyricsBoxSettings.FALLBACKS;case 221->io.github.katsuraz.shatsu.lyrics.AlbumSync.SOURCES;
         case 26,57->{int extra=i==57?1:0;String[] a=new String[io.github.katsuraz.shatsu.lyrics.LyricDisplay.fontCount()+extra];if(extra==1)a[0]="Follow menu";for(int k=extra;k<a.length;k++)a[k]=io.github.katsuraz.shatsu.lyrics.LyricDisplay.fontName(k-extra);yield a;}
