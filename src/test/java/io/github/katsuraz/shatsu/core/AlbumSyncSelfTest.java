@@ -44,6 +44,9 @@ public final class AlbumSyncSelfTest {
         check(AlbumSync.menu("net.minecraft.client.gui.screens.worldselection.SelectWorldScreen")
             &&AlbumSync.menu("net.minecraft.client.gui.screens.worldselection.CreateWorldScreen"),"world selection screens allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen"),"multiplayer screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.packs.PackSelectionScreen"),"resource/data pack screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.options.SkinCustomizationScreen"),"skin customization screen allowlist");
+        check(!AlbumSync.menu("net.minecraft.client.gui.screens.ChatScreen")&&!AlbumSync.menu("net.minecraft.client.gui.screens.social.SocialInteractionsScreen"),"chat and social overlays excluded");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.PauseScreen"),"pause allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.OptionsScreen"),"options allowlist");
         check(!AlbumSync.menu("other.mod.OptionsScreen")&&!AlbumSync.menu("net.minecraft.client.gui.screens.inventory.InventoryScreen"),"unknown and unverified screen excluded");
