@@ -5,7 +5,7 @@
 - Added self-tests for each surface independently, preserving sibling settings while editing preferences, persistence round-trip, and migration from legacy grouped settings.
 - Source commits: 43c8ae0b51e09e5b6678adcfa70772bef0325b5d, fde96de5adc884ce5d40fe9780c6fe6f1b16fe26, eaca751c2325af28ba4962e174edacdff57dc5ee, 64c4e9e25d26f1d15000542fb203a2ceda04ee3f, e24201b78f6a00a70fed6714f653582425321f18, b2458ed83930dab8199b86d1bd1447f496cde7f0, 6292ff1cc85000f0557677e885f2c13b2db1c6b2, 9fa6473d065d2ec60408d7d0b5b497a1b08b0b9b, 50b27b9169556728fcf566b34dc49f0d17f659d3.
 - Updated docs/ALBUM_SYNC_COVERAGE_AUDIT.md to correct the prior container mismatch finding. 26.3 hierarchy cross-check: all furnace concrete subclasses are covered; Anvil is covered while Smithing is excluded by texture; additional vanilla container classes remain intentionally vanilla. Do not broaden to every AbstractContainerScreen.
-- Latest code/test commit in this batch: 50b27b9169556728fcf566b34dc49f0d17f659d3 (also guards the legacy Style constructor); audit doc commit: e19bf9a6b6c7bb2c14cf4a61abcc88d531753827. Exact-head CI for final checkpoint is not yet confirmed.
+- Latest code/test commit in this batch: 50b27b9169556728fcf566b34dc49f0d17f659d3 (also guards the legacy Style constructor); audit doc latest update: 5dab1abac2d8d54397a2502998ca3d335ed20b2c. Exact-head CI for final checkpoint is not yet confirmed.
 - No user settings file, JAR, release, merge, backport or runtime state changed. Runtime mixin/callback application and visual acceptance remain NOT RUN.
 - Next: check exact-head Java 25 check-only CI, then consider only source-verified new vanilla container textures/screens.
 
