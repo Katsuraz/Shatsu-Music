@@ -1,3 +1,12 @@
+## Settings Studio and lyrics short-panel scroll audit — 2026-12-05
+
+- Fixed plain-lyrics and lyric-version lists on short panels: both now keep one partially visible row scrollable when the clipped content area is positive. Plain-lyrics rendering and shared wheel/drag scrollbar geometry now use the same content height; this also removes the previous 4px visible-row mismatch.
+- Added responsive panel-height coverage and wheel-scroll regression checks for partial plain-lyric and version rows. Empty content remains non-scrollable.
+- Static tooltip audit: tooltip width is trimmed to the available panel width and its horizontal position is clamped; it flips above the pointer near the panel bottom. No additional source-level clipping defect confirmed. Actual screen-edge behavior still requires Minecraft runtime validation.
+- Code commit: `13475cb6387ad88af21860597440242bcaa6a12d`; test commits: `0d145420e62084b66383764bf3a18efdaa907e59`, `50e1979e361b7a94a8dec0373bdeab0bd8903bf8`. Exact final-head Java 25 check-only CI pending.
+- No JAR, runtime test, release, merge or backport. Tooltip appearance, GUI-scale clipping and mouse/scroll behavior in Minecraft remain NOT RUN.
+- **Next:** verify exact-head CI; continue Settings Studio input/scrollbar and tooltip runtime acceptance audit. No JAR until explicitly authorized.
+
 ## Settings Studio search coverage — 2026-12-05
 
 - Fixed Settings Studio global search omitting all Minecraft UI / Album Sync controls. Search index now includes source, intensity, opacity, menu/widget switches, fallback, RGB channels, all six independent surfaces and restore.
