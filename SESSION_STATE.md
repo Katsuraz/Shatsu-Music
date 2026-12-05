@@ -1,3 +1,12 @@
+## Latest handoff — Album Sync Crafter coverage (2026-12-05)
+
+- Previous exact commit `066a0b7328728d2340279f88988b4a7155650a50` passed Java 25 check-only CI [47484485134](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47484485134).
+- Added source-verified `CrafterScreen` / `crafter.png` to concrete Mixin targets, strict class/texture allowlists and self-test pairs. Its disabled-slot and redstone indicators remain separate sprites and are not tinted.
+- Updated [container evidence matrix](docs/ALBUM_SYNC_CONTAINER_CANDIDATES.md), coverage audit and Beta 2.0 roadmap.
+- Next: verify exact-head Java 25 check-only CI. Runtime Mixin application and visuals remain NOT RUN. No JAR, release, merge or backport.
+
+---
+
 ## Latest handoff — Album Sync 26.3 container expansion (2026-12-05)
 
 - Previous exact checkpoint `f8b0f444abf79158dde7d52469eb678448f048ee` passed Java 25 check-only CI [47483831064](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47483831064).
