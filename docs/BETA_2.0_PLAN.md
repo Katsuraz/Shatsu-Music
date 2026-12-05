@@ -1,3 +1,12 @@
+## Album Sync surface-control polish — 2026-12-05
+
+- Fixed Player List and Boss Bar settings rows: they now use the same animated ON/OFF switch as the other Album Sync surface toggles.
+- Centralized settings switch-row classification in `SettingsStudio.toggleSetting`; added automated assertions for all six surface controls and exclusions for reset/RGB rows.
+- No changes to Album Sync defaults, persistence, rendering mixins, or game behavior. Runtime visuals remain NOT RUN.
+- Next: continue audit of safe vanilla surface gaps and verify exact-head Java 25 check-only CI. No JAR until explicitly requested.
+
+---
+
 ## Album Sync menu coverage update — 2026-12-05
 
 - Added concrete 26.3 `OnlineOptionsScreen` and `FontOptionsScreen` to the strict menu allowlist. Source evidence and semantic boundaries are recorded in `docs/ALBUM_SYNC_MENU_CANDIDATES.md`.

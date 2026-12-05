@@ -26,5 +26,11 @@ public final class SettingsStudio {
         public PlayerLayout.Rect environment(){return new PlayerLayout.Rect(left,top+112,right,bottom);}
     }
     public static Audio audio(int l,int r,int t,int b){int w=Math.min(560,r-l-28),x=(l+r-w)/2;return new Audio(x,x+w,t+34,b-8,w>=380);}
+    /** Settings rows rendered with the shared animated on/off switch. */
+    public static boolean toggleSetting(int id){
+        return id>=231&&id<=236||id==220||id>=224&&id<=226||id>=213&&id<=216
+            ||id==2||id==3||id==4||id==33||id==34||id==36||id==38||id>=42&&id<=44
+            ||id==54||id==56||id==58||id>=72&&id<=76||id>=83&&id<=85||id==89||id==92||id==97||id==99;
+    }
     public static int channel(double x,int l,int r){return (int)Math.round(255*Math.max(0,Math.min(1,(x-l)/Math.max(1.0,r-l))));}
 }

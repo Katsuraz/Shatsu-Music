@@ -1,3 +1,12 @@
+## Album Sync surface-control polish — 2026-12-05
+
+- Fixed the settings UI rendering for Album Sync Player List and Boss Bar toggles. Their click/persistence logic was already correct; both now render through the shared animated ON/OFF switch path.
+- Added `SettingsStudio.toggleSetting` and CoreSelfTest assertions for all six surface switches and non-switch reset/RGB controls.
+- Previous exact-head Java 25 check-only CI passed at `9b006d8301ee56bd0334eee9da24bb03f0b09090`, run [47486781811](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47486781811). New code/docs checkpoint CI pending.
+- No JAR, release, merge, backport or runtime validation. Next: verify exact-head CI, then continue source-backed Album Sync surface audit.
+
+---
+
 ## Album Sync menu coverage expansion — 2026-12-05
 
 - Added Minecraft 26.3 `OnlineOptionsScreen` and `FontOptionsScreen` to the explicit menu allowlist; added tests for both and negative tests for abstract `OptionsSubScreen` and `UnsupportedGraphicsWarningScreen`.

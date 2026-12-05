@@ -38,6 +38,7 @@ Implementation follow-up:
 - The existing `scoreboard` preference continues to gate only the scoreboard sidebar.
 - New `playerList` and `bossBar` preferences independently gate their respective neutral background fills.
 - Settings now expose “Scoreboard sidebar”, “Player list background” and “Boss bar background”.
+- UI audit found the last two rows were omitted from the shared switch-render predicate even though click handling and values were wired. The predicate now includes all six surface toggles (containers, hotbar, chat, scoreboard, player list, boss bar), with regression assertions; reset and RGB rows remain non-switch controls.
 - Older serialized Album Sync preferences omit the new fields; the boxed fields normalize to `false`, preserving the old scoreboard setting and keeping the newly independent surfaces safely OFF.
 - `AlbumSyncSelfTest` now checks style isolation, preference edits preserving sibling settings, persistence round-trip and old-record migration.
 
@@ -154,3 +155,8 @@ Explicit exclusions remain: Chat, social overlays, transient confirmation/progre
 ### E. Additional ordinary settings screens — 2026-12-05
 
 Added `OnlineOptionsScreen` and `FontOptionsScreen` to the exact menu allowlist. The 26.3 source confirms both are concrete `OptionsSubScreen` subclasses. Online Options uses its own options-list controls and has asynchronous friend-setting/confirmation flows; the tint adapter only styles the decorative screen background and already-allowlisted button widgets, leaving account/privacy links, values, confirmation screens and social overlays untouched. Font Options contributes Unicode-font settings; actual text/font rendering remains vanilla. `OptionsSubScreen` itself and `UnsupportedGraphicsWarningScreen` are explicitly tested as exclusions. Evidence is recorded in `ALBUM_SYNC_MENU_CANDIDATES.md`.
+
+
+### F. Settings control rendering follow-up — 2026-12-05
+
+`SearchScreen` previously drew Album Sync switch controls only for setting IDs 231–234, while IDs 235 (Player List) and 236 (Boss Bar) already had correct click handlers and ON/OFF values. Those last two controls therefore appeared as plain value buttons instead of the animated switches used by sibling surfaces. Centralized the settings-row switch classification in `SettingsStudio.toggleSetting`, extended the Album Sync range through 236, and added source-level assertions for all six surface switches plus negative checks for reset/RGB rows. This changes presentation only; persistence, defaults and click behavior are unchanged. In-game visual validation remains NOT RUN.

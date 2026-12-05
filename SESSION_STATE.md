@@ -1,3 +1,12 @@
+## Latest handoff — Album Sync surface-control polish (2026-12-05)
+
+- Previous exact branch head `9b006d8301ee56bd0334eee9da24bb03f0b09090` passed Java 25 check-only CI [47486781811](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47486781811). All automated checks passed; build, runtime distribution and artifacts were skipped.
+- Fixed a UI mismatch: Player List (235) and Boss Bar (236) had working click handlers and ON/OFF values but were omitted from the animated switch-render predicate. Centralized toggle-row classification in `SettingsStudio.toggleSetting`, included all six Album Sync surface controls, and added regression assertions.
+- Updated `docs/ALBUM_SYNC_COVERAGE_AUDIT.md` and Beta 2.0 roadmap. No settings schema, defaults, mixins or rendering behavior changed.
+- **Next:** verify new exact-head CI; then continue source-backed audit of remaining vanilla Album Sync surfaces. Runtime visuals/mixin application remain NOT RUN. No JAR, release, merge or backport.
+
+---
+
 ## Latest handoff — Album Sync settings menu expansion (2026-12-05)
 
 - Previous exact branch head `6b75f166c01d98f9639d4754a9cf0390e8aea802` passed Java 25 check-only CI [47485595132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47485595132). Automated checks passed; packaging/build/artifact steps were skipped.
