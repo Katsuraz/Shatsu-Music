@@ -1,3 +1,11 @@
+## HUD glass-material refinement — 2026-12-05
+
+- Player-list neutral black background fills now retain their vanilla alpha/tint behavior and receive the shared low-alpha rounded glass body, upper sheen and lower rim. Team colors, names, scores, hearts, ping icons and other non-black semantic fills remain unchanged.
+- Boss-bar background sprites now receive the same shared glass-surface treatment after the original background draw. The boss-colored progress fill remains untouched.
+- Both remain independently gated by existing Player List and Boss Bar settings. No new preferences or migration.
+- The shared renderer rejects zero tint and undersized rectangles. This is still a decorative background-only enhancement, not a reskin of player rows, boss progress or other HUD indicators.
+- Static implementation only; actual injection application, pixel appearance, overlapping fills, shader compatibility and GUI scaling require the consolidated Minecraft 26.3 runtime pass.
+
 ## Remaining planned HUD surfaces — explicit gap, not complete
 
 The original Album Sync proposal also named an optional XP-bar surround and a status-bar frame. They are **not implemented** in the current adapter set.
