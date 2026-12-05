@@ -1,3 +1,13 @@
+## Follow-up — remove obsolete mini-player input infrastructure (2026-12-05)
+
+- Removed the no-longer-used gameplay mouse-input Mixin, its optional Mixin config, and its Fabric registration. The display-only gameplay HUD no longer installs a mouse interception hook at all.
+- Removed the obsolete static hook readiness/interception API from MiniPlayerHud. This is cleanup of the earlier display-only change; no full-player transport or settings interaction is changed.
+- The gameplay mini-player still renders metadata/artwork/progress only. The older private interaction/expanded helper code remains unreachable and is queued for a separate careful dead-code cleanup after reference audit.
+- Acceptance: Fabric metadata contains only active mixin configs; client compile and all checks pass; no input mixin is loaded; normal Minecraft mouse/scroll behavior remains untouched. Runtime confirmation still requires the consolidated in-game test.
+- No JAR built.
+
+---
+
 ## User screenshot feedback — gameplay mini-player and Minecraft-wide material overhaul (2026-12-05)
 
 The user's in-game screenshot shows visible previous/next/open affordances on the gameplay mini-player and vanilla Minecraft screens receiving mostly a flat background tint. This is not the requested Beta 2.0 finish.
