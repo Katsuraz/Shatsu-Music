@@ -1508,7 +1508,6 @@ public final class SearchScreen extends Screen {
         rounded(g,x,y,r,menuBottom,4,0xff252525);
         if(p.background()!=0)g.fill(x+1,y+1,r-1,menuBottom-1,p.background());
         text(g,font,trim("Game menu",width-8),x+4,y+4,0xfff0f0f0,false);
-        String[] menuLabels={"Back to game","Options"};
         for(int i=0;i<2;i++){int yy=y+16+i*9;
             g.fill(x+4,yy,r-4,yy+8,0xff404040);
             int edge=i==0?p.focused():p.border();if(edge!=0)g.outline(x+4,yy,r-x-8,8,edge);
