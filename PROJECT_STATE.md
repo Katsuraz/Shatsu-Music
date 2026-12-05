@@ -1,3 +1,14 @@
+## Dev.29 — Album Sync pack and skin settings coverage (2026-12-05)
+
+- Active branch `beta-1.6.9`, Fabric 26.3 / Java 25.
+- Extended `AlbumSync.menu(String)` allowlist with `net.minecraft.client.gui.screens.packs.PackSelectionScreen` and `net.minecraft.client.gui.screens.options.SkinCustomizationScreen`. The existing opt-in menu surface callback provides styling; no input, widget geometry, resource loading or settings schema changes.
+- `AlbumSyncSelfTest` now asserts both new screen paths and excludes chat/social overlays from the menu allowlist.
+- Code commit: `312267cccb405014a12d9664920422ee8286ec30`; test commit: `022892dfd42eaa57e8ecb7eaec02865ece3ba000`.
+- Previous exact CI run [47472835425](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47472835425) passed on `495f100...` (player-list and boss-bar mixins); run [47479363491](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47479363491) started on code commit `312267...`, but latest test commit `022892...` still needs exact-head verification. No JAR/artifact or in-game validation.
+- Source evidence for `PackSelectionScreen` package/class: Minecraft 26.3 Javadoc; `SkinCustomizationScreen` is listed among 26.3 `options` screen classes. No runtime appearance is claimed.
+
+---
+
 ## Beta 2.0 latest checkpoint — Dev.22 (2026-12-04)
 
 **Status: Dev.22 source audit and Java 25 automated checks passed. Planned source work is complete; Minecraft runtime acceptance remains pending.**
