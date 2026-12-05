@@ -39,3 +39,28 @@ Original blob SHAs:
 - refactor-cleaner.md — 093c8f6478052f3cc78072204fca957ffac82f07
 - docs-lookup.md — f018ce4eb09f209760683f2ae52bfb80640f828d
 - LICENSE — b832b6f642312312367c07688dc7426db40a82ed
+
+
+## Shatsu specialist agents
+
+These seven project-specific role definitions complement, rather than duplicate, the nine ECC roles and Ponytail skills. They are repository-local instruction documents, not independently running agents or a parallel execution runtime. A compatible agent host may load them; ChatGPT/GitHub workflows can apply them as sequential review perspectives when their definitions are read.
+
+| Role | Trigger | Required focus |
+| --- | --- | --- |
+| [minecraft-runtime-qa](agents/minecraft-runtime-qa.md) | screen/HUD/input/lifecycle/mixin changes; runtime bug reports | reproducible in-game matrix; clearly separate compile, automated and runtime evidence |
+| [minecraft-ui-rendering](agents/minecraft-ui-rendering.md) | Album Sync, vanilla GUI/HUD, layout, animation or rendering | exact render phases, narrow decorative surfaces, geometry/input parity, semantic preservation |
+| [audio-acoustics](agents/audio-acoustics.md) | immersive audio, environment classification, Sound Physics | effect ownership, indoor/canopy/underwater matrix, bounded sampling and real listening checks |
+| [youtube-music-integration](agents/youtube-music-integration.md) | provider/browser/playback/queue/artwork/ad protection | single playback authority, stale-state/lifecycle safety, trusted origins and bounded retries |
+| [fabric-mixin-compatibility](agents/fabric-mixin-compatibility.md) | Mixin/Fabric callback/config changes or mixin crashes | exact target-version signatures, injection scope, classloading and runtime applicability |
+| [dependency-license-auditor](agents/dependency-license-auditor.md) | dependency or binary changes; packaging/distribution | transitive graph, provenance, notices, codec/license hold points |
+| [repository-architect-mapper](agents/repository-architect-mapper.md) | major feature, subsystem redesign, architecture audit | evidence-based call/state/lifecycle map; identify canonical helpers before refactoring |
+
+### Routing rules
+- Runtime QA is required for changes whose correctness depends on a running Minecraft client; a checklist is not a passed test.
+- UI & Rendering is required for vanilla GUI/HUD, Album Sync and animation/render changes.
+- Audio & Acoustics is required for spatial-audio or Sound Physics changes.
+- YouTube Music Integration is required for provider/browser/playback/queue/ad-protection changes.
+- Mixin Compatibility is required for mixin targets, configs and Fabric integration changes.
+- Dependency & License Audit is required for dependency/binary changes and before public distribution.
+- Repository Architect Mapper is used for major subsystem work or when ownership/duplication is unclear, not for every small fix.
+- Apply only roles relevant to the actual diff. Read each definition before claiming it was used. These are sequential review perspectives unless an explicitly configured host truly runs independent agents.

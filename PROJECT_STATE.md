@@ -1,3 +1,10 @@
+## Tooling integration — Shatsu specialist agents (2026-12-05)
+
+- Added seven project-specific role definitions under `docs/ecc/agents/`: Minecraft Runtime QA, Minecraft UI & Rendering, Audio & Acoustics, YouTube Music Integration, Fabric Mixin Compatibility, Dependency & License Auditor, and Repository Architect Mapper.
+- Updated `docs/ecc/README.md`, root `AGENTS.md`, and `docs/BETA_2.0_PLAN.md` with routing triggers, responsibilities and safety boundaries. These roles complement the nine existing ECC roles and six Ponytail skills; they are activated selectively, not all on every task.
+- The roles are documentation-only review instructions. They do not create independent execution, install a local plugin, add lifecycle hooks, dependencies or runtime code. No JAR, artifact, release, merge or backport.
+- Parent: `56e3aa0d669bd41b5b698761e47160681920fb37`; parent CI run `47480140419` completed SUCCESS. Exact-head CI for this docs commit remains to be checked.
+
 ## Tooling integration — Ponytail (2026-12-05)
 
 - Added six vendored project skills under `.agents/skills/ponytail*` from `DietrichGebert/ponytail` commit `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` (MIT): core, review, audit, debt, gain, help.

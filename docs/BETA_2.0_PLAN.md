@@ -466,3 +466,18 @@ Corrected Java 25 check-only run [47293074201](https://github.com/Katsuraz/Shats
 - [x] Add regression tests for icon coverage and compact HUD geometry. Exact Java 25 check-only CI [47365096846](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47365096846) passed at `67d885ae993b1fb2ef93971932c7bf9dc9f3ea76`.
 - [ ] Minecraft runtime acceptance: GUI scales 1–4, artwork left/right/off, all compact layouts, cursor-mode gating, expanded seek/queue interaction, LyricsBox styling, Library icon centering/hover/disabled states, themes/transparency and snapshot transitions. See `docs/RUNTIME_VALIDATION.md`.
 - Version: `0.1.0-beta.2.0-dev.5`. No JAR, release, merge or backport in this checkpoint.
+
+
+## Agent workflow expansion — 2026-12-05
+
+Added seven repository-local specialist role definitions under `docs/ecc/agents/`, routed through the ECC guide and root `AGENTS.md`:
+
+- [x] Minecraft Runtime QA — reproducible runtime matrices; no conflating check-only CI with game validation.
+- [x] Minecraft UI & Rendering — Album Sync, vanilla GUI/HUD, render ordering, scaling and semantic preservation.
+- [x] Audio & Acoustics — environment classification, Sound Physics ownership, bounded sampling and listening validation.
+- [x] YouTube Music Integration — provider/browser lifecycle, queue, artwork, ad protection and credential isolation.
+- [x] Fabric Mixin Compatibility — exact 26.3 descriptors, injection points, configs and compatibility.
+- [x] Dependency & License Auditor — provenance, transitive dependencies, codec notices and distribution gates.
+- [x] Repository Architect Mapper — subsystem/state/lifecycle mapping before major refactors.
+- [x] Updated routing docs and root guidance; use roles selectively according to triggers.
+- [ ] Verify Java 25 check-only CI for the exact documentation commit. No JAR, runtime test, release, merge or backport is part of this integration.

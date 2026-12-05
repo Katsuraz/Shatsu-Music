@@ -51,3 +51,16 @@ Upstream: https://github.com/DietrichGebert/ponytail (MIT; vendored skills pinne
 - For non-trivial logic, add a focused regression check. Review the diff for correctness, lifecycle/resource handling, performance and accidental secrets before committing.
 - End coding-task handoffs with one short line naming what was skipped or not checked and any material risk.
 - The six project-local Ponytail skills live under `.agents/skills/`; invoke the relevant skill when the agent host supports project skills. This repository integration does not install machine-level plugins or execute lifecycle hooks.
+
+
+## Shatsu specialist agent routing
+The seven project-specific definitions in `docs/ecc/agents/` extend the existing ECC/Ponytail workflow:
+- `minecraft-runtime-qa.md`: runtime-only behavior, screen/HUD/input/lifecycle and compatibility acceptance.
+- `minecraft-ui-rendering.md`: Album Sync, vanilla GUI/HUD, layout, animation and render phases.
+- `audio-acoustics.md`: spatial audio, environment classification and Sound Physics ownership.
+- `youtube-music-integration.md`: YouTube Music browser/provider, playback, queue, artwork and ad protection.
+- `fabric-mixin-compatibility.md`: exact Fabric 26.3 mixin targets, descriptors, configs and mod conflicts.
+- `dependency-license-auditor.md`: dependency provenance, licenses, notices and distribution gate.
+- `repository-architect-mapper.md`: evidence-based subsystem/state/lifecycle maps for major changes.
+
+Read the relevant role definition before applying it. Route only when its trigger matches the change; do not invoke all roles on every task. Runtime checklists are not runtime test results. These are repository-local instructions and sequential review perspectives, not an independently running multi-agent system, installed host plugin, executable hooks or new runtime dependency. Existing branch/JAR/release authorization rules remain unchanged.
