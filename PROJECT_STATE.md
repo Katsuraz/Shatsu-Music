@@ -1015,3 +1015,10 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Added adaptive row steps (20/23/26 px according to available height) and a shared visible-row calculation: positive content exposes at least one scrollable row; empty content remains zero. Render and input continue using the same row/control geometry and visible-row count.
 - Added responsive acceptance checks for short/tall panel thresholds and control containment, plus scroll tests for partial and empty content.
 - Code commits: `afc4ba12fe1d6fdedb7815cc5470c5fb195961ad`, `509e4cc94b4fe3c22d1a6050253abe4a571ed1fb`, `647b2d879dd8799d8e27856a223f97fb961eb0cc`, `50fe48fc838729ad3a485de9c6969eaea94fb2a4`. Exact-head CI pending; runtime not tested. No JAR.
+
+
+## Beta 2.0 — mini-player and Minecraft glass-surface feedback (2026-12-05)
+
+- Gameplay MiniPlayerHud is now display-only: metadata/progress remain; all compact and expanded affordances are not rendered, cursor mode is disabled, and mouse/scroll hooks return false. Full player transport is unaffected. Implementation commit: b686275c6a327c6106a623333314b8aad9f92033.
+- VanillaAlbumChrome adds rounded translucent widget glaze, top reflection and lower rim plus a subtle backdrop sheen. Vanilla widget labels and input remain vanilla. AlbumSync exposes small pure color helpers with self-test assertions for alpha/translucency/focus behavior. Implementation commits: cdc39030416712c77ce687e70c5bcbbeb657bdd6, a9fa09ddb338e7f97f444ed80809b3acf156c846; tests: e6baced9907b1dfb58e4d8a80315901f126bd44e.
+- Roadmap acceptance criteria updated in docs/BETA_2.0_PLAN.md. Exact latest-head Java 25 CI run 47532654736 is in progress at this checkpoint. No JAR or runtime test; actual Minecraft screenshots, GUI scale, hover/focus and compatibility remain pending.
