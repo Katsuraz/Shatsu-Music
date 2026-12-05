@@ -1,3 +1,8 @@
+
+
+## Current implementation map
+
+The table above is a high-level proposal and includes deferred integrations. For the current Beta 2.0 implementation, ownership and registration have been verified against the active branch in [ARCHITECTURE_MAP_BETA_2.0.md](ARCHITECTURE_MAP_BETA_2.0.md). Use that source map for current class boundaries, client lifecycle, provider/queue state, theme/settings flow and Album Sync rendering scope; do not treat proposed or deferred modules in this overview as implemented.
 # Architecture proposal
 
 The provider layer exposes immutable playback snapshots, track identity, capabilities, queue revisions and asynchronous commands. Every command has a request ID, bounded timeout and confirmation from authoritative state. The UI consumes snapshots, never owns playback.
