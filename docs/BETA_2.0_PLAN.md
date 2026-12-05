@@ -1,11 +1,22 @@
+## Beta 2.0 pre-JAR readiness — 2026-12-05
+
+<badge>Source scope complete</badge> All planned Beta 2.0 implementation batches, source audits and automated regression work are complete on `beta-1.6.9`. Latest exact head `38eec88a078879b40d2e2d530630caac7b6d8a98` passed Java 25 check-only CI [47527137618](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47527137618): compile and automated checks passed; JAR build, distribution verification and artifact uploads were skipped.
+
+- Dev.31 fixed short-panel plain-lyrics and version-list scrolling and added responsive/wheel-scroll regression tests.
+- Final static Album Sync audit corrected stale coverage documentation; ten additional container backgrounds including Crafter and the concrete menu additions are documented. The strict allowlists and semantic exclusions remain.
+- Final runtime acceptance additions are recorded in `docs/RUNTIME_VALIDATION.md`.
+- **No outstanding planned source implementation task is identified.**
+- **Remaining before user testing:** owner authorization for the manual `package_jar=true` workflow, then run the full Minecraft 26.3 runtime matrix against that exact artifact. No JAR has been built.
+- Public distribution is a separate gate: dependency/font/filter evidence must be reviewed by a human; the automated audit is not legal clearance. No release, merge, backport or publication is authorized.
+
 ## Settings Studio and lyrics short-panel scroll audit — 2026-12-05
 
 - Fixed plain-lyrics and lyric-version lists on short panels: both now keep one partially visible row scrollable when the clipped content area is positive. Plain-lyrics rendering and shared wheel/drag scrollbar geometry now use the same content height; this also removes the previous 4px visible-row mismatch.
 - Added responsive panel-height coverage and wheel-scroll regression checks for partial plain-lyric and version rows. Empty content remains non-scrollable.
 - Static tooltip audit: tooltip width is trimmed to the available panel width and its horizontal position is clamped; it flips above the pointer near the panel bottom. No additional source-level clipping defect confirmed. Actual screen-edge behavior still requires Minecraft runtime validation.
-- Code commit: `13475cb6387ad88af21860597440242bcaa6a12d`; test commits: `0d145420e62084b66383764bf3a18efdaa907e59`, `50e1979e361b7a94a8dec0373bdeab0bd8903bf8`. Exact final-head Java 25 check-only CI pending.
+- Code commit: `13475cb6387ad88af21860597440242bcaa6a12d`; test commits: `0d145420e62084b66383764bf3a18efdaa907e59`, `50e1979e361b7a94a8dec0373bdeab0bd8903bf8`. Exact final-head Java 25 check-only CI [47527137618](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47527137618) passed at `38eec88a078879b40d2e2d530630caac7b6d8a98`.
 - No JAR, runtime test, release, merge or backport. Tooltip appearance, GUI-scale clipping and mouse/scroll behavior in Minecraft remain NOT RUN.
-- **Next:** verify exact-head CI; continue Settings Studio input/scrollbar and tooltip runtime acceptance audit. No JAR until explicitly authorized.
+- **Next:** owner-authorize the consolidated test JAR when ready; then execute `docs/RUNTIME_VALIDATION.md` against the exact artifact. Source implementation is complete; runtime checks remain NOT RUN.
 
 ## Settings Studio search coverage — 2026-12-05
 
@@ -613,14 +624,14 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - [x] Dependency & License Auditor — provenance, transitive dependencies, codec notices and distribution gates.
 - [x] Repository Architect Mapper — subsystem/state/lifecycle mapping before major refactors.
 - [x] Updated routing docs and root guidance; use roles selectively according to triggers.
-- [ ] Verify Java 25 check-only CI for the exact documentation commit. No JAR, runtime test, release, merge or backport is part of this integration.
+- [x] Exact-head Java 25 check-only CI passed in run [47527137618](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47527137618). No JAR or runtime test.
 
 
 ## Album Sync container coverage update — 2026-12-05
 
 - [x] Verified exact Minecraft 26.3 base blits and added nine screens: Beacon, Brewing Stand, Cartography Table, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter.
 - [x] Expanded concrete Mixin targets, exact class/texture allowlists and regression assertions together.
-- [ ] Crafter deferred until exact source is verified. Smithing, Horse and Nautilus remain excluded.
+- [x] Crafter exact 26.3 source verified and implemented with class/texture allowlist and regression assertions. Smithing, Horse and Nautilus remain excluded.
 - [ ] Runtime Mixin application, rendering and mod/shader compatibility remain NOT RUN. No JAR, release, merge or backport.
 
 
@@ -637,7 +648,7 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - [x] Preserved edit-box text, rule values/validation and custom rule-row rendering; only the existing decorative background callback and known widget outlines apply.
 - [x] Added positive allowlist tests and negative checks for transient confirmation/progress screens.
 - [x] Recorded exact source evidence and exclusions in `docs/ALBUM_SYNC_MENU_CANDIDATES.md`.
-- [ ] Verify Java 25 check-only CI on the exact final docs/source head. Runtime callback ordering, visuals, GUI scales and mod compatibility remain NOT RUN. No JAR, release, merge or backport.
+- [x] Exact-head Java 25 check-only CI passed in run [47527137618](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47527137618). Runtime callback ordering, visuals, GUI scales and mod compatibility remain NOT RUN. No JAR, release, merge or backport.
 
 
 ## Dev.29 — compact Settings Studio navigation (2026-12-05)
@@ -653,4 +664,4 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - Settings rows now adapt to the available content height: 20 px on very short panels, 23 px on compact panels and 26 px on taller panels. Text size and shared render/input row geometry are unchanged.
 - A positive content strip shorter than one full row now reports one scrollable row, allowing wheel/drag navigation instead of silently disabling scroll. Empty content still reports zero rows.
 - Added responsive geometry assertions across short/tall settings panels and scroll regression checks for partial/empty content. No settings IDs, persistence, playback or Album Sync rendering behavior changed.
-- [ ] Exact-head Java 25 check-only CI pending. Minecraft runtime GUI-scale, wheel/drag, tooltip and clipping validation remain NOT RUN. No JAR, release, merge or backport.
+- [x] Exact-head Java 25 check-only CI passed in run [47527137618](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47527137618). Minecraft runtime GUI-scale, wheel/drag, tooltip and clipping validation remain NOT RUN. No JAR, release, merge or backport.
