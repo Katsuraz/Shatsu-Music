@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 
-/** Scoped Fabric screen callbacks: no mixin, geometry/input mutation or replacement UI. */
+/** Scoped Fabric screen callbacks that apply Shatsu's glass/slimegel material to vanilla UI. */
 public final class VanillaAlbumChrome {
     private VanillaAlbumChrome(){}
     private static LyricDisplay display;
@@ -22,7 +22,13 @@ public final class VanillaAlbumChrome {
         });
     }
     private static void background(GuiGraphicsExtractor g,AlbumSync.Style style){
-        if(style.background()!=0)g.fill(0,0,g.guiWidth(),g.guiHeight(),style.background());
+        if(style.background()==0)return;
+        int base=style.background();
+        g.fillGradient(0,0,g.guiWidth(),g.guiHeight(),base,
+            AlbumSync.glassShade(base));
+        // A restrained top sheen gives the screen the same layered glass material as Shatsu panels.
+        int shine=AlbumSync.glassShine(style.border());
+        if(shine!=0)g.fillGradient(0,0,g.guiWidth(),Math.max(1,g.guiHeight()/3),shine,0);
     }
     private static void widgets(Screen screen,GuiGraphicsExtractor g,AlbumSync.Style style){
         if(style.border()==0&&style.focused()==0)return;
@@ -30,9 +36,15 @@ public final class VanillaAlbumChrome {
             if(!widget.visible||!widget.active||!AlbumSync.widget(widget.getClass().getName()))continue;
             int x=widget.getX(),y=widget.getY(),w=widget.getWidth(),h=widget.getHeight();
             if(w<6||h<6||x<0||y<0||x+w>g.guiWidth()||y+h>g.guiHeight())continue;
-            // Outline only: never paint over vanilla label, icon, slider value or focus semantics.
-            int color=widget.isHoveredOrFocused()?style.focused():style.border();
-            if(color!=0)g.outline(x,y,w,h,color);
+            boolean focused=widget.isHoveredOrFocused();
+            int fill=AlbumSync.glassFill(style.border(),focused);
+            int shine=AlbumSync.glassShine(style.border());
+            // Low-alpha rounded glaze overlays vanilla button bodies without replacing labels or behavior.
+            MenuChrome.round(g::fill,x,y,x+w,y+h,5,fill);
+            if(shine!=0&&h>=12)g.fillGradient(x+2,y+1,x+w-2,y+Math.max(2,Math.min(7,h/2)),shine,0);
+            int edge=focused?style.focused():style.border();
+            if(edge!=0)g.outline(x,y,x+w,y+h,edge);
+            if(edge!=0&&h>=10)g.fill(x+5,y+h-2,x+w-5,y+h-1,AlbumSync.glassEdge(edge));
         }
     }
 }
