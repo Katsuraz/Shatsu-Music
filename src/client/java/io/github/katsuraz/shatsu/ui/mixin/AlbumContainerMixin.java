@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /** Decorate only the verified vanilla background draw, before items, player model and labels. */
-@Mixin({InventoryScreen.class,CreativeModeInventoryScreen.class,ContainerScreen.class,CraftingScreen.class,AbstractFurnaceScreen.class,MerchantScreen.class,ItemCombinerScreen.class,EnchantmentScreen.class,BeaconScreen.class,BrewingStandScreen.class,CartographyTableScreen.class,DispenserScreen.class,GrindstoneScreen.class,HopperScreen.class,LoomScreen.class,ShulkerBoxScreen.class,StonecutterScreen.class})
+@Mixin({InventoryScreen.class,CreativeModeInventoryScreen.class,ContainerScreen.class,CraftingScreen.class,AbstractFurnaceScreen.class,MerchantScreen.class,ItemCombinerScreen.class,EnchantmentScreen.class,CrafterScreen.class,BeaconScreen.class,BrewingStandScreen.class,CartographyTableScreen.class,DispenserScreen.class,GrindstoneScreen.class,HopperScreen.class,LoomScreen.class,ShulkerBoxScreen.class,StonecutterScreen.class})
 abstract class AlbumContainerMixin {
     @WrapOperation(method="extractBackground",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"),require=0)
     private void shatsu$container(GuiGraphicsExtractor g,RenderPipeline pipeline,Identifier texture,int x,int y,float u,float v,int w,int h,int tw,int th,Operation<Void> original){
