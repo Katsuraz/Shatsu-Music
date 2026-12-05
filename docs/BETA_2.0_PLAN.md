@@ -1,3 +1,13 @@
+## HUD glass-material refinement — player list and boss bar (2026-12-05)
+
+- Added one shared rounded glass-surface renderer for verified decorative HUD rectangles.
+- Player-list neutral black fills now get the same translucent body, restrained top sheen and lower rim; original alpha is preserved. Team colors, player names, hearts, scores, ping icons and non-black fills are untouched.
+- Boss-bar background sprites use the same material after the original background draw. Boss progress fill and boss colors remain vanilla.
+- Existing independent Player List and Boss Bar toggles gate the effects. No new settings, schema, dependencies or JAR.
+- Automated exact-head Java 25 CI required. Static source review only; live mixin application, HUD overlap, GUI scale and shader compatibility remain runtime gates.
+
+---
+
 ## Container material pass — 2026-12-05
 
 - Updated the existing exact-class/exact-texture container background hook to apply a rounded, low-alpha glass body with a restrained upper reflection and lower rim, using the current Album Sync container accent.
