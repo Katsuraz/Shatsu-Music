@@ -1,3 +1,11 @@
+## Album Sync coverage audit — 2026-12-05
+
+- Applied the Minecraft UI & Rendering, Runtime QA and Fabric Mixin Compatibility review roles to the current Album Sync paths. Full evidence and matrix: [docs/ALBUM_SYNC_COVERAGE_AUDIT.md](docs/ALBUM_SYNC_COVERAGE_AUDIT.md).
+- Audit source head: `9a5110827c24ebc7bd8658cf952e1854d14271c8`; exact-head Java 25 check-only CI [47480847261](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47480847261) PASSED. Audit commit: `05a0b85fff5ad2a8fd958e95b7c7a936f0df2668`; new docs-head CI must be checked before marking it green.
+- Confirmed gaps: Scoreboard preference also gates player-list and boss-bar backgrounds despite UI label “Scoreboard backgrounds”; container mixin targets are broader than exact class-name runtime allowlist; menu allowlist remains intentionally limited; existing tests do not prove Fabric callback or mixin application at runtime.
+- No source/runtime changes, preference schema/default changes, JAR, runtime validation, release, merge or backport.
+- Next: inspect exact Fabric/Minecraft 26.3 class hierarchy and render targets for container screens; decide whether player-list and boss-bar controls should be independent or grouped/renamed before changing preferences. Add migration-safe tests first. Keep all runtime scenarios NOT RUN until actual Minecraft session.
+
 ## Beta 2.0 architecture map — 2026-12-05
 
 - Completed source-verified mapping of client lifecycle, main menu/navigation, playback/provider/queue ownership, theme/settings flow, HUD registrations and Album Sync integrations. Full map: [docs/ARCHITECTURE_MAP_BETA_2.0.md](docs/ARCHITECTURE_MAP_BETA_2.0.md).
