@@ -74,8 +74,8 @@ public final class AlbumSyncSelfTest {
         sync.opacity(0);check(sync.style(d).container()==0&&sync.style(d).hotbar()==0,"zero opacity all surfaces");
         sync.opacity(65);sync.enabled(false);check(sync.style(d).chat()==0&&sync.style(d).scoreboard()==0,"master off all surfaces");
         check(AlbumSync.container("net.minecraft.client.gui.screens.inventory.InventoryScreen")&&AlbumSync.container("net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen"),"inventory allowlist");
-        String[] verifiedContainers={"BeaconScreen","BrewingStandScreen","CartographyTableScreen","DispenserScreen","GrindstoneScreen","HopperScreen","LoomScreen","ShulkerBoxScreen","StonecutterScreen"};
-        String[] verifiedTextures={"beacon","brewing_stand","cartography_table","dispenser","grindstone","hopper","loom","shulker_box","stonecutter"};
+        String[] verifiedContainers={"CrafterScreen","BeaconScreen","BrewingStandScreen","CartographyTableScreen","DispenserScreen","GrindstoneScreen","HopperScreen","LoomScreen","ShulkerBoxScreen","StonecutterScreen"};
+        String[] verifiedTextures={"crafter","beacon","brewing_stand","cartography_table","dispenser","grindstone","hopper","loom","shulker_box","stonecutter"};
         for(int i=0;i<verifiedContainers.length;i++){
             check(AlbumSync.container("net.minecraft.client.gui.screens.inventory."+verifiedContainers[i]),verifiedContainers[i]+" class allowlist");
             check(AlbumSync.containerTexture("minecraft:textures/gui/container/"+verifiedTextures[i]+".png"),verifiedContainers[i]+" base texture allowlist");
