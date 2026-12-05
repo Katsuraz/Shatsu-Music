@@ -19,6 +19,9 @@ public final class AlbumSyncSelfTest {
             &&(AlbumSync.glassShine(glassTint)>>>24)<(glassTint>>>24),"glass reflection remains subtle");
         check((AlbumSync.glassEdge(glassTint)>>>24)>0
             &&(AlbumSync.glassShade(glassTint)>>>24)==(glassTint>>>24),"glass rim and backdrop preserve alpha");
+        check(AlbumSync.glassFill(0x007b83b8,false)==0
+            &&AlbumSync.glassShine(0x007b83b8)==0
+            &&AlbumSync.glassEdge(0x007b83b8)==0,"transparent source never creates visible glass");
 
         sync.restore(new AlbumSync.Preferences(true,0,200,-10,true,true,false,0x123456));
         check(sync.intensity()==100&&sync.opacity()==0,"clamp imported ranges");
