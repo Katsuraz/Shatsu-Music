@@ -743,3 +743,10 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - A positive content strip shorter than one full row now reports one scrollable row, allowing wheel/drag navigation instead of silently disabling scroll. Empty content still reports zero rows.
 - Added responsive geometry assertions across short/tall settings panels and scroll regression checks for partial/empty content. No settings IDs, persistence, playback or Album Sync rendering behavior changed.
 - [x] Exact-head Java 25 check-only CI passed in run [47527137618](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47527137618). Minecraft runtime GUI-scale, wheel/drag, tooltip and clipping validation remain NOT RUN. No JAR, release, merge or backport.
+
+## Gameplay mini-player dead-code removal — 2026-12-06
+
+- Removed the unreachable expanded queue/transport renderer, stale mouse-click/scroll handlers, cursor interaction state and unused callback constructor overloads from `MiniPlayerHud`.
+- Removed the obsolete Mini Player Interaction key mapping and no-op tick/toggle calls from client initialization. Gameplay HUD remains metadata/artwork/status/progress only; the main Shatsu player and global playback keybindings are unchanged.
+- Simplified the live HUD constructor to its actual dependencies. No playback, queue, placement, settings schema or saved preference changes.
+- Java 25 exact-head CI required. In-game mouse/keyboard and HUD validation remains pending; no JAR built.
