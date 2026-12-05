@@ -629,3 +629,11 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - [x] Added positive allowlist tests and negative checks for transient confirmation/progress screens.
 - [x] Recorded exact source evidence and exclusions in `docs/ALBUM_SYNC_MENU_CANDIDATES.md`.
 - [ ] Verify Java 25 check-only CI on the exact final docs/source head. Runtime callback ordering, visuals, GUI scales and mod compatibility remain NOT RUN. No JAR, release, merge or backport.
+
+
+## Dev.29 — compact Settings Studio navigation (2026-12-05)
+
+- Narrow Settings Studio panels now use shorter category labels (`Look`, `Lyric`, `Play`, `FX`, `More`) and compact long subtabs (`MC UI`, `Profile`) below 320 logical pixels; wide layouts retain full names.
+- Hover tips retain the full category/subtab names, so compact labels do not remove discoverability. Existing tab rectangles, click targets, category grouping, search behavior and settings IDs are unchanged.
+- Added pure regression checks for compact and full labels. No persistence, settings schema, playback, rendering mixin or dependency changes.
+- Runtime GUI-scale/tooltip visibility remains NOT RUN. No JAR, release, merge or backport.
