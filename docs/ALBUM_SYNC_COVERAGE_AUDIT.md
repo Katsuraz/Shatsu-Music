@@ -26,8 +26,8 @@ Album Sync is safely opt-in by default and already preserves important vanilla s
 | Hotbar background and selection frame | Optional `AlbumHudMixin` | Master + Hotbar | Background fill and selection outline only. Item icons, counts, durability and other status sprites are not tinted. |
 | Chat background | Optional `AlbumChatMixin` | Master + Chat | Only neutral black fills are tinted; original alpha is retained. |
 | Scoreboard sidebar background | Optional `AlbumHudMixin` | Master + Scoreboard | Neutral black fill only. |
-| Player-list background | Optional `AlbumPlayerListMixin` | Master + Scoreboard (shared) | Neutral black fill only; no independent player-list toggle. |
-| Boss-bar background | Optional `AlbumBossBarMixin` | Master + Scoreboard (shared) | Background sprite only; boss progress remains vanilla. No independent boss-bar toggle. |
+| Player-list background | Optional `AlbumPlayerListMixin` | Master + Player List | Neutral black fill only; independently selectable. |
+| Boss-bar background | Optional `AlbumBossBarMixin` | Master + Boss Bar | Background sprite only; boss progress remains vanilla; independently selectable. |
 | Unknown/custom GUI, social overlay and chat screen | No integration | None | Explicit exclusions; remain vanilla. |
 
 ## 2. Confirmed issues and decisions
@@ -73,10 +73,10 @@ The foreground callback outlines a small allowlist of visible, active, in-bounds
 ## 3. Settings and migration assessment
 
 - Master Album Sync defaults OFF.
-- Menu, widget, container, hotbar, chat and scoreboard toggles default to the existing safe values; the four newer surface preferences are explicitly false in the compatibility constructor.
+- Menu, widget, container, hotbar, chat and scoreboard toggles retain their existing defaults. The new player-list and boss-bar boxed preferences normalize missing/null legacy values to false.
 - Source, intensity, opacity, custom color and album fallback are clamped/derived centrally.
-- `AlbumSyncSelfTest` covers default-off behavior, opacity/intensity, source/fallback, preference persistence, legacy JSON without Album Sync, selected screen/widget allowlist entries, independent container/hotbar/chat/scoreboard styles, and semantic black-background tinting.
-- No new preference IDs or schema changes were made by this audit.
+- `AlbumSyncSelfTest` covers default-off behavior, opacity/intensity, source/fallback, preference persistence, legacy JSON without Album Sync, migration from old grouped scoreboard settings, selected screen/widget allowlist entries, independent container/hotbar/chat/scoreboard/player-list/boss-bar styles, and semantic black-background tinting.
+- The two added preference fields are backward-compatible: old records keep `scoreboard` unchanged and default `playerList` / `bossBar` to false. No existing user settings file was modified by this work.
 
 ## 4. Test coverage gap
 
@@ -118,4 +118,4 @@ Run only on the owner-authorized consolidated test JAR after planned work is com
 4. Extend pure self-tests for every newly supported surface and intentional exclusion.
 5. Keep the runtime matrix marked NOT RUN until an actual Minecraft session is available.
 
-No source/runtime code, defaults, preference schema, dependencies, mixin targets, JARs, release state or user settings were changed during this audit.
+The initial audit commit changed documentation only. The follow-up implementation now changes the Album Sync preference record, derived style, three HUD mixin consumers, settings UI and self-tests; no JAR, release state or user settings were modified. Runtime validation remains NOT RUN.
