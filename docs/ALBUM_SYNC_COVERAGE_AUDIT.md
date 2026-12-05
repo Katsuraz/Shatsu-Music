@@ -7,11 +7,11 @@
 
 ## Executive result
 
-Album Sync is safely opt-in by default and already preserves important vanilla semantics, but its current coverage is a set of selected surfaces, not a complete Minecraft-wide skin. The most material gaps are:
+Album Sync is safely opt-in by default and already preserves important vanilla semantics, but its current coverage is a set of selected surfaces, not a complete Minecraft-wide skin. After this follow-up implementation, the material remaining limits are:
 
-1. The `scoreboard` preference is also used by player-list and boss-bar backgrounds. The UI exposes only “Scoreboard backgrounds”, so the user cannot independently select these three surfaces.
-2. The container mixin targets several abstract/base vanilla screen classes, but the runtime class-name allowlist in `AlbumSync.container(String)` includes only ten exact class names. Vanilla subclasses not in that set are skipped even if their texture is on the supported texture list.
-3. Automated tests exercise palette math, settings persistence, allowlist examples, and helper classification, but do not prove Fabric callbacks register on the intended live screens or that any mixin injection actually applies.
+1. The scoreboard, player-list and boss-bar backgrounds now have independent settings. Existing settings files that lack the two new fields retain the old scoreboard value while the new player-list and boss-bar toggles default OFF.
+2. Container styling remains a deliberately selected subset of vanilla screens and exact textures. The earlier audit described a class-allowlist mismatch too broadly; the 26.3 hierarchy cross-check below confirms the supported furnace subclasses are all named, while Smithing is intentionally excluded by the texture allowlist.
+3. Automated tests cover preference isolation and old-settings migration, but do not prove Fabric callbacks register on intended live screens or that any mixin injection actually applies.
 4. The menu callback allowlist covers common title/world/multiplayer/pause/options screens, not every vanilla screen or overlay. Unknown and modded screens intentionally remain vanilla.
 
 ## 1. Current surface coverage
@@ -32,30 +32,26 @@ Album Sync is safely opt-in by default and already preserves important vanilla s
 
 ## 2. Confirmed issues and decisions
 
-### A. Scoreboard toggle combines three distinct surfaces
+### A. Scoreboard, player-list and boss-bar controls are now independent
 
-Evidence:
-- `AlbumSync.Style` has one `scoreboard` color.
-- `AlbumHudMixin` uses it for the sidebar.
-- `AlbumPlayerListMixin` uses it for the player list.
-- `AlbumBossBarMixin` uses it for boss-bar backgrounds.
-- Settings item 234 is labeled “Scoreboard backgrounds”.
+Implementation follow-up:
+- The existing `scoreboard` preference continues to gate only the scoreboard sidebar.
+- New `playerList` and `bossBar` preferences independently gate their respective neutral background fills.
+- Settings now expose “Scoreboard sidebar”, “Player list background” and “Boss bar background”.
+- Older serialized Album Sync preferences omit the new fields; the boxed fields normalize to `false`, preserving the old scoreboard setting and keeping the newly independent surfaces safely OFF.
+- `AlbumSyncSelfTest` now checks style isolation, preference edits preserving sibling settings, persistence round-trip and old-record migration.
 
-This is a UI/ownership mismatch, not a rendering crash. The current shared toggle may be intentional as a grouped “HUD panels” option, but its label is misleading and it prevents independent control.
+### B. Container screen coverage is selected, not universal
 
-**Recommended change:** decide on separate Player List and Boss Bar toggles (or explicitly rename the existing setting to “HUD panels” and keep the grouped behavior). If independent controls are chosen, add preference fields with safe-off migration defaults, derived style fields, settings controls and isolated regression assertions together. Do not silently change old saved preferences or make a previously-off surface appear.
+The earlier wording that the mixin target list was broader than the runtime allowlist did not establish an actual skipped supported screen. A 26.3 class-hierarchy cross-check shows:
+- `AbstractFurnaceScreen` has direct concrete subclasses `BlastFurnaceScreen`, `FurnaceScreen` and `SmokerScreen`; all three are in the exact class allowlist and have matching supported textures.
+- `ItemCombinerScreen` has direct subclasses `AnvilScreen` and `SmithingScreen`; Anvil is allowlisted and its texture is supported. Smithing is deliberately excluded because its texture is not in the exact supported texture set.
+- `ContainerScreen` is a concrete `AbstractContainerScreen` implementation and is explicitly allowlisted.
+- Other vanilla container subclasses such as Beacon, Brewing Stand, Cartography Table, Crafter, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter are not currently targeted/allowlisted and remain vanilla.
 
-### B. Container mixin targets exceed the runtime allowlist
+Cross-reference class hierarchy: [26.3 AbstractFurnaceScreen](https://aldak.netlify.app/javadoc/26.3.x/net/minecraft/client/gui/screens/inventory/abstractfurnacescreen), [26.3 ItemCombinerScreen](https://aldak.netlify.app/javadoc/26.3.x/net/minecraft/client/gui/screens/inventory/itemcombinerscreen), [26.3 AbstractContainerScreen subclasses](https://aldak.netlify.app/javadoc/26.3.x/net/minecraft/client/gui/screens/inventory/abstractcontainerscreen). These Javadocs are a cross-check of 26.3 class relationships; compile CI remains the project's Fabric/Mojang-mapped target check, and runtime mixin application is still NOT RUN.
 
-Evidence:
-- `AlbumContainerMixin` is mixed into base/abstract classes including `AbstractFurnaceScreen` and `ItemCombinerScreen`, plus several concrete classes.
-- The handler calls `AlbumSync.container(getClass().getName())`.
-- `AlbumSync.container(String)` accepts only ten exact names: Inventory, CreativeModeInventory, Container, Crafting, Furnace, BlastFurnace, Smoker, Merchant, Anvil and Enchantment.
-- Texture matching is a separate exact allowlist.
-
-As a result, the mixin may be present on a base class but still skip subclass instances whose concrete class name is not listed. The current test confirms only Inventory and CreativeModeInventory as supported and tests unknown names are excluded; it does not cover the full vanilla container family.
-
-**Recommended change:** inspect the exact 26.3 class hierarchy and texture draw sites before extending the class allowlist. Prefer a verified assignability/type predicate or a precise set of concrete screen classes, not package-wide matching. Keep unsupported/modded containers excluded. Add positive and negative assertions for each verified concrete screen and its background texture.
+**Decision:** retain the exact class and texture allowlists. Do not broaden them to every `AbstractContainerScreen`; each additional screen needs a verified neutral texture/draw path and a deliberate product-coverage decision. Expand the positive/negative allowlist assertions when new surfaces are intentionally added.
 
 ### C. Menu allowlist is intentionally incomplete
 
@@ -89,11 +85,11 @@ The foreground callback outlines a small allowlist of visible, active, in-bounds
 | Default-off, palette math, opacity/intensity and source fallback | `AlbumSyncSelfTest` | Automated source-level checks exist |
 | Settings persistence and legacy migration | `AlbumSyncSelfTest` | Automated source-level checks exist |
 | Known menu/widget/container/texture allowlist decisions | `AlbumSyncSelfTest` | Partial assertions; not exhaustive |
-| Surface preference isolation | `AlbumSyncSelfTest` | Container, hotbar, chat and grouped scoreboard tested |
+| Surface preference isolation | `AlbumSyncSelfTest` | Container, hotbar, chat, scoreboard, player list and boss bar tested |
 | Fabric callback registration and draw order | Static source inspection only | Runtime NOT RUN |
 | Each optional mixin target/injection applies on Fabric 26.3 | Static source/config inspection only | Runtime NOT RUN |
 | Every vanilla container subclass is tinted exactly once | Not covered | NOT RUN |
-| Player-list and boss-bar independent preferences | Not supported | Gap confirmed |
+| Player-list and boss-bar independent preferences | Separate preferences and derived style fields; per-surface self-tests | Automated source-level checks exist |
 | Resource pack/shader/GUI-mod interactions | No runtime evidence | NOT RUN |
 | GUI scales, resize, world/screen transitions and visual contrast | Existing global runtime checklist only | NOT RUN |
 
@@ -116,10 +112,10 @@ Run only on the owner-authorized consolidated test JAR after planned work is com
 
 ## 6. Recommended implementation order
 
-1. Resolve the grouped Scoreboard / Player List / Boss Bar setting semantics and add safe migration tests.
-2. Verify the complete 26.3 vanilla container class hierarchy and exact texture draw sites; then align the runtime allowlist with actual mixin targets.
+1. Validate the new independent scoreboard/player-list/boss-bar controls and safe-off migration with exact-head Java 25 check-only CI.
+2. Decide which currently vanilla-only container screens, if any, should be added. Verify each candidate's 26.3 background texture and draw call before implementation.
 3. Build an evidence-backed menu-screen coverage inventory from exact 26.3 classes; add only owner-relevant screens with safe rendering phases.
-4. Extend pure self-tests for every verified surface, supported concrete screen and intentional exclusion.
-5. Run exact-head Java 25 check-only CI. Keep the runtime matrix marked NOT RUN until an actual Minecraft session is available.
+4. Extend pure self-tests for every newly supported surface and intentional exclusion.
+5. Keep the runtime matrix marked NOT RUN until an actual Minecraft session is available.
 
 No source/runtime code, defaults, preference schema, dependencies, mixin targets, JARs, release state or user settings were changed during this audit.
