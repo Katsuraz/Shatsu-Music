@@ -130,3 +130,8 @@ The initial audit commit changed documentation only. The follow-up implementatio
 ## 6. Verified additional 26.3 container backgrounds
 
 Added nine source-verified class/texture pairs: Beacon, Brewing Stand, Cartography Table, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter. Semantic item/map/banner/recipe/error/progress overlays are separate draws and remain untouched. Crafter deferred; Smithing, Horse and Nautilus remain excluded. Evidence: [docs/ALBUM_SYNC_CONTAINER_CANDIDATES.md](ALBUM_SYNC_CONTAINER_CANDIDATES.md). Runtime remains NOT RUN.
+
+
+## Crafter coverage added
+
+Minecraft 26.3 source confirms `CrafterScreen.extractBackground` calls the exact wrapped blit once with `textures/gui/container/crafter.png`. Disabled-slot and redstone indicators use separate `blitSprite` calls, so they remain unchanged. Added the concrete mixin target, exact class/texture allowlist pair and regression assertions. Evidence: [CrafterScreen 26.3 source](https://mc-packet-reference.netlify.app/26.x/source/net/minecraft/client/gui/screens/inventory/crafterscreen/) and [candidate matrix](ALBUM_SYNC_CONTAINER_CANDIDATES.md). Runtime remains NOT RUN.
