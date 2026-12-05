@@ -10,15 +10,23 @@ import net.minecraft.client.gui.screens.inventory.*;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Decorate only the verified vanilla background draw, before items, player model and labels. */
 @Mixin({InventoryScreen.class,CreativeModeInventoryScreen.class,ContainerScreen.class,CraftingScreen.class,AbstractFurnaceScreen.class,MerchantScreen.class,ItemCombinerScreen.class,EnchantmentScreen.class,CrafterScreen.class,BeaconScreen.class,BrewingStandScreen.class,CartographyTableScreen.class,DispenserScreen.class,GrindstoneScreen.class,HopperScreen.class,LoomScreen.class,ShulkerBoxScreen.class,StonecutterScreen.class})
 abstract class AlbumContainerMixin {
+    private static final Logger LOGGER=LoggerFactory.getLogger("Shatsu/MinecraftUI");
+    private static final Set<String> LOGGED=ConcurrentHashMap.newKeySet();
     @WrapOperation(method="extractBackground",at=@At(value="INVOKE",target="Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V"),require=0)
     private void shatsu$container(GuiGraphicsExtractor g,RenderPipeline pipeline,Identifier texture,int x,int y,float u,float v,int w,int h,int tw,int th,Operation<Void> original){
         original.call(g,pipeline,texture,x,y,u,v,w,h,tw,th);
         int color=VanillaAlbumChrome.style().container();
-        if(color==0||w<16||h<16||!AlbumSync.container(getClass().getName())||!AlbumSync.containerTexture(texture.toString()))return;
+        String screen=getClass().getName(),textureId=texture.toString();
+        if(LOGGED.add(screen+"|"+textureId))LOGGER.info("Minecraft container draw hook reached: screen={}, texture={}, materialAlpha={}",screen,textureId,color>>>24);
+        if(color==0||w<16||h<16||!AlbumSync.container(screen)||!AlbumSync.containerTexture(textureId))return;
         // Keep the vanilla panel and all semantic slot/recipe layers intact; glaze only its broad surface.
         int left=x+2,top=y+2,right=x+w-2,bottom=y+h-2;
         int body=AlbumSync.glassFill(color,false);
