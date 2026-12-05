@@ -1,3 +1,12 @@
+## Album Sync menu coverage update — 2026-12-05
+
+- Added concrete 26.3 `OnlineOptionsScreen` and `FontOptionsScreen` to the strict menu allowlist. Source evidence and semantic boundaries are recorded in `docs/ALBUM_SYNC_MENU_CANDIDATES.md`.
+- Added positive tests for both screens and negative tests for abstract `OptionsSubScreen` and `UnsupportedGraphicsWarningScreen`. Chat/social overlays remain excluded.
+- Only existing decorative background and known widget-outline behavior is reused; no new mixin, setting, geometry or input behavior.
+- Next: continue only with verified ordinary vanilla screens; then audit other Album Sync surfaces. Runtime rendering/mixin application remains NOT RUN. No JAR until explicitly authorized.
+
+---
+
 ## Verification update — 2026-12-05
 
 - Exact branch head `8d5b6f5db547deace2572177ee9763caff0f1275` passed Java 25 check-only CI [47483502575](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47483502575). Compile and automated checks passed; packaging, runtime distribution verification and artifact uploads were skipped.

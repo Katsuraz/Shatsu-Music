@@ -1,3 +1,12 @@
+## Album Sync menu coverage expansion — 2026-12-05
+
+- Added Minecraft 26.3 `OnlineOptionsScreen` and `FontOptionsScreen` to the explicit menu allowlist; added tests for both and negative tests for abstract `OptionsSubScreen` and `UnsupportedGraphicsWarningScreen`.
+- Source evidence: `docs/ALBUM_SYNC_MENU_CANDIDATES.md`. Online Options retains all account/privacy/friend/server semantics and confirmation flows; Font Options retains vanilla font rendering. Only existing decorative background and widget-outline callbacks apply.
+- Previous exact-head check-only CI passed at `6b75f166c01d98f9639d4754a9cf0390e8aea802`, run [47485595132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47485595132). New batch CI must be verified after commit.
+- No new mixins/settings, no JAR or runtime validation. Next: verify exact-head CI, then continue source-backed menu coverage or audit other Album Sync surfaces.
+
+---
+
 ## Verification update — 2026-12-05
 
 - Exact branch head `8d5b6f5db547deace2572177ee9763caff0f1275` passed Java 25 check-only CI [47483502575](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47483502575). Compile and automated checks passed; packaging, runtime distribution verification and artifact uploads were skipped.

@@ -1,3 +1,12 @@
+## Latest handoff — Album Sync settings menu expansion (2026-12-05)
+
+- Previous exact branch head `6b75f166c01d98f9639d4754a9cf0390e8aea802` passed Java 25 check-only CI [47485595132](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47485595132). Automated checks passed; packaging/build/artifact steps were skipped.
+- Added `OnlineOptionsScreen` and `FontOptionsScreen` to Album Sync's strict Minecraft 26.3 menu allowlist. Added positive assertions and negative assertions for abstract `OptionsSubScreen` and `UnsupportedGraphicsWarningScreen`. Evidence: `docs/ALBUM_SYNC_MENU_CANDIDATES.md`.
+- Online Options only receives existing decorative background/widget styling; friend/privacy/account actions, async state and confirmation screens remain vanilla. Font rendering remains vanilla. Chat/social overlays and unknown screens remain excluded.
+- **Next:** verify exact-head Java 25 check-only CI; then continue source-backed ordinary menu coverage or move to remaining Album Sync surface gaps. Runtime visuals/mixin application remain NOT RUN. No JAR, release, merge or backport.
+
+---
+
 ## Latest handoff — Album Sync menu coverage (2026-12-05)
 
 - Verified previous branch head `4748e1606c7973f2e7f06bc82ce54618bf3e6b82`; exact-head check-only CI [47484841135](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47484841135) SUCCESS. Earlier code/test CI [47484811766](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47484811766) also SUCCESS.

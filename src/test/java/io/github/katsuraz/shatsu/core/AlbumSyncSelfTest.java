@@ -53,11 +53,14 @@ public final class AlbumSyncSelfTest {
         check(AlbumSync.menu("net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen"),"multiplayer screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.packs.PackSelectionScreen"),"resource/data pack screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.SkinCustomizationScreen"),"skin customization screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.options.OnlineOptionsScreen"),"online options screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.options.FontOptionsScreen"),"font options screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.worldselection.EditWorldScreen"),"edit world screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.worldselection.WorldCreationGameRulesScreen"),"world creation game rules screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.InWorldGameRulesScreen"),"in-world game rules screen allowlist");
         check(!AlbumSync.menu("net.minecraft.client.gui.screens.ChatScreen")&&!AlbumSync.menu("net.minecraft.client.gui.screens.social.SocialInteractionsScreen"),"chat and social overlays excluded");
         check(!AlbumSync.menu("net.minecraft.client.gui.screens.ConfirmScreen")&&!AlbumSync.menu("net.minecraft.client.gui.screens.ProgressScreen"),"transient confirmation and progress screens excluded");
+        check(!AlbumSync.menu("net.minecraft.client.gui.screens.options.UnsupportedGraphicsWarningScreen")&&!AlbumSync.menu("net.minecraft.client.gui.screens.options.OptionsSubScreen"),"warning screen and abstract options base excluded");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.PauseScreen"),"pause allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.OptionsScreen"),"options allowlist");
         check(!AlbumSync.menu("other.mod.OptionsScreen")&&!AlbumSync.menu("net.minecraft.client.gui.screens.inventory.InventoryScreen"),"unknown and unverified screen excluded");

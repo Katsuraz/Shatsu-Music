@@ -61,8 +61,9 @@ Current exact allowlist includes:
 - Pause and Options.
 - Video, Sound, Accessibility, Chat, Language, Mouse, Controls and Key Binds.
 - Pack Selection and Skin Customization.
+- Online Options and Font Options (added after checking their concrete 26.3 classes and shared options-list rendering).
 
-It excludes chat and social overlays and unknown/modded screens. Inventory/container surfaces are handled by the separate container mixin path, not this callback.
+It excludes chat and social overlays, the unsupported-graphics warning screen, abstract `OptionsSubScreen`, and unknown/modded screens. Inventory/container surfaces are handled by the separate container mixin path, not this callback.
 
 **Recommended change:** make a target-version inventory of additional ordinary vanilla screens the owner expects to theme, then verify each class exists in the exact 26.3 runtime/mappings and has a safe background/foreground callback lifecycle. Candidate classes must not be added from memory or class-name guesses. Preserve explicit exclusions for transient editors, chat/social overlays, and screens where tinting would obscure gameplay or editing semantics unless the owner explicitly wants them included.
 
@@ -148,3 +149,8 @@ Added three concrete menu screens to the strict Album Sync screen allowlist:
 Source and safety evidence: [docs/ALBUM_SYNC_MENU_CANDIDATES.md](ALBUM_SYNC_MENU_CANDIDATES.md). The shared game-rule base extends `Screen` and renders rule content separately. The existing Fabric after-background/after-foreground callbacks are reused; no mixins, new preferences or input/geometry changes.
 
 Explicit exclusions remain: Chat, social overlays, transient confirmation/progress screens, unknown and modded screens. Regression tests assert all three new positives and transient negatives. Runtime callback ordering and visual behavior remain NOT RUN.
+
+
+### E. Additional ordinary settings screens — 2026-12-05
+
+Added `OnlineOptionsScreen` and `FontOptionsScreen` to the exact menu allowlist. The 26.3 source confirms both are concrete `OptionsSubScreen` subclasses. Online Options uses its own options-list controls and has asynchronous friend-setting/confirmation flows; the tint adapter only styles the decorative screen background and already-allowlisted button widgets, leaving account/privacy links, values, confirmation screens and social overlays untouched. Font Options contributes Unicode-font settings; actual text/font rendering remains vanilla. `OptionsSubScreen` itself and `UnsupportedGraphicsWarningScreen` are explicitly tested as exclusions. Evidence is recorded in `ALBUM_SYNC_MENU_CANDIDATES.md`.

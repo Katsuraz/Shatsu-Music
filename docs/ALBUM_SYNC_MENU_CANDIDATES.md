@@ -20,3 +20,13 @@ Shared base evidence: [AbstractGameRulesScreen 26.3 source](https://mc-packet-re
 ## Verification boundary
 
 Pure allowlist tests cover all three additions and the transient exclusions. Java 25 check-only CI is required on the final checkpoint. Fabric callback ordering, actual visuals, GUI-scale behavior and compatibility remain runtime NOT RUN until the consolidated test JAR is authorized.
+
+
+## Added in the next coverage pass
+
+| Screen | Exact class | 26.3 source evidence | Safety notes |
+|---|---|---|---|
+| Online Options | `net.minecraft.client.gui.screens.options.OnlineOptionsScreen` | [26.3 source](https://mc-packet-reference.netlify.app/26.x/source/net/minecraft/client/gui/screens/options/onlineoptionsscreen/) declares a concrete client class extending `OptionsSubScreen`; its settings list owns ordinary controls and separate friend/privacy confirmation flows. | Only the shared decorative background and existing button/cycle-widget outlines are affected. Friend settings, account links, server/Realms controls, async results and confirmation screens remain vanilla. |
+| Font Options | `net.minecraft.client.gui.screens.options.FontOptionsScreen` | [26.3 source](https://mc-packet-reference.netlify.app/26.x/source/net/minecraft/client/gui/screens/options/fontoptionsscreen/) declares a concrete class extending `OptionsSubScreen` and adds Unicode-font options to the shared options list. | Only background and existing allowlisted widgets change; font previews and text rendering remain vanilla. |
+
+`OptionsSubScreen` is a shared base, not a blanket target. `UnsupportedGraphicsWarningScreen` is a warning surface and remains excluded to preserve its semantic presentation. The Online Options screen is a settings page, not the social-interaction overlay; `SocialInteractionsScreen` and `ChatScreen` remain excluded.
