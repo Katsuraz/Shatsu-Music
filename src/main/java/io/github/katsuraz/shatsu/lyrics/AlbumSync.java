@@ -108,6 +108,8 @@ public final class AlbumSync {
         "net.minecraft.client.gui.screens.worldselection.SelectWorldScreen",
         "net.minecraft.client.gui.screens.worldselection.CreateWorldScreen",
         "net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen",
+        "net.minecraft.client.gui.screens.packs.PackSelectionScreen",
+        "net.minecraft.client.gui.screens.options.SkinCustomizationScreen",
         "net.minecraft.client.gui.screens.PauseScreen",
         "net.minecraft.client.gui.screens.options.OptionsScreen",
         "net.minecraft.client.gui.screens.options.VideoSettingsScreen",
