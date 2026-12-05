@@ -1507,7 +1507,7 @@ public final class SearchScreen extends Screen {
         int width=r-x,menuBottom=y+34;
         rounded(g,x,y,r,menuBottom,4,0xff252525);
         if(p.background()!=0)g.fill(x+1,y+1,r-1,menuBottom-1,p.background());
-        text(g,font,trim("Game menu",width-8),x+4,y+4,0xfff0f0f0,false);
+        text(g,font,trim("Menu • "+(sync.enabled()?sync.sourceName():"Vanilla (off)"),width-8),x+4,y+4,0xfff0f0f0,false);
         for(int i=0;i<2;i++){int yy=y+16+i*9;
             g.fill(x+4,yy,r-4,yy+8,0xff404040);
             int edge=i==0?p.focused():p.border();if(edge!=0)g.outline(x+4,yy,r-x-8,8,edge);
@@ -1520,7 +1520,6 @@ public final class SearchScreen extends Screen {
         drawAlbumPreviewCell(g,x+cellWidth+gap,gridTop+cellHeight+gap,r,gridTop+2*cellHeight+gap,"Scoreboard",p.scoreboard(),3);
         drawAlbumPreviewCell(g,x,gridTop+2*(cellHeight+gap),x+cellWidth,b,"Player list",p.playerList(),4);
         drawAlbumPreviewCell(g,x+cellWidth+gap,gridTop+2*(cellHeight+gap),r,b,"Boss bar",p.bossBar(),5);
-        if(b-gridTop>=75)text(g,font,trim(sync.enabled()?sync.sourceName():"Vanilla (off)",width-4),x+2,b-9,0xffd2c8d9,false);
     }
     private void drawAlbumPreviewCell(GuiGraphicsExtractor g,int x,int y,int r,int b,String label,int tint,int kind){
         if(r-x<12||b-y<8)return;
