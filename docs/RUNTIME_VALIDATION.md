@@ -220,3 +220,10 @@ These checks are not covered by Java 25 check-only CI. Do not mark them passed u
 - [ ] Recheck input ownership, tooltips, row hitboxes, keyboard navigation and existing Library/queue/playback behavior.
 
 These checks are not covered by Java 25 check-only CI. The Dev.5 source is verified by CI but is not packaged. Do not mark the visual or runtime checks passed until observed in Minecraft on an owner-authorized Dev.5 test JAR.
+
+## Passive gameplay mini-player cleanup — NOT RUN
+
+- [ ] Confirm the gameplay HUD renders only artwork, title, artist, status and progress; no transport, expand, queue or seek controls.
+- [ ] Confirm no Mini Player Interaction key mapping appears in Controls and ordinary mouse clicks/scroll still reach vanilla gameplay.
+- [ ] Confirm main Shatsu player transport and global playback keybindings still work.
+- [ ] Confirm opening/closing Shatsu screens and stopping the client closes HUD artwork resources without stale callbacks.
