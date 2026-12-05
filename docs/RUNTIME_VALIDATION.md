@@ -227,3 +227,13 @@ These checks are not covered by Java 25 check-only CI. The Dev.5 source is verif
 - [ ] Confirm no Mini Player Interaction key mapping appears in Controls and ordinary mouse clicks/scroll still reach vanilla gameplay.
 - [ ] Confirm main Shatsu player transport and global playback keybindings still work.
 - [ ] Confirm opening/closing Shatsu screens and stopping the client closes HUD artwork resources without stale callbacks.
+
+
+## Minecraft UI material coverage correction — 2026-12-06
+
+- User confirmed the previous Minecraft-wide UI treatment did not work as intended. Source audit found a narrow exact-class screen allowlist, a narrow exact-class widget allowlist, and glass body opacity reduced to roughly one-fifth of the tint alpha. The result could look like a backdrop tint with barely visible controls.
+- Updated `AlbumSync.glassFill/glassShine/glassEdge` to provide visible translucent bodies, broad top reflections and defined lower rims.
+- Reworked `VanillaAlbumChrome` to register on vanilla screen packages rather than only the old screen-name allowlist, style all visible `AbstractWidget` controls, and draw a rounded glass shell behind each screen's control group. Vanilla labels, icons, values and input remain owned by the original widgets.
+- Added one-time per-screen diagnostics under logger `Shatsu/MinecraftUI` reporting screen class and active material alpha. Expected log markers: hook registration and `Minecraft UI theme active` when a supported screen is rendered with Album Sync enabled.
+- Source commits: material `1b4e1c89cac57ae848f749585f954332e4aba3c0`; screen renderer `728b6138e1122a58b5bb2fda234b77205ccadf29`. Exact-head build/compile and runtime visual checks pending.
+- **NOT RUN:** real Minecraft 26.3 screenshots, all GUI scales, input/focus checks, shader/resource-pack compatibility, and mixin HUD surfaces. Do not claim the Minecraft UI is fixed until the user confirms the test JAR visually.
