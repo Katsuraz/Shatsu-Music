@@ -146,7 +146,10 @@ public final class AlbumSync {
         "net.minecraft.client.gui.screens.options.LanguageSelectScreen",
         "net.minecraft.client.gui.screens.options.MouseSettingsScreen",
         "net.minecraft.client.gui.screens.options.controls.ControlsScreen",
-        "net.minecraft.client.gui.screens.options.controls.KeyBindsScreen");
+        "net.minecraft.client.gui.screens.options.controls.KeyBindsScreen",
+        "net.minecraft.client.gui.screens.worldselection.EditWorldScreen",
+        "net.minecraft.client.gui.screens.worldselection.WorldCreationGameRulesScreen",
+        "net.minecraft.client.gui.screens.options.InWorldGameRulesScreen");
     private static final Set<String> WIDGETS=Set.of(
         "net.minecraft.client.gui.components.Button",
         "net.minecraft.client.gui.components.CycleButton",
