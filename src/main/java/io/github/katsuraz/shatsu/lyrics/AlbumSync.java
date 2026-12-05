@@ -40,7 +40,7 @@ public final class AlbumSync {
     public boolean containers(){return Boolean.TRUE.equals(prefs.containers());}
     public boolean hotbar(){return Boolean.TRUE.equals(prefs.hotbar());}
     public boolean chat(){return Boolean.TRUE.equals(prefs.chat());}
-    public boolean scoreboard(){return Boolean.TRUE.equals(prefs.scoreboard(),playerList(),bossBar());}
+    public boolean scoreboard(){return Boolean.TRUE.equals(prefs.scoreboard());}
     public boolean playerList(){return Boolean.TRUE.equals(prefs.playerList());}
     public boolean bossBar(){return Boolean.TRUE.equals(prefs.bossBar());}
     public void containers(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),v,hotbar(),chat(),scoreboard(),playerList(),bossBar());}
