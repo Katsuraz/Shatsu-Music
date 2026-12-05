@@ -79,17 +79,20 @@ public final class AlbumSync {
     /** Readable translucent material body; vanilla controls remain visible underneath. */
     public static int glassFill(int tint,boolean focused){
         int a=tint>>>24;
-        return alpha(tint,Math.max(24,Math.min(104,Math.round(a*(focused?.82f:.66f)))));
+        if(a==0)return 0;
+        return alpha(tint,Math.min(a-1,Math.max(8,Math.min(104,Math.round(a*(focused?.82f:.66f))))));
     }
     /** Broad upper reflection, characteristic of liquid glass and slime gel. */
     public static int glassShine(int tint){
         int a=tint>>>24;
-        return alpha(0xffffffff,Math.max(12,Math.min(76,Math.round(a*.48f))));
+        if(a==0)return 0;
+        return alpha(0xffffffff,Math.min(a,Math.max(6,Math.min(76,Math.round(a*.48f)))));
     }
     /** Visible lower rim, with a stronger edge on focused surfaces. */
     public static int glassEdge(int tint){
         int a=tint>>>24;
-        return alpha(tint,Math.max(18,Math.min(92,Math.round(a*.78f))));
+        if(a==0)return 0;
+        return alpha(tint,Math.min(a,Math.max(8,Math.min(92,Math.round(a*.78f)))));
     }
     /** Darken the lower half of the themed screen backdrop without changing its hue. */
     public static int glassShade(int tint){
