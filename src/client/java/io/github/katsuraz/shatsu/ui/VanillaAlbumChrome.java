@@ -24,7 +24,9 @@ public final class VanillaAlbumChrome {
 
     public static void register(LyricDisplay display){
         VanillaAlbumChrome.display=display;
-        LOGGER.info("Minecraft UI theme hooks registered; waiting for vanilla screens.");
+        var sync=display.albumSync();
+        LOGGER.info("Minecraft UI theme hooks registered: enabled={}, source={}, intensity={}, opacity={}, menus={}, widgets={}, fallback={}",
+            sync.enabled(),sync.sourceName(),sync.intensity(),sync.opacity(),sync.menus(),sync.widgets(),sync.fallback());
         ScreenEvents.AFTER_INIT.register((client,screen,w,h)->{
             String name=screen.getClass().getName();
             if(!vanillaScreen(name))return;
