@@ -13,7 +13,6 @@ import static io.github.katsuraz.shatsu.core.PlaybackModel.*;
 /** Optional gameplay mini-player. Gameplay rendering is intentionally display-only. */
 public final class MiniPlayerHud {
     private static volatile MiniPlayerHud active;
-    private static volatile boolean inputHookReady;
 
     private final Minecraft mc;
     private final ProviderSession playback;
@@ -66,13 +65,6 @@ public final class MiniPlayerHud {
         if (inputOwner) active = this;
     }
 
-    /** Called only from the optional MouseHandler mixin; mode stays unavailable without it. */
-    public static void markInputHookReady() { inputHookReady = true; }
-
-    /** The gameplay mini-player never captures clicks or scroll input. */
-    public static boolean interceptMouseButton(MouseButtonInfo button, int action) { return false; }
-
-    public static boolean interceptMouseScroll(double horizontal, double vertical) { return false; }
 
     public void close() {
         exitInteractionMode(false);
