@@ -1,5 +1,10 @@
 
 
+## Album Sync surface coverage
+
+For the current Beta 2.0 screen allowlist, widget/container/HUD mixin scope, preference gates, test gaps and runtime matrix, see [ALBUM_SYNC_COVERAGE_AUDIT.md](ALBUM_SYNC_COVERAGE_AUDIT.md). The architecture map describes ownership; the coverage audit describes which vanilla surfaces are actually opted into today.
+
+
 ## Current implementation map
 
 The table above is a high-level proposal and includes deferred integrations. For the current Beta 2.0 implementation, ownership and registration have been verified against the active branch in [ARCHITECTURE_MAP_BETA_2.0.md](ARCHITECTURE_MAP_BETA_2.0.md). Use that source map for current class boundaries, client lifecycle, provider/queue state, theme/settings flow and Album Sync rendering scope; do not treat proposed or deferred modules in this overview as implemented.
