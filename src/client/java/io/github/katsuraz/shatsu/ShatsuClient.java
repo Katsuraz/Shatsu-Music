@@ -40,7 +40,7 @@ public final class ShatsuClient implements ClientModInitializer {
         KeyMapping seekForward=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.seek_forward",InputConstants.Type.KEYBOARD,0,category));
         KeyMapping seekBack=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.seek_back",InputConstants.Type.KEYBOARD,0,category));
         KeyMapping layout=KeyMappingHelper.registerKeyMapping(new KeyMapping("key.shatsu_music.mini_layout",InputConstants.Type.KEYBOARD,0,category));
-        KeyMapping[] shortcuts={open,quickSearch,openNowPlaying,lyricsToggle,miniToggle,miniInteraction,playPause,nextTrack,previousTrack,shuffle,repeat,autoplay,volumeUp,volumeDown,seekForward,seekBack,layout};
+        KeyMapping[] shortcuts={open,quickSearch,openNowPlaying,lyricsToggle,miniToggle,playPause,nextTrack,previousTrack,shuffle,repeat,autoplay,volumeUp,volumeDown,seekForward,seekBack,layout};
         ProviderSession playback=new ProviderSession();
         io.github.katsuraz.shatsu.api.NowPlaying.bind(playback);
         var lyricDisplay=new io.github.katsuraz.shatsu.lyrics.LyricDisplay();
@@ -66,13 +66,7 @@ public final class ShatsuClient implements ClientModInitializer {
         var queueMemory=new io.github.katsuraz.shatsu.core.QueueMemory(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/queue.json"));
         var stats=new io.github.katsuraz.shatsu.core.ListeningStats(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/listening.json"));
         sequence.onRecovery(r->stats.armRecovery(new io.github.katsuraz.shatsu.core.ListeningStats.Resume(r.track(),r.position()),r.generation(),System.nanoTime()));
-        var mini=new io.github.katsuraz.shatsu.ui.MiniPlayerHud(mc,playback,sequence,lyricDisplay,()->{
-            if(mc.gui.screen() instanceof SearchScreen screen)screen.showQuickNowPlaying();
-            else if(mc.gui.screen()==null)mc.gui.setScreen(new SearchScreen(null,search,playback,protection,library,lyrics,discovery,lyricDisplay,acoustics,sequence,sleep,stats,queueMemory,bookmarks,contextRules,musicContext).quickNowPlayingMode());
-        },()->{
-            if(mc.gui.screen() instanceof SearchScreen screen)screen.showQuickQueue();
-            else if(mc.gui.screen()==null)mc.gui.setScreen(new SearchScreen(null,search,playback,protection,library,lyrics,discovery,lyricDisplay,acoustics,sequence,sleep,stats,queueMemory,bookmarks,contextRules,musicContext).quickQueueMode());
-        });
+        var mini=new io.github.katsuraz.shatsu.ui.MiniPlayerHud(mc,playback,lyricDisplay);
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"mini_player"),mini::extract);
         var settings=new io.github.katsuraz.shatsu.settings.SettingsStore(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/settings.json"));
         var saved=settings.load(new io.github.katsuraz.shatsu.settings.SettingsStore.Settings(1,lyricDisplay.preferences(),protection.view().enabled(),discovery.online(),acoustics.preset(),acoustics.mediaCompatibility(),lyricDisplay.albumSync().preferences()));
@@ -127,7 +121,7 @@ public final class ShatsuClient implements ClientModInitializer {
             while(openNowPlaying.consumeClick()){
                 if(game.gui.screen() instanceof SearchScreen screen)screen.showQuickNowPlaying();
                 else if(game.gui.screen()==null){
-                    mini.exitInteractionMode(false);
+                    
                     game.gui.setScreen(new SearchScreen(null,search,playback,protection,library,lyrics,discovery,lyricDisplay,acoustics,sequence,sleep,stats,queueMemory,bookmarks,contextRules,musicContext).quickNowPlayingMode());
                 }
             }
