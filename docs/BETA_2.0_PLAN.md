@@ -1,3 +1,17 @@
+## Architecture mapping checkpoint — 2026-12-05
+
+The Repository Architect Mapper completed a source-verified ownership map at source head `d4e0c75e2be5e7fb2c780960455f46041e65be16`. See [ARCHITECTURE_MAP_BETA_2.0.md](ARCHITECTURE_MAP_BETA_2.0.md).
+
+Key conclusions:
+- Keep `ShatsuClient` as composition root and preserve the single `ProviderSession/PlaybackCoordinator`, `PlaylistSequence`, `LyricDisplay`, `AlbumThemeController` and `SettingsStore` ownership boundaries.
+- Keep `SearchScreen` as the compatibility facade while considering only evidence-driven, incremental extraction. Reuse `MenuNavigation`, `MenuViewport`, `PlayerLayout`, `MenuChrome` and `AuxiliaryScreen`; do not create parallel shell/layout/state systems.
+- Minecraft-wide Album Sync is an opt-in set of explicit Fabric screen callbacks and narrow mixins, not a universal UI replacement. Current coverage and runtime behavior need a dedicated surface-by-surface audit.
+- This checkpoint is documentation-only. No source changes, JAR, runtime validation, release, merge or backport.
+
+**Next batch:** apply the Minecraft UI & Rendering and Runtime QA roles to audit expected Album Sync coverage, current allowlists/mixins, settings/toggle semantics and regression-test coverage. Implement only source-confirmed safe decorative gaps after the audit.
+
+---
+
 ## Beta 2.0 latest checkpoint — Dev.29 (2026-12-05)
 
 **Status: source and regression assertions committed; exact latest-head Java 25 CI pending. No JAR or Minecraft runtime validation.**
