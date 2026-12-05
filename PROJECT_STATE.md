@@ -981,3 +981,11 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Added compact category names and compact `MC UI` / `Profile` subtab labels below 320 logical pixels. Full names remain available in hover tips; wide layouts keep the original wording. Existing navigation geometry, click targets, search and setting IDs are unchanged.
 - Added pure `CoreSelfTest` checks for compact and full label mappings.
 - Code commits: `24181da1af097880bd8a21e9795216817833f8d0`, `e5a1e1c908359dc27db9e693a82c648bbb7dd999`, `e24aeedeebeebd4652cd5bf0748b16e6e6f49e3d`. Exact-head Java 25 check-only CI pending. No JAR or runtime validation.
+
+
+## 2026-12-05 — Settings Studio row density and short-screen scrolling
+
+- Reviewed settings row rendering, `styleSlots()`, shared row/control geometry and `ScrollList.wheel()`. Found a real edge case: a positive content strip shorter than one row yielded zero visible rows, causing wheel scrolling to be ignored even though part of a row could be rendered.
+- Added adaptive row steps (20/23/26 px according to available height) and a shared visible-row calculation: positive content exposes at least one scrollable row; empty content remains zero. Render and input continue using the same row/control geometry and visible-row count.
+- Added responsive acceptance checks for short/tall panel thresholds and control containment, plus scroll tests for partial and empty content.
+- Code commits: `afc4ba12fe1d6fdedb7815cc5470c5fb195961ad`, `509e4cc94b4fe3c22d1a6050253abe4a571ed1fb`, `647b2d879dd8799d8e27856a223f97fb961eb0cc`, `50fe48fc838729ad3a485de9c6969eaea94fb2a4`. Exact-head CI pending; runtime not tested. No JAR.
