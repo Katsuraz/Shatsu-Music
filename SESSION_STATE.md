@@ -714,3 +714,12 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Added `CoreSelfTest` coverage for compact/full label mappings. Code commits: `24181da1af097880bd8a21e9795216817833f8d0`, `e5a1e1c908359dc27db9e693a82c648bbb7dd999`, `e24aeedeebeebd4652cd5bf0748b16e6e6f49e3d`.
 - Exact-head Java 25 check-only CI is pending for `e24aeedeebeebd4652cd5bf0748b16e6e6f49e3d`; verify before claiming success. No JAR, runtime test, release, merge or backport.
 - Next: verify this CI; if green, continue Settings Studio row-density/scroll and small-height audit. Runtime tooltip placement, GUI scales and actual Minecraft rendering remain NOT RUN. Keep consolidated JAR packaging deferred until the planned scope is complete and owner authorizes it.
+
+
+## Dev.30 — Settings Studio row density and short-screen scrolling (2026-12-05)
+
+- Dev.29 exact-head Java 25 check-only CI [47523838164](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47523838164) PASSED at `3a0ecb45fbf91f9240996b94357276427ad57ac5`.
+- Settings Studio now uses 20/23/26 px row steps based on available content height. Short nested pages can expose one scrollable row when the content strip is positive but shorter than a full row; empty content remains non-scrollable.
+- Rendering, wheel/drag bounds and pointer hit-testing share the same visible-row calculation. Added `ResponsiveAcceptanceSelfTest` coverage for height thresholds/geometry and `ScrollSelfTest` coverage for partial/empty content.
+- Code commits: `afc4ba12fe1d6fdedb7815cc5470c5fb195961ad`, `509e4cc94b4fe3c22d1a6050253abe4a571ed1fb`, `647b2d879dd8799d8e27856a223f97fb961eb0cc`, `50fe48fc838729ad3a485de9c6969eaea94fb2a4`. Exact-head Java 25 check-only CI pending. No JAR or runtime test.
+- Next: verify exact CI, then continue Settings Studio interaction/scroll-bar and tooltip boundary audit. Runtime GUI scale, drag, wheel and clipping behavior remain NOT RUN. Consolidated JAR remains deferred pending completion and owner authorization.
