@@ -1,3 +1,13 @@
+## Beta 2.0 architecture map — 2026-12-05
+
+- Completed source-verified mapping of client lifecycle, main menu/navigation, playback/provider/queue ownership, theme/settings flow, HUD registrations and Album Sync integrations. Full map: [docs/ARCHITECTURE_MAP_BETA_2.0.md](docs/ARCHITECTURE_MAP_BETA_2.0.md).
+- Audited code at parent source SHA `d4e0c75e2be5e7fb2c780960455f46041e65be16`; exact-head Java 25 check-only CI [47480470205](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47480470205) completed SUCCESS. This audit made no source/runtime changes.
+- Confirmed owners: `ShatsuClient` composes shared client-lifetime services; `ProviderSession/PlaybackCoordinator` own provider and authoritative playback state; `PlaylistSequence` owns local sequence policy; `LyricDisplay` owns shared visual preferences; `AlbumThemeController` derives current-track palette; `SettingsStore` persists visual/app preferences.
+- `SearchScreen` remains the large root UI/controller with `MenuNavigation<PageState>`; `AuxiliaryScreen` reuses its style and persistent player. Existing shared geometry/chrome helpers should be extended rather than replaced.
+- Album Sync is opt-in and scoped: Fabric callbacks cover an explicit menu allowlist; optional mixins cover selected container, hotbar/scoreboard, chat, player-list and boss-bar decorative backgrounds. It is not a global replacement of all Minecraft screens or semantic UI.
+- Architecture-map commit: `020d2a1b94f864e5a1a5455e745df725957a7396`. This is documentation-only; no JAR, runtime test, release, merge or backport.
+- Next: focused Album Sync coverage audit using the Minecraft UI & Rendering and Runtime QA roles; compare expected surfaces against allowlists/mixins and tests before any code changes. Exact-head CI for this checkpoint must be verified before marking it green.
+
 ## Tooling integration — Shatsu specialist agents (2026-12-05)
 
 - Added seven Shatsu-specific agent role definitions under `docs/ecc/agents/`: Minecraft Runtime QA, Minecraft UI & Rendering, Audio & Acoustics, YouTube Music Integration, Fabric Mixin Compatibility, Dependency & License Auditor, and Repository Architect Mapper.
