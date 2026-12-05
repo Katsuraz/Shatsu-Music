@@ -1,3 +1,12 @@
+## Album Sync coverage audit — 2026-12-05
+
+- Added [docs/ALBUM_SYNC_COVERAGE_AUDIT.md](docs/ALBUM_SYNC_COVERAGE_AUDIT.md), reviewing current vanilla screen allowlist, widget styling, container/HUD mixins, preferences, tests and runtime acceptance matrix.
+- Audited source head `9a5110827c24ebc7bd8658cf952e1854d14271c8`; exact-head check-only CI [47480847261](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47480847261) passed. Audit commit `05a0b85fff5ad2a8fd958e95b7c7a936f0df2668`; new docs-head CI pending verification.
+- Confirmed coverage gap: one `scoreboard` style/toggle currently affects scoreboard sidebar, player list and boss-bar backgrounds; UI label implies only scoreboard. Container mixin targets exceed exact runtime class allowlist, so some subclass instances can be skipped. Existing tests cover helper behavior but not live callback/mixin application.
+- Existing safe boundaries: master OFF by default; explicit menu/widget/container/HUD opt-ins; exact widget allowlist; semantic item/status/team/player/boss progress colors preserved; chat/social/unknown screens excluded.
+- Audit-only; no Java/runtime changes, settings schema/default changes, dependencies or JAR. All live visual/mixin checks remain NOT RUN.
+- Next: verify exact 26.3 container class hierarchy and draw sites; decide grouped vs independent player-list/boss-bar controls; implement safe migration and regression tests only after the API evidence is established.
+
 ## Beta 2.0 source-verified architecture map — 2026-12-05
 
 - Added [docs/ARCHITECTURE_MAP_BETA_2.0.md](docs/ARCHITECTURE_MAP_BETA_2.0.md), based on source inspection at `d4e0c75e2be5e7fb2c780960455f46041e65be16`.
