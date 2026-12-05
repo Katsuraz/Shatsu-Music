@@ -106,7 +106,7 @@ Run only on the owner-authorized consolidated test JAR after planned work is com
 | Container family | Open inventory, creative inventory, crafting, furnace variants, merchant, anvil, enchantment and other verified vanilla containers | Only supported neutral background texture regions tint; item pixels, slots, text and player model remain unchanged |
 | Hotbar | Toggle hotbar only; inspect normal/offhand/selection and all item/status indicators | Background/selection change; item icons, counts, durability, health, hunger, XP and attack indicators stay vanilla |
 | Chat | Toggle chat only; inspect normal/focused chat and fade | Neutral background tint retains original fade/alpha; message colors and indicators unchanged |
-| HUD panels | Toggle scoreboard-related settings; show sidebar, player list and boss bar separately | Only selected panels tint; team colors, names, ping, hearts, scores and boss progress unchanged |
+| HUD panels | Toggle scoreboard sidebar, player list and boss bar settings independently | Only selected panels tint; team colors, names, ping, hearts, scores and boss progress remain unchanged |
 | Lifecycle | Reopen screens, change tracks, reload resources and disable Album Sync while visible | No stale style, stuck overlay, duplicate draw or crash |
 | Compatibility | Test selected resource pack, shader and common inventory/HUD mods | No missing mixin crash, z-fighting, duplicate tint or semantic recoloring |
 
