@@ -1,3 +1,12 @@
+## Verification update — Album Sync follow-up (2026-12-05)
+
+- Exact code/test commit 50b27b9169556728fcf566b34dc49f0d17f659d3 passed Java 25 check-only CI [47482282188](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47482282188). The player-response filter, codec tone generation and “Compile and run all automated checks (no mod JAR)” steps passed. Build/package, runtime distribution verification and artifact uploads were skipped as required.
+- Earlier staged commits had temporary compile failures while the new preference API and UI wiring were being added; the logs were inspected, the missing mutators/accessor issue was corrected, and the exact final code/test commit above passed.
+- The latest documentation-only checkpoint before this verification note was 0d41275baa46c53c43e8edd814b91e51596bf7e0; its exact-head docs CI was still in progress when this note was written. Verify the newest checkpoint's CI before claiming the full handoff green.
+- Runtime Minecraft rendering/mixin application remains NOT RUN. No JAR, release, merge or backport.
+
+---
+
 ## Album Sync HUD controls — follow-up implementation (2026-12-05)
 
 Completed the follow-up to the Album Sync coverage audit:
