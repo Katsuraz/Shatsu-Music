@@ -1,3 +1,18 @@
+## Album Sync HUD controls — follow-up implementation (2026-12-05)
+
+Completed the follow-up to the Album Sync coverage audit:
+
+- Independent settings now control the scoreboard sidebar, player-list background and boss-bar background.
+- Old settings preserve their existing scoreboard choice; newly split player-list and boss-bar fields default OFF when absent.
+- Settings Studio exposes all three surfaces separately. Regression tests cover independent styles, persistence and legacy migration.
+- The container hierarchy finding was corrected: the selected furnace subclasses are all allowlisted; Anvil is included, Smithing is intentionally excluded by the texture allowlist; other vanilla container screens remain vanilla until their exact background draw paths are reviewed.
+
+Code head: 552f3cffe6d8dab17bb4250e1bbab9bbeffd0158. Audit update: e19bf9a6b6c7bb2c14cf4a61abcc88d531753827. Exact-head Java 25 CI for this batch remains to be verified. No JAR or runtime validation; all live mixin/render scenarios remain NOT RUN.
+
+**Next:** verify exact-head check-only CI, then assess candidate container screens one at a time using exact 26.3 texture/draw evidence. Preserve the packaging deferral.
+
+---
+
 ## Album Sync coverage audit checkpoint — 2026-12-05
 
 See [ALBUM_SYNC_COVERAGE_AUDIT.md](ALBUM_SYNC_COVERAGE_AUDIT.md) for the source-backed coverage matrix, settings/test findings and runtime acceptance matrix.
