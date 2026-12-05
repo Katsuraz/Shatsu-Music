@@ -55,6 +55,14 @@ public final class AlbumSyncSelfTest {
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.SkinCustomizationScreen"),"skin customization screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.OnlineOptionsScreen"),"online options screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.options.FontOptionsScreen"),"font options screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen"),"accessibility options screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.options.ChatOptionsScreen"),"chat options page allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.options.LanguageSelectScreen"),"language selection screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.options.MouseSettingsScreen"),"mouse settings screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.options.SoundOptionsScreen"),"sound options screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.options.VideoSettingsScreen"),"video settings screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.options.controls.ControlsScreen"),"controls screen allowlist");
+        check(AlbumSync.menu("net.minecraft.client.gui.screens.options.controls.KeyBindsScreen"),"key bindings screen allowlist");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.CreditsAndAttributionScreen"),"credits and attribution screen allowlist");
         check(AlbumSync.menu("com.mojang.realmsclient.RealmsMainScreen"),"Realms main screen allowlist");
         check(!AlbumSync.menu("net.minecraft.client.gui.screens.WinScreen")&&!AlbumSync.menu("net.minecraft.client.gui.screens.DisconnectedScreen"),"credits roll and disconnect/error screens remain excluded");

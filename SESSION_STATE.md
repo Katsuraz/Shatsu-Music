@@ -1,3 +1,13 @@
+## Latest handoff — Album Sync options-page regression coverage (2026-12-05)
+
+- Previous exact branch head `fde5ce8fbbbcc46ff81d34ecabba3ab576aeb7c0` passed Java 25 check-only CI [47489216152](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47489216152). Player-response filter, codec test-tone generation and automated checks passed; build, runtime distribution and artifact steps were skipped.
+- Added positive allowlist assertions for eight already-supported Minecraft 26.3 options screens: Accessibility, Chat Options, Language Selection, Mouse Settings, Sound Options, Video Settings, Controls and Key Bindings. Updated the candidate evidence matrix and coverage audit with exact source/hierarchy links and semantic exclusions.
+- Chat Options remains distinct from live Chat; language search and keybinding capture stay vanilla; Video's Unsupported Graphics Warning remains excluded. No abstract-base or package-wide allowlist.
+- Code/docs checkpoint is being committed; exact-head CI pending. Runtime callbacks/visuals remain NOT RUN. No JAR, release, merge or backport.
+- **Next:** verify exact-head CI; then audit remaining non-menu Album Sync surfaces and runtime acceptance coverage. No JAR until explicitly requested.
+
+---
+
 ## Latest handoff — Album Sync menu coverage (2026-12-05)\n\n- Previous exact branch head `0b9b9795a4afef8e437306d1bcd6d799f34baa64` passed Java 25 check-only CI [47487956009](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47487956009). Automated checks passed; JAR build, runtime distribution verification and artifact uploads were skipped.\n- Added two source-verified ordinary menu screens: `CreditsAndAttributionScreen` and exact `com.mojang.realmsclient.RealmsMainScreen`. Credits roll, disconnect/error screens, external-link confirmation, Realms sub-screens and Realms semantic status/content remain untouched.\n- Added positive/negative regression assertions and updated `docs/ALBUM_SYNC_MENU_CANDIDATES.md`, `docs/ALBUM_SYNC_COVERAGE_AUDIT.md` and Beta 2.0 roadmap.\n- Code/docs checkpoint is being committed; exact-head CI pending. Runtime visuals/callbacks remain NOT RUN.\n- **Next:** verify exact-head CI; then continue source-backed menu coverage audit or move to other Album Sync surfaces. No JAR, release, merge or backport.\n\n---\n\n## Latest handoff — Album Sync surface-control polish (2026-12-05)
 
 - Previous exact branch head `9b006d8301ee56bd0334eee9da24bb03f0b09090` passed Java 25 check-only CI [47486781811](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47486781811). All automated checks passed; build, runtime distribution and artifacts were skipped.

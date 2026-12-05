@@ -1,3 +1,13 @@
+## Album Sync options-page regression coverage — 2026-12-05
+
+- Added positive pure allowlist tests for eight existing concrete 26.3 options screens: Accessibility, Chat Options, Language Selection, Mouse Settings, Sound Options, Video Settings, Controls and Key Bindings.
+- Added exact 26.3 source/hierarchy evidence and semantic boundaries to `docs/ALBUM_SYNC_MENU_CANDIDATES.md`; updated the menu coverage audit.
+- Preserved live Chat, language edit/search, key-capture entries, accessibility semantics, sound/video settings and GPU warning/confirmation surfaces. No `OptionsSubScreen` base or package-wide allowlist.
+- Previous exact-head Java 25 check-only CI passed at `fde5ce8fbbbcc46ff81d34ecabba3ab576aeb7c0`, run [47489216152](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47489216152). New checkpoint CI pending.
+- Runtime visuals/callbacks remain NOT RUN. No JAR, release, merge or backport.
+
+---
+
 ## Album Sync ordinary menu coverage — 2026-12-05\n\n- Added `CreditsAndAttributionScreen` and `com.mojang.realmsclient.RealmsMainScreen` as exact menu allowlist entries using Minecraft 26.3 source evidence.\n- Preserved vanilla credits roll, disconnect/error and link-confirmation screens; Realms custom status lights, subscription state, server content and custom controls remain untouched.\n- Added positive/negative regression assertions; candidate matrix, coverage audit and roadmap updated.\n- Previous exact-head check-only CI passed at `0b9b9795a4afef8e437306d1bcd6d799f34baa64`, run [47487956009](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47487956009). New checkpoint CI pending.\n- No JAR, runtime validation, release, merge or backport.\n\n---\n\n## Album Sync surface-control polish — 2026-12-05
 
 - Fixed the settings UI rendering for Album Sync Player List and Boss Bar toggles. Their click/persistence logic was already correct; both now render through the shared animated ON/OFF switch path.

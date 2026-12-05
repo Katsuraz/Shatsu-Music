@@ -12,7 +12,7 @@ Album Sync is safely opt-in by default and already preserves important vanilla s
 1. The scoreboard, player-list and boss-bar backgrounds now have independent settings. Existing settings files that lack the two new fields retain the old scoreboard value while the new player-list and boss-bar toggles default OFF.
 2. Container styling remains a deliberately selected subset of vanilla screens and exact textures. The earlier audit described a class-allowlist mismatch too broadly; the 26.3 hierarchy cross-check below confirms the supported furnace subclasses are all named, while Smithing is intentionally excluded by the texture allowlist.
 3. Automated tests cover preference isolation and old-settings migration, but do not prove Fabric callbacks register on intended live screens or that any mixin injection actually applies.
-4. The menu callback allowlist covers common title/world/multiplayer/pause/options screens plus Credits & Attribution and the Realms landing screen, not every vanilla screen or overlay. Unknown and modded screens intentionally remain vanilla.
+4. The menu callback allowlist covers common title/world/multiplayer/pause screens, the concrete accessibility/chat/language/mouse/sound/video/controls/key-bindings options pages, Online and Font Options, world-edit/rules pages, Credits & Attribution and the Realms landing screen. It is not a blanket all-screen or all-overlay theme. Unknown, modded, abstract-base and semantic warning/confirmation screens intentionally remain vanilla.
 
 ## 1. Current surface coverage
 
@@ -171,3 +171,15 @@ Added two exact 26.3 concrete screens to the menu allowlist after source review:
 - `com.mojang.realmsclient.RealmsMainScreen`: extends `RealmsScreen`, which extends vanilla `Screen`; its `extractRenderState` calls `super` before drawing custom content. Only the inherited screen background is tinted. Realm state lights, subscription/status colors, server metadata, custom controls and async content remain unchanged. We intentionally do not allowlist the Realms package or base class.
 
 Regression assertions cover both positive targets and negative `WinScreen` / `DisconnectedScreen` exclusions. Evidence and exact class names are recorded in `docs/ALBUM_SYNC_MENU_CANDIDATES.md`. This remains source-level coverage only; Fabric callback behavior and visual appearance are NOT RUN in Minecraft.
+
+
+## 2.3 Existing options-page allowlist audit — 2026-12-05
+
+The eight concrete options pages below were already allowlisted; this pass added positive regression assertions for each and linked exact 26.3 source/hierarchy evidence in `docs/ALBUM_SYNC_MENU_CANDIDATES.md`:
+
+- Accessibility, Chat Options, Language Selection, Mouse Settings, Sound Options and Video Settings.
+- Controls and Key Bindings under the exact `net.minecraft.client.gui.screens.options.controls` package.
+
+Only the existing shared decorative background and generic supported widget-outline behavior is reused. Language search/edit fields, keybinding capture list entries, audio/video settings, narrator/high-contrast controls and all underlying semantics remain vanilla. `ChatOptionsScreen` is distinct from excluded live `ChatScreen`; `VideoSettingsScreen` may open the excluded `UnsupportedGraphicsWarningScreen`. No broad `OptionsSubScreen` allowlist was added.
+
+Automated pure allowlist tests now cover these eight entries. This does not prove the live Fabric callback or actual screen rendering; runtime remains NOT RUN.

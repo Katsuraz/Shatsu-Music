@@ -1,3 +1,13 @@
+## Album Sync options-page regression coverage — 2026-12-05
+
+- Audited existing strict allowlist entries and added positive regression assertions for Accessibility, Chat Options, Language Selection, Mouse Settings, Sound Options, Video Settings, Controls and Key Bindings.
+- Recorded exact Minecraft 26.3 source/hierarchy evidence and safety boundaries in `docs/ALBUM_SYNC_MENU_CANDIDATES.md`; updated the coverage audit.
+- Preserved the distinction between Chat Options and live Chat, excluded warning/confirmation screens and kept abstract `OptionsSubScreen` / unknown / modded screens out of the allowlist.
+- Prior exact-head check-only CI passed on `fde5ce8fbbbcc46ff81d34ecabba3ab576aeb7c0`, run [47489216152](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47489216152). New checkpoint CI pending.
+- No runtime validation or JAR.
+
+---
+
 ## Album Sync ordinary menu coverage — 2026-12-05\n\n- Added exact Minecraft 26.3 `CreditsAndAttributionScreen` and `com.mojang.realmsclient.RealmsMainScreen` to the strict menu allowlist.\n- Credits roll (`WinScreen`), disconnect/error screens, external-link confirmation, other Realms sub-screens and custom Realms status/content remain vanilla. No package-wide or base-class allowlist.\n- Added positive/negative self-test assertions and updated the menu candidate matrix and coverage audit with 26.3 source evidence.\n- Runtime callback/visual behavior remains NOT RUN. No JAR.\n\n---\n\n## Album Sync surface-control polish — 2026-12-05
 
 - Fixed Player List and Boss Bar settings rows: they now use the same animated ON/OFF switch as the other Album Sync surface toggles.
