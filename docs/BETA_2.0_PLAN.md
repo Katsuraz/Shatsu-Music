@@ -14,7 +14,7 @@
 
 ## Beta 2.0 pre-JAR readiness — 2026-12-05
 
-**Status: source scope complete.** All planned Beta 2.0 implementation batches, source audits and automated regression work are complete on `beta-1.6.9`. Latest exact head `38eec88a078879b40d2e2d530630caac7b6d8a98` passed Java 25 check-only CI [47527137618](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47527137618): compile and automated checks passed; JAR build, distribution verification and artifact uploads were skipped.
+**Status: ready for a consolidated test JAR, not final acceptance.** The latest source implementation and automated checks are green. The optional XP-bar surround and status-bar frame are explicitly not implemented; indoor-room versus cave reverb tuning requires actual listening. The test JAR is the next required step for the remaining Minecraft 26.3 runtime validation.
 
 - Dev.31 fixed short-panel plain-lyrics and version-list scrolling and added responsive/wheel-scroll regression tests.
 - Final static Album Sync audit corrected stale coverage documentation; ten additional container backgrounds including Crafter and the concrete menu additions are documented. The strict allowlists and semantic exclusions remain.
