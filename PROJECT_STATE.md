@@ -1,3 +1,9 @@
+## Beta 2.0 — passive mini-player hook cleanup (2026-12-05)
+
+- Removed obsolete gameplay mouse interception mixin/config/registration and MiniPlayerHud's hook API. No mouse/scroll hooks are registered for the display-only gameplay mini-player.
+- Commits: 8b45db8d4cdd4f1331d011704b1374ae70107a7e, 089e51ef970a4d2f8fbd854d4d1906b98559d0ce, 65c5cb422e7b1f319031dff76f3cb138ec4a9fa2, fac27eead80701a02d5695e85161ac01e5bc7fa8, b1dd447a7b4c6097b800e75bbf2c2667ef60932a.
+- Private old interaction helpers remain unreferenced and intentionally deferred. No JAR/runtime verification yet.
+
 ## Latest handoff — pre-JAR source verification (2026-12-05)
 
 - Branch `beta-1.6.9`; source/docs head before this checkpoint `639b05fc7183cb363369e211daf1f493cb9c4618`. Exact Java 25 check-only CI [47528008635](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47528008635) PASSED. Player filter, codec fixtures, client compile and automated checks passed; Build/distribution/artifact steps were skipped.
