@@ -217,3 +217,10 @@ Runtime QA remains NOT RUN: verify HUD toggles independently in a real 26.3 clie
 - Static geometry review found five full category labels and long nested labels competing for narrow tab widths. The existing tab geometry and hitboxes were already shared; the usability issue was label truncation, not input bounds.
 - Added compact category labels and `MC UI` / `Profile` subtab labels below 320 logical pixels. Hover tips continue to expose the full names; wider panels keep the original labels.
 - Automated regression checks cover compact and full label mapping. This does not establish actual font fit, tooltip placement or visual quality in Minecraft; those remain part of the GUI-scale runtime matrix.
+
+
+## 7. Settings Studio row density and short-screen scrolling — 2026-12-05
+
+- Existing settings content used a fixed 22/26 px row step. On short nested pages, a positive content strip smaller than one row produced `styleSlots() == 0`; `ScrollList.wheel()` intentionally ignores zero-visible lists, leaving the partial row unreachable by scrolling.
+- Added height-adaptive 20/23/26 px row steps and a shared visible-row calculation that exposes one scrollable row for any positive content strip while retaining zero for an empty strip. Rendering, scroll bounds, and pointer hit-testing consume the same `styleSlots()` result and existing shared row/control rectangles.
+- Regression coverage checks row density thresholds, nested content bounds, control containment, one-row scrolling and empty-content behavior. Actual visual readability and pointer/scroll feel still require Minecraft runtime validation.
