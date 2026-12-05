@@ -564,3 +564,10 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - [x] Expanded concrete Mixin targets, exact class/texture allowlists and regression assertions together.
 - [ ] Crafter deferred until exact source is verified. Smithing, Horse and Nautilus remain excluded.
 - [ ] Runtime Mixin application, rendering and mod/shader compatibility remain NOT RUN. No JAR, release, merge or backport.
+
+
+## Crafter container coverage — 2026-12-05
+
+- [x] Verified exact Minecraft 26.3 `CrafterScreen.extractBackground` base texture blit and added Crafter to concrete Mixin target, class/texture allowlists and regression tests.
+- [x] Preserved disabled-slot and powered/unpowered redstone sprites as semantic overlays.
+- [ ] Runtime Mixin application, visuals and shader/mod compatibility remain NOT RUN. No JAR, release, merge or backport.
