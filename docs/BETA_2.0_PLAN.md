@@ -750,3 +750,11 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - Removed the obsolete Mini Player Interaction key mapping and no-op tick/toggle calls from client initialization. Gameplay HUD remains metadata/artwork/status/progress only; the main Shatsu player and global playback keybindings are unchanged.
 - Simplified the live HUD constructor to its actual dependencies. No playback, queue, placement, settings schema or saved preference changes.
 - Java 25 exact-head CI required. In-game mouse/keyboard and HUD validation remains pending; no JAR built.
+
+
+## Minecraft UI glass coverage correction — 2026-12-06
+
+- User confirmed the previous vanilla UI treatment did not visually work. The old callback only accepted a strict list of exact screen class names and the widget pass only accepted five exact widget class names. Glass fill opacity was also reduced to a very low fraction of the accent alpha.
+- The renderer now attaches to vanilla screen packages, styles visible `AbstractWidget` controls, and creates a rounded glass shell behind the visible control group. Glass body, top sheen and lower rim are now materially stronger.
+- Added one-time `Shatsu/MinecraftUI` log markers to prove hook registration and per-screen application. This is instrumentation, not proof of runtime success.
+- Exact-head Java 25 build and user visual acceptance remain pending. Keep Minecraft-wide UI marked **IN PROGRESS** until a test JAR is opened in Minecraft 26.3 and the user confirms the actual panel/Slime Gel appearance.
