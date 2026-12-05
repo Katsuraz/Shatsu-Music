@@ -17,7 +17,7 @@ public final class SettingsStudio {
     public static Appearance appearance(int l,int r,int t,int b,boolean nested){int w=r-l,outer=Math.min(720,w-28),x=(l+r-outer)/2,end=x+outer;
         boolean preview=outer>=450&&b-t>=230;int pr=preview?end:0,pl=preview?end-Math.min(180,outer/3):0,content=preview?pl-8:end;
         int cols=5,tab=t+48,start=tab+(nested?36:18)+4,stop=b-25;
-        int space=stop-start,step=space<100?22:26,theme=space>=128?66:space>=58?54:42;
+        int space=stop-start,step=rowStep(space),theme=space>=128?66:space>=58?54:42;
         return new Appearance(x,content,pl,pr,tab,cols,start,stop,step,theme);}
     public record Audio(int left,int right,int top,int bottom,boolean wide){
         public PlayerLayout.Rect diagnostics(){return new PlayerLayout.Rect(right-70,top,right,top+17);}
@@ -26,6 +26,10 @@ public final class SettingsStudio {
         public PlayerLayout.Rect environment(){return new PlayerLayout.Rect(left,top+112,right,bottom);}
     }
     public static Audio audio(int l,int r,int t,int b){int w=Math.min(560,r-l-28),x=(l+r-w)/2;return new Audio(x,x+w,t+34,b-8,w>=380);}
+    /** Denser rows on short panels without shrinking text or hit targets below usable bounds. */
+    public static int rowStep(int availableSpace){return availableSpace<90?20:availableSpace<120?23:26;}
+    /** Keep one scrollable row when a positive content strip is shorter than a full row. */
+    public static int visibleRows(int contentHeight,int rowStep){return contentHeight<=0||rowStep<=0?0:Math.max(1,contentHeight/rowStep);}
     /** Settings rows rendered with the shared animated on/off switch. */
     public static boolean toggleSetting(int id){
         return id>=231&&id<=236||id==220||id>=224&&id<=226||id>=213&&id<=216
