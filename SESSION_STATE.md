@@ -1,5 +1,15 @@
 ## Latest handoff — Album Sync live-preview coverage (2026-12-05)
 
+- Settings Studio preview now displays seven Album Sync samples: menu, containers, hotbar, chat, scoreboard, player list and boss bar. Each uses its existing independent style channel; hotbar slot outlines and boss-bar progress remain neutral.
+- Code commits: `5d0a5beb171f51ef8adbdef24c12a3c8d1346972` (preview implementation), `311044006a847ce4fbd4b7efb61cd6cb5d3c1a82` (remove unused local). Audit `36dc733e7011212567c4f5bc1542d1e209655068`; roadmap `bcd5a6913131ca8a0d63251569244b215cc9bb20`; earlier checkpoint commits `051a920734974e6779c409963da8566a5eb43bb2` and `1210d08df08085b34e08ba9f9e866834810f6520`.
+- Exact final-head Java 25 check-only CI pending. Runtime appearance/clipping and actual Fabric mixin rendering remain NOT RUN. No JAR, release, merge or backport.
+- **Next:** verify exact-head CI; if green, continue source-backed audit of remaining safe vanilla HUD/screen surfaces. No JAR until explicitly authorized.
+
+---
+
+
+## Latest handoff — Album Sync live-preview coverage (2026-12-05)
+
 - Expanded the Settings Studio Album Sync preview to show all seven relevant surfaces: menu, containers, hotbar, chat, scoreboard, player list and boss bar. Previously it showed only a menu mock and hotbar.
 - Each sample consumes its existing independent `AlbumSync.Style` tint. Semantic hotbar slot outlines and boss-bar progress remain neutral. No new settings/state/mixins/dependencies.
 - Updated `docs/ALBUM_SYNC_COVERAGE_AUDIT.md` and `docs/BETA_2.0_PLAN.md`. Existing `AlbumSyncSelfTest` already exercises per-surface style isolation.
