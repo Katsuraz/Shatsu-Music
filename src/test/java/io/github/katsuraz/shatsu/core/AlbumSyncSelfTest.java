@@ -37,6 +37,13 @@ public final class AlbumSyncSelfTest {
             try(var store=new SettingsStore(file)){check(store.load(defaults).albumSync().equals(saved),"persist and reload");}
             var json=com.google.gson.JsonParser.parseString(Files.readString(file)).getAsJsonObject();json.remove("albumSync");Files.writeString(file,json.toString());
             try(var store=new SettingsStore(file)){check(!store.load(defaults).albumSync().enabled(),"legacy JSON migration off");}
+            var split=new AlbumSync.Preferences(true,2,65,65,false,false,false,0xff123456,true,true,true,true,true,true);
+            var splitSettings=new SettingsStore.Settings(1,d.preferences(),true,true,AcousticProfile.Preset.BALANCED,false,split);
+            try(var store=new SettingsStore(file)){store.load(defaults);store.observe(splitSettings);}
+            try(var store=new SettingsStore(file)){var restored=store.load(defaults).albumSync();check(restored.scoreboard()&&restored.playerList()&&restored.bossBar(),"independent HUD preferences persist");}
+            var legacy=com.google.gson.JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            var oldAlbum=legacy.getAsJsonObject("albumSync");oldAlbum.remove("playerList");oldAlbum.remove("bossBar");oldAlbum.addProperty("scoreboard",true);Files.writeString(file,legacy.toString());
+            try(var store=new SettingsStore(file)){var restored=store.load(defaults).albumSync();check(restored.scoreboard()&&!restored.playerList()&&!restored.bossBar(),"old grouped scoreboard setting migrates without enabling new panels");}
         }finally{Files.deleteIfExists(file);Files.deleteIfExists(dir.resolve("settings.backup.json"));Files.deleteIfExists(dir);}
         sync.reset();check(!sync.enabled()&&sync.preferences().equals(AlbumSync.DEFAULT),"reset vanilla");
         check(AlbumSync.menu("net.minecraft.client.gui.screens.TitleScreen"),"title screen allowlist");
@@ -78,16 +85,22 @@ public final class AlbumSyncSelfTest {
         sync.reset();sync.enabled(true);sync.source(2);sync.menus(false);sync.widgets(false);
         sync.containers(true);
         var containerOnly=sync.style(d);
-        check(containerOnly.container()!=0&&containerOnly.hotbar()==0&&containerOnly.selection()==0&&containerOnly.chat()==0&&containerOnly.scoreboard()==0,"container-only surface isolation");
+        check(containerOnly.container()!=0&&containerOnly.hotbar()==0&&containerOnly.selection()==0&&containerOnly.chat()==0&&containerOnly.scoreboard()==0&&containerOnly.playerList()==0&&containerOnly.bossBar()==0,"container-only surface isolation");
         sync.containers(false);sync.hotbar(true);
         var hotbarOnly=sync.style(d);
-        check(hotbarOnly.container()==0&&hotbarOnly.hotbar()!=0&&hotbarOnly.selection()!=0&&hotbarOnly.chat()==0&&hotbarOnly.scoreboard()==0,"hotbar-only surface isolation");
+        check(hotbarOnly.container()==0&&hotbarOnly.hotbar()!=0&&hotbarOnly.selection()!=0&&hotbarOnly.chat()==0&&hotbarOnly.scoreboard()==0&&hotbarOnly.playerList()==0&&hotbarOnly.bossBar()==0,"hotbar-only surface isolation");
         sync.hotbar(false);sync.chat(true);
         var chatOnly=sync.style(d);
-        check(chatOnly.container()==0&&chatOnly.hotbar()==0&&chatOnly.chat()!=0&&chatOnly.scoreboard()==0,"chat-only surface isolation");
+        check(chatOnly.container()==0&&chatOnly.hotbar()==0&&chatOnly.chat()!=0&&chatOnly.scoreboard()==0&&chatOnly.playerList()==0&&chatOnly.bossBar()==0,"chat-only surface isolation");
         sync.chat(false);sync.scoreboard(true);
         var scoreboardOnly=sync.style(d);
-        check(scoreboardOnly.container()==0&&scoreboardOnly.hotbar()==0&&scoreboardOnly.chat()==0&&scoreboardOnly.scoreboard()!=0,"scoreboard-only surface isolation");
+        check(scoreboardOnly.container()==0&&scoreboardOnly.hotbar()==0&&scoreboardOnly.chat()==0&&scoreboardOnly.scoreboard()!=0&&scoreboardOnly.playerList()==0&&scoreboardOnly.bossBar()==0,"scoreboard-only surface isolation");
+        sync.scoreboard(false);sync.playerList(true);var playerListOnly=sync.style(d);
+        check(playerListOnly.scoreboard()==0&&playerListOnly.playerList()!=0&&playerListOnly.bossBar()==0,"player-list-only surface isolation");
+        sync.playerList(false);sync.bossBar(true);var bossBarOnly=sync.style(d);
+        check(bossBarOnly.scoreboard()==0&&bossBarOnly.playerList()==0&&bossBarOnly.bossBar()!=0,"boss-bar-only surface isolation");
+        sync.bossBar(false);sync.scoreboard(true);sync.enabled(false);sync.enabled(true);
+        check(sync.scoreboard()&&!sync.playerList()&&!sync.bossBar(),"preference edits preserve sibling surface choices");
         // Album fallback is explicit; Shatsu-theme mode remains independent of album availability.
         sync.reset();sync.enabled(true);sync.source(0);sync.menus(true);sync.widgets(true);sync.fallback(false);
         d.albumLook().update(d,"",null,0xffb89be6,3,true);
