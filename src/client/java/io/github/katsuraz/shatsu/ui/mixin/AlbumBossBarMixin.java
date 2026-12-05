@@ -1,0 +1,41 @@
+package io.github.katsuraz.shatsu.ui.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import io.github.katsuraz.shatsu.ui.VanillaAlbumChrome;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.BossHealthOverlay;
+import net.minecraft.resources.Identifier;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+/** Tint only boss-bar background sprites; the boss-colored progress fill remains vanilla. */
+@Mixin(BossHealthOverlay.class)
+abstract class AlbumBossBarMixin {
+    @WrapOperation(
+        method = "extractBar",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"
+        ),
+        require = 0
+    )
+    private void shatsu$bossBarBackground(
+        GuiGraphicsExtractor graphics,
+        RenderPipeline pipeline,
+        Identifier sprite,
+        int x,
+        int y,
+        int width,
+        int height,
+        Operation<Void> original
+    ) {
+        original.call(graphics, pipeline, sprite, x, y, width, height);
+        String path = sprite.toString();
+        int tint = VanillaAlbumChrome.style().scoreboard();
+        if (tint != 0 && path.contains("boss_bar") && path.endsWith("_background") && width > 4 && height > 2) {
+            graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, tint);
+        }
+    }
+}
