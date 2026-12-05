@@ -902,3 +902,12 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Verified Minecraft 26.3 `CrafterScreen.extractBackground` calls the exact wrapped base-background blit with `textures/gui/container/crafter.png`. Disabled-slot and powered/unpowered redstone indicators use separate sprites and remain unchanged.
 - Added Crafter to concrete Mixin targets, exact class/texture allowlists and regression assertions. Updated candidate matrix, audit, roadmap and handoff.
 - Exact-head Java 25 check-only CI pending. Runtime remains NOT RUN; no JAR, release, merge or backport.
+
+
+## 2026-12-05 — Album Sync vanilla menu expansion
+
+- Added exact Minecraft 26.3 classes `EditWorldScreen`, `WorldCreationGameRulesScreen` and `InWorldGameRulesScreen` to the strict menu allowlist. All are concrete screens; the two game-rule screens share `AbstractGameRulesScreen`, whose content/input remains separate from the decorative background callback.
+- Preserved edit boxes, game-rule values, validation colors, custom rows and semantic text. Existing widget outlines only target the pre-existing exact widget allowlist.
+- Added positive self-test coverage and negative ConfirmScreen/ProgressScreen exclusions. Chat/social, unknown and modded screens remain excluded.
+- Source evidence: `docs/ALBUM_SYNC_MENU_CANDIDATES.md`; coverage audit and roadmap updated.
+- Code commit `c100d78b9cdc111c8122f3276073bea6a6995e8d`, test commit `71bc9f3940a9b223a443927ada1d749cc16e02d7`. Final docs/checkpoint CI pending. Runtime behavior NOT RUN; no JAR, release, merge or backport.
