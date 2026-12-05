@@ -1,3 +1,13 @@
+## HUD glass material refinement — 2026-12-05
+
+- Shared `VanillaAlbumChrome.glassSurface` draws a low-alpha rounded body, top sheen and lower rim for verified decorative HUD rectangles.
+- Player-list neutral black fills now use that treatment after the original fill; non-black/team semantic fills are untouched. Boss-bar background sprites use the same treatment; progress fill remains vanilla.
+- Existing Player List and Boss Bar toggles remain independent. No settings/schema/dependencies changed. No JAR.
+- Commits: `2de3d379f968413238917993f01cc49b1a41e639` shared renderer; `fd98eb0886b8d49dc9b7279d5ae076029715982b` player list; `2065a74a128231ce92e1613b324a5bcb27dd488d` boss bar; `f492875dc5cb9c9b3338f5164b20bd93d15999ea` coverage audit; `ed20815b0f1af40314a454364829b577621fcdf5` roadmap.
+- Container material CI passed on exact prior implementation/docs head `cfd98366aed7705247759d5adaf601edf0ec6159`, run [47535138762](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47535138762). This HUD refinement still needs exact-head CI and runtime validation.
+- Next: inspect exact-head CI. Do not build JAR; runtime validation remains reserved for the consolidated test artifact.
+
+
 ## Beta 2.0 — supported container glass material pass (2026-12-05)
 
 - Existing allowlisted container backgrounds now receive a rounded translucent glaze with upper reflection and lower rim. Vanilla texture is retained; semantic layers (slots, stacks, text, maps, banners, recipes, disabled/redstone indicators and progress) are not recolored.
