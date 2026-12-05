@@ -1,7 +1,7 @@
 ## Album Sync live-preview coverage — 2026-12-05 (final checkpoint)
 
 - Expanded the Settings Studio Album Sync preview from menu/hotbar-only to seven samples: menu, containers, hotbar, chat, scoreboard, player list and boss bar. Each sample reads the existing corresponding `AlbumSync.Style` field. Semantic hotbar slot outlines and boss-bar progress remain unchanged.
-- Code commits: `5d0a5beb171f51ef8adbdef24c12a3c8d1346972`, cleanup `311044006a847ce4fbd4b7efb61cd6cb5d3c1a82`. Audit `36dc733e7011212567c4f5bc1542d1e209655068`; roadmap `bcd5a6913131ca8a0d63251569244b215cc9bb20`; session checkpoint `051a920734974e6779c409963da8566a5eb43bb2`; prior project checkpoint `1210d08df08085b34e08ba9f9e866834810f6520`.
+- Code commits: `5d0a5beb171f51ef8adbdef24c12a3c8d1346972`, cleanup `311044006a847ce4fbd4b7efb61cd6cb5d3c1a82`, label-layout follow-up `c72f6a61a4d6b61677bda977080cad54ed9352b7`. Audit `36dc733e7011212567c4f5bc1542d1e209655068`; roadmap `bcd5a6913131ca8a0d63251569244b215cc9bb20`; session checkpoint `051a920734974e6779c409963da8566a5eb43bb2`; prior project checkpoint `1210d08df08085b34e08ba9f9e866834810f6520`.
 - Exact final-head Java 25 check-only CI pending. Static review only; runtime appearance, GUI scaling/clipping and actual mixin rendering remain NOT RUN. No JAR, release, merge or backport.
 
 ---
