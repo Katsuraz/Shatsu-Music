@@ -1,3 +1,12 @@
+## Latest handoff — Beta 2.0 pre-JAR readiness (2026-12-05)
+
+- All planned Beta 2.0 source implementation batches are complete. Active branch `beta-1.6.9`, exact head `38eec88a078879b40d2e2d530630caac7b6d8a98`.
+- Dev.31 fixes partial-row scrolling in plain lyrics and lyric-version lists; regression tests cover short panel heights and wheel scrolling.
+- Exact Java 25 check-only CI [47527137618](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47527137618) passed at that exact head. Player filter, codec fixtures, compilation and all automated checks passed. Build, runtime distribution, and artifact upload steps were skipped.
+- Final documentation audit corrected stale Album Sync coverage statements; Crafter and nine other new container backgrounds are implemented, and the menu candidate evidence/CI state is current. Added the latest settings/lyrics/Album Sync runtime scenarios to `docs/RUNTIME_VALIDATION.md`.
+- No outstanding planned source implementation task identified. Runtime behavior, Fabric mixin application, visuals, GUI-scale/input behavior, compatibility and 60+ minute stability remain NOT RUN.
+- No JAR has been built. Next is owner authorization for manual workflow `package_jar=true`; then run the runtime checklist against the exact artifact. Public distribution still needs human review of dependency/source/notice obligations and owner license choice. No release, merge, backport or publication.
+
 ## Settings Studio and lyrics short-panel scroll audit — 2026-12-05
 
 - Fixed plain-lyrics and lyric-version lists on short panels: both now keep one partially visible row scrollable when the clipped content area is positive. Plain-lyrics rendering and shared wheel/drag scrollbar geometry now use the same content height; this also removes the previous 4px visible-row mismatch.
