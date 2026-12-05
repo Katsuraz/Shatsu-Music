@@ -1053,3 +1053,10 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Gameplay MiniPlayerHud is now display-only: metadata/progress remain; all compact and expanded affordances are not rendered, cursor mode is disabled, and mouse/scroll hooks return false. Full player transport is unaffected. Implementation commit: b686275c6a327c6106a623333314b8aad9f92033.
 - VanillaAlbumChrome adds rounded translucent widget glaze, top reflection and lower rim plus a subtle backdrop sheen. Vanilla widget labels and input remain vanilla. AlbumSync exposes small pure color helpers with self-test assertions for alpha/translucency/focus behavior. Implementation commits: cdc39030416712c77ce687e70c5bcbbeb657bdd6, a9fa09ddb338e7f97f444ed80809b3acf156c846; tests: e6baced9907b1dfb58e4d8a80315901f126bd44e.
 - Roadmap acceptance criteria updated in docs/BETA_2.0_PLAN.md. Exact latest-head Java 25 CI run 47532654736 is in progress at this checkpoint. No JAR or runtime test; actual Minecraft screenshots, GUI scale, hover/focus and compatibility remain pending.
+
+## Beta 2.0 — passive mini-player dead-code cleanup (2026-12-06)
+
+- Removed unreachable gameplay mini-player expanded queue/transport renderer, mouse/scroll handlers, cursor mode state and obsolete callback constructors.
+- Removed stale Mini Player Interaction key mapping and no-op tick/toggle/exit calls from client initialization. Main Shatsu player and global playback shortcuts unchanged.
+- Commits: `61a45f88e1866e8fa53a74a0021bf403e5f2cfb8`, `c574d8b2c6a26ebc16afd54db1e45ef5ddb5a18f`.
+- CI pending. Runtime input/HUD/resource lifecycle checks remain NOT RUN. No JAR built.
