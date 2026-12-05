@@ -637,3 +637,11 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - Hover tips retain the full category/subtab names, so compact labels do not remove discoverability. Existing tab rectangles, click targets, category grouping, search behavior and settings IDs are unchanged.
 - Added pure regression checks for compact and full labels. No persistence, settings schema, playback, rendering mixin or dependency changes.
 - Runtime GUI-scale/tooltip visibility remains NOT RUN. No JAR, release, merge or backport.
+
+
+## Dev.30 — Settings Studio row density and short-screen scrolling (2026-12-05)
+
+- Settings rows now adapt to the available content height: 20 px on very short panels, 23 px on compact panels and 26 px on taller panels. Text size and shared render/input row geometry are unchanged.
+- A positive content strip shorter than one full row now reports one scrollable row, allowing wheel/drag navigation instead of silently disabling scroll. Empty content still reports zero rows.
+- Added responsive geometry assertions across short/tall settings panels and scroll regression checks for partial/empty content. No settings IDs, persistence, playback or Album Sync rendering behavior changed.
+- [ ] Exact-head Java 25 check-only CI pending. Minecraft runtime GUI-scale, wheel/drag, tooltip and clipping validation remain NOT RUN. No JAR, release, merge or backport.
