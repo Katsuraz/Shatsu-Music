@@ -1,3 +1,28 @@
+## User screenshot feedback — gameplay mini-player and Minecraft-wide material overhaul (2026-12-05)
+
+The user's in-game screenshot shows visible previous/next/open affordances on the gameplay mini-player and vanilla Minecraft screens receiving mostly a flat background tint. This is not the requested Beta 2.0 finish.
+
+### Required behavior and visual direction
+- **Gameplay mini-player is display-only:** album art, title, artist, playback state and progress only. No play/pause, previous/next, open/expand, queue, seek, or other visible buttons; no invisible click targets, mouse-capture mode, or scroll interception. Keep the full Shatsu player transport and its controls unchanged. Settings previews must match the passive gameplay presentation.
+- **Minecraft-wide Album Sync must restyle surfaces, not only recolor the backdrop:** use the Shatsu menu's rounded, layered slimegel/glass language: translucent raised bodies, soft upper sheen, subtle lower rim, rounded corners and coherent focus/hover states. Apply only to explicitly supported vanilla menus/widgets and already-verified decorative surfaces. Keep vanilla labels, icons, slider values, inventory slots/items, gameplay/status indicators, accessibility semantics and all input behavior intact.
+- Preserve Album Sync as opt-in, its existing source/intensity/opacity controls and per-surface toggles. Album-derived colors should supply the accent/material tint, while geometry/material treatment remains consistent with Shatsu's own menu.
+- Do not claim a complete Minecraft UI replacement: unsupported screens and semantic gameplay indicators remain vanilla until their exact 26.3 draw paths and safe treatment are verified.
+
+### Acceptance
+- Compact and expanded gameplay HUD previews show no controls; gameplay input is never intercepted by the mini-player.
+- Mini-player layout uses the freed width for track metadata and progress; no blank control gutter remains.
+- Vanilla menu widgets have rounded translucent surface treatment and restrained highlight/rim, not just a flat color wash; text and controls remain readable.
+- Album Sync OFF/Vanilla source is exact pass-through; opacity/intensity zero is visually unchanged; existing per-surface isolation and persistence/migration tests remain green.
+- Automated checks and exact-head Java 25 CI pass. Actual 26.3 screenshots at GUI scales 1–4, keyboard/mouse interaction, focus/hover, shader/mod compatibility and visual parity remain a separate in-game acceptance gate. No JAR until the existing consolidated test-JAR authorization/gate is met; no release or publication.
+
+### Initial implementation checkpoint
+- Gameplay mini-player rendering now requests metadata-only layout, does not draw compact or expanded controls, and its input interception/cursor-mode entry points are disabled. Old layout helpers remain for compatibility but are no longer used by gameplay rendering.
+- Vanilla menu chrome now adds a restrained glass backdrop sheen and low-alpha rounded widget glaze/upper reflection/lower rim while preserving vanilla widget drawing and input.
+- Added pure palette helper tests for translucency, focus depth and alpha preservation.
+- Runtime visual verification remains pending; no JAR built.
+
+---
+
 ## User-reported mini-player, placement-editor and audio follow-up — 2026-12-05
 
 - The compact and expanded gameplay mini-player Play/Pause controls were removed, including geometry and hit targets; the main Shatsu player transport remains unchanged. The placement-editor preview no longer assumes a live `PlaylistSequence`; previous/next are disabled for preview instances. Commit `884a3c781dfc9f3c91921acc8db313dcb43fe64e`, exact Java 25 CI [47391246695](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47391246695) passed.
