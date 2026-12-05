@@ -19,7 +19,7 @@ Shared base evidence: [AbstractGameRulesScreen 26.3 source](https://mc-packet-re
 
 ## Verification boundary
 
-Pure allowlist tests cover all three additions and the transient exclusions. Java 25 check-only CI is required on the final checkpoint. Fabric callback ordering, actual visuals, GUI-scale behavior and compatibility remain runtime NOT RUN until the consolidated test JAR is authorized.
+Pure allowlist tests cover all documented additions and the transient exclusions. Exact-head Java 25 check-only CI [47527137618](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47527137618) passed at `38eec88a078879b40d2e2d530630caac7b6d8a98`. Fabric callback ordering, actual visuals, GUI-scale behavior and compatibility remain runtime NOT RUN until the consolidated test JAR is authorized.
 
 
 ## Added in the next coverage pass
