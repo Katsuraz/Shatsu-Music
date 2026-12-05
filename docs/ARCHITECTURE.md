@@ -1,3 +1,11 @@
+## Album Sync surface preference ownership
+
+AlbumSync.Preferences is the persisted owner for the opt-in vanilla decorative surfaces. AlbumSync.Style derives one immutable frame snapshot. The scoreboard sidebar, player-list panel and boss-bar background now have separate preference/style fields; their mixin consumers read only their corresponding field. Missing fields in legacy settings normalize to OFF, while the pre-existing scoreboard preference is preserved. The settings UI mutates this shared owner rather than introducing parallel state.
+
+AlbumContainerMixin remains scoped to an explicit screen-class and texture allowlist. The 26.3 class-hierarchy cross-check confirms the current furnace and anvil paths; it does not justify applying tint to every AbstractContainerScreen. See ALBUM_SYNC_COVERAGE_AUDIT.md for the coverage matrix and remaining runtime acceptance.
+
+---
+
 
 
 ## Album Sync surface coverage
