@@ -7,6 +7,8 @@ public final class ScrollSelfTest {
         s.clamp(3,5);if(s.first()!=0)throw new AssertionError("resize");
         s.wheel(-.1,20,5);s.wheel(-.3,20,5);s.snap();if(Math.abs(s.visual()-.6)>1e-8||s.pixelOffset(30)!=18)throw new AssertionError("fractional wheel");
         s.reset();if(s.first()!=0)throw new AssertionError("reset");
+        int compactVisible=SettingsStudio.visibleRows(8,20);s.reset();s.wheel(-1,8,compactVisible);s.snap();if(compactVisible!=1||s.first()!=1)throw new AssertionError("short settings content remains scrollable");
+        s.reset();int noContent=SettingsStudio.visibleRows(0,20);s.wheel(-1,8,noContent);if(s.first()!=0)throw new AssertionError("empty settings content does not scroll");
         s.wheel(-1,20,5);s.animate(20,5,.016);
         if(s.visual()<=0||s.visual()>=s.first()||s.pixelOffset(32)<0||s.pixelOffset(32)>32)throw new AssertionError("animated scroll");
         s.seek(1,20,5);if(s.visual()!=15)throw new AssertionError("direct drag");
