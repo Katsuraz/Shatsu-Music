@@ -70,6 +70,12 @@ It excludes chat and social overlays and unknown/modded screens. Inventory/conta
 
 The foreground callback outlines a small allowlist of visible, active, in-bounds widgets. It does not recolor labels, edit-box contents, icons, slider values, disabled controls or semantic state. This is a deliberate safety boundary. Do not replace it with a broad `AbstractWidget` tint.
 
+## 2.1 Additional vanilla container candidates
+
+A target-version candidate inventory is now documented in [ALBUM_SYNC_CONTAINER_CANDIDATES.md](ALBUM_SYNC_CONTAINER_CANDIDATES.md). The 26.3 Javadocs identify ten concrete vanilla screens with dedicated background Identifier fields and `extractBackground` overrides. A public decompiled source mirror was also found, but its own README identifies it as Minecraft 26.2, so it is not accepted as proof for the 26.3 Mixin invocation descriptor.
+
+**No additional class or texture was added.** The exact 26.3 method bodies/draw calls must be verified from the project's configured Minecraft artifact before expanding the class and texture allowlists. This avoids turning a version-near source example into an unverified Mixin target.
+
 ## 3. Settings and migration assessment
 
 - Master Album Sync defaults OFF.
@@ -113,7 +119,7 @@ Run only on the owner-authorized consolidated test JAR after planned work is com
 ## 6. Recommended implementation order
 
 1. Validate the new independent scoreboard/player-list/boss-bar controls and safe-off migration with exact-head Java 25 check-only CI.
-2. Decide which currently vanilla-only container screens, if any, should be added. Verify each candidate's 26.3 background texture and draw call before implementation.
+2. Inspect the exact Loom-generated vanilla 26.3 source/bytecode for the candidates in ALBUM_SYNC_CONTAINER_CANDIDATES.md; add only class/texture pairs whose exact draw descriptor is confirmed.
 3. Build an evidence-backed menu-screen coverage inventory from exact 26.3 classes; add only owner-relevant screens with safe rendering phases.
 4. Extend pure self-tests for every newly supported surface and intentional exclusion.
 5. Keep the runtime matrix marked NOT RUN until an actual Minecraft session is available.
