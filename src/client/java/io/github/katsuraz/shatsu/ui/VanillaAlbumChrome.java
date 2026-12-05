@@ -30,6 +30,17 @@ public final class VanillaAlbumChrome {
         int shine=AlbumSync.glassShine(style.border());
         if(shine!=0)g.fillGradient(0,0,g.guiWidth(),Math.max(1,g.guiHeight()/3),shine,0);
     }
+    /** Draw a restrained glass surface over a verified decorative background rectangle. */
+    public static void glassSurface(GuiGraphicsExtractor g,int x,int y,int width,int height,int tint){
+        if(tint==0||width<6||height<4)return;
+        int right=x+width,bottom=y+height;
+        int body=AlbumSync.glassFill(tint,false);
+        int shine=AlbumSync.glassShine(tint);
+        int rim=AlbumSync.glassEdge(tint);
+        MenuChrome.round(g::fill,x,y,right,bottom,Math.min(4,height/2),body);
+        if(shine!=0&&height>=8)g.fillGradient(x+2,y+1,right-2,y+Math.max(2,Math.min(4,height/2)),shine,0);
+        if(rim!=0&&height>=6)g.fill(x+2,bottom-2,right-2,bottom-1,rim);
+    }
     private static void widgets(Screen screen,GuiGraphicsExtractor g,AlbumSync.Style style){
         if(style.border()==0&&style.focused()==0)return;
         for(var widget:Screens.getWidgets(screen)){
