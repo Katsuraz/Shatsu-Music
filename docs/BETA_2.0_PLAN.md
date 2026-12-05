@@ -1,3 +1,13 @@
+## Scoreboard and chat glass-material pass — 2026-12-05
+
+- Scoreboard sidebar: neutral black background fills retain their vanilla alpha and receive the shared rounded translucent glass body, upper sheen and lower rim. Team-colored rows, text, scores and semantic indicators remain unchanged.
+- Chat: neutral black background rectangles receive the same glass overlay; message text, timestamps, indicators, selection and chat input are not recolored by this hook.
+- Existing independent Scoreboard and Chat Album Sync toggles gate the treatment. No settings/schema/dependency changes.
+- Injection targets use the existing verified fill call sites; exact mixin application and screen-specific geometry still require Java 25 CI plus runtime testing with chat focused/unfocused and scoreboard visible.
+- No JAR built.
+
+---
+
 ## HUD glass-material refinement — player list and boss bar (2026-12-05)
 
 - Added one shared rounded glass-surface renderer for verified decorative HUD rectangles.
