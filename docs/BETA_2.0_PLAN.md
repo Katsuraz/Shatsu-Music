@@ -1,3 +1,12 @@
+## Container material pass — 2026-12-05
+
+- Updated the existing exact-class/exact-texture container background hook to apply a rounded, low-alpha glass body with a restrained upper reflection and lower rim, using the current Album Sync container accent.
+- Scope remains limited to the existing verified container classes and textures. The original vanilla background is still drawn first; item slots, item stacks, labels, maps, banners, recipes, disabled-slot/redstone states, progress and other semantic layers are not modified.
+- This is a first material pass over broad container panels, not a claim that individual inventory slots or every screen is now fully reskinned. Exact GUI scale, readability, shader and mod compatibility require runtime validation.
+- No new settings, schema migration, dependencies or JAR. Check-only Java 25 CI required before considering this source batch complete.
+
+---
+
 ## Follow-up — remove obsolete mini-player input infrastructure (2026-12-05)
 
 - Removed the no-longer-used gameplay mouse-input Mixin, its optional Mixin config, and its Fabric registration. The display-only gameplay HUD no longer installs a mouse interception hook at all.
