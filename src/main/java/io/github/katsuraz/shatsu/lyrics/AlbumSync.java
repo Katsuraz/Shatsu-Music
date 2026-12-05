@@ -46,7 +46,9 @@ public final class AlbumSync {
     public void containers(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),v,hotbar(),chat(),scoreboard());}
     public void hotbar(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),v,chat(),scoreboard());}
     public void chat(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),v,scoreboard());}
-    public void scoreboard(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),v);}
+    public void scoreboard(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),v,playerList(),bossBar());}
+    public void playerList(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard(),v,bossBar());}
+    public void bossBar(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard(),playerList(),v);}
     public int channel(int i){return color()>>((2-Math.floorMod(i,3))*8)&255;}
     public void channel(int i,int v){int shift=(2-Math.floorMod(i,3))*8;color((color()&~(255<<shift))|(Math.max(0,Math.min(255,v))<<shift));}
     public record Style(int background,int border,int focused,int container,int hotbar,int selection,int chat,int scoreboard,int playerList,int bossBar){public Style(int background,int border,int focused,int container,int hotbar,int selection,int chat,int scoreboard){this(background,border,focused,container,hotbar,selection,chat,scoreboard,scoreboard,scoreboard);}}
