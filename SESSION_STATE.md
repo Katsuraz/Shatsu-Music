@@ -4,7 +4,7 @@
 - Gameplay mini-player now uses metadata-only compact layout, draws no controls/expanded panel, and disables mouse/scroll interception and cursor interaction mode. Main Shatsu player controls are untouched. Code: `b686275c6a327c6106a623333314b8aad9f92033`.
 - Vanilla Album Sync now adds a soft glass backdrop sheen and rounded low-alpha widget glaze, upper reflection and lower rim while leaving vanilla widget rendering/input intact. Added palette helpers and tests for translucency/focus/alpha preservation. Code: `cdc39030416712c77ce687e70c5bcbbeb657bdd6`, `a9fa09ddb338e7f97f444ed80809b3acf156c846`; tests: `e6baced9907b1dfb58e4d8a80315901f126bd44e`.
 - Updated `docs/BETA_2.0_PLAN.md` with full user requirements and acceptance criteria: `5b06f4d36ad322b6ad16459a018b975c3d7133e2`.
-- Exact latest-head Java 25 CI run [47532654736](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47532654736) is **in progress**. No JAR, release, merge or backport. Runtime visuals/input remain unverified.
+- Exact-head Java 25 check-only CI [47532709602](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47532709602) **PASSED** on `047c2bd7c4d4fb41c1f47efc5a8db407cdd63812`; automated checks and client compilation passed, while JAR build, distribution verification and artifact upload were skipped. No JAR, release, merge or backport. Runtime visuals/input remain unverified.
 - Next: inspect exact CI result and fix any failure; then continue the remaining Beta 2.0 acceptance work. Respect the no-intermediate-JAR rule.
 
 ---
