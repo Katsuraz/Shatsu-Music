@@ -29,7 +29,14 @@ Album Sync is safely opt-in by default and already preserves important vanilla s
 | Scoreboard sidebar background | Optional `AlbumHudMixin` | Master + Scoreboard | Neutral black fill only. |
 | Player-list background | Optional `AlbumPlayerListMixin` | Master + Player List | Neutral black fill only; independently selectable. |
 | Boss-bar background | Optional `AlbumBossBarMixin` | Master + Boss Bar | Background sprite only; boss progress remains vanilla; independently selectable. |
+| Settings Studio live preview | Native preview in `SearchScreen.drawAlbumSyncPreview` | Current Album Sync preferences | Shows menu plus Containers, Hotbar, Chat, Scoreboard, Player List and Boss Bar samples together; each sample uses its own derived style channel. Decorative mock only, not a live Minecraft screen or proof of mixin behavior. |
 | Unknown/custom GUI, social overlay and chat screen | No integration | None | Explicit exclusions; remain vanilla. |
+
+## 1.1 Settings Studio live-preview coverage — 2026-12-05
+
+The previous Album Sync preview showed a pause-menu mock and a hotbar sample only. It did not visually expose whether the other independently configurable surfaces were enabled. The preview now presents seven compact samples: menu background, container background, hotbar, chat panel, scoreboard, player-list panel and boss-bar background. Each sample consumes its corresponding AlbumSync.Style channel; the boss-bar progress indicator and hotbar slot outlines remain neutral/semantic. The source label still distinguishes the selected source from Vanilla/off.
+
+This is a static settings illustration. It does not render actual Minecraft screens, load mixins, or establish runtime correctness. Existing AlbumSyncSelfTest assertions cover independent style channels; visual layout, clipping and tint appearance remain pending the consolidated in-game test.
 
 ## 2. Confirmed issues and decisions
 
@@ -101,6 +108,7 @@ A target-version candidate inventory is now documented in [ALBUM_SYNC_CONTAINER_
 | Player-list and boss-bar independent preferences | Separate preferences and derived style fields; per-surface self-tests | Automated source-level checks exist |
 | Resource pack/shader/GUI-mod interactions | No runtime evidence | NOT RUN |
 | GUI scales, resize, world/screen transitions and visual contrast | Existing global runtime checklist only | NOT RUN |
+| Settings Studio Album Sync preview at narrow/wide GUI scales; all seven samples and OFF/source states | Source inspection + independent style tests | Runtime appearance NOT RUN |
 
 ## 5. Runtime acceptance matrix
 
