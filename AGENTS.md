@@ -41,3 +41,13 @@ Backport gate: inspect each target's Java, mappings, loader, Fabric API and depe
 
 ## ECC specialist agent routing
 Read [docs/ecc/README.md](docs/ecc/README.md) for the nine vendored, MIT-licensed ECC agent definitions and task routing. Apply the relevant role definitions before implementation/review; planner for substantial batches, docs-lookup for unfamiliar APIs and backports, build-error-resolver for failed CI, tdd-guide for features/fixes, java-reviewer and code-reviewer for code changes, security-reviewer for sensitive changes, architect and refactor-cleaner as warranted. The Fabric-specific adaptations in the routing guide take precedence over generic framework examples. These are repository-local review roles, not an independently running agent runtime; do not claim parallel execution. No paid service, new dependencies or external source transfers are required.
+
+## Ponytail — smallest complete change
+Upstream: https://github.com/DietrichGebert/ponytail (MIT; vendored skills pinned to upstream commit ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10).
+
+- Prefer the smallest complete change that fully solves the request. Before editing, inspect the touched code, callers, tests, fixtures and configuration; check what could break or expose/destroy user data.
+- Reuse existing project helpers and dependencies. Avoid speculative features, wrappers, abstractions, options, dependencies and boilerplate nobody asked for.
+- Finish the whole change, including callers and tests. Preserve validation, error handling, security, accessibility and data-loss protections; never trade these away for fewer lines.
+- For non-trivial logic, add a focused regression check. Review the diff for correctness, lifecycle/resource handling, performance and accidental secrets before committing.
+- End coding-task handoffs with one short line naming what was skipped or not checked and any material risk.
+- The six project-local Ponytail skills live under `.agents/skills/`; invoke the relevant skill when the agent host supports project skills. This repository integration does not install machine-level plugins or execute lifecycle hooks.

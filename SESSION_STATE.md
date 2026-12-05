@@ -1,3 +1,12 @@
+## Tooling integration — Ponytail (2026-12-05)
+
+- Added the six upstream Ponytail skills under `.agents/skills/` and appended compatible smallest-complete-change guidance to the existing root `AGENTS.md`; the existing Shatsu/ECC workflow instructions remain intact.
+- Upstream: `DietrichGebert/ponytail`, pinned to commit `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` (MIT). Skills include ponytail, review, audit, debt, gain and help.
+- This is repository-level rules/skills integration only. It does not install a machine-level plugin, add executable lifecycle hooks, or automatically activate modes in every agent host. No runtime code, dependencies, game JAR or release changed.
+- Next: use project skills when supported by the coding agent; refresh from upstream deliberately rather than auto-running external hooks.
+
+---
+
 ## Beta 2.0 latest checkpoint — Dev.29 (2026-12-05)
 
 **Status: implementation committed; Java 25 check-only CI pending on the latest test commit. No JAR or in-game validation.**

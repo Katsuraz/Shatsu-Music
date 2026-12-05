@@ -1,3 +1,11 @@
+## Tooling integration — Ponytail (2026-12-05)
+
+- Added six vendored project skills under `.agents/skills/ponytail*` from `DietrichGebert/ponytail` commit `ebd8654c2c627f721eb8f9c0d1bd4090a29f9e10` (MIT): core, review, audit, debt, gain, help.
+- Extended existing root `AGENTS.md` with Ponytail's minimal-change principles while preserving all Shatsu-specific workflow and ECC instructions.
+- No executable hooks, external dependencies, source-code behavior changes, JAR packaging or release. This supports agent hosts that read project `AGENTS.md` and `.agents/skills`; host-specific plugin installation remains separate.
+
+---
+
 ## Dev.29 — Album Sync pack and skin settings coverage (2026-12-05)
 
 - Active branch `beta-1.6.9`, Fabric 26.3 / Java 25.
