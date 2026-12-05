@@ -895,3 +895,10 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Verified Minecraft 26.3 source for nine screens and their exact `GuiGraphicsExtractor.blit(RenderPipeline, Identifier, int, int, float, float, int, int, int, int)` base-background calls: Beacon, Brewing Stand, Cartography Table, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter.
 - Expanded concrete Mixin targets, class and texture allowlists together. Added positive and negative regression assertions; semantic overlays remain separate. Crafter deferred pending source verification.
 - Exact-head Java 25 check-only CI pending. No JAR or runtime test; no release, merge or backport. Evidence: `docs/ALBUM_SYNC_CONTAINER_CANDIDATES.md`.
+
+
+## 2026-12-05 — Crafter container coverage
+
+- Verified Minecraft 26.3 `CrafterScreen.extractBackground` calls the exact wrapped base-background blit with `textures/gui/container/crafter.png`. Disabled-slot and powered/unpowered redstone indicators use separate sprites and remain unchanged.
+- Added Crafter to concrete Mixin targets, exact class/texture allowlists and regression assertions. Updated candidate matrix, audit, roadmap and handoff.
+- Exact-head Java 25 check-only CI pending. Runtime remains NOT RUN; no JAR, release, merge or backport.
