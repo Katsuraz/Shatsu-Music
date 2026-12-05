@@ -1,3 +1,12 @@
+## Latest handoff — Album Sync 26.3 container expansion (2026-12-05)
+
+- Previous exact checkpoint `f8b0f444abf79158dde7d52469eb678448f048ee` passed Java 25 check-only CI [47483831064](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47483831064).
+- Added nine source-verified vanilla container backgrounds: Beacon, Brewing Stand, Cartography Table, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter. Evidence: [docs/ALBUM_SYNC_CONTAINER_CANDIDATES.md](docs/ALBUM_SYNC_CONTAINER_CANDIDATES.md).
+- Added regression assertions for every class/texture pair and negative exclusions. Crafter deferred; Smithing, Horse and Nautilus excluded.
+- Next: verify exact-head Java 25 check-only CI. Runtime Mixin application, visuals and mod/shader compatibility remain NOT RUN. No JAR, release, merge or backport.
+
+---
+
 ## Verification update — 2026-12-05
 
 - Exact branch head `8d5b6f5db547deace2572177ee9763caff0f1275` passed Java 25 check-only CI [47483502575](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47483502575). Compile and automated checks passed; packaging, runtime distribution verification and artifact uploads were skipped.

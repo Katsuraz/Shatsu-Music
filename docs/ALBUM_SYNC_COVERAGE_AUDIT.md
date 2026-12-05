@@ -125,3 +125,8 @@ Run only on the owner-authorized consolidated test JAR after planned work is com
 5. Keep the runtime matrix marked NOT RUN until an actual Minecraft session is available.
 
 The initial audit commit changed documentation only. The follow-up implementation now changes the Album Sync preference record, derived style, three HUD mixin consumers, settings UI and self-tests; no JAR, release state or user settings were modified. Runtime validation remains NOT RUN.
+
+
+## 6. Verified additional 26.3 container backgrounds
+
+Added nine source-verified class/texture pairs: Beacon, Brewing Stand, Cartography Table, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter. Semantic item/map/banner/recipe/error/progress overlays are separate draws and remain untouched. Crafter deferred; Smithing, Horse and Nautilus remain excluded. Evidence: [docs/ALBUM_SYNC_CONTAINER_CANDIDATES.md](ALBUM_SYNC_CONTAINER_CANDIDATES.md). Runtime remains NOT RUN.

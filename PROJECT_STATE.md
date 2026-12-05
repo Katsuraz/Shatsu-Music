@@ -888,3 +888,10 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - `TransportGeometry` and `MenuChrome` now provide cached antialiased favorite/favorite-filled, grip, close and plus masks plus chevron/music glyph routing. SearchScreen Library, playlist, queue, bookmarks, collapsed navigation and related close actions no longer depend on pixel-font icon characters; existing click/hit regions remain the action source.
 - Added icon-mask coverage tests and compact HUD geometry tests. Exact Java 25 check-only CI [47365096846](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47365096846) PASSED at source head `67d885ae993b1fb2ef93971932c7bf9dc9f3ea76`: `CoreSelfTest: 3224 assertions`, `MiniPlayerLayoutSelfTest: 46 checks`, `ArtworkSelfTest: 36 assertions`; client/test compilation and Gradle check passed.
 - Version bumped to `0.1.0-beta.2.0-dev.5`. No new dependencies, settings IDs, persistence schema, playback state, queue or provider session. Build/package/artifact steps skipped; no Dev.5 JAR and no Minecraft runtime test. Runtime checklist added to `docs/RUNTIME_VALIDATION.md`.
+
+
+## 2026-12-05 — Album Sync container expansion
+
+- Verified Minecraft 26.3 source for nine screens and their exact `GuiGraphicsExtractor.blit(RenderPipeline, Identifier, int, int, float, float, int, int, int, int)` base-background calls: Beacon, Brewing Stand, Cartography Table, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter.
+- Expanded concrete Mixin targets, class and texture allowlists together. Added positive and negative regression assertions; semantic overlays remain separate. Crafter deferred pending source verification.
+- Exact-head Java 25 check-only CI pending. No JAR or runtime test; no release, merge or backport. Evidence: `docs/ALBUM_SYNC_CONTAINER_CANDIDATES.md`.

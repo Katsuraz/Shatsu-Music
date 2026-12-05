@@ -92,7 +92,16 @@ public final class AlbumSync {
         "net.minecraft.client.gui.screens.inventory.SmokerScreen",
         "net.minecraft.client.gui.screens.inventory.MerchantScreen",
         "net.minecraft.client.gui.screens.inventory.AnvilScreen",
-        "net.minecraft.client.gui.screens.inventory.EnchantmentScreen");
+        "net.minecraft.client.gui.screens.inventory.EnchantmentScreen",
+        "net.minecraft.client.gui.screens.inventory.BeaconScreen",
+        "net.minecraft.client.gui.screens.inventory.BrewingStandScreen",
+        "net.minecraft.client.gui.screens.inventory.CartographyTableScreen",
+        "net.minecraft.client.gui.screens.inventory.DispenserScreen",
+        "net.minecraft.client.gui.screens.inventory.GrindstoneScreen",
+        "net.minecraft.client.gui.screens.inventory.HopperScreen",
+        "net.minecraft.client.gui.screens.inventory.LoomScreen",
+        "net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen",
+        "net.minecraft.client.gui.screens.inventory.StonecutterScreen");
     private static final Set<String> TEXTURES=Set.of(
         "minecraft:textures/gui/container/inventory.png",
         "minecraft:textures/gui/container/generic_54.png",
@@ -102,7 +111,16 @@ public final class AlbumSync {
         "minecraft:textures/gui/container/smoker.png",
         "minecraft:textures/gui/container/villager.png",
         "minecraft:textures/gui/container/anvil.png",
-        "minecraft:textures/gui/container/enchanting_table.png");
+        "minecraft:textures/gui/container/enchanting_table.png",
+        "minecraft:textures/gui/container/beacon.png",
+        "minecraft:textures/gui/container/brewing_stand.png",
+        "minecraft:textures/gui/container/cartography_table.png",
+        "minecraft:textures/gui/container/dispenser.png",
+        "minecraft:textures/gui/container/grindstone.png",
+        "minecraft:textures/gui/container/hopper.png",
+        "minecraft:textures/gui/container/loom.png",
+        "minecraft:textures/gui/container/shulker_box.png",
+        "minecraft:textures/gui/container/stonecutter.png");
     public static boolean container(String type){return type!=null&&CONTAINERS.contains(type);}
     public static boolean containerTexture(String id){return id!=null&&(TEXTURES.contains(id)||id.startsWith("minecraft:textures/gui/container/creative_inventory/tab_")&&id.endsWith(".png"));}
     public static int hotbarSprite(String id){

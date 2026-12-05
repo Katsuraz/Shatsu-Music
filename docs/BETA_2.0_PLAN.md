@@ -556,3 +556,11 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - [x] Repository Architect Mapper — subsystem/state/lifecycle mapping before major refactors.
 - [x] Updated routing docs and root guidance; use roles selectively according to triggers.
 - [ ] Verify Java 25 check-only CI for the exact documentation commit. No JAR, runtime test, release, merge or backport is part of this integration.
+
+
+## Album Sync container coverage update — 2026-12-05
+
+- [x] Verified exact Minecraft 26.3 base blits and added nine screens: Beacon, Brewing Stand, Cartography Table, Dispenser, Grindstone, Hopper, Loom, Shulker Box and Stonecutter.
+- [x] Expanded concrete Mixin targets, exact class/texture allowlists and regression assertions together.
+- [ ] Crafter deferred until exact source is verified. Smithing, Horse and Nautilus remain excluded.
+- [ ] Runtime Mixin application, rendering and mod/shader compatibility remain NOT RUN. No JAR, release, merge or backport.

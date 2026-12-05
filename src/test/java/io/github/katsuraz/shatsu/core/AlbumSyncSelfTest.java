@@ -74,6 +74,14 @@ public final class AlbumSyncSelfTest {
         sync.opacity(0);check(sync.style(d).container()==0&&sync.style(d).hotbar()==0,"zero opacity all surfaces");
         sync.opacity(65);sync.enabled(false);check(sync.style(d).chat()==0&&sync.style(d).scoreboard()==0,"master off all surfaces");
         check(AlbumSync.container("net.minecraft.client.gui.screens.inventory.InventoryScreen")&&AlbumSync.container("net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen"),"inventory allowlist");
+        String[] verifiedContainers={"BeaconScreen","BrewingStandScreen","CartographyTableScreen","DispenserScreen","GrindstoneScreen","HopperScreen","LoomScreen","ShulkerBoxScreen","StonecutterScreen"};
+        String[] verifiedTextures={"beacon","brewing_stand","cartography_table","dispenser","grindstone","hopper","loom","shulker_box","stonecutter"};
+        for(int i=0;i<verifiedContainers.length;i++){
+            check(AlbumSync.container("net.minecraft.client.gui.screens.inventory."+verifiedContainers[i]),verifiedContainers[i]+" class allowlist");
+            check(AlbumSync.containerTexture("minecraft:textures/gui/container/"+verifiedTextures[i]+".png"),verifiedContainers[i]+" base texture allowlist");
+        }
+        check(!AlbumSync.container("net.minecraft.client.gui.screens.inventory.SmithingScreen")&&!AlbumSync.container("net.minecraft.client.gui.screens.inventory.HorseInventoryScreen")&&!AlbumSync.container("net.minecraft.client.gui.screens.inventory.NautilusInventoryScreen"),"unsupported vanilla screens excluded");
+        check(!AlbumSync.containerTexture("minecraft:textures/gui/container/smithing.png"),"unsupported texture excluded");
         check(!AlbumSync.container("modded.InventoryScreen")&&!AlbumSync.container(null),"unknown container excluded");
         check(AlbumSync.containerTexture("minecraft:textures/gui/container/inventory.png")&&AlbumSync.containerTexture("minecraft:textures/gui/container/generic_54.png"),"known decorative textures");
         check(!AlbumSync.containerTexture("other:textures/gui/container/inventory.png")&&!AlbumSync.containerTexture("minecraft:textures/item/diamond.png")&&!AlbumSync.containerTexture("minecraft:textures/gui/container/unknown.png"),"unrelated textures excluded");
