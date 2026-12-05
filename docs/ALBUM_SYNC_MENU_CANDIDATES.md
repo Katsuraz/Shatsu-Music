@@ -1,0 +1,22 @@
+# Album Sync — Minecraft 26.3 menu-screen candidates
+
+## Added in this batch
+
+| Screen | Exact class | 26.3 source evidence | Safety notes |
+|---|---|---|---|
+| Edit World | `net.minecraft.client.gui.screens.worldselection.EditWorldScreen` | [26.3 source](https://mc-packet-reference.netlify.app/26.x/source/net/minecraft/client/gui/screens/worldselection/editworldscreen/) declares the concrete client screen extending `Screen`; it uses a centered layout, an `EditBox`, and buttons. | Background tint runs after the screen background; text and edit-box contents remain vanilla. The widget allowlist still excludes edit boxes. |
+| World Creation Game Rules | `net.minecraft.client.gui.screens.worldselection.WorldCreationGameRulesScreen` | [26.3 source](https://mc-packet-reference.netlify.app/26.x/source/net/minecraft/client/gui/screens/worldselection/worldcreationgamerulesscreen/) declares the concrete screen extending `AbstractGameRulesScreen`. | Shared base uses ordinary Screen lifecycle; custom rule rows and input semantics are not recolored. |
+| In-World Game Rules | `net.minecraft.client.gui.screens.options.InWorldGameRulesScreen` | [26.3 source](https://mc-packet-reference.netlify.app/26.x/source/net/minecraft/client/gui/screens/options/inworldgamerulesscreen/) declares the concrete screen extending `AbstractGameRulesScreen`; loading state and server-provided rule flow are separate content. | Only the decorative screen background and existing allowlisted widgets can change. Server rule values, validation colors and text remain vanilla. |
+
+Shared base evidence: [AbstractGameRulesScreen 26.3 source](https://mc-packet-reference.netlify.app/26.x/source/net/minecraft/client/gui/screens/worldselection/abstractgamerulesscreen/) confirms it extends `Screen`, builds its own header/content/footer, and renders rule content separately. The current Fabric `ScreenEvents.afterBackground` adapter is retained; no mixins or geometry/input changes were added.
+
+## Explicit exclusions
+
+- `ChatScreen` and social interaction overlays remain excluded.
+- Transient `ConfirmScreen` and `ProgressScreen` remain excluded.
+- Unknown and modded screens remain vanilla.
+- Abstract base classes are never allowlisted.
+
+## Verification boundary
+
+Pure allowlist tests cover all three additions and the transient exclusions. Java 25 check-only CI is required on the final checkpoint. Fabric callback ordering, actual visuals, GUI-scale behavior and compatibility remain runtime NOT RUN until the consolidated test JAR is authorized.
