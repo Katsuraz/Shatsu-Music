@@ -959,3 +959,11 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Added positive self-test coverage and negative ConfirmScreen/ProgressScreen exclusions. Chat/social, unknown and modded screens remain excluded.
 - Source evidence: `docs/ALBUM_SYNC_MENU_CANDIDATES.md`; coverage audit and roadmap updated.
 - Code commit `c100d78b9cdc111c8122f3276073bea6a6995e8d`, test commit `71bc9f3940a9b223a443927ada1d749cc16e02d7`. Final docs/checkpoint CI pending. Runtime behavior NOT RUN; no JAR, release, merge or backport.
+
+
+## Album Sync remaining HUD boundary audit — 2026-12-05
+
+- Exact final head `91bbc86529cf8661ae366bbdf60cfbf740594fb4` passed Java 25 check-only CI [47493407375](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47493407375). No JAR was built.
+- Static review found no additional HUD surface clearly safe to tint within the current background-only contract. Documented intentional exclusions for gameplay indicators, crosshair/cooldown/item-use feedback, contextual text/tooltips and camera/post effects; existing hotbar/chat/scoreboard/player-list/boss-bar background scope is unchanged.
+- Audit limitation: exclusions are conservative design decisions, not individual exact 26.3 descriptor traces. Runtime rendering/mixin application, GUI scaling and shader compatibility remain NOT RUN.
+- Documentation only; no source, mixin, preference, tests, dependency or runtime behavior changed.
