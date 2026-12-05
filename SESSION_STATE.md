@@ -705,3 +705,12 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Player-list and boss-bar theme coverage is not implemented. The current repository source audit did not establish safe Minecraft 26.3 render injection points for those overlays, so no speculative mixin was added. Next: confirm exact 26.3 target methods/signatures from the resolved game mappings before adding opt-in player-list/boss-bar surfaces; preserve team colors, boss identity colors, and vanilla text/status semantics.
 - Rechecked acoustics routing: Sound Physics Remastered's measured probe coefficients and configured gains feed the browser convolver; the current indoor wet mix can still require in-game listening/tuning. The leaf-canopy classifier is now compile-verified, but neither indoor balance nor tree-canopy sound has been runtime-confirmed.
 - No additional production change in this audit. No JAR, runtime test, release, merge or backport. Keep packaging deferred until all planned work is complete and the owner explicitly requests it.
+
+
+## Dev.29 — compact Settings Studio navigation (2026-12-05)
+
+- Previous exact-head CI [47515245558](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47515245558) PASSED for `aa8e7d81f127e0358a9c5fdf8befc7be43861213`; Album Sync settings search coverage is verified.
+- Narrow Settings Studio panels now abbreviate category and long subtab labels below 320 logical pixels, while preserving full names in hover tips. Wide layouts retain full labels; existing hitboxes, navigation, search and settings IDs are unchanged.
+- Added `CoreSelfTest` coverage for compact/full label mappings. Code commits: `24181da1af097880bd8a21e9795216817833f8d0`, `e5a1e1c908359dc27db9e693a82c648bbb7dd999`, `e24aeedeebeebd4652cd5bf0748b16e6e6f49e3d`.
+- Exact-head Java 25 check-only CI is pending for `e24aeedeebeebd4652cd5bf0748b16e6e6f49e3d`; verify before claiming success. No JAR, runtime test, release, merge or backport.
+- Next: verify this CI; if green, continue Settings Studio row-density/scroll and small-height audit. Runtime tooltip placement, GUI scales and actual Minecraft rendering remain NOT RUN. Keep consolidated JAR packaging deferred until the planned scope is complete and owner authorizes it.
