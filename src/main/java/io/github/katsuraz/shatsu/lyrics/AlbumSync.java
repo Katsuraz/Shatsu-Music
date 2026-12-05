@@ -76,20 +76,20 @@ public final class AlbumSync {
             playerList()?alpha(ac,Math.round(100*strength)):0,
             bossBar()?alpha(ac,Math.round(100*strength)):0);
     }
-    /** Low-alpha glass body used over vanilla widgets; preserves the vanilla control underneath. */
+    /** Readable translucent material body; vanilla controls remain visible underneath. */
     public static int glassFill(int tint,boolean focused){
         int a=tint>>>24;
-        return alpha(tint,Math.max(8,Math.min(42,a/(focused?3:5))));
+        return alpha(tint,Math.max(24,Math.min(104,Math.round(a*(focused?.82f:.66f)))));
     }
-    /** White upper-surface reflection for the slimegel/glass material. */
+    /** Broad upper reflection, characteristic of liquid glass and slime gel. */
     public static int glassShine(int tint){
         int a=tint>>>24;
-        return alpha(0xffffffff,Math.max(0,Math.min(28,a/6)));
+        return alpha(0xffffffff,Math.max(12,Math.min(76,Math.round(a*.48f))));
     }
-    /** Subtle lower rim, kept separate from the brighter focus outline. */
+    /** Visible lower rim, with a stronger edge on focused surfaces. */
     public static int glassEdge(int tint){
         int a=tint>>>24;
-        return alpha(tint,Math.max(0,Math.min(64,a/3)));
+        return alpha(tint,Math.max(18,Math.min(92,Math.round(a*.78f))));
     }
     /** Darken the lower half of the themed screen backdrop without changing its hue. */
     public static int glassShade(int tint){
