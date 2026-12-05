@@ -29,23 +29,23 @@ public final class AlbumSync {
     public boolean widgets(){return prefs.widgets();}
     public boolean fallback(){return prefs.fallback();}
     public int color(){return prefs.color();}
-    public void enabled(boolean v){prefs=new Preferences(v,source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
-    public void source(int v){prefs=new Preferences(enabled(),v,intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
-    public void intensity(int v){prefs=new Preferences(enabled(),source(),v,opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
-    public void opacity(int v){prefs=new Preferences(enabled(),source(),intensity(),v,menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
-    public void menus(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),v,widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
-    public void widgets(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),v,fallback(),color(),containers(),hotbar(),chat(),scoreboard());}
-    public void fallback(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),v,color(),containers(),hotbar(),chat(),scoreboard());}
-    public void color(int v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),v,containers(),hotbar(),chat(),scoreboard());}
+    public void enabled(boolean v){prefs=new Preferences(v,source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard(),playerList(),bossBar());}
+    public void source(int v){prefs=new Preferences(enabled(),v,intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard(),playerList(),bossBar());}
+    public void intensity(int v){prefs=new Preferences(enabled(),source(),v,opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard(),playerList(),bossBar());}
+    public void opacity(int v){prefs=new Preferences(enabled(),source(),intensity(),v,menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard(),playerList(),bossBar());}
+    public void menus(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),v,widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard(),playerList(),bossBar());}
+    public void widgets(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),v,fallback(),color(),containers(),hotbar(),chat(),scoreboard(),playerList(),bossBar());}
+    public void fallback(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),v,color(),containers(),hotbar(),chat(),scoreboard(),playerList(),bossBar());}
+    public void color(int v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),v,containers(),hotbar(),chat(),scoreboard(),playerList(),bossBar());}
     public boolean containers(){return Boolean.TRUE.equals(prefs.containers());}
     public boolean hotbar(){return Boolean.TRUE.equals(prefs.hotbar());}
     public boolean chat(){return Boolean.TRUE.equals(prefs.chat());}
-    public boolean scoreboard(){return Boolean.TRUE.equals(prefs.scoreboard());}
+    public boolean scoreboard(){return Boolean.TRUE.equals(prefs.scoreboard(),playerList(),bossBar());}
     public boolean playerList(){return Boolean.TRUE.equals(prefs.playerList());}
     public boolean bossBar(){return Boolean.TRUE.equals(prefs.bossBar());}
-    public void containers(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),v,hotbar(),chat(),scoreboard());}
-    public void hotbar(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),v,chat(),scoreboard());}
-    public void chat(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),v,scoreboard());}
+    public void containers(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),v,hotbar(),chat(),scoreboard(),playerList(),bossBar());}
+    public void hotbar(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),v,chat(),scoreboard(),playerList(),bossBar());}
+    public void chat(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),v,scoreboard(),playerList(),bossBar());}
     public void scoreboard(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),v,playerList(),bossBar());}
     public void playerList(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard(),v,bossBar());}
     public void bossBar(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),scoreboard(),playerList(),v);}
