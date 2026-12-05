@@ -794,3 +794,10 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Rendering, wheel/drag bounds and pointer hit-testing share the same visible-row calculation. Added `ResponsiveAcceptanceSelfTest` coverage for height thresholds/geometry and `ScrollSelfTest` coverage for partial/empty content.
 - Code commits: `afc4ba12fe1d6fdedb7815cc5470c5fb195961ad`, `509e4cc94b4fe3c22d1a6050253abe4a571ed1fb`, `647b2d879dd8799d8e27856a223f97fb961eb0cc`, `50fe48fc838729ad3a485de9c6969eaea94fb2a4`. Exact-head Java 25 check-only CI pending. No JAR or runtime test.
 - Next: verify exact CI, then continue Settings Studio interaction/scroll-bar and tooltip boundary audit. Runtime GUI scale, drag, wheel and clipping behavior remain NOT RUN. Consolidated JAR remains deferred pending completion and owner authorization.
+
+## Passive mini-player dead-code cleanup — 2026-12-06
+
+- Removed unreachable expanded queue/transport UI, mouse/scroll handlers, cursor mode state and obsolete callback constructors from `MiniPlayerHud`: `61a45f88e1866e8fa53a74a0021bf403e5f2cfb8`.
+- Removed obsolete Mini Player Interaction key mapping and no-op client tick/toggle/exit calls; simplified HUD construction: `c574d8b2c6a26ebc16afd54db1e45ef5ddb5a18f`.
+- Main Shatsu player controls and global playback shortcuts remain unchanged. Updated roadmap/runtime checklist. Exact-head Java 25 CI pending; in-game validation NOT RUN; no JAR built.
+- Next: inspect exact-head CI and continue only source-backed cleanup.
