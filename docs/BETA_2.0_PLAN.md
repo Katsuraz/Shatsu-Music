@@ -1,3 +1,10 @@
+## Album Sync remaining HUD boundary audit — 2026-12-05
+
+- Reviewed remaining vanilla HUD/overlay families against the current background-only styling contract. No additional surface was clearly safe to tint without touching gameplay, accessibility, contextual text or camera-effect semantics.
+- Explicit exclusions recorded in `docs/ALBUM_SYNC_COVERAGE_AUDIT.md`: health/armor/food/air/experience/mount indicators, crosshair/cooldown/item-use indicators, actionbar/title/subtitle/subtitles/tooltips/overlay messages, and camera/post effects. Existing hotbar, chat, scoreboard, player-list and boss-bar background scope remains unchanged.
+- Audit is a conservative design boundary, not a claim that every excluded renderer's exact 26.3 method descriptor was traced. Reopen only with exact source evidence and semantic-preservation tests.
+- No Java, mixin, setting, test, dependency or runtime behavior changed. Runtime HUD matrix remains NOT RUN. No JAR, release, merge or backport.
+
 ## Album Sync live-preview completion — 2026-12-05
 
 - Expanded the Settings Studio Album Sync preview from a menu + hotbar mock into seven compact samples: menu, containers, hotbar, chat, scoreboard, player list and boss bar.
