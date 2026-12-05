@@ -1,3 +1,10 @@
+## Mini-player input-hook cleanup — 2026-12-05
+
+- Removed the obsolete MouseHandler mixin, optional overlay mixin config and Fabric registration; removed MiniPlayerHud's unused static hook API. The passive gameplay HUD no longer installs mouse/scroll interception.
+- Commits: `8b45db8d4cdd4f1331d011704b1374ae70107a7e` (metadata), `089e51ef970a4d2f8fbd854d4d1906b98559d0ce` (config), `65c5cb422e7b1f319031dff76f3cb138ec4a9fa2` (mixin), `fac27eead80701a02d5695e85161ac01e5bc7fa8` (HUD hook API), `b1dd447a7b4c6097b800e75bbf2c2667ef60932a` (plan).
+- Private legacy interaction/expanded helpers are still present but unreachable; defer their deletion until reference audit. No JAR.
+- Next: run exact-head Java 25 check-only CI, then continue glass-surface coverage/remaining Beta 2.0 source work. Runtime appearance and mouse behavior remain pending.
+
 ## User screenshot fixes — Beta 2.0 (2026-12-05)
 
 - User requested a button-free gameplay mini-player and a real Minecraft-wide Shatsu surface treatment, not background-only recoloring.
