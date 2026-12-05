@@ -34,5 +34,7 @@ public final class SettingsStudio {
     }
     /** Complete searchable settings IDs for every Album Sync source and surface. */
     public static int[] albumSyncSearchRows(){return new int[]{220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236};}
+    public static String categoryLabel(int category,boolean compact){String[] full={"Looks","Lyrics","Playback","Effects","Advanced"};String[] shortNames={"Look","Lyric","Play","FX","More"};return category<0||category>=full.length?"":compact?shortNames[category]:full[category];}
+    public static String subtabLabel(int tab,boolean compact){if(!compact)return switch(tab){case 0->"Themes";case 1->"Style";case 2->"Colors";case 3->"HUD";case 4->"Lyrics";case 5->"Advanced";case 6->"Effects";case 7->"Fonts";case 8->"Playback";case 9->"Profiles";case 10->"Minecraft UI";default->"";};return switch(tab){case 9->"Profile";case 10->"MC UI";default->subtabLabel(tab,false);};}
     public static int channel(double x,int l,int r){return (int)Math.round(255*Math.max(0,Math.min(1,(x-l)/Math.max(1.0,r-l))));}
 }
