@@ -5,7 +5,8 @@
   "client": [
     "AlbumContainerMixin",
     "AlbumHudMixin",
-    "AlbumChatMixin"
+    "AlbumChatMixin",
+    "AlbumPlayerListMixin"
   ],
   "injectors": {
     "defaultRequire": 0
