@@ -81,6 +81,8 @@ public final class AlbumSyncSelfTest {
         check(AlbumSync.hotbarSprite("minecraft:hud/food_full")==0&&AlbumSync.hotbarSprite("minecraft:hud/hotbar_attack_indicator_progress")==0,"semantic status sprites untouched");
         var migrated=new AlbumSync.Preferences(true,0,65,65,true,true,false,0x123456);
         check(!Boolean.TRUE.equals(migrated.containers())&&!Boolean.TRUE.equals(migrated.hotbar()),"older preferences default new surfaces off");
+        var legacyStyle=new AlbumSync.Style(0,0,0,0,0,0,0,0xff123456);
+        check(legacyStyle.scoreboard()!=0&&legacyStyle.playerList()==0&&legacyStyle.bossBar()==0,"legacy style constructor does not enable new panels");
         // Every opt-in Minecraft surface must remain independently selectable.
         sync.reset();sync.enabled(true);sync.source(2);sync.menus(false);sync.widgets(false);
         sync.containers(true);
