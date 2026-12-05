@@ -7,7 +7,7 @@ Completed the follow-up to the Album Sync coverage audit:
 - Settings Studio exposes all three surfaces separately. Regression tests cover independent styles, persistence and legacy migration.
 - The container hierarchy finding was corrected: the selected furnace subclasses are all allowlisted; Anvil is included, Smithing is intentionally excluded by the texture allowlist; other vanilla container screens remain vanilla until their exact background draw paths are reviewed.
 
-Latest code/test head: 50b27b9169556728fcf566b34dc49f0d17f659d3 (including legacy Style constructor guard). Audit update: e19bf9a6b6c7bb2c14cf4a61abcc88d531753827. Exact-head Java 25 CI for this batch remains to be verified. No JAR or runtime validation; all live mixin/render scenarios remain NOT RUN.
+Latest code/test head: 50b27b9169556728fcf566b34dc49f0d17f659d3 (including legacy Style constructor guard). Latest audit update: 5dab1abac2d8d54397a2502998ca3d335ed20b2c. Exact-head Java 25 CI for this batch remains to be verified. No JAR or runtime validation; all live mixin/render scenarios remain NOT RUN.
 
 **Next:** verify exact-head check-only CI, then assess candidate container screens one at a time using exact 26.3 texture/draw evidence. Preserve the packaging deferral.
 
