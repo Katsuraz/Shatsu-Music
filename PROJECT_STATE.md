@@ -1072,3 +1072,11 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 
 
 - Follow-up safety: zero-alpha glass inputs now remain fully transparent; `AlbumSyncSelfTest` covers zero-alpha fill/shine/rim behavior. Test commit `76bf6316b456bd870c5cb3a4efd8fcf6d431adc3`; alpha fix `1cefccfc99bc6eaa428e21559d756aecebd00268`. Latest exact-head CI is running; previous renderer/docs build passed.
+
+
+## Minecraft UI fix and test-JAR checkpoint — 2026-12-06
+
+- Improved the album-style Minecraft glass material and vanilla screen coverage, added render-path diagnostics and zero-alpha regression test.
+- Test JAR is available from [47542768352](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47542768352) at `ce54da045a4f172a57fb2ad713dacc7506e96da2`. Packaging/distribution passed; automated Java checks were skipped by the old workflow condition.
+- Workflow now runs automated checks before packaging on the dedicated test branch (`c733e6419b1836f01754d8c9519311f5d39d6e27`). Await exact-head CI.
+- Runtime Minecraft 26.3 visuals and mixin application are still unverified.
