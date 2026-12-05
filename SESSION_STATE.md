@@ -1,3 +1,16 @@
+## Beta 2.0 latest checkpoint — Dev.29 (2026-12-05)
+
+**Status: implementation committed; Java 25 check-only CI pending on the latest test commit. No JAR or in-game validation.**
+
+- Active branch `beta-1.6.9`; target Fabric 26.3 / Java 25. Previous verified CI: run [47472835425](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47472835425), exact code SHA `495f10043f605210604d862f55a0ccf58e64f1e8`, SUCCESS; compile and automated checks passed, packaging steps skipped.
+- Extended opt-in Album Sync menu styling to the vanilla resource/data-pack selection screen and skin customization screen. Existing global menu toggle, album/theme/custom source, opacity and intensity remain authoritative; no new settings or defaults.
+- Added allowlist regression assertions for both screens and explicit exclusions for chat/social overlays. Code commit `312267cccb405014a12d9664920422ee8286ec30`; test commit `022892dfd42eaa57e8ecb7eaec02865ece3ba000`.
+- CI run `47479363491` was triggered for code commit `312267...`; test commit `022892...` is later and must receive its own exact-head CI confirmation. No JAR built; runtime screen appearance remains unverified.
+- Current verified scope: vanilla title/death/world/multiplayer/options plus pack/skin settings; inventory/container, hotbar, chat backgrounds, scoreboard/player-list panels and boss-bar backgrounds have separate opt-ins. Gameplay semantic indicators, player/team colors, ping/hearts/scores and boss progress remain untouched.
+- Next: verify CI for exact head `022892...`; if green, continue only with source-confirmed safe vanilla menu/HUD surfaces. Keep packaging deferred until the owner explicitly asks. No release, merge or backport.
+
+---
+
 ## Beta 2.0 latest checkpoint — Dev.24 Phase 1
 
 **Status: Phase 1 source changes prepared. Exact Java 25 CI and Minecraft runtime acceptance pending.**
