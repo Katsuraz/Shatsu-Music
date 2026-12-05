@@ -11,6 +11,15 @@ public final class AlbumSyncSelfTest {
     public static void main(String[] args)throws Exception{
         var d=new LyricDisplay();var sync=d.albumSync();
         check(!sync.enabled()&&sync.style(d).background()==0&&sync.style(d).border()==0,"legacy default off");
+        int glassTint=0x997b83b8;
+        check((AlbumSync.glassFill(glassTint,false)>>>24)>0
+            &&(AlbumSync.glassFill(glassTint,false)>>>24)<(glassTint>>>24),"glass body stays translucent");
+        check((AlbumSync.glassFill(glassTint,true)>>>24)>(AlbumSync.glassFill(glassTint,false)>>>24),"focused glass body gains depth");
+        check((AlbumSync.glassShine(glassTint)>>>24)>0
+            &&(AlbumSync.glassShine(glassTint)>>>24)<(glassTint>>>24),"glass reflection remains subtle");
+        check((AlbumSync.glassEdge(glassTint)>>>24)>0
+            &&(AlbumSync.glassShade(glassTint)>>>24)==(glassTint>>>24),"glass rim and backdrop preserve alpha");
+
         sync.restore(new AlbumSync.Preferences(true,0,200,-10,true,true,false,0x123456));
         check(sync.intensity()==100&&sync.opacity()==0,"clamp imported ranges");
         check(sync.style(d).background()==0&&sync.style(d).border()==0,"zero opacity is transparent");
