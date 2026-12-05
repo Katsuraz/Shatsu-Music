@@ -24,6 +24,6 @@ abstract class AlbumPlayerListMixin {
         require = 0
     )
     private int shatsu$playerListBackground(int original) {
-        return AlbumSync.backgroundTint(original, VanillaAlbumChrome.style().scoreboard());
+        return AlbumSync.backgroundTint(original, VanillaAlbumChrome.style().playerList());
     }
 }
