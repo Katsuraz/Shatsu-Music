@@ -6,11 +6,12 @@ import io.github.katsuraz.shatsu.artwork.Artwork;
 /** Local, opt-in decorative styling. Independent from shareable Shatsu themes. */
 public final class AlbumSync {
     public static final String[] SOURCES={"Album colors","Shatsu theme","Custom color","Vanilla"};
-    public record Preferences(boolean enabled,int source,int intensity,int opacity,boolean menus,boolean widgets,boolean fallback,int color,Boolean containers,Boolean hotbar,Boolean chat,Boolean scoreboard){
-        public Preferences(boolean enabled,int source,int intensity,int opacity,boolean menus,boolean widgets,boolean fallback,int color){this(enabled,source,intensity,opacity,menus,widgets,fallback,color,false,false,false,false);}
+    public record Preferences(boolean enabled,int source,int intensity,int opacity,boolean menus,boolean widgets,boolean fallback,int color,Boolean containers,Boolean hotbar,Boolean chat,Boolean scoreboard,Boolean playerList,Boolean bossBar){
+        public Preferences(boolean enabled,int source,int intensity,int opacity,boolean menus,boolean widgets,boolean fallback,int color){this(enabled,source,intensity,opacity,menus,widgets,fallback,color,false,false,false,false,false,false);}
+        public Preferences(boolean enabled,int source,int intensity,int opacity,boolean menus,boolean widgets,boolean fallback,int color,Boolean containers,Boolean hotbar,Boolean chat,Boolean scoreboard){this(enabled,source,intensity,opacity,menus,widgets,fallback,color,containers,hotbar,chat,scoreboard,false,false);}
         public Preferences {
             source=Math.max(0,Math.min(3,source));intensity=percent(intensity);opacity=percent(opacity);
-            color=0xff000000|(color&0xffffff);containers=Boolean.TRUE.equals(containers);hotbar=Boolean.TRUE.equals(hotbar);chat=Boolean.TRUE.equals(chat);scoreboard=Boolean.TRUE.equals(scoreboard);
+            color=0xff000000|(color&0xffffff);containers=Boolean.TRUE.equals(containers);hotbar=Boolean.TRUE.equals(hotbar);chat=Boolean.TRUE.equals(chat);scoreboard=Boolean.TRUE.equals(scoreboard);playerList=Boolean.TRUE.equals(playerList);bossBar=Boolean.TRUE.equals(bossBar);
         }
     }
     public static final Preferences DEFAULT=new Preferences(false,0,65,65,true,true,false,0xffb89be6);
@@ -40,19 +41,21 @@ public final class AlbumSync {
     public boolean hotbar(){return Boolean.TRUE.equals(prefs.hotbar());}
     public boolean chat(){return Boolean.TRUE.equals(prefs.chat());}
     public boolean scoreboard(){return Boolean.TRUE.equals(prefs.scoreboard());}
+    public boolean playerList(){return Boolean.TRUE.equals(prefs.playerList());}
+    public boolean bossBar(){return Boolean.TRUE.equals(prefs.bossBar());}
     public void containers(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),v,hotbar(),chat(),scoreboard());}
     public void hotbar(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),v,chat(),scoreboard());}
     public void chat(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),v,scoreboard());}
     public void scoreboard(boolean v){prefs=new Preferences(enabled(),source(),intensity(),opacity(),menus(),widgets(),fallback(),color(),containers(),hotbar(),chat(),v);}
     public int channel(int i){return color()>>((2-Math.floorMod(i,3))*8)&255;}
     public void channel(int i,int v){int shift=(2-Math.floorMod(i,3))*8;color((color()&~(255<<shift))|(Math.max(0,Math.min(255,v))<<shift));}
-    public record Style(int background,int border,int focused,int container,int hotbar,int selection,int chat,int scoreboard){}
-    private static final Style OFF=new Style(0,0,0,0,0,0,0,0);
+    public record Style(int background,int border,int focused,int container,int hotbar,int selection,int chat,int scoreboard,int playerList,int bossBar){public Style(int background,int border,int focused,int container,int hotbar,int selection,int chat,int scoreboard){this(background,border,focused,container,hotbar,selection,chat,scoreboard,scoreboard,scoreboard);}}
+    private static final Style OFF=new Style(0,0,0,0,0,0,0,0,0,0);
     private static int alpha(int rgb,int a){return a<=0?0:(Math.min(255,a)<<24)|(rgb&0xffffff);}
     private Preferences cachedPreferences;private int cachedBg,cachedAccent;private Style cached=OFF;
     /** One small immutable snapshot; do not modify vanilla text or gameplay colors. */
     public Style style(LyricDisplay d){
-        if(!enabled()||source()==3||intensity()==0||opacity()==0||!menus()&&!widgets()&&!containers()&&!hotbar()&&!chat()&&!scoreboard())return OFF;
+        if(!enabled()||source()==3||intensity()==0||opacity()==0||!menus()&&!widgets()&&!containers()&&!hotbar()&&!chat()&&!scoreboard()&&!playerList()&&!bossBar())return OFF;
         MenuLook look=source()==0&&d.albumLook().album()?d.albumLook():d.menuLook();
         if(source()==0&&!d.albumLook().album()&&!fallback())return OFF;
         int ac=source()==2?color():look.accent();
@@ -67,7 +70,9 @@ public final class AlbumSync {
             hotbar()?alpha(ac,Math.round(105*strength)):0,
             hotbar()?alpha(ac,Math.round(210*strength)):0,
             chat()?alpha(ac,Math.round(100*strength)):0,
-            scoreboard()?alpha(ac,Math.round(100*strength)):0);
+            scoreboard()?alpha(ac,Math.round(100*strength)):0,
+            playerList()?alpha(ac,Math.round(100*strength)):0,
+            bossBar()?alpha(ac,Math.round(100*strength)):0);
     }
     /** Only recolor neutral black backgrounds, retaining vanilla fade/opacity and dark contrast. */
     public static int backgroundTint(int original,int tint){
