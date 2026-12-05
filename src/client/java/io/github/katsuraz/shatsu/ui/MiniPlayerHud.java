@@ -10,7 +10,7 @@ import net.minecraft.client.input.MouseButtonInfo;
 import java.util.List;
 import static io.github.katsuraz.shatsu.core.PlaybackModel.*;
 
-/** Optional gameplay mini-player. Mouse controls are active only during explicit cursor mode. */
+/** Optional gameplay mini-player. Gameplay rendering is intentionally display-only. */
 public final class MiniPlayerHud {
     private static volatile MiniPlayerHud active;
     private static volatile boolean inputHookReady;
@@ -69,15 +69,10 @@ public final class MiniPlayerHud {
     /** Called only from the optional MouseHandler mixin; mode stays unavailable without it. */
     public static void markInputHookReady() { inputHookReady = true; }
 
-    public static boolean interceptMouseButton(MouseButtonInfo button, int action) {
-        MiniPlayerHud hud = active;
-        return hud != null && hud.onMouseButton(button, action);
-    }
+    /** The gameplay mini-player never captures clicks or scroll input. */
+    public static boolean interceptMouseButton(MouseButtonInfo button, int action) { return false; }
 
-    public static boolean interceptMouseScroll(double horizontal, double vertical) {
-        MiniPlayerHud hud = active;
-        return hud != null && hud.onMouseScroll(horizontal, vertical);
-    }
+    public static boolean interceptMouseScroll(double horizontal, double vertical) { return false; }
 
     public void close() {
         exitInteractionMode(false);
@@ -85,26 +80,11 @@ public final class MiniPlayerHud {
         cover.close();
     }
 
-    public void toggleInteractionMode() {
-        if (interactionMode) {
-            exitInteractionMode(true);
-            return;
-        }
-        if (!inputHookReady || !canActivate()) return;
-        restoreMouseOnExit = mc.mouseHandler.isMouseGrabbed();
-        interactionMode = true;
-        if (restoreMouseOnExit) mc.mouseHandler.releaseMouse();
-    }
+    /** Retained for old keybinding/config compatibility; the HUD is display-only. */
+    public void toggleInteractionMode() { exitInteractionMode(false); }
 
-    /** Reconcile mode against screen/world/HUD state each client tick. */
-    public void tickInteractionMode() {
-        if (!interactionMode) return;
-        if (mc.gui.screen() != null) {
-            exitInteractionMode(false);
-        } else if (!canActivate()) {
-            exitInteractionMode(true);
-        }
-    }
+    /** No cursor mode exists for the display-only gameplay HUD. */
+    public void tickInteractionMode() { }
 
     /** Never re-grab over a screen; restore the gameplay cursor only when mode released it. */
     public void exitInteractionMode(boolean restoreMouse) {
@@ -387,7 +367,7 @@ public final class MiniPlayerHud {
         if (layout == 2 && side == 0) side = 1;
         int artworkSize = Math.min(layout == 2 ? 46 : layout == 1 ? 16 : 27,
             layout == 2 ? Math.max(22, w / 3) : settings.artPixels());
-        var compact = MiniPlayerLayout.compact(panel, side == 0 ? 0 : artworkSize, side, true);
+        var compact = MiniPlayerLayout.compact(panel, side == 0 ? 0 : artworkSize, side, false);
 
         if (compact.artwork() != null) {
             var art = compact.artwork();
@@ -449,10 +429,7 @@ public final class MiniPlayerHud {
             }
         }
 
-        drawControls(g, compact.controls(), status, accent, interactionMode, side == 2);
-        if (expanded && interactionMode) {
-            drawExpanded(g, track, status, position, playback.view().snapshot());
-        }
+        // Gameplay mini-player is informational only: no transport, expand, queue or seek buttons.
     }
 
     private void drawControls(GuiGraphicsExtractor g, MiniPlayerLayout.Controls controls,
