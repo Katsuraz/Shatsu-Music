@@ -1,3 +1,11 @@
+## Scoreboard/chat glass material pass — 2026-12-05
+
+- Scoreboard neutral black panel fills now receive shared rounded glass body, top sheen and lower rim; team colors, text, scores and indicators unchanged. Commit `b5ecb512ecc642881e2687decb8fc48a8cb255a8`.
+- Chat neutral black background rectangles receive same material; message text, timestamps, indicators, selection and input untouched. Commit `33ad9796a13f8a58faa63a265b8c9749ef76b57a`.
+- Existing independent Chat and Scoreboard toggles remain. No settings/schema/dependencies; no JAR.
+- Roadmap and coverage audit updated: `74da9be0286395f4bf87dc07ba909991e0c7e6cb`, `7809072fa0cd10938929bd3d581bec2a8c858817`.
+- Prior HUD glass CI [47535838052](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47535838052) passed. This latest batch needs exact-head Java 25 check-only CI; runtime mixin and visual verification still pending.
+
 ## HUD glass material refinement — 2026-12-05
 
 - Shared `VanillaAlbumChrome.glassSurface` draws a low-alpha rounded body, top sheen and lower rim for verified decorative HUD rectangles.
