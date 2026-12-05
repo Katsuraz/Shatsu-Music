@@ -1,3 +1,20 @@
+## Album Sync coverage audit checkpoint — 2026-12-05
+
+See [ALBUM_SYNC_COVERAGE_AUDIT.md](ALBUM_SYNC_COVERAGE_AUDIT.md) for the source-backed coverage matrix, settings/test findings and runtime acceptance matrix.
+
+Confirmed:
+- Current Album Sync covers an explicit menu allowlist, a narrow widget allowlist, selected container textures, hotbar background/selection, chat background, scoreboard sidebar, player-list panel and boss-bar background.
+- The “Scoreboard backgrounds” setting currently gates scoreboard, player-list and boss-bar surfaces together; this needs an explicit UX decision (grouped HUD panels vs independent controls).
+- Container mixin target classes are broader than the exact runtime class-name allowlist; verify the actual 26.3 class hierarchy before extending it.
+- Source-level tests cover palette/settings helpers but do not prove live Fabric callback registration or optional mixin application.
+- Preserve default OFF, semantic vanilla indicators and exclusions for chat/social/unknown modded screens.
+
+This was an audit-only checkpoint at source head `9a5110827c24ebc7bd8658cf952e1854d14271c8`; exact-head check-only CI [47480847261](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47480847261) passed. Audit commit `05a0b85fff5ad2a8fd958e95b7c7a936f0df2668`; no Java/runtime or preference changes, no JAR, and no runtime claim. New docs-head CI must be verified.
+
+**Next:** establish exact 26.3 class/render evidence, settle player-list/boss-bar preference semantics, then add migration-safe tests and narrowly scoped coverage.
+
+---
+
 ## Architecture mapping checkpoint — 2026-12-05
 
 The Repository Architect Mapper completed a source-verified ownership map at source head `d4e0c75e2be5e7fb2c780960455f46041e65be16`. See [ARCHITECTURE_MAP_BETA_2.0.md](ARCHITECTURE_MAP_BETA_2.0.md).
