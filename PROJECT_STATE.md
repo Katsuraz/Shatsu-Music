@@ -1,3 +1,12 @@
+## Beta 2.0 source-verified architecture map — 2026-12-05
+
+- Added [docs/ARCHITECTURE_MAP_BETA_2.0.md](docs/ARCHITECTURE_MAP_BETA_2.0.md), based on source inspection at `d4e0c75e2be5e7fb2c780960455f46041e65be16`.
+- Mapped client composition/lifecycle, SearchScreen navigation and PageState, AuxiliaryScreen shared shell behavior, playback/provider/queue ownership, AlbumThemeController and LyricDisplay palette flow, SettingsStore persistence, HUD element ordering, Fabric ScreenEvents and optional Album Sync mixins.
+- Key decision: preserve the single ProviderSession/PlaybackCoordinator, one local PlaylistSequence, one LyricDisplay/AlbumThemeController and existing MenuViewport/PlayerLayout/MenuChrome helpers. Avoid parallel state or broad rewrite.
+- Key gap: Minecraft-wide Album Sync is deliberately scoped to an explicit menu allowlist and selected decorative surfaces; runtime coverage is not established by source inspection or compile CI.
+- Parent source exact-head check-only CI [47480470205](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47480470205) passed at `d4e0c75...`. Map commit `020d2a1b94f864e5a1a5455e745df725957a7396`; no source code or JAR changes. New docs-head CI pending.
+- Next: UI & Rendering + Runtime QA coverage audit for Album Sync, with tests before narrowly scoped implementation. No runtime or distribution claims.
+
 ## Tooling integration — Shatsu specialist agents (2026-12-05)
 
 - Added seven project-specific role definitions under `docs/ecc/agents/`: Minecraft Runtime QA, Minecraft UI & Rendering, Audio & Acoustics, YouTube Music Integration, Fabric Mixin Compatibility, Dependency & License Auditor, and Repository Architect Mapper.
