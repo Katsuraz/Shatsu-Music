@@ -1,3 +1,17 @@
+## Beta 2.0 latest checkpoint — Dev.29 (2026-12-05)
+
+**Status: source and regression assertions committed; exact latest-head Java 25 CI pending. No JAR or Minecraft runtime validation.**
+
+- Active branch `beta-1.6.9`; target Fabric 26.3 / Java 25.
+- Album Sync menu allowlist now includes vanilla `PackSelectionScreen` and `SkinCustomizationScreen`, inheriting the existing opt-in menu styling and current album/theme/custom palette. No new settings, defaults, input changes or gameplay data changes.
+- `AlbumSyncSelfTest` covers both additions and confirms chat/social overlays remain excluded.
+- Code SHA `312267cccb405014a12d9664920422ee8286ec30`; test SHA `022892dfd42eaa57e8ecb7eaec02865ece3ba000`.
+- Previous player-list/boss-bar code CI [47472835425](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47472835425) passed at `495f100...`. CI [47479363491](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47479363491) started at code SHA `312267...`; it does not yet establish the later test commit's status.
+- Runtime appearance remains unverified. No JAR, release, merge or backport.
+- Next: check CI for exact head `022892...`; then continue the source-confirmed vanilla menu/HUD coverage audit, preserving semantic gameplay indicators.
+
+---
+
 ## Beta 2.0 latest checkpoint — Dev.22 (2026-12-04)
 
 **Status: Dev.22 source audit and Java 25 automated checks passed. Planned source work is complete; Minecraft runtime acceptance remains pending.**
