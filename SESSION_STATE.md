@@ -1,3 +1,13 @@
+## Latest handoff — Album Sync menu coverage (2026-12-05)
+
+- Verified previous branch head `4748e1606c7973f2e7f06bc82ce54618bf3e6b82`; exact-head check-only CI [47484841135](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47484841135) SUCCESS. Earlier code/test CI [47484811766](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47484811766) also SUCCESS.
+- Added `EditWorldScreen`, `WorldCreationGameRulesScreen` and `InWorldGameRulesScreen` to Album Sync's strict menu allowlist. Added positive tests and explicit transient Confirm/Progress exclusions. No new settings, mixins, geometry or input behavior.
+- Source evidence and safety notes: `docs/ALBUM_SYNC_MENU_CANDIDATES.md`; coverage audit and Beta 2.0 roadmap updated.
+- Code commit `c100d78b9cdc111c8122f3276073bea6a6995e8d`; test commit `71bc9f3940a9b223a443927ada1d749cc16e02d7`; candidate doc commit `8840613a6e8d994c277ac50878a749176dca5217`. Final docs/checkpoint CI pending.
+- **Next:** verify exact final branch-head Java 25 check-only CI; if green, continue source-backed ordinary menu coverage or move to next Album Sync surface gap. Runtime callback ordering and visuals remain NOT RUN. No JAR, release, merge or backport.
+
+---
+
 ## Latest handoff — Album Sync Crafter coverage (2026-12-05)
 
 - Previous exact commit `066a0b7328728d2340279f88988b4a7155650a50` passed Java 25 check-only CI [47484485134](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47484485134).
