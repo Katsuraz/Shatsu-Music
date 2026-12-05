@@ -1357,7 +1357,7 @@ public final class SearchScreen extends Screen {
             unclip(g);
             if(gap){int cy=(start+end)/2;rounded(g,cx-55,cy-13,cx+55,cy+17,5,0xe5000000|(menuBackground()&0xffffff));LyricWaiting.draw(g,cx,cy-4,accent,menuAnimations());String label=active<0?"Intro":"Instrumental";text(g,font,label,cx-textWidth(label)/2,cy+5,0xffe0d4ee,false);}
         }else if(same&&l.state()==io.github.katsuraz.shatsu.lyrics.LyricsService.State.PLAIN&&count>0){
-            count=Math.max(0,(end-start)/17);plainScroll.animate(l.plain().size(),count,scrollDt);if(!menuAnimations())plainScroll.snap();int from=plainScroll.visualFirst(),pixel=plainScroll.pixelOffset(17);
+            count=io.github.katsuraz.shatsu.core.SettingsStudio.visibleRows(end-start,17);plainScroll.animate(l.plain().size(),count,scrollDt);if(!menuAnimations())plainScroll.snap();int from=plainScroll.visualFirst(),pixel=plainScroll.pixelOffset(17);
             scrollBar(g,plainScroll,l.plain().size(),count,start,bottom-32);
             clip(g,lyricLeft,start,lyricRight,bottom-32);
             for(int i=0;i<count+(pixel>0?1:0)&&from+i<l.plain().size();i++){
@@ -1404,7 +1404,7 @@ public final class SearchScreen extends Screen {
         boolean same=key.equals(v.trackKey());shownVersionKey=same?key:"";
         var entries=same?v.entries():List.<io.github.katsuraz.shatsu.lyrics.LyricsService.Version>of();
         text(g,font,trim(same?v.message():"Track changed • reopen versions",right-left-24),left+14,top+49,0xffc1a9d8,false);
-        int slots=Math.max(0,(bottom-top-96)/30);versionScroll.animate(entries.size(),slots,scrollDt);if(!menuAnimations())versionScroll.snap();int first=versionScroll.visualFirst();shownVersionPixel=versionScroll.pixelOffset(30);
+        int slots=io.github.katsuraz.shatsu.core.SettingsStudio.visibleRows(bottom-top-96,30);versionScroll.animate(entries.size(),slots,scrollDt);if(!menuAnimations())versionScroll.snap();int first=versionScroll.visualFirst();shownVersionPixel=versionScroll.pixelOffset(30);
         shownVersions=List.copyOf(entries.subList(first,Math.min(entries.size(),first+slots+(shownVersionPixel>0?1:0))));
         clip(g,left+10,top+65,right-10,bottom-31);try{for(int i=0;i<shownVersions.size();i++){
             var row=shownVersions.get(i);int y=top+65+i*30-shownVersionPixel;
@@ -1616,7 +1616,7 @@ public final class SearchScreen extends Screen {
         if(queueTab())return upcoming(playback.view().snapshot()).size();
         return searchTotal();
     }
-    private int scrollVisible(){if(quickMode&&!queueTab())return quickSlots();return lyricsTab()?(lyricAppearance?styleSlots():versionPicker?Math.max(0,(bottom-top-96)/30):Math.max(0,(bottom-top-100)/17)):libraryTab()&&playlistsTab?playlistSlots():libraryTab()||queueTab()?queueSlots():homeSlots();}
+    private int scrollVisible(){if(quickMode&&!queueTab())return quickSlots();return lyricsTab()?(lyricAppearance?styleSlots():versionPicker?io.github.katsuraz.shatsu.core.SettingsStudio.visibleRows(bottom-top-96,30):io.github.katsuraz.shatsu.core.SettingsStudio.visibleRows(bottom-top-96,17)):libraryTab()&&playlistsTab?playlistSlots():libraryTab()||queueTab()?queueSlots():homeSlots();}
     private int scrollTop(){if(quickMode&&!queueTab())return quickListTop();return lyricsTab()?(lyricAppearance?styleTop():versionPicker?top+65:top+64):libraryTab()&&playlistsTab?top+83:libraryTab()||queueTab()?top+63:homeRowsY();}
     private int scrollBottom(){if(quickMode&&!queueTab())return quickEnd();return lyricsTab()?(lyricAppearance?studio().contentBottom():versionPicker?bottom-31:bottom-32):libraryTab()||queueTab()?bottom-26:bottom-67;}
     private void scrollBar(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.ScrollList s,int total,int visible,int y,int end){
