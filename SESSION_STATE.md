@@ -1,3 +1,16 @@
+## Album Sync HUD controls — implementation follow-up (2026-12-05)
+
+- Implemented independent scoreboard sidebar, playerList panel and bossBar background preferences. Existing scoreboard setting remains unchanged; missing legacy fields normalize to OFF for player list and boss bar.
+- Updated AlbumSync.Style, all preference mutators (preserve sibling values), AlbumPlayerListMixin, AlbumBossBarMixin, and Settings Studio rows 234–236 (“Scoreboard sidebar”, “Player list background”, “Boss bar background”).
+- Added regression checks for per-surface style isolation, settings round-trip, old grouped-scoreboard migration and mutator preservation. No user settings files were changed.
+- Corrected the container audit using 26.3 class-hierarchy references: furnace subclasses are all explicitly supported; ItemCombiner's Anvil is supported while Smithing remains excluded by texture; several other vanilla containers remain intentionally vanilla. See docs/ALBUM_SYNC_COVERAGE_AUDIT.md.
+- Relevant code commits: 43c8ae0b51e09e5b6678adcfa70772bef0325b5d, fde96de5adc884ce5d40fe9780c6fe6f1b16fe26, eaca751c2325af28ba4962e174edacdff57dc5ee, 64c4e9e25d26f1d15000542fb203a2ceda04ee3f, e24201b78f6a00a70fed6714f653582425321f18, b2458ed83930dab8199b86d1bd1447f496cde7f0, 6292ff1cc85000f0557677e885f2c13b2db1c6b2, 9fa6473d065d2ec60408d7d0b5b497a1b08b0b9b, 552f3cffe6d8dab17bb4250e1bbab9bbeffd0158.
+- Audit/roadmap correction commit: e19bf9a6b6c7bb2c14cf4a61abcc88d531753827. Final docs checkpoint still to be committed and exact-head CI checked.
+- Runtime Fabric callback/mixin application, visual output, shader/mod compatibility and all manual scenarios remain NOT RUN. No JAR, release, merge or backport.
+- Next: verify Java 25 check-only CI for the final code/docs head; then decide whether any currently vanilla-only 26.3 container screens merit inclusion after verifying each texture/draw site. Keep packaging deferred.
+
+---
+
 ## Album Sync coverage audit — 2026-12-05
 
 - Applied the Minecraft UI & Rendering, Runtime QA and Fabric Mixin Compatibility review roles to the current Album Sync paths. Full evidence and matrix: [docs/ALBUM_SYNC_COVERAGE_AUDIT.md](docs/ALBUM_SYNC_COVERAGE_AUDIT.md).
