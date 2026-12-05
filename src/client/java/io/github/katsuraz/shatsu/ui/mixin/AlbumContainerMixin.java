@@ -24,12 +24,23 @@ abstract class AlbumContainerMixin {
         int body=AlbumSync.glassFill(color,false);
         int shine=AlbumSync.glassShine(color);
         int rim=AlbumSync.glassEdge(color);
-        MenuChrome.round(g::fill,left,top,right,bottom,6,body);
+        round(g,left,top,right,bottom,6,body);
         if(shine!=0&&right-left>12&&bottom-top>14)
             g.fillGradient(left+5,top+1,right-5,top+Math.min(9,(bottom-top)/3),shine,0);
         if(rim!=0&&right-left>12&&bottom-top>10){
-            MenuChrome.round(g::fill,left+5,bottom-3,right-5,bottom-1,2,rim);
+            round(g,left+5,bottom-3,right-5,bottom-1,2,rim);
             g.fill(left+6,top+1,right-6,top+2,AlbumSync.glassShine(color));
         }
     }
+    private static void round(GuiGraphicsExtractor g,int x,int y,int right,int bottom,int radius,int color){
+        if(right<=x||bottom<=y)return;
+        int r=Math.max(0,Math.min(radius,Math.min((right-x)/2,(bottom-y)/2)));
+        g.fill(x,y+r,right,bottom-r,color);
+        for(int i=0;i<r;i++){
+            int inset=(int)Math.ceil(r-Math.sqrt(Math.max(0,r*r-(r-i-.5)*(r-i-.5))));
+            g.fill(x+inset,y+i,right-inset,y+i+1,color);
+            g.fill(x+inset,bottom-i-1,right-inset,bottom-i,color);
+        }
+    }
+
 }
