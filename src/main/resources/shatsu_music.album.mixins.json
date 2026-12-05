@@ -6,7 +6,8 @@
     "AlbumContainerMixin",
     "AlbumHudMixin",
     "AlbumChatMixin",
-    "AlbumPlayerListMixin"
+    "AlbumPlayerListMixin",
+    "AlbumBossBarMixin"
   ],
   "injectors": {
     "defaultRequire": 0
