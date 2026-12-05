@@ -801,3 +801,12 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Removed obsolete Mini Player Interaction key mapping and no-op client tick/toggle/exit calls; simplified HUD construction: `c574d8b2c6a26ebc16afd54db1e45ef5ddb5a18f`.
 - Main Shatsu player controls and global playback shortcuts remain unchanged. Updated roadmap/runtime checklist. Exact-head Java 25 CI pending; in-game validation NOT RUN; no JAR built.
 - Next: inspect exact-head CI and continue only source-backed cleanup.
+
+
+## Minecraft UI rendering correction — 2026-12-06
+
+- User confirmed the previous Minecraft-wide Album Sync visuals did not work. Source audit identified exact-class screen/widget filters and glass-fill opacity that was too low to read as a material surface.
+- Updated glass body/reflection/rim alpha and replaced the screen-name allowlist callback gate with vanilla-screen package registration. Visible `AbstractWidget` controls now receive rounded glass overlays, and a rounded panel is drawn behind the screen's control group.
+- Added one-time `Shatsu/MinecraftUI` diagnostics for hook registration and per-screen material application.
+- Commits: `1b4e1c89cac57ae848f749585f954332e4aba3c0` (material), `728b6138e1122a58b5bb2fda234b77205ccadf29` (screen renderer), `0adab300c39e5d3ee5bbc60d423b8a073c9b5e52` (runtime checklist), `77057c6dc1d21a7ef52a83ffcdae6f2784e35750` (roadmap).
+- Exact-head CI and in-game visual validation pending. Do not mark Minecraft-wide UI complete until tested on Minecraft 26.3 and visually confirmed by the user.
