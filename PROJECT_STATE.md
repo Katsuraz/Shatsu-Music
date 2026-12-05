@@ -973,3 +973,11 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Static review found no additional HUD surface clearly safe to tint within the current background-only contract. Documented intentional exclusions for gameplay indicators, crosshair/cooldown/item-use feedback, contextual text/tooltips and camera/post effects; existing hotbar/chat/scoreboard/player-list/boss-bar background scope is unchanged.
 - Audit limitation: exclusions are conservative design decisions, not individual exact 26.3 descriptor traces. Runtime rendering/mixin application, GUI scaling and shader compatibility remain NOT RUN.
 - Documentation only; no source, mixin, preference, tests, dependency or runtime behavior changed.
+
+
+## 2026-12-05 — Settings Studio compact navigation
+
+- Reviewed the category/subtab geometry and found that full labels could be clipped in narrow panels even though the tab hitboxes remained valid.
+- Added compact category names and compact `MC UI` / `Profile` subtab labels below 320 logical pixels. Full names remain available in hover tips; wide layouts keep the original wording. Existing navigation geometry, click targets, search and setting IDs are unchanged.
+- Added pure `CoreSelfTest` checks for compact and full label mappings.
+- Code commits: `24181da1af097880bd8a21e9795216817833f8d0`, `e5a1e1c908359dc27db9e693a82c648bbb7dd999`, `e24aeedeebeebd4652cd5bf0748b16e6e6f49e3d`. Exact-head Java 25 check-only CI pending. No JAR or runtime validation.
