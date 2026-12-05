@@ -1,3 +1,12 @@
+## Verification update — 2026-12-05
+
+- Exact branch head `8d5b6f5db547deace2572177ee9763caff0f1275` passed Java 25 check-only CI [47483502575](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47483502575). Compile and automated checks passed; packaging, runtime distribution verification and artifact uploads were skipped.
+- Confirmed a public Minecraft 26.3 decompiled-source browser generated from Fabric Loom `genSources` exists at https://mc-packet-reference.netlify.app/26.x/ and uses Mojang names matching Loom. It is suitable target-version evidence, unlike the earlier 26.2 mirror. The browser's class-page retrieval did not succeed in this pass, so no candidate method body or exact blit call is yet verified.
+- No source, mixin targets, allowlists, tests, settings, JAR or runtime state changed. Runtime remains NOT RUN.
+- **Next:** retrieve the ten candidate class bodies from the 26.3 source browser or generate the exact 26.3 Loom sources; verify each draw invocation/texture; then implement only confirmed candidates and regression tests. Continue check-only CI; no JAR until explicitly requested.
+
+---
+
 ## Container coverage follow-up — 2026-12-05
 
 - Final prior checkpoint CI passed on exact branch head `938fdb1b18ca631797951800230e9a3556a93665`: Java 25 check-only run [47482426533](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47482426533). The code/test commit `50b27b9169556728fcf566b34dc49f0d17f659d3` also passed [47482282188](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47482282188); packaging and runtime distribution steps were skipped.
