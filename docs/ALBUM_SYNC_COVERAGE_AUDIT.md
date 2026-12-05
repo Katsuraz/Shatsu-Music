@@ -135,3 +135,16 @@ Added nine source-verified class/texture pairs: Beacon, Brewing Stand, Cartograp
 ## Crafter coverage added
 
 Minecraft 26.3 source confirms `CrafterScreen.extractBackground` calls the exact wrapped blit once with `textures/gui/container/crafter.png`. Disabled-slot and redstone indicators use separate `blitSprite` calls, so they remain unchanged. Added the concrete mixin target, exact class/texture allowlist pair and regression assertions. Evidence: [CrafterScreen 26.3 source](https://mc-packet-reference.netlify.app/26.x/source/net/minecraft/client/gui/screens/inventory/crafterscreen/) and [candidate matrix](ALBUM_SYNC_CONTAINER_CANDIDATES.md). Runtime remains NOT RUN.
+
+
+## Verified additional 26.3 menu screens
+
+Added three concrete menu screens to the strict Album Sync screen allowlist:
+
+- `EditWorldScreen` — dedicated world edit form. Its edit box remains outside the widget outline allowlist.
+- `WorldCreationGameRulesScreen` — concrete subclass of `AbstractGameRulesScreen`.
+- `InWorldGameRulesScreen` — concrete in-world game-rule editor; server-provided values, loading state and validation remain untouched.
+
+Source and safety evidence: [docs/ALBUM_SYNC_MENU_CANDIDATES.md](ALBUM_SYNC_MENU_CANDIDATES.md). The shared game-rule base extends `Screen` and renders rule content separately. The existing Fabric after-background/after-foreground callbacks are reused; no mixins, new preferences or input/geometry changes.
+
+Explicit exclusions remain: Chat, social overlays, transient confirmation/progress screens, unknown and modded screens. Regression tests assert all three new positives and transient negatives. Runtime callback ordering and visual behavior remain NOT RUN.
