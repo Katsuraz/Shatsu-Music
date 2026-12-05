@@ -12,6 +12,7 @@ public final class ResponsiveAcceptanceSelfTest {
         viewportMatrix();
         settingsMatrix();
         settingsDensityMatrix();
+        lyricListDensityMatrix();
         visualBudgetHysteresis();
         System.out.println("ResponsiveAcceptanceSelfTest: " + checks + " checks passed");
     }
@@ -93,6 +94,20 @@ public final class ResponsiveAcceptanceSelfTest {
         check(SettingsStudio.visibleRows(1, 20) == 1 && SettingsStudio.visibleRows(0, 20) == 0,
             "partial content remains scrollable while empty content does not");
     }
+    private static void lyricListDensityMatrix() {
+        for (int panelHeight : new int[] {80, 96, 97, 112, 113, 125, 126, 129, 130, 144, 160, 180, 220}) {
+            int contentHeight = panelHeight - 96;
+            int plainRows = SettingsStudio.visibleRows(contentHeight, 17);
+            int versionRows = SettingsStudio.visibleRows(contentHeight, 30);
+            check(plainRows == (contentHeight <= 0 ? 0 : Math.max(1, contentHeight / 17)),
+                "plain lyric visible rows match clipped content at panel height " + panelHeight);
+            check(versionRows == (contentHeight <= 0 ? 0 : Math.max(1, contentHeight / 30)),
+                "version visible rows match clipped content at panel height " + panelHeight);
+        }
+        check(SettingsStudio.visibleRows(17, 17) == 1 && SettingsStudio.visibleRows(17, 30) == 1,
+            "partially visible plain lyric and version rows remain scrollable");
+    }
+
     private static void visualBudgetHysteresis() {
         var budget = new VisualBudget();
         check(!budget.reduced(), "visual budget starts at full quality");
