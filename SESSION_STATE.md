@@ -1,3 +1,13 @@
+## Immersive audio: Sound Physics parity pass — 2026-12-06
+
+- Audio is now the active Beta 2.0 priority. Minecraft-wide UI reskin work is abandoned/deferred; preserve existing code but do not expand it.
+- Environment fallback now distinguishes OPEN, CANOPY, SHELTERED and UNDERWATER. Leaf canopy gets subtle filtering/reflections; enclosed houses retain stronger sheltering. Underwater remains highest priority.
+- Re-enabled Shatsu's isolated Sound Physics Remastered 1.5.4+26.3 environment probe when Kangetsu Lyrics is also loaded. The probe uses a reserved synthetic source ID; PhysicsCapture intercepts only that ID and cancels its environment/position writes, leaving native SPR/Kangetsu sound sources untouched.
+- Added regression assertions for open sky, sparse/dense canopy, solid enclosure, underwater priority, and relative canopy/house fallback acoustics.
+- Code commits: `f8a6edb39cf52bec5a8341b9baf6d6d3e334d193` (profiles), `74837b87a7df7a3c80ee064b942e531b69e1a935` (probe coexistence), `dc81842b8f600bb73e785f1b025eef767248652d` (probe ownership log), `7777d3ba2dbfed4416548aafd9ac595a9df17f8b` (tests).
+- Exact-head Java 25 CI pending. No JAR built. Actual listening test under trees, inside houses/caves, open air and underwater remains NOT RUN.
+- Next: inspect exact-head CI; if green, validate the isolated probe's live status and listen for canopy vs enclosed-room distinction in-game.
+
 ## Primary playback glyph refinement — 2026-12-06
 
 - Enlarged only the main Play/Pause glyphs by 28% using a dedicated 26px coverage mask; retained 16× supersampling/antialiasing, morph animation, existing hitboxes and secondary transport glyphs.
