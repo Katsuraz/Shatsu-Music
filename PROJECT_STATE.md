@@ -1,3 +1,11 @@
+## Transport icon visual refresh — 2026-12-06
+
+- Increased shared playback glyph geometry to its full 1.0 scale (from 0.8); retains coverage antialiasing, 20px mask bounds, morphing and existing control hitboxes/behavior.
+- Added CoreSelfTest assertions for the larger primary play/pause footprint; existing bounds, alpha, ordering and mirrored previous/next checks remain.
+- Code commits: `e2850a3fd8523355301e8e420ba15255a17680ff` (geometry), `67a3f9adcb67f2023bef7a6205201839b9a0a3e8` (regression test). Roadmap commit: `c60a07161903b17128df9d59dde2e9313441ccdb`.
+- Exact-head Java 25 CI pending on `build/beta-2.0-test`; no JAR built. Runtime visual crispness, hover states and GUI scales 1–4 remain unverified.
+- Next: verify exact-head CI; then continue the simple-first Settings Studio audit. Do not request an intermediate JAR.
+
 ## Scoreboard/chat glass material pass — 2026-12-05
 
 - Scoreboard neutral black panel fills now receive shared rounded glass body, top sheen and lower rim; team colors, text, scores and indicators unchanged. Commit `b5ecb512ecc642881e2687decb8fc48a8cb255a8`.
