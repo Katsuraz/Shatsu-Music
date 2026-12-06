@@ -32,13 +32,11 @@ public final class SettingsStudio {
     public static int visibleRows(int contentHeight,int rowStep){return contentHeight<=0||rowStep<=0?0:Math.max(1,contentHeight/rowStep);}
     /** Settings rows rendered with the shared animated on/off switch. */
     public static boolean toggleSetting(int id){
-        return id>=231&&id<=236||id==220||id>=224&&id<=226||id>=213&&id<=216
+        return id>=213&&id<=216
             ||id==2||id==3||id==4||id==33||id==34||id==36||id==38||id>=42&&id<=44
             ||id==54||id==56||id==58||id>=72&&id<=76||id>=83&&id<=85||id==89||id==92||id==97||id==99;
     }
-    /** Complete searchable settings IDs for every Album Sync source and surface. */
-    public static int[] albumSyncSearchRows(){return new int[]{220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236};}
     public static String categoryLabel(int category,boolean compact){String[] full={"Looks","Lyrics","Playback","Effects","Advanced"};String[] shortNames={"Look","Lyric","Play","FX","More"};return category<0||category>=full.length?"":compact?shortNames[category]:full[category];}
-    public static String subtabLabel(int tab,boolean compact){if(!compact)return switch(tab){case 0->"Themes";case 1->"Style";case 2->"Colors";case 3->"HUD";case 4->"Lyrics";case 5->"Advanced";case 6->"Effects";case 7->"Fonts";case 8->"Playback";case 9->"Profiles";case 10->"Minecraft UI";default->"";};return switch(tab){case 9->"Profile";case 10->"MC UI";default->subtabLabel(tab,false);};}
+    public static String subtabLabel(int tab,boolean compact){if(!compact)return switch(tab){case 0->"Themes";case 1->"Style";case 2->"Colors";case 3->"HUD";case 4->"Lyrics";case 5->"Advanced";case 6->"Effects";case 7->"Fonts";case 8->"Playback";case 9->"Profiles";default->"";};return switch(tab){case 9->"Profile";default->subtabLabel(tab,false);};}
     public static int channel(double x,int l,int r){return (int)Math.round(255*Math.max(0,Math.min(1,(x-l)/Math.max(1.0,r-l))));}
 }
