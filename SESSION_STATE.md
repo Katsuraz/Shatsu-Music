@@ -3,7 +3,7 @@
 - Audio is now the active Beta 2.0 priority. Minecraft-wide UI reskin work is abandoned/deferred; preserve existing code but do not expand it.
 - Environment fallback now distinguishes OPEN, CANOPY, SHELTERED and UNDERWATER. Leaf canopy gets subtle filtering/reflections; enclosed houses retain stronger sheltering. Underwater remains highest priority.
 - Re-enabled Shatsu's isolated Sound Physics Remastered 1.5.4+26.3 environment probe when Kangetsu Lyrics is also loaded. The probe uses a reserved synthetic source ID; PhysicsCapture intercepts only that ID and cancels its environment/position writes, leaving native SPR/Kangetsu sound sources untouched.
-- Added regression assertions for open sky, sparse/dense canopy, solid enclosure, underwater priority, and relative canopy/house fallback acoustics.
+- Added regression assertions for open sky, sparse/dense canopy, solid enclosure, underwater priority, and relative canopy/house fallback acoustics. CI first exposed the existing legacy assertion that expected canopy=OPEN; updated it to CANOPY. The missing SearchScreen CANOPY label was also fixed after the first compile run.
 - Code commits: `f8a6edb39cf52bec5a8341b9baf6d6d3e334d193` (profiles), `74837b87a7df7a3c80ee064b942e531b69e1a935` (probe coexistence), `dc81842b8f600bb73e785f1b025eef767248652d` (probe ownership log), `7777d3ba2dbfed4416548aafd9ac595a9df17f8b` (tests).
 - Exact-head Java 25 CI pending. No JAR built. Actual listening test under trees, inside houses/caves, open air and underwater remains NOT RUN.
 - Next: inspect exact-head CI; if green, validate the isolated probe's live status and listen for canopy vs enclosed-room distinction in-game.
@@ -883,3 +883,5 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Removed duplicate references for Lyrics controls: Overlay layout now appears only in the main Lyrics page; Highlight style, Focus anchor and Lyric opacity stay under Lyrics rather than repeating in the HUD page.
 - No setting IDs, saved values, defaults or behavior were deleted. HUD retains its HUD-specific layout, visibility and placement controls.
 - Source commit: `95f76486aff038a01ddc17953efac94e8869d68a`. Exact-head check-only CI pending. No JAR or in-game validation.
+
+- Latest code/test head: `77ae88c4fbef61f126b05c430e4025f9fd95396b`. Exact-head CI [47662600397](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47662600397) in progress; earlier failures were the missing switch case and stale canopy expectation, both corrected.
