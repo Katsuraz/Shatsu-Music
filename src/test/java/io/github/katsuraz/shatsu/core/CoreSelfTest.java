@@ -23,6 +23,32 @@ public final class CoreSelfTest {
         checks++;
     }
     public static void main(String[] args) {
+        var acoustics=new io.github.katsuraz.shatsu.audio.AcousticProfile();
+        check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(false,true,false)
+            ==io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN,"open sky stays acoustically open");
+        check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(false,true,true)
+            ==io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.CANOPY,"tree canopy is partial shelter even with visible sky");
+        check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(false,false,true)
+            ==io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.CANOPY,"dense leaf canopy is distinct from a solid ceiling");
+        check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(false,false,false)
+            ==io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.SHELTERED,"solid overhead enclosure stays sheltered");
+        check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(true,false,true)
+            ==io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.UNDERWATER,"underwater takes priority over canopy");
+        acoustics.set(io.github.katsuraz.shatsu.audio.AcousticProfile.Preset.BALANCED);
+        acoustics.worldActive(true);
+        acoustics.environment(io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN);
+        var openPhysics=acoustics.effectivePhysics();
+        acoustics.environment(io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.CANOPY);
+        var canopyPhysics=acoustics.effectivePhysics();
+        var canopyMix=acoustics.mix();
+        acoustics.environment(io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.SHELTERED);
+        var housePhysics=acoustics.effectivePhysics();
+        var houseMix=acoustics.mix();
+        check(canopyPhysics.coefficients()[0]>openPhysics.coefficients()[0]
+            &&canopyPhysics.coefficients()[0]<housePhysics.coefficients()[0],"canopy fallback adds less reflection than an enclosed room");
+        check(canopyPhysics.coefficients()[8]>housePhysics.coefficients()[8],"canopy fallback preserves more direct sound than a house");
+        check(canopyMix.wet()>0&&canopyMix.wet()<houseMix.wet()
+            &&canopyMix.cutoff()>houseMix.cutoff(),"canopy fallback is subtly filtered with less reverb than a house");
         check(SettingsStudio.toggleSetting(231)&&SettingsStudio.toggleSetting(232)&&SettingsStudio.toggleSetting(233)&&SettingsStudio.toggleSetting(234)&&SettingsStudio.toggleSetting(235)&&SettingsStudio.toggleSetting(236),"all Album Sync surface preferences render as switches");
         check(!SettingsStudio.toggleSetting(227)&&!SettingsStudio.toggleSetting(228)&&!SettingsStudio.toggleSetting(230),"Album Sync reset and RGB controls are not switches");
         check(java.util.Arrays.equals(SettingsStudio.albumSyncSearchRows(),java.util.stream.IntStream.rangeClosed(220,236).toArray()),"settings search index includes every Album Sync source, reset, RGB and surface control");
