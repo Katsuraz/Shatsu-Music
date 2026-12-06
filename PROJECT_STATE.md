@@ -3,7 +3,7 @@
 - Prioritized immersive audio after the owner abandoned the Minecraft-wide UI reskin effort; that UI work is deferred and is not an active Beta 2.0 task.
 - AcousticProfile now models leaf canopy separately from open sky and solid enclosure. Its fallback has lighter direct filtering and lower wet/reflection contribution under leaves than inside houses; underwater remains independent and takes priority.
 - Removed the Kangetsu exclusion from the exact-version Sound Physics Remastered probe gate. The synthetic probe ID is isolated: Shatsu's Mixin redirects source queries only for that ID and captures/cancels only that probe's environment/position writes, so native SPR/Kangetsu audio processing remains authoritative for their own sources.
-- Added regression coverage for environment precedence and relative canopy/house fallback behavior.
+- Added regression coverage for environment precedence and relative canopy/house fallback behavior. Initial CI found a missing SearchScreen label and a legacy test that still expected tree canopy to be OPEN; both were corrected in follow-up commits.
 - Commits: `f8a6edb39cf52bec5a8341b9baf6d6d3e334d193` (profile), `74837b87a7df7a3c80ee064b942e531b69e1a935` (probe gate), `dc81842b8f600bb73e785f1b025eef767248652d` (ownership log), `7777d3ba2dbfed4416548aafd9ac595a9df17f8b` (tests).
 - Exact-head Java 25 CI pending; no JAR. Listening validation is still required; compile/self-tests cannot prove the sound quality.
 
@@ -1141,3 +1141,5 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Removed duplicate references for Lyrics controls: Overlay layout now appears only in the main Lyrics page; Highlight style, Focus anchor and Lyric opacity stay under Lyrics rather than repeating in the HUD page.
 - No setting IDs, saved values, defaults or behavior were deleted. HUD retains its HUD-specific layout, visibility and placement controls.
 - Source commit: `95f76486aff038a01ddc17953efac94e8869d68a`. Exact-head check-only CI pending. No JAR or in-game validation.
+- Follow-up test fix: `77ae88c4fbef61f126b05c430e4025f9fd95396b`; exact-head CI [47662600397](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47662600397) pending.
+
