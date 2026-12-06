@@ -1,3 +1,11 @@
+## CI packaging authorization correction — 2026-12-06
+
+- Found `.github/workflows/build.yml` allowed push events on `build/beta-2.0-test` to run Build, distribution verification and artifact uploads, contradicting the owner's no-intermediate-JAR rule.
+- Corrected all five packaging gates to require manual `workflow_dispatch` with `package_jar=true`. Workflow commit `4a5ebc3e2b242bf63c2d627502f4687becd5ec14`; roadmap commit `aa3a23721bb542cbcf9147f1ceea05b6d2d1ffc5`.
+- The already-running pre-fix run `47608702151` cannot be cancelled using the available GitHub connection and may still package. The corrected workflow applies to subsequent runs. Exact-head CI is pending.
+- Transport glyph refresh: geometry commit `e2850a3fd8523355301e8e420ba15255a17680ff`, test commit `67a3f9adcb67f2023bef7a6205201839b9a0a3e8`, roadmap commit `c60a07161903b17128df9d59dde2e9313441ccdb`. Runtime visual confirmation remains NOT RUN.
+- Next: verify the exact-head run on the corrected workflow; then continue the simple-first Settings Studio audit. Do not build/package a JAR unless the user explicitly authorizes the consolidated test JAR.
+
 ## Transport icon visual refresh — 2026-12-06
 
 - Increased shared playback glyph geometry to its full 1.0 scale (from 0.8); retains coverage antialiasing, 20px mask bounds, morphing and existing control hitboxes/behavior.
