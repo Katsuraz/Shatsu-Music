@@ -1,3 +1,10 @@
+## Settings navigation simplification — 2026-12-06
+
+- The Looks category previously opened on Style and listed Style before Themes. Reordered it to Themes → Style → Minecraft UI → Profiles, and made Themes the first destination when opening Settings.
+- Preserves all settings, existing IDs, saved values, category structure and navigation behavior; only the default landing page and subtab order change.
+- Code commit: `849abd439b0613a72e722afa9beedeefca29e8f8`.
+- Exact-head CI pending; visual navigation and narrow-screen tab fit still need in-game confirmation.
+
 ## Build authorization gate — 2026-12-06
 
 - Pushes to `build/beta-2.0-test` must run compile/check only. Build, runtime-distribution verification and artifact uploads are gated exclusively behind manual `workflow_dispatch` with `package_jar=true`.
