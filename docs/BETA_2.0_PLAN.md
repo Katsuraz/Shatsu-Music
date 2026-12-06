@@ -1,9 +1,9 @@
-## Playback control visual refresh — 2026-12-06
+## Playback control visual refresh — implementation committed 2026-12-06
 
-- Replace the tiny, pixel-stepped transport glyph treatment with larger, more carefully coverage-antialiased play/pause, previous/next, shuffle and repeat symbols.
-- Keep music-app hierarchy: a prominent circular primary play/pause control, quieter secondary transport controls, clean hover/active states, consistent optical centering and smooth play/pause morphing.
-- Preserve existing hit targets, keyboard actions, capability gating, shuffle/repeat state and disabled states.
-- Validate at GUI scales 1–4 and narrow/wide menu layouts; icons must remain crisp without clipping or changing control behavior.
+- Increased the actual transport glyph geometry from the undersized 0.8 scale to its full 1.0 design scale while retaining cached 16×16 coverage sampling, alpha antialiasing, the 20px mask bounds and the play/pause morph.
+- Applies consistently to play/pause, previous/next, shuffle and repeat; the existing circular primary control, secondary hierarchy, hitboxes, keyboard actions, capability gating and state indicators are unchanged.
+- Added a regression assertion that primary play/pause masks occupy the intended larger music-app footprint and retained bounds, alpha, ordering and mirrored-direction checks.
+- Exact-head Java 25 CI pending. Actual visual crispness, hover states and GUI scales 1–4 still require in-game confirmation.
 
 ## Reference mini-player redesign — 2026-12-06
 
