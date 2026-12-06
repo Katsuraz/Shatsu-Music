@@ -1141,5 +1141,5 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Removed duplicate references for Lyrics controls: Overlay layout now appears only in the main Lyrics page; Highlight style, Focus anchor and Lyric opacity stay under Lyrics rather than repeating in the HUD page.
 - No setting IDs, saved values, defaults or behavior were deleted. HUD retains its HUD-specific layout, visibility and placement controls.
 - Source commit: `95f76486aff038a01ddc17953efac94e8869d68a`. Exact-head check-only CI pending. No JAR or in-game validation.
-- Follow-up test fix: `77ae88c4fbef61f126b05c430e4025f9fd95396b`; exact-head CI [47662600397](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47662600397) pending.
+- Follow-up test fix: `77ae88c4fbef61f126b05c430e4025f9fd95396b`; exact-head Java 25 CI [47662600397](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47662600397) passed. The documentation head `5cc4cfaa8e01bf0503774f38c26069132f97e462` also passed exact-head CI [47662663940](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47662663940). No JAR built; in-game listening still pending.
 
