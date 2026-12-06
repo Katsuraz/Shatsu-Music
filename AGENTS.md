@@ -15,7 +15,7 @@ For every new session or "Shatsu continuation", read `SESSION_STATE.md` on the d
 ## Permanent scope
 - Minecraft Fabric 26.3 / Java 25 is primary; 26.2 is secondary, backport after 26.3 validation.
 - Kangetsu Lyrics is the main reference for visual design, lyrics, synchronization, motion and environmental audio. Keep the working YouTube Music route and existing ad protection stable; no new Spotify work unless user explicitly changes scope and it is authorized/feasible.
-- Compact native UI, adaptive typography, simple grouped controls, consistent animation, smooth scrolling; no unnecessary shader dependency. More presets after feature stability.
+- Compact native Shatsu UI, adaptive typography, simple grouped controls, consistent animation and smooth scrolling; no unnecessary shader dependency. Minecraft-wide vanilla UI reskin/Album Sync has been removed and must not be reintroduced unless the owner explicitly requests it.
 - No public release, CurseForge dispatch, or update-feed publication without explicit approval of in-game-tested artifacts. Codec license review before public distribution.
 - No fabricated playback data, simulated tests presented as live tests, or silent regressions.
 
