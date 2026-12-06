@@ -116,6 +116,16 @@ public final class CoreSelfTest {
         int playHeight=playMask.stream().mapToInt(TransportGeometry.Span::y).max().orElse(0)-playMask.stream().mapToInt(TransportGeometry.Span::y).min().orElse(0)+1;
         int pauseWidth=pauseMask.stream().mapToInt(TransportGeometry.Span::right).max().orElse(0)-pauseMask.stream().mapToInt(TransportGeometry.Span::left).min().orElse(0);
         check(playWidth>=11&&playHeight>=11&&pauseWidth>=9,"primary transport glyphs use the larger music-app scale");
+        var largePlay=TransportGeometry.primaryGlyph(0);
+        var largePause=TransportGeometry.primaryGlyph(1);
+        int largePlayWidth=largePlay.stream().mapToInt(TransportGeometry.Span::right).max().orElse(0)
+            -largePlay.stream().mapToInt(TransportGeometry.Span::left).min().orElse(0);
+        int largePlayHeight=largePlay.stream().mapToInt(TransportGeometry.Span::y).max().orElse(0)
+            -largePlay.stream().mapToInt(TransportGeometry.Span::y).min().orElse(0)+1;
+        check(largePlayWidth>=13&&largePlayHeight>=15,"primary play glyph is enlarged for music-app scale");
+        check(largePause.stream().anyMatch(span->span.alpha()<255),"enlarged pause glyph retains antialiased edges");
+        check(largePlay.stream().allMatch(span->span.left()>=-13&&span.right()<=13&&span.y()>=-13&&span.y()<13),
+            "enlarged primary glyph stays within its centered mask");
         var favorite=TransportGeometry.glyph("favorite",0);
         var favoriteFilled=TransportGeometry.glyph("favorite-filled",0);
         var grip=TransportGeometry.glyph("grip",0);
