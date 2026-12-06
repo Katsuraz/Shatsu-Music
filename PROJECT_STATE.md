@@ -1118,3 +1118,10 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Test JAR is available from [47542768352](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47542768352) at `ce54da045a4f172a57fb2ad713dacc7506e96da2`. Packaging/distribution passed; automated Java checks were skipped by the old workflow condition.
 - Workflow now runs automated checks before packaging on the dedicated test branch (`c733e6419b1836f01754d8c9519311f5d39d6e27`). Await exact-head CI.
 - Runtime Minecraft 26.3 visuals and mixin application are still unverified.
+
+
+## Settings navigation cleanup — 2026-12-06
+
+- Removed duplicate references for Lyrics controls: Overlay layout now appears only in the main Lyrics page; Highlight style, Focus anchor and Lyric opacity stay under Lyrics rather than repeating in the HUD page.
+- No setting IDs, saved values, defaults or behavior were deleted. HUD retains its HUD-specific layout, visibility and placement controls.
+- Source commit: `95f76486aff038a01ddc17953efac94e8869d68a`. Exact-head check-only CI pending. No JAR or in-game validation.
