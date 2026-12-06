@@ -48,7 +48,7 @@ These seven project-specific role definitions complement, rather than duplicate,
 | Role | Trigger | Required focus |
 | --- | --- | --- |
 | [minecraft-runtime-qa](agents/minecraft-runtime-qa.md) | screen/HUD/input/lifecycle/mixin changes; runtime bug reports | reproducible in-game matrix; clearly separate compile, automated and runtime evidence |
-| [minecraft-ui-rendering](agents/minecraft-ui-rendering.md) | Album Sync, vanilla GUI/HUD, layout, animation or rendering | exact render phases, narrow decorative surfaces, geometry/input parity, semantic preservation |
+| [minecraft-ui-rendering](agents/minecraft-ui-rendering.md) | Only if the owner explicitly reopens Minecraft-wide UI work | historical render-path context; do not reintroduce retired Album Sync by default |
 | [audio-acoustics](agents/audio-acoustics.md) | immersive audio, environment classification, Sound Physics | effect ownership, indoor/canopy/underwater matrix, bounded sampling and real listening checks |
 | [youtube-music-integration](agents/youtube-music-integration.md) | provider/browser/playback/queue/artwork/ad protection | single playback authority, stale-state/lifecycle safety, trusted origins and bounded retries |
 | [fabric-mixin-compatibility](agents/fabric-mixin-compatibility.md) | Mixin/Fabric callback/config changes or mixin crashes | exact target-version signatures, injection scope, classloading and runtime applicability |
@@ -57,7 +57,7 @@ These seven project-specific role definitions complement, rather than duplicate,
 
 ### Routing rules
 - Runtime QA is required for changes whose correctness depends on a running Minecraft client; a checklist is not a passed test.
-- UI & Rendering is required for vanilla GUI/HUD, Album Sync and animation/render changes.
+- UI & Rendering applies to Shatsu-owned menus/HUDs as needed; Minecraft-wide vanilla styling is retired unless explicitly reopened.
 - Audio & Acoustics is required for spatial-audio or Sound Physics changes.
 - YouTube Music Integration is required for provider/browser/playback/queue/ad-protection changes.
 - Mixin Compatibility is required for mixin targets, configs and Fabric integration changes.
