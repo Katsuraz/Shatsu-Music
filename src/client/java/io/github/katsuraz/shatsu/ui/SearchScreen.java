@@ -1454,7 +1454,7 @@ public final class SearchScreen extends Screen {
         for(int i=0;i<2;i++){var p=l.route(i);if(p.bottom()<=l.bottom())studioChoice(g,p,i==0?"Full + media":"Reverb only",acoustics.mediaCompatibility()==(i==1),mx,my);}
         var env=l.environment();if(env.bottom()-env.y()<18)return;
         rounded(g,env.x(),env.y(),env.right(),env.bottom(),6,bg);int ey=env.y(),ex=env.x()+8,er=env.right()-8;
-        String environment=acoustics.worldActive()?switch(acoustics.environment()){case OPEN->"Open air";case SHELTERED->"Sheltered";case UNDERWATER->"Underwater";}:"No active world";
+        String environment=acoustics.worldActive()?switch(acoustics.environment()){case OPEN->"Open air";case CANOPY->"Under trees";case SHELTERED->"Sheltered";case UNDERWATER->"Underwater";}:"No active world";
         text(g,font,trim(environment,er-ex),ex,ey+6,panelStyle.primaryText(),true);
         if(env.bottom()-ey<36){tip(acoustics.status(),ex,ey,er,env.bottom(),mx,my);return;}
         String source=acoustics.sourceStatus(),route=acoustics.routeStatus();text(g,font,trim(source,er-ex),ex,ey+20,panelStyle.secondaryText(),false);tip(source,ex,ey+17,er,ey+30,mx,my);
