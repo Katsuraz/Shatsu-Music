@@ -1,3 +1,10 @@
+## Settings navigation simplification — 2026-12-06
+
+- Looks subtabs reordered to Themes → Style → Minecraft UI → Profiles; opening Settings now lands on Themes rather than Style. All settings and saved values preserved.
+- Code commit `849abd439b0613a72e722afa9beedeefca29e8f8`; roadmap commit `251e81b910079231d6efce022dee9b1f4c9e0229`.
+- Prior exact-head CI with manual package gate succeeded at `47608786427`; latest settings-order commit CI pending. No JAR requested or built by the corrected workflow.
+- Next: verify CI, then continue the simple-first settings audit. In-game tab fit remains unverified.
+
 ## CI packaging authorization correction — 2026-12-06
 
 - Found `.github/workflows/build.yml` allowed push events on `build/beta-2.0-test` to run Build, distribution verification and artifact uploads, contradicting the owner's no-intermediate-JAR rule.
