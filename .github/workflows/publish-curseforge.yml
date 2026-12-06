@@ -18,31 +18,30 @@ on:
         required: true
         type: string
         default: |-
-          # Shatsu Music Beta 2.0 — changes since Beta 1.9
-          
-          ## Main Changes
-          - Added configurable F6 Quick Search with mood shortcuts, improved recommendations, and a compact gameplay queue.
-          - Added adaptive marquee motion, configurable missing-lyrics HUD visuals (animation/vinyl/CD/status), and pause-aware rotating disc details.
-          - Redesigned the gameplay mini-player as a compact floating album-art pill showing track details and progress only; all mini-player buttons and input interception were removed.
-          - Refined playback controls with larger, crisp antialiased music-app-style glyphs, centered play/pause, and consistent transport geometry.
-          - Simplified Settings navigation and reduced duplicate or cluttered controls while preserving existing saved preferences.
-          - Improved lyrics HUD, album artwork presentation, responsive layouts, scrolling, and visual consistency across Shatsu screens.
-          - Improved immersive audio with separate open-air, tree-canopy, enclosed-room, and underwater environments, plus isolated Sound Physics Remastered probing that can coexist with Kangetsu Lyrics.
-          - Removed the Minecraft-wide UI reskin and its settings. Shatsu's own menus, themes, lyrics HUD, and album-colored presentation remain.
-          
-          ## Bug Fixes
-          - Fixed tree canopies being classified as open air or enclosed shelter incorrectly; added a dedicated "Under trees" acoustic profile and label.
-          - Fixed the Sound Physics Remastered compatibility gate so the isolated environment probe is not disabled when Kangetsu Lyrics is installed.
-          - Fixed mini-player mouse/scroll interception and removed obsolete interaction hooks and controls.
-          - Fixed playback glyph sizing, antialiasing, alignment, and shared control geometry.
-          - Fixed repeated Settings controls and improved narrow-panel scrolling and responsive row visibility.
-          - Added regression coverage for acoustic classification, fallback profiles, playback glyph geometry, and mini-player layout/input behavior.
-          
-          ## Compatibility and Notes
-          - Target: Minecraft 26.3, Fabric Loader 0.20.1+, Java 25. Requires matching Fabric API. MCEF Modern is required for YouTube Music and the embedded browser; offline playback can run without it.
-          - Sound Physics Remastered is optional. Its environment probe is isolated from native sound sources.
-          - Online services and lyric availability may vary. Local audio/environment effects remain experimental; in-game listening and visual acceptance are still required for this development build.
-          - Minecraft-wide UI customization is intentionally not included. No Spotify support, automatic translation, guaranteed ad-free playback, or measured FPS improvement is claimed.
+          # Shatsu Music Beta 2.0
+
+          ## What's New
+          - **Quick Search:** Open search with F6, use mood shortcuts, and get improved music recommendations.
+          - **Compact queue:** Keep track of what's coming next without a bulky interface.
+          - **Cleaner mini-player:** A small floating album-art pill shows the current track and progress, with no extra buttons getting in the way.
+          - **Sharper playback controls:** Cleaner, smoother-looking play, pause, and skip buttons.
+          - **Better lyrics display:** Improved lyric animations, album-inspired colors, and visuals when a song has no lyrics.
+          - **Simpler menus:** Settings are easier to navigate, with less clutter and fewer repeated options.
+          - **More immersive sound:** Audio now responds differently in open areas, under tree canopies, inside enclosed spaces, and underwater.
+
+          ## Fixes and Improvements
+          - Improved how sheltered areas and tree cover affect the sound around you.
+          - Fixed the mini-player interfering with mouse and scroll input.
+          - Improved playback button sizing and alignment.
+          - Improved scrolling and layout on smaller settings panels.
+          - Improved album artwork presentation and consistency across Shatsu screens.
+
+          ## Compatibility
+          - For Minecraft 26.3 with Fabric Loader 0.20.1+ and Java 25.
+          - Fabric API is required.
+          - MCEF Modern is required for YouTube Music and the embedded browser.
+          - Sound Physics Remastered is optional.
+          - This is a beta build. Online music and lyrics availability may vary.
       tested:
         description: I have verified this version in game and approve submission
         required: true
@@ -54,6 +53,7 @@ on:
         default: false
       publish_on_approval:
         description: Publish automatically after CurseForge moderation
+        required: false
         type: boolean
         default: false
 permissions:
