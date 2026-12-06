@@ -112,6 +112,10 @@ public final class CoreSelfTest {
         check(!playMask.isEmpty()&&!pauseMask.isEmpty()&&!previousMask.isEmpty()&&!nextMask.isEmpty(),"transport glyph masks exist");
         check(!shuffleMask.isEmpty()&&!repeatMask.isEmpty()&&!repeatOneMask.isEmpty(),"shuffle and repeat masks exist");
         check(!chevronLeft.isEmpty()&&!chevronRight.isEmpty(),"chevron masks exist");
+        int playWidth=playMask.stream().mapToInt(TransportGeometry.Span::right).max().orElse(0)-playMask.stream().mapToInt(TransportGeometry.Span::left).min().orElse(0);
+        int playHeight=playMask.stream().mapToInt(TransportGeometry.Span::y).max().orElse(0)-playMask.stream().mapToInt(TransportGeometry.Span::y).min().orElse(0)+1;
+        int pauseWidth=pauseMask.stream().mapToInt(TransportGeometry.Span::right).max().orElse(0)-pauseMask.stream().mapToInt(TransportGeometry.Span::left).min().orElse(0);
+        check(playWidth>=11&&playHeight>=11&&pauseWidth>=9,"primary transport glyphs use the larger music-app scale");
         var favorite=TransportGeometry.glyph("favorite",0);
         var favoriteFilled=TransportGeometry.glyph("favorite-filled",0);
         var grip=TransportGeometry.glyph("grip",0);
