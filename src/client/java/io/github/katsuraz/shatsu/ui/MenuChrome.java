@@ -41,7 +41,8 @@ final class MenuChrome {
     static void transport(Fill fill,String kind,int x,int y,int color,double morph){transport(fill,kind,x,y,color,morph,false);}
     static void transport(Fill fill,String kind,int x,int y,int color,double morph,boolean one){
         switch(kind){
-            case "play","pause","previous","next","shuffle"->mask(fill,TransportGeometry.glyph(kind,morph),x,y,color);
+            case "play","pause"->mask(fill,TransportGeometry.primaryGlyph(morph),x,y,color);
+            case "previous","next","shuffle"->mask(fill,TransportGeometry.glyph(kind,morph),x,y,color);
             case "repeat"->mask(fill,TransportGeometry.glyph(one?"repeat-one":"repeat",morph),x,y,color);
             case "favorite","favorite-filled","grip","close","plus","chevron-left","chevron-right",
                  "music-note-small","music-note-medium","music-note","music-note-large","music-notes-medium","music-notes"
