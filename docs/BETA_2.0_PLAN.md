@@ -1,3 +1,11 @@
+## Primary playback glyph refinement — 2026-12-06
+
+- [x] Increase the main Play/Pause glyph footprint by 28% with a dedicated 26px antialiased mask; preserve 16× coverage sampling, animation/morph behavior, hitboxes and secondary transport controls.
+- [x] Add regression assertions for glyph size, antialiased pause edges and mask bounds.
+- [x] Exact-head Java 25 check-only CI passed: [47619185048](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47619185048), commit `1051d62c61eeac13cd8cf10ef7440d463688619c`.
+- [ ] Confirm actual appearance against the reference in Minecraft; no screenshot/runtime confirmation yet.
+- No JAR built.
+
 ## Minecraft UI label visibility fix — 2026-12-06
 
 - Audit confirmed `VanillaAlbumChrome.widgets()` drew translucent fills and broad reflections in `afterForeground`, after vanilla buttons had already rendered. This could wash over button labels and icons.
