@@ -1,3 +1,12 @@
+## 2026-12-06 — Immersive audio / Sound Physics parity
+
+- Prioritized immersive audio after the owner abandoned the Minecraft-wide UI reskin effort; that UI work is deferred and is not an active Beta 2.0 task.
+- AcousticProfile now models leaf canopy separately from open sky and solid enclosure. Its fallback has lighter direct filtering and lower wet/reflection contribution under leaves than inside houses; underwater remains independent and takes priority.
+- Removed the Kangetsu exclusion from the exact-version Sound Physics Remastered probe gate. The synthetic probe ID is isolated: Shatsu's Mixin redirects source queries only for that ID and captures/cancels only that probe's environment/position writes, so native SPR/Kangetsu audio processing remains authoritative for their own sources.
+- Added regression coverage for environment precedence and relative canopy/house fallback behavior.
+- Commits: `f8a6edb39cf52bec5a8341b9baf6d6d3e334d193` (profile), `74837b87a7df7a3c80ee064b942e531b69e1a935` (probe gate), `dc81842b8f600bb73e785f1b025eef767248652d` (ownership log), `7777d3ba2dbfed4416548aafd9ac595a9df17f8b` (tests).
+- Exact-head Java 25 CI pending; no JAR. Listening validation is still required; compile/self-tests cannot prove the sound quality.
+
 ## 2026-12-06 — Primary playback glyph refinement
 
 - Main Play/Pause glyphs now use a dedicated 26px mask enlarged by 28%, with 16× coverage antialiasing preserved. Secondary transport icons, hitboxes and morph behavior remain unchanged.
