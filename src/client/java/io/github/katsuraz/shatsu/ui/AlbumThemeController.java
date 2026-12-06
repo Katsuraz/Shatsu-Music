@@ -22,7 +22,6 @@ public final class AlbumThemeController implements AutoCloseable {
         if(state.track(key,now))artwork.clear();
         if(key!=null&&!url.isEmpty()){artwork.requestCover(url);state.accept(key,artwork.palette(url));}
         var palette=state.palette(now);
-        String accepted=palette==null?"":url;
         int accent=palette==null?0xffb89be6:palette.accent();
         display.menuLook().update(display,accepted,palette,accent,now);
         display.lyricsBox().appearance().updateAlbum(display,accepted,palette,accent,now);
