@@ -1,3 +1,9 @@
+## Build authorization gate — 2026-12-06
+
+- Pushes to `build/beta-2.0-test` must run compile/check only. Build, runtime-distribution verification and artifact uploads are gated exclusively behind manual `workflow_dispatch` with `package_jar=true`.
+- Corrected all five packaging-step conditions in `.github/workflows/build.yml`; commit `4a5ebc3e2b242bf63c2d627502f4687becd5ec14`.
+- A run already started on the previous workflow definition (`47608702151`) cannot be cancelled with the available GitHub connection and may still package. The new gate applies to subsequent runs. Exact-head CI for the corrected workflow is pending.
+
 ## Playback control visual refresh — implementation committed 2026-12-06
 
 - Increased the actual transport glyph geometry from the undersized 0.8 scale to its full 1.0 design scale while retaining cached 16×16 coverage sampling, alpha antialiasing, the 20px mask bounds and the play/pause morph.
