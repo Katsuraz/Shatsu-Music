@@ -10,13 +10,13 @@ public final class TransportGeometry {
     public record Span(int left,int y,int right,int alpha){}
     private static final int SAMPLES=16,STEPS=64;
     private static final ConcurrentHashMap<Integer,List<Span>> CIRCLES=new ConcurrentHashMap<>();
-    private static final List<Span> PLAY=raster(10,(x,y)->triangle(x*.8,y*.8,-3.5,7,6));
-    private static final List<Span> PAUSE=raster(10,(x,y)->Math.abs(y*.8)<6&&Math.abs(x*.8)>=1.5&&Math.abs(x*.8)<5);
-    private static final List<Span> PREVIOUS=raster(10,(x,y)->previous(x*.8,y*.8));
-    private static final List<Span> NEXT=raster(10,(x,y)->previous(-x*.8,y*.8));
-    private static final List<Span> SHUFFLE=raster(10,(x,y)->shuffleShape(x*.8,y*.8));
-    private static final List<Span> REPEAT=raster(10,(x,y)->repeatShape(x*.8,y*.8));
-    private static final List<Span> REPEAT_ONE=raster(10,(x,y)->repeatOneShape(x*.8,y*.8));
+    private static final List<Span> PLAY=raster(10,(x,y)->triangle(x,y,-3.5,7,6));
+    private static final List<Span> PAUSE=raster(10,(x,y)->Math.abs(y)<6&&Math.abs(x)>=1.5&&Math.abs(x)<5);
+    private static final List<Span> PREVIOUS=raster(10,(x,y)->previous(x,y));
+    private static final List<Span> NEXT=raster(10,(x,y)->previous(-x,y));
+    private static final List<Span> SHUFFLE=raster(10,(x,y)->shuffleShape(x,y));
+    private static final List<Span> REPEAT=raster(10,(x,y)->repeatShape(x,y));
+    private static final List<Span> REPEAT_ONE=raster(10,(x,y)->repeatOneShape(x,y));
     private static final List<Span> CHEVRON_RIGHT=raster(4,TransportGeometry::chevronRightShape);
     private static final List<Span> CHEVRON_LEFT=raster(4,(x,y)->chevronRightShape(-x,y));
     private static final double[] STAR_X={0,1.8,6.7,2.8,4.1,0,-4.1,-2.8,-6.7,-1.8};
