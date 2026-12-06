@@ -1,3 +1,11 @@
+## Settings audit — remove repeated advanced control — 2026-12-06
+
+- The Style page already exposes setting ID 27 (glass transparency). The Fine RGB Controls expansion repeated the same setting, creating a duplicate control with shared state.
+- Removed ID 27 from `RGB_ADVANCED`; the original Style control and all stored values remain unchanged. Fine RGB channels and other advanced appearance controls remain available.
+- Code commit: `fde2b78d4a2892fa099c85d62646e40cdd8b6e88`.
+- Exact-head Java 25 CI pending. No JAR built. Settings navigation and narrow-screen layout still need in-game confirmation.
+- Next: continue auditing repeated controls and verify settings page/category mappings without deleting unique controls.
+
 ## Settings navigation simplification — 2026-12-06
 
 - Looks subtabs reordered to Themes → Style → Minecraft UI → Profiles; opening Settings now lands on Themes rather than Style. All settings and saved values preserved.
