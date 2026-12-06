@@ -8,15 +8,15 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class TransportGeometry {
     private TransportGeometry(){}
     public record Span(int left,int y,int right,int alpha){}
-    private static final int SAMPLES=8,STEPS=64;
+    private static final int SAMPLES=16,STEPS=64;
     private static final ConcurrentHashMap<Integer,List<Span>> CIRCLES=new ConcurrentHashMap<>();
-    private static final List<Span> PLAY=raster(8,(x,y)->triangle(x,y,-3.5,7,6));
-    private static final List<Span> PAUSE=raster(8,(x,y)->Math.abs(y)<6&&Math.abs(x)>=1.5&&Math.abs(x)<5);
-    private static final List<Span> PREVIOUS=raster(8,(x,y)->previous(x,y));
-    private static final List<Span> NEXT=raster(8,(x,y)->previous(-x,y));
-    private static final List<Span> SHUFFLE=raster(8,TransportGeometry::shuffleShape);
-    private static final List<Span> REPEAT=raster(8,TransportGeometry::repeatShape);
-    private static final List<Span> REPEAT_ONE=raster(8,TransportGeometry::repeatOneShape);
+    private static final List<Span> PLAY=raster(10,(x,y)->triangle(x*.8,y*.8,-3.5,7,6));
+    private static final List<Span> PAUSE=raster(10,(x,y)->Math.abs(y*.8)<6&&Math.abs(x*.8)>=1.5&&Math.abs(x*.8)<5);
+    private static final List<Span> PREVIOUS=raster(10,(x,y)->previous(x*.8,y*.8));
+    private static final List<Span> NEXT=raster(10,(x,y)->previous(-x*.8,y*.8));
+    private static final List<Span> SHUFFLE=raster(10,(x,y)->shuffleShape(x*.8,y*.8));
+    private static final List<Span> REPEAT=raster(10,(x,y)->repeatShape(x*.8,y*.8));
+    private static final List<Span> REPEAT_ONE=raster(10,(x,y)->repeatOneShape(x*.8,y*.8));
     private static final List<Span> CHEVRON_RIGHT=raster(4,TransportGeometry::chevronRightShape);
     private static final List<Span> CHEVRON_LEFT=raster(4,(x,y)->chevronRightShape(-x,y));
     private static final double[] STAR_X={0,1.8,6.7,2.8,4.1,0,-4.1,-2.8,-6.7,-1.8};
@@ -126,15 +126,15 @@ public final class TransportGeometry {
         }
         return List.copyOf(out);
     }
-    private static int[][] expand(List<Span> spans){
-        int[][] a=new int[16][16];for(var s:spans)for(int x=s.left();x<s.right();x++)a[s.y()+8][x+8]=s.alpha();return a;
+    private static int[][] expand(List<Span> spans,int radius){
+        int[][] a=new int[radius*2][radius*2];for(var s:spans)for(int x=s.left();x<s.right();x++)a[s.y()+radius][x+radius]=s.alpha();return a;
     }
     private static List<List<Span>> buildMorphs(){
-        var out=new ArrayList<List<Span>>(STEPS+1);int[][] play=expand(PLAY),pause=expand(PAUSE);
+        var out=new ArrayList<List<Span>>(STEPS+1);int radius=10,size=radius*2;int[][] play=expand(PLAY,radius),pause=expand(PAUSE,radius);
         for(int step=0;step<=STEPS;step++){
-            int[][] a=new int[16][16];
-            for(int y=0;y<16;y++)for(int x=0;x<16;x++)a[y][x]=((STEPS-step)*play[y][x]+step*pause[y][x]+STEPS/2)/STEPS;
-            out.add(spans(a,8));
+            int[][] a=new int[size][size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++)a[y][x]=((STEPS-step)*play[y][x]+step*pause[y][x]+STEPS/2)/STEPS;
+            out.add(spans(a,radius));
         }return List.copyOf(out);
     }
     public static List<Span> circle(int radius){
