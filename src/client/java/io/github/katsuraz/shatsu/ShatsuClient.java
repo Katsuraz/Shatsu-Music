@@ -68,9 +68,9 @@ public final class ShatsuClient implements ClientModInitializer {
         var mini=new io.github.katsuraz.shatsu.ui.MiniPlayerHud(mc,playback,lyricDisplay);
         net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.attachElementBefore(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.CHAT,Identifier.fromNamespaceAndPath(MOD_ID,"mini_player"),mini::extract);
         var settings=new io.github.katsuraz.shatsu.settings.SettingsStore(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/settings.json"));
-        var saved=settings.load(new io.github.katsuraz.shatsu.settings.SettingsStore.Settings(1,lyricDisplay.preferences(),protection.view().enabled(),discovery.online(),acoustics.preset(),acoustics.mediaCompatibility(),lyricDisplay.albumSync().preferences()));
+        var saved=settings.load(new io.github.katsuraz.shatsu.settings.SettingsStore.Settings(1,lyricDisplay.preferences(),protection.view().enabled(),discovery.online(),acoustics.preset(),acoustics.mediaCompatibility()));
         lyricDisplay.restore(saved.lyrics());lyricDisplay.albumSync().restore(saved.albumSync());
-        io.github.katsuraz.shatsu.ui.VanillaAlbumChrome.register(lyricDisplay);protection.setEnabled(saved.filter());discovery.setOnline(saved.predictions());acoustics.set(saved.audio());acoustics.mediaCompatibility(saved.mediaCompatible());
+protection.setEnabled(saved.filter());discovery.setOnline(saved.predictions());acoustics.set(saved.audio());acoustics.mediaCompatibility(saved.mediaCompatible());
         var loader=net.fabricmc.loader.api.FabricLoader.getInstance();
         var updates=io.github.katsuraz.shatsu.core.UpdateService.start(loader.getConfigDir().resolve("shatsu_music/updates.properties"),loader.getModContainer(MOD_ID).orElseThrow().getMetadata().getVersion().getFriendlyString(),loader.getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString());
         long launch=System.nanoTime();boolean[] startupHandled={false};boolean[] wasInWorld={false};
