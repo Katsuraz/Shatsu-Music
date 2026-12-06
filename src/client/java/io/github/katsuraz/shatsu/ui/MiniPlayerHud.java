@@ -91,7 +91,25 @@ public final class MiniPlayerHud {
             marquee.draw(g, mc.font, v -> MenuTypography.component(v, appearance.font(settings)),
                 track.artist(), artist.x(), artist.y(), artist.width(), secondary, false, false, settings.animate());
         }
-        if (compact.status() != null) {
+        if (layout == 2 && compact.status() != null) {
+            var timeRow = compact.status();
+            String elapsed = clock(position), total = clock(track.durationMs());
+            int elapsedWidth = mc.font.width(elapsed), totalWidth = mc.font.width(total);
+            g.text(mc.font, elapsed, timeRow.x(), timeRow.y() + 1, secondary, false);
+            g.text(mc.font, total, timeRow.right() - totalWidth, timeRow.y() + 1, secondary, false);
+            int trackLeft = timeRow.x() + elapsedWidth + 5;
+            int trackRight = timeRow.right() - totalWidth - 5;
+            if (trackRight > trackLeft) {
+                int trackY = timeRow.y() + 4;
+                MenuChrome.round(g::fill, trackLeft, trackY, trackRight, trackY + 2, 1, 0x77564d65);
+                if (track.durationMs() > 0) {
+                    int length = (int) Math.round((trackRight - trackLeft) * Math.max(0,
+                        Math.min(1, position / (double) track.durationMs())));
+                    if (length > 0) MenuChrome.round(g::fill, trackLeft, trackY, trackLeft + length,
+                        trackY + 2, 1, progressColor);
+                }
+            }
+        } else if (compact.status() != null) {
             var state = compact.status();
             String label = status == Status.PLAYING ? "PLAYING"
                 : status == Status.PAUSED ? "PAUSED"
@@ -105,15 +123,9 @@ public final class MiniPlayerHud {
                 status == Status.ERROR ? 0xffe18b9d : accent);
             g.text(mc.font, label, state.x() + 9, state.y() + 1,
                 status == Status.ERROR ? 0xffe6a8b4 : secondary, false);
-            if (state.width() > chipWidth + 22) {
-                String time = clock(position) + " / " + clock(track.durationMs());
-                var shown = caption(time, state.width() - chipWidth - 8);
-                g.text(mc.font, shown, state.right() - mc.font.width(shown),
-                    state.y() + 1, secondary, false);
-            }
         }
 
-        var progress = compact.progress();
+        var progress = layout == 2 ? null : compact.progress();
         if (progress != null && progress.right() > progress.x()) {
             MenuChrome.round(g::fill, progress.x(), progress.y(), progress.right(), progress.bottom(), 1,
                 0x77564d65);
