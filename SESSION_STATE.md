@@ -859,3 +859,10 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Test JAR artifact exists from [run 47542768352](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47542768352), source head `ce54da045a4f172a57fb2ad713dacc7506e96da2`. Build and distribution audit passed, but automated Java self-tests were skipped because the workflow condition excluded the test branch.
 - Fixed workflow condition in commit `c733e6419b1836f01754d8c9519311f5d39d6e27` so automated checks run before test-JAR packaging. Exact-head CI still pending.
 - Do not call the Minecraft UI visually fixed until user tests the artifact on Fabric 26.3 and confirms panel surfaces, widgets, and diagnostics. No runtime visual test yet.
+
+
+## Settings navigation cleanup — 2026-12-06
+
+- Removed duplicate references for Lyrics controls: Overlay layout now appears only in the main Lyrics page; Highlight style, Focus anchor and Lyric opacity stay under Lyrics rather than repeating in the HUD page.
+- No setting IDs, saved values, defaults or behavior were deleted. HUD retains its HUD-specific layout, visibility and placement controls.
+- Source commit: `95f76486aff038a01ddc17953efac94e8869d68a`. Exact-head check-only CI pending. No JAR or in-game validation.
