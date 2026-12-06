@@ -1,3 +1,10 @@
+## Minecraft UI label visibility fix — 2026-12-06
+
+- Audit confirmed `VanillaAlbumChrome.widgets()` drew translucent fills and broad reflections in `afterForeground`, after vanilla buttons had already rendered. This could wash over button labels and icons.
+- Kept the full rounded glass shell behind screen content. Changed the foreground widget pass to draw only a thin top reflection, outline, and lower rim; it no longer paints over control text or icons.
+- Code commit: `bdff68b73802c33ada2c2f0a854b5583bc9f1838`.
+- CI pending. No JAR built. This is a render-order correction; actual in-game appearance still needs a screenshot/runtime check.
+
 ## Settings audit — remove repeated advanced control — 2026-12-06
 
 - The Style page already exposes setting ID 27 (glass transparency). The Fine RGB Controls expansion repeated the same setting, creating a duplicate control with shared state.
