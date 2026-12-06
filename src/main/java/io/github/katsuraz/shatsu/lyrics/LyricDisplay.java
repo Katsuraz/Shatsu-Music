@@ -11,7 +11,7 @@ public final class LyricDisplay {
     private volatile boolean enabled=true,shaderActive,shaderFallback=true;
     private volatile Mode mode=Mode.HUD;
     private volatile boolean miniPlayer,glow=true,hideNext,skyFailed;
-    private volatile int theme,performance,miniCorner,miniSize=2,miniOpacity,menuFinish,motion,miniArt=1,lyricArt,artSize,distance,skyAnchor;
+    private volatile int theme,performance,miniCorner,miniSize,miniOpacity,menuFinish,motion,miniArt=1,lyricArt,artSize,distance,skyAnchor;
     public String miniArtName(){return sideName(miniArt);}
     public String lyricArtName(){return sideName(lyricArt);}
     private static String sideName(int n){return n==1?"Left":n==2?"Right":"Off";}
