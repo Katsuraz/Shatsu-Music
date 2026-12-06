@@ -52,7 +52,6 @@ public final class LyricDisplay {
     public boolean animate(){return motion!=1&&!lightweight();}
     public long pageTransitionNanos(){return switch(motion){case 1->1L;case 2->380_000_000L;case 3->270_000_000L;case 4->500_000_000L;default->360_000_000L;};}
     private volatile int fontChoice;
-    private final AlbumSync albumSync=new AlbumSync();public AlbumSync albumSync(){return albumSync;}
     private final MenuLook menuLook=new MenuLook(),albumLook=new MenuLook();public MenuLook menuLook(){return menuLook;}public MenuLook albumLook(){return albumLook;}
     private final Atmosphere atmosphere=new Atmosphere();public Atmosphere atmosphere(){return atmosphere;}
     private final LyricStudio lyricStudio=new LyricStudio();public LyricStudio lyricStudio(){return lyricStudio;}
