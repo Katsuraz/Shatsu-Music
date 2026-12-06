@@ -1,3 +1,18 @@
+## Minecraft-wide UI removal — 2026-12-06
+
+- Owner requested complete removal, not merely deferral, of Minecraft-wide UI customization.
+- Removed the Minecraft UI settings tab, all Album Sync controls/previews/search rows, its persistence model, and the Album Sync implementation.
+- Removed vanilla screen styling callbacks and the container, hotbar, chat, scoreboard, player-list and boss-bar mixins; unregistered and deleted the mixin config.
+- Removed the obsolete Album Sync self-test and Gradle task; CoreSelfTest now asserts that the retired settings are not exposed.
+- Preserved Shatsu-owned menus, Shatsu theme presets, album-art-driven Shatsu menu colors, album-colored lyrics/HUD, playback, and immersive audio. The remaining “Album theme” setting applies only to Shatsu's own presentation, not vanilla Minecraft UI.
+- Existing settings JSON may still contain an old `albumSync` object; Gson ignores the unknown field and subsequent settings saves omit it. No user settings file is modified by this code change.
+- Code commits: `ca6a6a243cddcd1c1ba100db3a6ab45f3ccdeb2c`, `e1565ddd93546468ed1bf4435fcdd2ad13b322aa`, `f4556db530d4dc88a91ffab4cdddb229e61d68f9`, `03ecb999acab8987a54f4000c3ec2d6dfc7ead6b`, `5ce455c8d60afa7ee69269e110719a4e406b122f`, `f5da694a87bb8760e17117f085d6d9d7796b3d9c`, `fc006edfe6d335c121f4724dabec0c529240e2bb`, `10fd0adbd01957a4fdc252b5a732674c6ff43a28`, `95db242807710ba8d04dcbd78b9a390fb08ade08`, `0db43f235fce59b5459dbeb79fd7f6c09f3592cf`, `06374783497e90966e80c9908bf992cac5a7f3f9`, `f413a103549da5eaefbd43d609650e55dc185bf7`, `59816736ef9ecad88e9dde1e8fe0f74f1f14a18a`, `dc1d9a27e1509941f36740af5171daf61fb9ab1d`, `0c31dddbb78014436bc74657fff1fe052cdc7553`, `22f7de4a36c677f91f8e391d4dfe6e52a4049cee`, `cb9aeb0c48b59763e2bf586a6a7abe2624b022e5`, `d1c90f18a2e8bc18f277085f40b467d083f3bf54`, `8bb046827e21db18bf9296681c9a8dad79f12a2e`.
+- Scope/docs commits: `d96210813d92ef4a1b2d4daea1265b2b91dd0058`, `2330b9c85a1dfb87adb26fa772e88a6b69f9d0e6`, `b083d0aa8ec12804a50ef671b9804e82cba66e1a`, `4a933379ae5adb95c642094c5d8f49215fda889f`.
+- CI for this exact final head: pending verification. No JAR built. In-game check still required to confirm vanilla UI is untouched and Shatsu-owned UI/audio remain intact.
+- Next: inspect exact-head CI, fix any compile/test regressions, then update the live project checkpoint.
+
+---
+
 ## Immersive audio: Sound Physics parity pass — 2026-12-06
 
 - Audio is now the active Beta 2.0 priority. Minecraft-wide UI reskin work is abandoned/deferred; preserve existing code but do not expand it.
