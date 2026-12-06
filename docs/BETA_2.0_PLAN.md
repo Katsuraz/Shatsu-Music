@@ -1,3 +1,9 @@
+## Scope update — 2026-12-06
+
+- **Active priority:** immersive audio parity with Sound Physics Remastered.
+- **Abandoned/deferred:** Minecraft-wide UI reskin. Do not spend further Beta 2.0 work expanding this feature unless the owner reopens it. Existing code/history is preserved.
+- Audio implementation: isolated SPR probe coexistence with Kangetsu, separate open/canopy/enclosed/underwater environments, and automated fallback-profile regression checks. Exact-head CI and in-game listening acceptance are pending.
+
 ## Primary playback glyph refinement — 2026-12-06
 
 - [x] Increase the main Play/Pause glyph footprint by 28% with a dedicated 26px antialiased mask; preserve 16× coverage sampling, animation/morph behavior, hitboxes and secondary transport controls.
