@@ -9,7 +9,7 @@ Maintain convincing, stable spatial audio for Shatsu and its Sound Physics integ
 
 ## Procedure
 1. Trace Shatsu's audio path end-to-end: event/source, environment sampling, profile selection, DSP/effect routing, Sound Physics handoff, output and cleanup.
-2. Identify authoritative ownership for each effect. Avoid applying the same occlusion/reverb twice when Sound Physics already owns it.
+2. Identify authoritative ownership for each effect. Avoid applying the same occlusion/reverb twice when Sound Physics already owns it. Shatsu's synthetic SPR probe is isolated by source ID: only probe queries are redirected and only probe environment/position writes are captured/cancelled, so coexistence with Kangetsu does not require disabling the probe.
 3. Inspect actual 26.3 dependency APIs and pinned Sound Physics version/source before integration. Do not infer APIs from another Minecraft version.
 4. Model environmental cases separately: open sky, leaf canopy, enclosed room, cave, partial shelter, underwater, transitions between them. Consider block shape, leaves, fluids, portals and world boundaries where relevant.
 5. Check sampling cost and correctness: bounded scans, cache/invalidation, client-thread/world access, chunk availability, and no blocking work on the audio/render thread.
