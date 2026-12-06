@@ -2,11 +2,12 @@ package io.github.katsuraz.shatsu.audio;
 
 public final class AcousticProfile {
     public enum Preset { OFF, SUBTLE, BALANCED, IMMERSIVE, CINEMATIC }
-    public enum Environment { OPEN, SHELTERED, UNDERWATER }
-    /** Leaves overhead are a canopy, not an enclosed room. */
+    public enum Environment { OPEN, CANOPY, SHELTERED, UNDERWATER }
+    /** A leaf canopy is partial shelter; solid overhead blocks remain enclosed shelter. */
     public static Environment classifyEnvironment(boolean underwater,boolean skyVisible,boolean leafCanopy){
         if(underwater)return Environment.UNDERWATER;
-        return skyVisible||leafCanopy?Environment.OPEN:Environment.SHELTERED;
+        if(leafCanopy)return Environment.CANOPY;
+        return skyVisible?Environment.OPEN:Environment.SHELTERED;
     }
     public record Mix(double cutoff,double wet){}
     public record Physics(float[] coefficients,float[] gains){public Physics{coefficients=coefficients.clone();gains=gains.clone();}public float[] coefficients(){return coefficients.clone();}public float[] gains(){return gains.clone();}}
@@ -30,7 +31,7 @@ public final class AcousticProfile {
     /** Environment estimate, explicitly distinct from measured SPR coefficients. */
     public Physics effectivePhysics(){if(!worldActive||preset==Preset.OFF||physicsStatus.equals("Sound Physics disabled"))return null;Physics p=physics;if(p!=null)return p;
         // Four-band estimate, never reported as real Sound Physics. Dry in open air.
-        float[] values=switch(environment){case OPEN->new float[]{0,0,0,0,1,1,1,1,1,1};case SHELTERED->new float[]{.12f,.21f,.24f,.16f,.85f,.72f,.61f,.5f,.72f,.94f};case UNDERWATER->new float[]{.06f,.12f,.16f,.12f,.35f,.25f,.18f,.1f,.16f,.85f};};
+        float[] values=switch(environment){case OPEN->new float[]{0,0,0,0,1,1,1,1,1,1};case CANOPY->new float[]{.035f,.065f,.075f,.05f,.96f,.92f,.88f,.84f,.90f,.98f};case SHELTERED->new float[]{.12f,.21f,.24f,.16f,.85f,.72f,.61f,.5f,.72f,.94f};case UNDERWATER->new float[]{.06f,.12f,.16f,.12f,.35f,.25f,.18f,.1f,.16f,.85f};};
         return new Physics(values,new float[]{.4f,.5f,.55f,.5f});
     }
     public String routeStatus(){return status;}
@@ -60,6 +61,7 @@ public final class AcousticProfile {
         double strength=switch(preset){case OFF->0;case SUBTLE->.35;case BALANCED->.65;case IMMERSIVE->.85;case CINEMATIC->1;};
         return switch(environment){
             case OPEN->new Mix(20000,0);
+            case CANOPY->new Mix(20000-4000*strength,.09*strength);
             case SHELTERED->new Mix(20000-13000*strength,.30*strength);
             case UNDERWATER->new Mix(20000-18800*strength,.20*strength);
         };
