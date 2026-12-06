@@ -25,7 +25,6 @@ public final class AlbumThemeController implements AutoCloseable {
         String accepted=palette==null?"":url;
         int accent=palette==null?0xffb89be6:palette.accent();
         display.menuLook().update(display,accepted,palette,accent,now);
-        display.albumLook().update(display,accepted,palette,accent,now,true);
         display.lyricsBox().appearance().updateAlbum(display,accepted,palette,accent,now);
     }
     @Override public void close(){artwork.close();}
