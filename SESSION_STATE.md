@@ -884,4 +884,4 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - No setting IDs, saved values, defaults or behavior were deleted. HUD retains its HUD-specific layout, visibility and placement controls.
 - Source commit: `95f76486aff038a01ddc17953efac94e8869d68a`. Exact-head check-only CI pending. No JAR or in-game validation.
 
-- Latest code/test head: `77ae88c4fbef61f126b05c430e4025f9fd95396b`. Exact-head CI [47662600397](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47662600397) in progress; earlier failures were the missing switch case and stale canopy expectation, both corrected.
+- Latest code/test head: `77ae88c4fbef61f126b05c430e4025f9fd95396b`; exact-head Java 25 CI [47662600397](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47662600397) **PASSED**. Documentation head `5cc4cfaa8e01bf0503774f38c26069132f97e462` also passed exact-head CI [47662663940](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47662663940). No JAR was built.
