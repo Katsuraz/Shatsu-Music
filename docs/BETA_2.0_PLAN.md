@@ -776,3 +776,13 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - The renderer now attaches to vanilla screen packages, styles visible `AbstractWidget` controls, and creates a rounded glass shell behind the visible control group. Glass body, top sheen and lower rim are now materially stronger.
 - Added one-time `Shatsu/MinecraftUI` log markers to prove hook registration and per-screen application. This is instrumentation, not proof of runtime success.
 - Exact-head Java 25 build and user visual acceptance remain pending. Keep Minecraft-wide UI marked **IN PROGRESS** until a test JAR is opened in Minecraft 26.3 and the user confirms the actual panel/Slime Gel appearance.
+
+## Simple-first menu and interface direction — 2026-12-06
+
+- Make the entire Shatsu interface feel as simple and easy to navigate as possible. Prioritize clear navigation, familiar labels, consistent layouts and obvious back/close behavior.
+- Keep only essential, frequently used controls and important information in the main menu. Remove duplicate, redundant, rarely used or confusing controls from the primary experience.
+- Group related settings into a small number of understandable sections; avoid deep nesting, oversized category lists, cluttered pages and unnecessary configuration steps.
+- Use sensible defaults and concise descriptions. Put genuinely advanced or specialist options behind a clearly labeled Advanced area, without making ordinary use depend on them.
+- Keep the three quick setups (Cinematic, Normal, Minimal) as the simple starting point; do not add more presets or expose every customization by default.
+- Audit every menu, submenu, settings page, player and HUD for unnecessary elements and navigation friction. Simplify before adding new controls; preserve important functionality, accessibility, discoverability and existing saved settings.
+- Acceptance: a first-time user can find the main playback, lyrics, appearance and essential settings quickly; common tasks require few clear steps; no duplicate controls or confusing labels; advanced options remain available but out of the way.
