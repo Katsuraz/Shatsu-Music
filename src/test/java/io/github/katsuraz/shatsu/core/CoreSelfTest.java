@@ -49,12 +49,10 @@ public final class CoreSelfTest {
         check(canopyPhysics.coefficients()[8]>housePhysics.coefficients()[8],"canopy fallback preserves more direct sound than a house");
         check(canopyMix.wet()>0&&canopyMix.wet()<houseMix.wet()
             &&canopyMix.cutoff()>houseMix.cutoff(),"canopy fallback is subtly filtered with less reverb than a house");
-        check(SettingsStudio.toggleSetting(231)&&SettingsStudio.toggleSetting(232)&&SettingsStudio.toggleSetting(233)&&SettingsStudio.toggleSetting(234)&&SettingsStudio.toggleSetting(235)&&SettingsStudio.toggleSetting(236),"all Album Sync surface preferences render as switches");
-        check(!SettingsStudio.toggleSetting(227)&&!SettingsStudio.toggleSetting(228)&&!SettingsStudio.toggleSetting(230),"Album Sync reset and RGB controls are not switches");
-        check(java.util.Arrays.equals(SettingsStudio.albumSyncSearchRows(),java.util.stream.IntStream.rangeClosed(220,236).toArray()),"settings search index includes every Album Sync source, reset, RGB and surface control");
+        check(!SettingsStudio.toggleSetting(220)&&!SettingsStudio.toggleSetting(231),"retired Minecraft UI controls are not exposed as settings");
         check(SettingsStudio.categoryLabel(2,true).equals("Play")&&SettingsStudio.categoryLabel(4,true).equals("More"),"compact settings categories stay readable at narrow widths");
-        check(SettingsStudio.subtabLabel(10,true).equals("MC UI")&&SettingsStudio.subtabLabel(9,true).equals("Profile"),"long settings subtabs use compact labels");
-        check(SettingsStudio.categoryLabel(2,false).equals("Playback")&&SettingsStudio.subtabLabel(10,false).equals("Minecraft UI"),"wide settings labels retain their full names");
+        check(SettingsStudio.subtabLabel(10,true).isEmpty()&&SettingsStudio.subtabLabel(10,false).isEmpty()&&SettingsStudio.subtabLabel(9,true).equals("Profile"),"retired Minecraft UI settings tab is not exposed");
+        check(SettingsStudio.categoryLabel(2,false).equals("Playback"),"wide settings labels retain their full names");
         check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(false,true,false)
             ==io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN,"open sky remains dry");
         check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(false,false,true)
