@@ -251,9 +251,18 @@ jobs:
               return json.loads(p.stdout)
           versions = request([base + '/api/game/versions'])
           ids = []
+          # CurseForge reuses version names across version types (for example,
+          # Minecraft and Bukkit). Resolve Minecraft versions only from the
+          # Minecraft version type, then resolve loader tags by exact name.
           for name in (os.environ['TARGET'], 'Fabric'):
-              found = {v['id'] for v in versions if v.get('name') == name}
-              assert len(found) == 1, 'Cannot uniquely resolve CurseForge game version: ' + name
+              matches = [v for v in versions if v.get('name') == name]
+              if name == os.environ['TARGET']:
+                  matches = [v for v in matches if v.get('gameVersionTypeID') == 68441]
+              found = {v['id'] for v in matches}
+              assert len(found) == 1, (
+                  'Cannot uniquely resolve CurseForge game version: ' + name +
+                  '; matching entries=' + repr(matches)
+              )
               ids.extend(found)
           for name in ('Client', 'Java 25'):
               found = {v['id'] for v in versions if v.get('name') == name}
