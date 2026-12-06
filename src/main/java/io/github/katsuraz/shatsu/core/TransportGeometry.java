@@ -33,6 +33,8 @@ public final class TransportGeometry {
     private static final List<Span> MUSIC_NOTES_MEDIUM=raster(6,(x,y)->musicNotesShape(x*8.0/6,y*8.0/6));
     private static final List<Span> MUSIC_NOTES=raster(8,TransportGeometry::musicNotesShape);
     private static final List<List<Span>> MORPHS=buildMorphs();
+    // Larger, independently rasterized primary glyphs match modern music-player controls.
+    private static final List<List<Span>> PRIMARY_MORPHS=buildPrimaryMorphs();
     @FunctionalInterface private interface Shape {boolean contains(double x,double y);}
     private static boolean triangle(double x,double y,double left,double right,double halfHeight){
         return x>=left&&x<=right&&Math.abs(y)<=halfHeight*(right-x)/(right-left);
@@ -136,6 +138,24 @@ public final class TransportGeometry {
             for(int y=0;y<size;y++)for(int x=0;x<size;x++)a[y][x]=((STEPS-step)*play[y][x]+step*pause[y][x]+STEPS/2)/STEPS;
             out.add(spans(a,radius));
         }return List.copyOf(out);
+    }
+    private static List<List<Span>> buildPrimaryMorphs(){
+        var out=new ArrayList<List<Span>>(STEPS+1);
+        int radius=13,size=radius*2;double scale=1.28;
+        int[][] play=expand(raster(radius,(x,y)->triangle(x/scale,y/scale,-3.5,7,6)),radius);
+        int[][] pause=expand(raster(radius,(x,y)->Math.abs(y/scale)<6
+                &&Math.abs(x/scale)>=1.5&&Math.abs(x/scale)<5),radius);
+        for(int step=0;step<=STEPS;step++){
+            int[][] a=new int[size][size];
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++)
+                a[y][x]=((STEPS-step)*play[y][x]+step*pause[y][x]+STEPS/2)/STEPS;
+            out.add(spans(a,radius));
+        }
+        return List.copyOf(out);
+    }
+    public static List<Span> primaryGlyph(double morph){
+        return PRIMARY_MORPHS.get((int)Math.round(STEPS*Math.max(0,
+                Math.min(1,Double.isFinite(morph)?morph:0))));
     }
     public static List<Span> circle(int radius){
         int r=Math.max(1,Math.min(32,radius));
