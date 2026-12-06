@@ -139,7 +139,7 @@ jobs:
           path: release/*.jar
           if-no-files-found: error
   build:
-    if: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build/beta-2.0-test') && inputs.tested && (inputs.target != '26.3' || inputs.version != '0.1.0-beta.1.9') }}
+    if: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build/beta-2.0-test') && (inputs.target != '26.3' || inputs.version != '0.1.0-beta.1.9') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
