@@ -22,6 +22,7 @@ on:
           
           ## Main Changes
           - Added configurable F6 Quick Search with mood shortcuts, improved recommendations, and a compact gameplay queue.
+          - Added adaptive marquee motion, configurable missing-lyrics HUD visuals (animation/vinyl/CD/status), and pause-aware rotating disc details.
           - Redesigned the gameplay mini-player as a compact floating album-art pill showing track details and progress only; all mini-player buttons and input interception were removed.
           - Refined playback controls with larger, crisp antialiased music-app-style glyphs, centered play/pause, and consistent transport geometry.
           - Simplified Settings navigation and reduced duplicate or cluttered controls while preserving existing saved preferences.
