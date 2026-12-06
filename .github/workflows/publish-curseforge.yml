@@ -250,22 +250,27 @@ jobs:
                   raise SystemExit('CurseForge request failed (curl exit ' + str(p.returncode) + '); check token, project ID, and API status before retrying.')
               return json.loads(p.stdout)
           versions = request([base + '/api/game/versions'])
+          version_types = request([base + '/api/game/version-types'])
+          minecraft_type_ids = {
+              t['id'] for t in version_types
+              if 'minecraft' in (str(t.get('name', '')) + ' ' + str(t.get('slug', ''))).lower()
+          }
           ids = []
-          # CurseForge reuses version names across version types (for example,
-          # Minecraft and Bukkit). Resolve Minecraft versions only from the
-          # Minecraft version type, then resolve loader tags by exact name.
-          for name in (os.environ['TARGET'], 'Fabric'):
-              matches = [v for v in versions if v.get('name') == name]
-              if name == os.environ['TARGET']:
-                  matches = [v for v in matches if v.get('gameVersionTypeID') == 68441]
-              found = {v['id'] for v in matches}
-              assert len(found) == 1, (
-                  'Cannot uniquely resolve CurseForge game version: ' + name +
-                  '; matching entries=' + repr(matches)
-              )
-              ids.extend(found)
-          for name in ('Client', 'Java 25'):
+          target = os.environ['TARGET']
+          target_matches = [
+              v for v in versions
+              if v.get('name') == target and v.get('gameVersionTypeID') in minecraft_type_ids
+          ]
+          assert len({v['id'] for v in target_matches}) == 1, (
+              'Cannot uniquely resolve Minecraft version ' + target +
+              '; matching entries=' + repr(target_matches) +
+              '; Minecraft type IDs=' + repr(sorted(minecraft_type_ids))
+          )
+          ids.append(target_matches[0]['id'])
+          for name in ('Fabric', 'Client', 'Java 25'):
               found = {v['id'] for v in versions if v.get('name') == name}
+              if name == 'Fabric':
+                  assert len(found) == 1, 'Cannot uniquely resolve CurseForge loader: Fabric'
               if len(found) == 1:
                   ids.extend(found)
           version = os.environ['VERSION']
