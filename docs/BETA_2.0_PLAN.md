@@ -1,3 +1,14 @@
+## Reference mini-player redesign — 2026-12-06
+
+- Adopt the supplied in-game reference as the default gameplay mini-player: a compact floating horizontal pill with rounded dark/glass surface, square album artwork on the left, title and artist hierarchy, elapsed/total timestamps, and a thin accent progress bar.
+- Keep it display-only: no play/pause, previous/next, queue, expand, seek, or other buttons/hit targets. Main Shatsu player controls remain unchanged.
+- Remove the current status chip from the reference layout; playback state is communicated subtly only where necessary, without adding controls or visual clutter.
+- Respect existing theme/album palette, finish, opacity, font, artwork loading and placement preferences. Keep responsive fallback for narrow screens and preserve the user's explicit artwork-off choice.
+- Default to the reference-style Artwork Card layout and a wider horizontal footprint for new/default configurations; preserve explicitly saved layout/width/placement values.
+- Acceptance: verify art crop/loading, long-title marquee/truncation, artist baseline, timestamps/progress alignment, transparency/finish variants, GUI scales, narrow screens, and no mouse/keyboard interception. Runtime visual confirmation remains required.
+
+---
+
 ## Scoreboard and chat glass-material pass — 2026-12-05
 
 - Scoreboard sidebar: neutral black background fills retain their vanilla alpha and receive the shared rounded translucent glass body, upper sheen and lower rim. Team-colored rows, text, scores and semantic indicators remain unchanged.
