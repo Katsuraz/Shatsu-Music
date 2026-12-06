@@ -44,13 +44,13 @@ jobs:
             echo "Unexpected intermediate mod JAR"; exit 1
           fi
       - name: Build
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.package_jar == true) || github.ref == 'refs/heads/build/beta-2.0-test' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.package_jar == true }}
         run: gradle --no-daemon clean build -PlocalCodecFixtures="${RUNNER_TEMP}/shatsu-codecs"
       - name: Verify runtime distribution
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.package_jar == true) || github.ref == 'refs/heads/build/beta-2.0-test' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.package_jar == true }}
         run: python3 scripts/check_distribution.py
       - uses: actions/upload-artifact@v4
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.package_jar == true) || github.ref == 'refs/heads/build/beta-2.0-test' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.package_jar == true }}
         with:
           name: shatsu-fabric-26.3
           path: |
@@ -58,10 +58,10 @@ jobs:
             !build/libs/*-sources.jar
           if-no-files-found: error
       - name: Collect dependency redistribution evidence
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.package_jar == true) || github.ref == 'refs/heads/build/beta-2.0-test' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.package_jar == true }}
         run: python3 scripts/audit_release_dependencies.py
       - uses: actions/upload-artifact@v4
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.package_jar == true) || github.ref == 'refs/heads/build/beta-2.0-test' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.package_jar == true }}
         with:
           name: shatsu-release-audit
           path: build/release-audit/
