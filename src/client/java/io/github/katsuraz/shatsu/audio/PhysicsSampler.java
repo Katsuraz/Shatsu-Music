@@ -49,7 +49,7 @@ public final class PhysicsSampler {
             for(float f:result)if(!Float.isFinite(f)){profile.clearPhysics("Waiting for Sound Physics");return;}
             float[] weights=new float[4];for(int i=0;i<4;i++)weights[i]=gain.getFloat(gains[i].invoke(null));
             profile.physics(result,weights);
-            if(!previous.equals("live")){LOG.info("Shatsu Sound Physics probe live; coefficients captured");previous="live";}
+            if(!previous.equals("live")){LOG.info("Shatsu Sound Physics probe live; coefficients captured (isolated from native sound sources)");previous="live";}
         }catch(ReflectiveOperationException|RuntimeException|LinkageError e){
             retryAt=System.nanoTime()+5_000_000_000L;evaluator=null;configGet=null;enabled=null;gain=null;gains=null;profile.clearPhysics("Sound Physics probe failed • retrying");LOG.warn("Shatsu Sound Physics probe unavailable; will retry",e);
         }finally{next=System.nanoTime()+Math.max(250_000_000L,Math.min(1_000_000_000L,(System.nanoTime()-now)*30));}
