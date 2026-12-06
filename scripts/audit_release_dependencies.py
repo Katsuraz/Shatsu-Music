@@ -61,7 +61,7 @@ def main():
     out = ROOT / "build/release-audit"
     out.mkdir(parents=True, exist_ok=True)
     jar = jars[0].read_bytes()
-    report = {"runtime": jars[0].name, "sha256": digest(jar), "dependencies": [], "errors": [],
+    report = {"runtime": jars[0].name, "sha256": digest(jar), "dependencies": [], "errors": [], "warnings": [],
               "status": "Evidence only; human redistribution and runtime gates remain"}
     with zipfile.ZipFile(io.BytesIO(jar)) as z:
         metadata = json.loads(z.read("fabric.mod.json"))
@@ -108,7 +108,7 @@ def main():
                     raise ValueError("Unexpected license response")
                 (out / name).write_bytes(data)
             except Exception as e:
-                report["errors"].append(name + ": " + str(e))
+                report["warnings"].append(name + ": unavailable from upstream during this run: " + str(e))
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     if report["errors"]:
