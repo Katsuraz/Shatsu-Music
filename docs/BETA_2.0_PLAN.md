@@ -814,3 +814,10 @@ Added seven repository-local specialist role definitions under `docs/ecc/agents/
 - Keep the three quick setups (Cinematic, Normal, Minimal) as the simple starting point; do not add more presets or expose every customization by default.
 - Audit every menu, submenu, settings page, player and HUD for unnecessary elements and navigation friction. Simplify before adding new controls; preserve important functionality, accessibility, discoverability and existing saved settings.
 - Acceptance: a first-time user can find the main playback, lyrics, appearance and essential settings quickly; common tasks require few clear steps; no duplicate controls or confusing labels; advanced options remain available but out of the way.
+
+
+## Settings navigation cleanup — 2026-12-06
+
+- Removed duplicate references for Lyrics controls: Overlay layout now appears only in the main Lyrics page; Highlight style, Focus anchor and Lyric opacity stay under Lyrics rather than repeating in the HUD page.
+- No setting IDs, saved values, defaults or behavior were deleted. HUD retains its HUD-specific layout, visibility and placement controls.
+- Source commit: `95f76486aff038a01ddc17953efac94e8869d68a`. Exact-head check-only CI pending. No JAR or in-game validation.
