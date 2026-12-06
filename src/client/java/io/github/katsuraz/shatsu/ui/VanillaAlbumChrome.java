@@ -64,7 +64,7 @@ public final class VanillaAlbumChrome {
         logScreen(screen,style);
     }
 
-    /** Apply a proper layered glass body to controls without replacing vanilla rendering or input. */
+    /** Add glass edge details after vanilla controls, without painting over their labels or icons. */
     private static void widgets(Screen screen,GuiGraphicsExtractor g,AlbumSync.Style style){
         if(style.border()==0&&style.focused()==0)return;
         for(var element:Screens.getWidgets(screen)){
@@ -72,11 +72,9 @@ public final class VanillaAlbumChrome {
             int x=widget.getX(),y=widget.getY(),w=widget.getWidth(),h=widget.getHeight();
             if(w<8||h<8||x<0||y<0||x+w>g.guiWidth()||y+h>g.guiHeight())continue;
             boolean focused=widget.isHoveredOrFocused();
-            int fill=AlbumSync.glassFill(style.border(),focused);
-            int shine=AlbumSync.glassShine(style.border());
             int edge=focused?style.focused():AlbumSync.glassEdge(style.border());
-            MenuChrome.round(g::fill,x,y,x+w,y+h,Math.min(6,h/2),fill);
-            if(shine!=0&&h>=10)g.fillGradient(x+2,y+1,x+w-2,y+Math.max(3,Math.min(8,h/2)),shine,0);
+            int shine=AlbumSync.glassShine(style.border());
+            if(shine!=0)g.fill(x+3,y+1,x+w-3,y+2,shine);
             if(edge!=0)g.outline(x,y,x+w,y+h,edge);
             if(edge!=0&&h>=10)g.fill(x+5,y+h-2,x+w-5,y+h-1,edge);
         }
