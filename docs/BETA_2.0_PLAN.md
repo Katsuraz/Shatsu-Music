@@ -1,7 +1,7 @@
 ## Scope update — 2026-12-06
 
 - **Active priority:** immersive audio parity with Sound Physics Remastered.
-- **Abandoned/deferred:** Minecraft-wide UI reskin. Do not spend further Beta 2.0 work expanding this feature unless the owner reopens it. Existing code/history is preserved.
+- **Removed:** Minecraft-wide UI reskin / Album Sync. Settings tab, previews, persistence, renderer, vanilla screen/HUD mixins and per-surface controls were deleted on 2026-12-06. Shatsu-owned menus, lyrics HUD, album artwork palettes and album-colored lyrics remain. Do not restore vanilla UI styling unless the owner explicitly requests it. Historical implementation notes below are retained as history, not active requirements.
 - Audio implementation: isolated SPR probe coexistence with Kangetsu, separate open/canopy/enclosed/underwater environments, and automated fallback-profile regression checks. Fixed the missing canopy label and updated the legacy test that expected canopy=OPEN. Exact-head Java 25 CI passed on code/test head [47662600397](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47662600397) and documentation head [47662663940](https://github.com/Katsuraz/Shatsu-Music/actions/runs/47662663940); in-game listening acceptance remains required.
 
 ## Primary playback glyph refinement — 2026-12-06
