@@ -138,7 +138,7 @@ public final class CoreSelfTest {
         for(var mask:List.of(playMask,pauseMask,previousMask,nextMask,shuffleMask,repeatMask,repeatOneMask,chevronLeft,chevronRight)){
             int lastY=Integer.MIN_VALUE,lastRight=Integer.MIN_VALUE;
             for(var span:mask){
-                check(span.left()>=-8&&span.right()<=8&&span.y()>=-8&&span.y()<8,"transport span stays within centered 16px canvas");
+                check(span.left()>=-10&&span.right()<=10&&span.y()>=-10&&span.y()<10,"transport span stays within centered 20px canvas");
                 check(span.left()<span.right()&&span.alpha()>0&&span.alpha()<=255,"transport span has valid coverage");
                 check(span.y()>lastY||span.y()==lastY&&span.left()>=lastRight,"transport spans are ordered and non-overlapping");
                 if(span.y()!=lastY){lastY=span.y();lastRight=Integer.MIN_VALUE;}
