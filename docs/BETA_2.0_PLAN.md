@@ -1,3 +1,10 @@
+## Playback control visual refresh — 2026-12-06
+
+- Replace the tiny, pixel-stepped transport glyph treatment with larger, more carefully coverage-antialiased play/pause, previous/next, shuffle and repeat symbols.
+- Keep music-app hierarchy: a prominent circular primary play/pause control, quieter secondary transport controls, clean hover/active states, consistent optical centering and smooth play/pause morphing.
+- Preserve existing hit targets, keyboard actions, capability gating, shuffle/repeat state and disabled states.
+- Validate at GUI scales 1–4 and narrow/wide menu layouts; icons must remain crisp without clipping or changing control behavior.
+
 ## Reference mini-player redesign — 2026-12-06
 
 - Adopt the supplied in-game reference as the default gameplay mini-player: a compact floating horizontal pill with rounded dark/glass surface, square album artwork on the left, title and artist hierarchy, elapsed/total timestamps, and a thin accent progress bar.
