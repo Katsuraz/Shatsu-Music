@@ -58,7 +58,7 @@ public final class CoreSelfTest {
         check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(false,true,false)
             ==io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN,"open sky remains dry");
         check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(false,false,true)
-            ==io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.OPEN,"tree canopy is not an indoor room");
+            ==io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.CANOPY,"tree canopy is partial shelter, not an indoor room");
         check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(false,false,false)
             ==io.github.katsuraz.shatsu.audio.AcousticProfile.Environment.SHELTERED,"solid roof is sheltered");
         check(io.github.katsuraz.shatsu.audio.AcousticProfile.classifyEnvironment(true,true,true)
