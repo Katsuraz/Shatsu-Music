@@ -279,7 +279,7 @@ public final class SearchScreen extends Screen {
     private int styleTab,hintedStyleTab=-1;
     private static final String[] STYLE_TABS={"Themes","Style","Colors","HUD","Lyrics","Advanced","Effects","Fonts","Playback","Profiles","Minecraft UI"};
     private static final String[] SETTINGS_CATEGORIES={"Looks","Lyrics","Playback","Effects","Advanced"};
-    private static final int[][] SETTINGS_PAGES={{1,0,10,9},{4,3},{8},{6},{5}};
+    private static final int[][] SETTINGS_PAGES={{0,1,10,9},{4,3},{8},{6},{5}};
     private int settingsCategory(){for(int i=0;i<SETTINGS_PAGES.length;i++)for(int tab:SETTINGS_PAGES[i])if(tab==styleTab)return i;return 0;}
     private int choiceItem=-1;private final io.github.katsuraz.shatsu.core.ScrollList choiceScroll=new io.github.katsuraz.shatsu.core.ScrollList();private String[] choiceValues=new String[0];
     private boolean lyricAdvanced;private final io.github.katsuraz.shatsu.settings.DesignProfiles profiles=new io.github.katsuraz.shatsu.settings.DesignProfiles(net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("shatsu_music/profiles"));private String profileMessage="";
@@ -326,7 +326,7 @@ public final class SearchScreen extends Screen {
     private void openUpdates(){var u=io.github.katsuraz.shatsu.core.UpdateService.get();if(u!=null)minecraft.gui.setScreen(new UpdateScreen(this,u));}
     void openSharedLooks(){openDisplay();}
     void openHudLooks(){openDisplay();styleTab=3;styleScroll.reset();}
-    private void openDisplay(){if(settingsQuery!=null)settingsQuery.setValue("");filterSettings("");settingsMotion.reset();navigate(LYRICS);lyricAppearance=true;versionPicker=false;styleTab=1;lyricAdvanced=rgbAdvanced=false;styleScroll.reset();}
+    private void openDisplay(){if(settingsQuery!=null)settingsQuery.setValue("");filterSettings("");settingsMotion.reset();navigate(LYRICS);lyricAppearance=true;versionPicker=false;styleTab=0;lyricAdvanced=rgbAdvanced=false;styleScroll.reset();}
     private final io.github.katsuraz.shatsu.core.ScrollList versionScroll=new io.github.katsuraz.shatsu.core.ScrollList();
     private List<io.github.katsuraz.shatsu.lyrics.LyricsService.Version> shownVersions=List.of();
     private String shownVersionKey="";private int shownVersionPixel;
