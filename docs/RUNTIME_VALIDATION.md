@@ -1,3 +1,12 @@
+## Floating reference mini-player — 2026-12-06
+
+- [ ] Confirm the default gameplay HUD is a wide rounded floating card with left album art, title, artist, elapsed/total timestamps and a thin progress bar.
+- [ ] Confirm the Artwork Card layout has no status chip or playback buttons; no click/hover hit targets, mouse interception or keyboard actions are installed.
+- [ ] Confirm existing saved artwork-off, layout, width, opacity, placement and theme preferences remain respected; new/default settings select the reference-style Artwork Card.
+- [ ] Check long titles/artists, missing/loading artwork, paused/buffering/error states, narrow windows and GUI scales 1–4.
+- [ ] Check Glass, Liquid Glass, Silver Gloss, Slime Gel and other surface finishes with album/menu palettes and transparency changes.
+- [ ] Confirm the main Shatsu player still retains its playback controls.
+
 ## User-reported gameplay HUD and audio regressions — NOT RUN
 
 ### Mini-player and placement editor
