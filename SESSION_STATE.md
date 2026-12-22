@@ -801,3 +801,14 @@ Dev.12 latest verification pointer: exact Java 25 check-only run [47284802962](h
 - Removed obsolete Mini Player Interaction key mapping and no-op client tick/toggle/exit calls; simplified HUD construction: `c574d8b2c6a26ebc16afd54db1e45ef5ddb5a18f`.
 - Main Shatsu player controls and global playback shortcuts remain unchanged. Updated roadmap/runtime checklist. Exact-head Java 25 CI pending; in-game validation NOT RUN; no JAR built.
 - Next: inspect exact-head CI and continue only source-backed cleanup.
+
+
+## Shatsu mod scope correction and Liquid Glass start — 2026-12-23
+
+- Owner clarified that randomized environmental events and adventure-scene transitions belong to the standalone Shatsu app, not the Minecraft mod. They are explicitly excluded from the mod roadmap. Existing Minecraft-contextual audio behavior and optional Sound Physics Remastered integration remain in scope.
+- Added `docs/SHATSU_MOD_IMPROVEMENT_PLAN.md`; refocused `docs/ROADMAP.md` and README on the mod-only scope. README now identifies Liquid Glass as the default visual direction.
+- Source audit: Liquid Glass already existed as finish index 4, but new `LyricDisplay` instances defaulted to Modern (index 0). Changed fresh-install default to Liquid Glass (index 4); explicit saved preferences and named theme presets remain authoritative. Added a CoreSelfTest assertion.
+- Existing render infrastructure to extend: `MenuChrome`, `MenuStyle`, `SearchScreen.glossPanel`, `VanillaAlbumChrome.glassSurface`, `MenuLook`, and Settings Studio previews. Do not create a second renderer, theme store, navigation shell or layout engine. SearchScreen remains the existing native UI owner.
+- Commits: plan `5a27b2e50aa7e80f93f687f4f1f1f21c17d22ca6`; roadmap `ec00053940099384c7694e3ed46eaf33a22649f0`; README `b4c786bb90b5d94823d1003ef576a95f0cfacbf5`; Liquid Glass default `d2f5c67158f73e8a6a25c38686009cea4554ebad`; regression assertion `8ccc5a9881fea17ea06be244c4d6d39233498ae6`; audit `436cff76e07ca5a0ae45064d4decf9824527eb32`.
+- Exact check-only CI run `51173391831` queued for the default finish and regression assertion. No JAR built; no runtime test.
+- Next: verify exact-head CI, then continue the shared Liquid Glass surface audit/implementation. Preserve no-intermediate-JAR and consolidated runtime validation rules.
