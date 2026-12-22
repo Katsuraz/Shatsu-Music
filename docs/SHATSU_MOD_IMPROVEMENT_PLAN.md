@@ -92,3 +92,15 @@ Treat Spotify account/library access and full-track playback as separate capabil
 - Do not claim runtime behavior from compilation or unit tests.
 - Update `PROJECT_STATE.md`, `SESSION_STATE.md`, and this plan after meaningful work.
 - No release, public publication, merge, or backport without explicit authorization.
+
+
+## Initial source audit — 2026-12-23
+
+- The mod already has a Liquid Glass finish (finish index 4), but the fresh `LyricDisplay` default was Modern (index 0). The default has now been changed to Liquid Glass (index 4); explicitly saved appearance choices and named theme presets remain authoritative.
+- Existing reusable rendering infrastructure includes `MenuChrome`, `MenuStyle`, `SearchScreen.glossPanel`, `VanillaAlbumChrome.glassSurface`, `MenuLook`, and the existing Settings Studio previews. Extend these rather than introducing a parallel glass renderer or theme store.
+- `SearchScreen` currently owns the main native UI routes and a large amount of render/input logic. The architecture map warns against a second shell/navigation/layout engine. Refactor only where a bounded extraction preserves existing hitboxes, route history, scroll state, and transition snapshots.
+- Current glass implementation is uneven: the glossy finish has a richer translucent surface treatment, while the modern/default path uses flatter surfaces. The first visual work should unify the shared surface language and then migrate existing components in place.
+- Album Sync already has a separate opt-in glass treatment for verified vanilla surfaces. Keep it distinct from the default Shatsu menu finish and preserve its allowlists and vanilla semantic/input behavior.
+- The gameplay mini-player is already display-only; preserve that boundary.
+- The app-only randomized environmental events/adventure-scene system is explicitly excluded. Existing mod-side Minecraft-contextual audio and optional Sound Physics integration remain in scope.
+- Default-finish change commit: `d2f5c67158f73e8a6a25c38686009cea4554ebad`; regression assertion commit: `8ccc5a9881fea17ea06be244c4d6d39233498ae6`. Check-only CI run `51173391831` was queued at this checkpoint; no JAR was requested or built.
