@@ -31,7 +31,7 @@ public final class LyricsSelfTest {
         var display=new LyricDisplay();display.toggleMiniPlayer();display.toggleGlow();display.toggleNextLine();var restored=new LyricDisplay();restored.restore(display.preferences());
         if(!restored.miniPlayer()||restored.glow()||restored.nextLine())throw new AssertionError("appearance persistence");
         display.cycleMiniCorner();display.cycleMiniSize();display.cycleMiniOpacity();display.cycleFinish();display.cycleMotion();restored.restore(display.preferences());
-        if(restored.miniX(400,100)!=292||restored.miniWidth(400)!=116||restored.miniAlpha()!=112||!restored.matte()||restored.animate())throw new AssertionError("mini and motion settings");
+        if(restored.miniX(400,100)!=292||restored.miniWidth(400)!=116||restored.miniAlpha()!=112||restored.surface()!=5||!restored.finishName().equals("Silver Gloss")||!restored.glossy()||restored.animate())throw new AssertionError("mini and motion settings");
         var motion=new LyricMotion();Object source=new Object();
         if(motion.update(source,10,100,9,.016,true)!=6)throw new AssertionError("initial position");
         double moving=motion.update(source,11,100,9,.016,true);
