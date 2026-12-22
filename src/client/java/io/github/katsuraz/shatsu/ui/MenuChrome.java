@@ -14,6 +14,14 @@ final class MenuChrome {
     @FunctionalInterface interface Fill {void draw(int x,int y,int r,int b,int color);}
     static void round(GuiGraphicsExtractor g,int x,int y,int r,int b,int color){round(g::fill,x,y,r,b,3,color);}
     static void round(Fill fill,int x,int y,int r,int b,int radius,int color){if(r<=x||b<=y)return;int k=Math.max(0,Math.min(radius,Math.min((r-x)/2,(b-y)/2)));fill.draw(x,y+k,r,b-k,color);for(int i=0;i<k;i++){int inset=(int)Math.ceil(k-Math.sqrt(Math.max(0,k*k-(k-i-.5)*(k-i-.5))));fill.draw(x+inset,y+i,r-inset,y+i+1,color);fill.draw(x+inset,b-i-1,r-inset,b-i,color);}}
+    /** Shared restrained Liquid Glass edge highlight and top sheen for panels, controls, and HUD cards. */
+    private static void glassRim(GuiGraphicsExtractor g,MenuStyle style,int x,int y,int r,int b,int alpha){
+        if(alpha<=0||r-x<12||b-y<12)return;
+        g.fill(x+5,y+1,r-5,y+2,style.topSheen(alpha));
+        g.fill(x+5,b-2,r-5,b-1,style.bottomEdge(alpha));
+        g.fill(x+1,y+5,x+2,b-5,style.rimHighlight(alpha));
+        g.fill(r-2,y+5,r-1,b-5,style.rimShade(alpha));
+    }
     /** Common native button, with identical bounds for its caller's hit test. */
     static void button(GuiGraphicsExtractor g,Font font,Function<String,Component> typography,MarqueeText marquee,
                        MenuStyle style,ScreenMotion motion,PlayerLayout.Rect rect,String label,int mx,int my,boolean enabled,boolean selected){
@@ -21,12 +29,17 @@ final class MenuChrome {
         float hover=motion.amount("button:"+label+":"+rect.x()+":"+rect.y(),enabled&&rect.contains(mx,my));
         int surface=style.button(selected,enabled,hover);
         round(g::fill,rect.x(),rect.y(),rect.right(),rect.bottom(),MenuStyle.RADIUS,surface);
+        if(enabled&&rect.width()>=12&&rect.bottom()-rect.y()>=10){
+            g.fill(rect.x()+4,rect.y()+1,rect.right()-4,rect.y()+2,style.buttonSheen(selected,true,hover));
+            if(selected||hover>.05f)g.fill(rect.x()+4,rect.bottom()-2,rect.right()-4,rect.bottom()-1,style.bottomEdge(Math.round(selected?210:150*hover)));
+        }
         marquee.draw(g,font,typography,label,rect.x()+4,(rect.y()+rect.bottom()-9)/2,Math.max(0,rect.width()-8),style.buttonText(surface,enabled),false,true,motion.enabled());
     }
-    /** Shared translucent page surface used by native auxiliary screens. */
+    /** Shared translucent Liquid Glass page surface used by native auxiliary screens. */
     static void panel(GuiGraphicsExtractor g,MenuStyle style,PlayerLayout.Rect rect){
         if(rect.width()<=0||rect.bottom()<=rect.y())return;
-        round(g::fill,rect.x(),rect.y(),rect.right(),rect.bottom(),MenuStyle.RADIUS,tint(style.background(),245));
+        round(g::fill,rect.x(),rect.y(),rect.right(),rect.bottom(),MenuStyle.RADIUS,tint(style.background(),MenuStyle.PANEL_ALPHA));
+        glassRim(g,style,rect.x(),rect.y(),rect.right(),rect.bottom(),MenuStyle.PANEL_ALPHA);
     }
     /** Shared semantic list row. The same bounds drive hover feedback and caller hit testing. */
     static void row(GuiGraphicsExtractor g,MenuStyle style,ScreenMotion motion,PlayerLayout.Rect rect,
@@ -34,6 +47,9 @@ final class MenuChrome {
         if(rect.width()<=0||rect.bottom()<=rect.y())return;
         float hover=motion.amount("row:"+key,enabled&&rect.contains(mx,my));
         round(g::fill,rect.x(),rect.y(),rect.right(),rect.bottom(),MenuStyle.RADIUS,style.button(selected,enabled,hover));
+        if(enabled&&(selected||hover>.05f)&&rect.width()>=12&&rect.bottom()-rect.y()>=10){
+            g.fill(rect.x()+4,rect.y()+1,rect.right()-4,rect.y()+2,style.buttonSheen(selected,true,hover));
+        }
     }
     static void stroke(Fill fill,int x,int y,int r,int b,int color){int dx=Math.abs(r-x),dy=Math.abs(b-y),sx=x<r?1:-1,sy=y<b?1:-1,err=dx-dy;while(true){fill.draw(x,y,x+1,y+1,color);if(x==r&&y==b)break;int e=err*2;if(e>-dy){err-=dy;x+=sx;}if(e<dx){err+=dx;y+=sy;}}}
     static void triangle(Fill fill,int cx,int cy,int size,boolean right,int color){for(int i=0;i<size;i++){int h=Math.max(0,(int)Math.round((size-1-i)*.8));int x=right?cx-size/2+i:cx+size/2-i;fill.draw(x,cy-h,x+1,cy+h+1,color);}}
@@ -81,12 +97,7 @@ final class MenuChrome {
         hudSurface(g,d,x,y,r,b,alpha);
         if(alpha<=0||r-x<12||b-y<12)return;
         var appearance=d.lyricsBox().appearance();
-        int accent=appearance.accent(d),bg=appearance.background(d);
-        int edge=Math.min(92,alpha/3);
-        g.fill(x+5,y+1,r-5,y+2,tint(0xffffff,Math.min(34,alpha/6)));
-        g.fill(x+5,b-2,r-5,b-1,tint(accent,Math.min(72,alpha/3)));
-        g.fill(x+1,y+5,x+2,b-5,tint(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,accent,.34f),edge));
-        g.fill(r-2,y+5,r-1,b-5,tint(io.github.katsuraz.shatsu.artwork.Artwork.mix(bg,accent,.18f),edge/2));
+        glassRim(g,MenuStyle.of(appearance.background(d),appearance.accent(d),0xfff5effb),x,y,r,b,alpha);
     }
     static void artistPlaceholder(GuiGraphicsExtractor g,int x,int y,int size,int bg,int accent){if(size<4)return;round(g,x,y,x+size,y+size,bg);int cx=x+size/2,head=Math.max(1,size/7),cy=y+size/3;round(g::fill,cx-head,cy-head,cx+head+1,cy+head+1,head,accent);int shoulder=Math.max(2,size/4);round(g::fill,cx-shoulder,y+size*3/5,cx+shoulder+1,y+size*4/5+1,shoulder/2,accent);}
     static void scroll(GuiGraphicsExtractor g,io.github.katsuraz.shatsu.core.ScrollList s,int count,int slots,int x,int top,int bottom,int accent){if(count<=slots||bottom<=top)return;int h=bottom-top,thumb=Math.min(h,Math.max(10,h*slots/count));int y=top+(int)Math.round((h-thumb)*s.visual()/Math.max(1,s.max(count,slots)));g.fill(x,top,x+2,bottom,0x554b4358);g.fill(x,y,x+2,y+thumb,accent);}
