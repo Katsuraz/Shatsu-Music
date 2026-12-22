@@ -5,7 +5,7 @@ import io.github.katsuraz.shatsu.lyrics.LyricsFit;
 
 /** Semantic colors derived from the current theme, not a new stored theme. */
 public record MenuStyle(int background,int accent,int text,int surface,int border) {
-    public static final int GUTTER=8,RADIUS=4;
+    public static final int GUTTER=8,RADIUS=4,PANEL_ALPHA=224;
     public static MenuStyle of(int background,int accent,int preferredText){
         int bg=0xff000000|(background&0xffffff),ac=0xff000000|(accent&0xffffff);
         int ink=LyricsFit.readable(0xff000000|(preferredText&0xffffff),bg,4.5);
@@ -24,4 +24,14 @@ public record MenuStyle(int background,int accent,int text,int surface,int borde
     public int buttonText(int backdrop,boolean enabled){
         return LyricsFit.readable(enabled?text:Artwork.mix(text,background,.35f),backdrop,enabled?4.5:3);
     }
+    public int topSheen(int alpha){return tint(0xffffff,Math.min(34,alpha/6));}
+    public int bottomEdge(int alpha){return tint(accent,Math.min(72,alpha/3));}
+    public int rimHighlight(int alpha){return tint(Artwork.mix(background,accent,.34f),Math.min(92,alpha/3));}
+    public int rimShade(int alpha){return tint(Artwork.mix(background,accent,.18f),Math.min(92,alpha/3)/2);}
+    public int buttonSheen(boolean selected,boolean enabled,float hover){
+        if(!enabled)return 0;
+        float h=Float.isFinite(hover)?Math.max(0,Math.min(1,hover)):0;
+        return tint(0xffffff,Math.round((selected?28:18)+16*h));
+    }
+    private static int tint(int color,int alpha){return (Math.max(0,Math.min(255,alpha))<<24)|(color&0xffffff);}
 }
