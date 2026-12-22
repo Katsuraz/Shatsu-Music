@@ -1060,3 +1060,12 @@ Corrected exact fix-head CI [47297357732](https://github.com/Katsuraz/Shatsu-Mus
 - Removed stale Mini Player Interaction key mapping and no-op tick/toggle/exit calls from client initialization. Main Shatsu player and global playback shortcuts unchanged.
 - Commits: `61a45f88e1866e8fa53a74a0021bf403e5f2cfb8`, `c574d8b2c6a26ebc16afd54db1e45ef5ddb5a18f`.
 - CI pending. Runtime input/HUD/resource lifecycle checks remain NOT RUN. No JAR built.
+
+
+## 2026-12-23 — Mod-only scope and Liquid Glass default
+
+- Randomized environmental events and adventure-scene transitions are app-only and excluded from Shatsu Music mod scope. Existing Minecraft-contextual audio behavior and optional Sound Physics Remastered integration remain.
+- Added `docs/SHATSU_MOD_IMPROVEMENT_PLAN.md`; updated `docs/ROADMAP.md` and README with mod-only scope and Liquid Glass as the default visual direction.
+- Changed fresh `LyricDisplay` default from Modern to Liquid Glass (finish index 4); explicitly saved settings and named theme presets remain authoritative. Added a CoreSelfTest default assertion.
+- Existing shared render path is `MenuChrome` / `MenuStyle` / `SearchScreen.glossPanel` / `VanillaAlbumChrome` / `MenuLook`; improve these in place. Do not introduce a duplicate glass renderer, theme store, navigation shell or layout engine.
+- Commits: `d2f5c67158f73e8a6a25c38686009cea4554ebad` (default), `8ccc5a9881fea17ea06be244c4d6d39233498ae6` (test), `436cff76e07ca5a0ae45064d4decf9824527eb32` (source audit plan). Check-only CI run `51173391831` queued. No JAR/runtime test.
