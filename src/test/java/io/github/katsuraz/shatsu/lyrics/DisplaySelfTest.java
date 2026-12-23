@@ -60,6 +60,12 @@ public final class DisplaySelfTest {
         int customBody=hudLook.lyric(rolesDisplay,0,100)&0xffffff;
         hudLook.updateAlbum(rolesDisplay,"cover-one",paletteOne,paletteOne.accent(),1_150_000_000L);
         if((hudLook.lyric(rolesDisplay,0,100)&0xffffff)!=customBody)throw new AssertionError("custom HUD colors override album palette");
+        // Verify independent Glass HUD surface and fresh Liquid Glass opacity behavior.
+        var freshGlass=new LyricDisplay();
+        if(freshGlass.surface()!=4||!freshGlass.glossy())throw new AssertionError("fresh display defaults to Liquid Glass");
+        var independentHud=new HudAppearance();independentHud.colorMode(2);
+        if(independentHud.surface(freshGlass)!=3||!independentHud.gradient(freshGlass))throw new AssertionError("independent Glass HUD enables sheen and gradient");
+        independentHud.cycleSurface();if(independentHud.surface(freshGlass)!=2||independentHud.gradient(freshGlass))throw new AssertionError("independent Outline HUD disables gradient");
         System.out.println("Shatsu display self-test passed");
     }
 }
